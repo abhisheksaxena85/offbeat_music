@@ -20,7 +20,7 @@ The counter demo is gone. The app starts into an empty router with the folder st
 
 **In scope**
 - Folder structure from ADR-001
-- Dependencies: flutter_riverpod + riverpod_annotation (+ riverpod_generator, build_runner), go_router, drift (+ drift_dev, sqlite3_flutter_libs), shared_preferences, path_provider, flutter_localizations / intl
+- Dependencies: flutter_riverpod + riverpod_annotation (+ riverpod_generator, build_runner), go_router, drift (+ drift_dev), shared_preferences, path_provider, flutter_localizations / intl
 - Stricter lints (add to `analysis_options.yaml`: prefer_const, always_declare_return_types, avoid_print, unawaited_futures, require_trailing_commas or the equivalent current set)
 - `main.dart` with ProviderScope and `MaterialApp.router`; a router with placeholder routes `/start`, `/s/home`, `/x/home` showing the route name
 - Localisation setup (`l10n.yaml`, `lib/l10n/app_en.arb`)
@@ -71,6 +71,7 @@ _Not started._
 
 | Date | Note |
 |---|---|
+| 2026-11-30 | Prompt corrected before execution: `sqlite3_flutter_libs` removed from the dependency list (end-of-life since drift 2.35 / sqlite3 3.x); notes from a trial run added to the prompt. The trial run was discarded; nothing was committed. Status stays Ready. |
 
 ## 8. After (filled when closing)
 
