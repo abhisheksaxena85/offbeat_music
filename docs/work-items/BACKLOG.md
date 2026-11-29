@@ -19,7 +19,7 @@ _None._
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-009 |
-| ARCH snapshot | ARCH-002 |
+| ARCH snapshot | ARCH-003 |
 
 ## Features
 
@@ -46,7 +46,7 @@ _None._
 | WI-011 | FEAT-003 | Add the mode switch to Settings in both modes | WI-010 | Done | 2026-11-30 | 2026-11-30 |
 | WI-012 | FEAT-003 | Use the owner's names for the two modes on the canvas and in the documents | WI-010, WI-011 | Done | 2026-11-30 | 2026-11-30 |
 | WI-013 | FEAT-002 | Initialise git and record the baseline | — | Done | 2026-11-30 | 2026-11-30 |
-| WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Ready | — | — |
+| WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Ready | — | — |
 | WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Ready | — | — |
 | WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Ready | — | — |
@@ -97,3 +97,5 @@ _None._
 | 2026-11-30 | Visualizer (S-39), Bass boost, Wider stereo, mono | Claude (FEAT-002 planning, ADR-006/ADR-008) | Needs native audio effects or audio analysis; plan as a feature with its own ADR |
 | 2026-11-30 | Lyric translation, artist "About", voice search, collaborative playlists, cast targets | Claude (FEAT-002 planning, ADR-008) | No local data source or service in v1 |
 | 2026-11-30 | Web, macOS, Windows and Linux builds | Claude (FEAT-002 planning, ADR-001) | Folders kept in the repo, untouched |
+| 2026-11-30 | Decide what to do with the desktop plugin registrants (`linux/flutter/generated_plugins.cmake`, `windows/flutter/generated_plugins.cmake`, `macos/Flutter/GeneratedPluginRegistrant.swift`) that `flutter pub get` rewrites whenever plugins change. Options: commit the regenerated files once, or untrack them and add them to `.gitignore` | Claude (WI-014) | Until decided, every WI that runs `pub get` leaves them modified and must restore them before committing; ADR-001 keeps those folders out of v1 |
+| 2026-11-30 | Upgrade `cupertino_icons` 1.0.9 → 2.0.0 (major) | Claude (WI-014) | Template dependency; check whether the app uses Cupertino icons at all before upgrading or removing it |

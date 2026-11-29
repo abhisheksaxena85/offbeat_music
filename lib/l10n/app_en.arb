@@ -1,0 +1,21 @@
+{
+  "@@locale": "en",
+  "appTitle": "Offbeat",
+  "@appTitle": {
+    "description": "Name of the app, shown by the operating system's task switcher."
+  },
+  "routeNotFoundTitle": "Page not found",
+  "@routeNotFoundTitle": {
+    "description": "Heading of the page shown when the app is asked to open a location it does not have."
+  },
+  "routeNotFoundBody": "There is nothing at {location}.",
+  "@routeNotFoundBody": {
+    "description": "Body of the page shown when the app is asked to open a location it does not have.",
+    "placeholders": {
+      "location": {
+        "type": "String",
+        "example": "/s/unknown"
+      }
+    }
+  }
+}

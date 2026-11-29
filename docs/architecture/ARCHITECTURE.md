@@ -1,68 +1,103 @@
 # Architecture — offbeat_music
 
-**Version:** 0.1 (baseline, tooling facts added) · **Last updated:** 2026-11-30 · **Changed by:** WI-013
+**Version:** 1 (project skeleton) · **Last updated:** 2026-11-30 · **Changed by:** WI-014 (implements ADR-001 to ADR-004)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Default Flutter starter app ("counter" demo). No product features implemented yet.
+Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes. No product feature is built yet: no theme, audio, database tables or real screens.
 
 ## 2. Tech stack
 
 | Area | Choice |
 |---|---|
-| Framework | Flutter, Dart SDK ^3.13.2 |
-| Toolchain | Flutter 3.47.2, stable (framework revision `d3b14c8769`, engine hash `1cf1c4773f`), Dart 3.13.2, DevTools 2.60.0. This is the release recorded in `.metadata`, the one that created the project. The version installed on the owner's Mac was not queried (see §2.1) |
-| Version control | git, branch `main`, remote `origin` on GitHub. Baseline commit: `3c45d1a` "Project Setup" (2026-11-30), made by the owner |
-| Platforms | android, ios, web, macos, linux, windows |
-| Dependencies | `cupertino_icons ^1.0.8` |
-| Dev dependencies | `flutter_test`, `flutter_lints ^6.0.0` |
-| State management | `StatefulWidget` / `setState` (template default) — not yet decided for the product |
-| Navigation | Single `home:` route — not yet decided |
-| Persistence / networking / audio | None |
+| Framework | Flutter 3.47.2 stable (framework `d3b14c8769`), Dart 3.13.2; `sdk: ^3.13.2` |
+| Platforms (v1) | Android (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) and iOS (deployment target 15.0) — ADR-001. The web, macOS, Windows and Linux folders stay in the repo but are not built or tested in v1 |
+| State management | Riverpod 3 with code generation — ADR-002 |
+| Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003 |
+| Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life) |
+| Localisation | `flutter_localizations` + `intl`, ARB files in `lib/l10n/`, `flutter gen-l10n` (`generate: true`, `l10n.yaml`) |
+| Networking / audio | None. The app makes no network calls at run time (offline-only in v1) |
+| Version control | git, branch `main`, remote `origin` on GitHub |
 
-### 2.1 Baseline checks (WI-013, 2026-11-30)
+### 2.1 Pinned packages (resolved 2026-11-30, latest stable on pub.dev)
 
-Run on the untouched template with the toolchain above. `lib/`, `test/`, `pubspec.yaml`, `pubspec.lock` and `analysis_options.yaml` were byte-identical to baseline commit `3c45d1a`.
-
-| Check | Result |
-|---|---|
-| `flutter pub get --enforce-lockfile` | Resolved; `pubspec.lock` unchanged |
-| `dart format --output=none --set-exit-if-changed .` | 2 files, 0 changed |
-| `flutter analyze` | No issues found |
-| `flutter test` | 1 test, passed |
-
-Where they ran: in the planning session's Linux workspace, on copies of those files, because Flutter could not be reached on the owner's computer from that session. To confirm on the Mac: `flutter --version && flutter analyze && flutter test`.
+| Package | Constraint | Locked | Kind | Why |
+|---|---|---|---|---|
+| `flutter_riverpod` | `^3.5.0` | 3.5.0 | dependency | ADR-002 |
+| `riverpod_annotation` | `^4.0.8` | 4.0.8 | dependency | ADR-002 |
+| `go_router` | `^18.1.4` | 18.1.4 | dependency | ADR-003 (planned as 17.x; 18 is the current major) |
+| `drift` | `^2.35.4` | 2.35.4 | dependency | ADR-004 (pulls `sqlite3` 3.5.2) |
+| `shared_preferences` | `^2.5.6` | 2.5.6 | dependency | ADR-004 |
+| `path_provider` | `^2.1.6` | 2.1.6 | dependency | ADR-004 (database and artwork folders) |
+| `intl` | `^0.20.3` | 0.20.3 | dependency | Localisation |
+| `flutter_localizations` | SDK | — | dependency | Localisation |
+| `cupertino_icons` | `^1.0.8` | 1.0.9 | dependency | Template; 2.0.0 exists, not upgraded here |
+| `riverpod_generator` | `^4.0.10` | 4.0.10 | dev | ADR-002 |
+| `drift_dev` | `^2.35.3` | 2.35.3 | dev | ADR-004 |
+| `build_runner` | `^2.17.1` | 2.17.1 | dev | Code generation |
+| `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
+| `flutter_test` | SDK | — | dev | Tests |
 
 ## 3. Code structure
 
+Feature-first (ADR-001). Folders without code hold a short `README.md`.
+
 ```
 lib/
-  main.dart        MyApp (MaterialApp) → MyHomePage (StatefulWidget counter)
-test/
-  widget_test.dart default counter smoke test
+  main.dart                 runApp(ProviderScope(OffbeatApp))
+  app/
+    app.dart                OffbeatApp: MaterialApp.router + localisation delegates
+    router.dart             routerProvider (@Riverpod keepAlive) → GoRouter
+    router.g.dart           generated
+    routes.dart             AppRoutes: /start, /s/home, /x/home
+    placeholder_pages.dart  RoutePlaceholderPage (shows its location), RouteErrorPage
+    first_run/              README — WI-026
+    shells/simple/          README — Simple shell, WI-028
+    shells/studio/          README — Studio shell, WI-029
+  core/                     README — logging, errors, result types, platform channels
+  design/                   README — tokens, theme, accent engine, components (WI-015+)
+  features/                 README — per-feature layout: data/ domain/ presentation/{shared,simple,studio}
+  l10n/
+    app_en.arb              English strings (template)
+    app_localizations*.dart generated by flutter gen-l10n
+test/                       mirrors lib/
+  app/router_smoke_test.dart
+l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
 ```
+
+`integration_test/` (ADR-001) arrives with WI-052.
 
 ## 4. Modules
 
 | Module | Responsibility | Status |
 |---|---|---|
-| — | — | — |
+| `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027) |
+| `core` | Cross-cutting utilities | Empty |
+| `design` | Tokens, theme, components | Empty (WI-015 to WI-018) |
+| `features/*` | Product features | None yet (first: WI-020, WI-021) |
+| `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody` |
 
 ## 5. Conventions
 
-- Lints: `flutter_lints` (see `analysis_options.yaml`).
-- Formatting: `dart format`.
-- Version control: one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
-- Folder structure for features: to be decided by the first feature's ADR.
+- **Lints:** `flutter_lints` plus `always_declare_return_types`, `avoid_print`, `prefer_const_constructors`, `prefer_const_constructors_in_immutables`, `prefer_const_declarations`, `prefer_const_literals_to_create_immutables`, `unawaited_futures` (`analysis_options.yaml`). `require_trailing_commas` is left out because it conflicts with the current `dart format` style.
+- **Formatting:** `dart format`.
+- **Code generation:** `dart run build_runner build -d` (Riverpod, drift) and `flutter gen-l10n` (also run by `flutter pub get` / builds). Generated files (`*.g.dart`, `lib/l10n/app_localizations*.dart`) are committed so the repo builds without running the generators.
+- **Providers:** live next to the code that owns them; services are providers and are overridden with fakes in tests (ADR-002). Tests that need the router use a `ProviderContainer` with `UncontrolledProviderScope`.
+- **Routes:** locations are constants in `AppRoutes`; no string literals in navigation calls.
+- **Strings:** user-facing text comes from `AppLocalizations`.
+- **Features:** logic, models and repositories exist once; only layouts differ by mode; features never import each other's `data/` (ADR-001).
+- **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
+- **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), so these edits are not committed (see the Proposed backlog entry of 2026-11-30).
 
 ## 6. Known gaps / open decisions
 
-- Folder structure (feature-first vs layer-first)
-- State management approach
-- Routing approach
-- Audio playback library, storage, backend
+- Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
+- Audio engine (ADR-006): WI-024.
+- Music source on the device (ADR-005): spike WI-019.
+- Theme and typography (ADR-007): WI-015.
+- Database schema (ADR-004): WI-020.
 
 ## Revision history
 
@@ -70,3 +105,4 @@ test/
 |---|---|---|---|---|
 | 0 | 2026-11-29 | `history/ARCH-000-2026-11-29.md` | Project setup | Baseline: Flutter counter template |
 | 0.1 | 2026-11-30 | `history/ARCH-001-2026-11-30.md` (the file as it was before this change) | WI-013 | Toolchain versions, version control and baseline check results recorded. No structure change |
+| 1 | 2026-11-30 | `history/ARCH-002-2026-11-30.md` (v0.1, as it was before this change) | WI-014; ADR-001, ADR-002, ADR-003, ADR-004 | Counter removed. Feature-first structure, Riverpod 3 + codegen, go_router with placeholder routes, drift and shared_preferences pinned, localisation, stricter lints |
