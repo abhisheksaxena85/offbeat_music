@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-11-30 |
 | Related | FEAT-002, WI-024, WI-041…WI-044 |
-| Approved by user | No |
+| Approved by user | Yes (2026-11-30, "ADR-001 to ADR-008 accepted") |
 
 ## Context
 

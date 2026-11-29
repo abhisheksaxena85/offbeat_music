@@ -4,6 +4,9 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-11-30 — Decisions: ADR-001 to ADR-008 accepted (no WI)
+- The owner accepted all eight FEAT-002 decisions as written. WI-014 can start.
+
 ### 2026-11-30 — WI-013: Initialise git and record the baseline
 - The project is under git (branch `main`; baseline commit `3c45d1a` "Project Setup", made by the owner). `.gitignore` now ignores the design generator's `node_modules/` and `project/` output. ARCHITECTURE.md v0.1 records the toolchain (Flutter 3.47.2, Dart 3.13.2) and the baseline check results: format clean, analyze no issues, 1 test passed. Snapshot `ARCH-001`. No app code changed.
 

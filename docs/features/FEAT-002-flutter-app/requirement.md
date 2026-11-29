@@ -1,6 +1,6 @@
 # FEAT-002 — Build the Offbeat app in Flutter: both modes, every designed feature
 
-**Status:** In Progress since 2026-11-30 (WI-013 started; WI-014 onward waits for ADR approval) · **Created:** 2026-11-30 (logged as `Proposed` on 2026-11-30 during WI-007; planned on 2026-11-30)
+**Status:** In Progress since 2026-11-30 (WI-013 done; ADR-001 to ADR-008 accepted) · **Created:** 2026-11-30 (logged as `Proposed` on 2026-11-30 during WI-007; planned on 2026-11-30)
 
 Implements the designs of FEAT-001 (all screens of Variant A and Variant B) and FEAT-003 (the mode question and the Mode switch). Design sources are listed in §10.
 
@@ -47,7 +47,7 @@ Each deferred item is logged in `docs/work-items/BACKLOG.md` under "Proposed / p
 | # | Question | Assumed default | Blocks | Answer | Date |
 |---|---|---|---|---|---|
 | Q1 | Where does the music come from: files on the phone, a streaming service, or both? | Files on the phone (A1) | Nothing now; a streaming answer adds a new feature later | — | — |
-| Q2 | Approve ADR-001 to ADR-008? | — | **WI-014 onwards** (CLAUDE.md §2.3) | — | — |
+| Q2 | Approve ADR-001 to ADR-008? | — | **WI-014 onwards** (CLAUDE.md §2.3) | Accepted, all eight, as written | 2026-11-30 |
 | Q3 | Final app name and identifier (for example `com.yourname.offbeat`)? | Offbeat, identifier chosen in WI-053 | WI-053 only | — | — |
 
 ## 7. Impact analysis (vs. ARCHITECTURE.md v0)
@@ -117,7 +117,7 @@ Every WI has a file in `work-items/` and a prompt in `prompts/`. Live status: `d
 
 ## 9. Feature-level definition of done
 
-- [ ] ADR-001 to ADR-008 approved by the owner (or replaced by approved alternatives)
+- [x] ADR-001 to ADR-008 approved by the owner (2026-11-30)
 - [ ] All WIs Done
 - [ ] Every in-scope artboard has an implemented screen and a stored screenshot compared with it (`screenshots/`)
 - [ ] Integration tests for first run, mode switch and playback pass on an Android emulator and an iOS simulator

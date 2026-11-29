@@ -6,11 +6,11 @@ Write an ADR whenever a work item would change existing architecture or existing
 
 | ID | Title | Status | Date | Related WI |
 |---|---|---|---|---|
-| ADR-001 | Platforms and code structure | Proposed | 2026-11-30 | WI-014 |
-| ADR-002 | State management: Riverpod | Proposed | 2026-11-30 | WI-014 |
-| ADR-003 | Navigation and the two-mode shell | Proposed | 2026-11-30 | WI-014, WI-027 |
-| ADR-004 | Persistence: drift and shared_preferences | Proposed | 2026-11-30 | WI-020, WI-021 |
-| ADR-005 | Music source: local library through platform channels | Proposed | 2026-11-30 | WI-019, WI-022 |
-| ADR-006 | Audio engine: just_audio, audio_service, audio_session | Proposed | 2026-11-30 | WI-024, WI-041…WI-044 |
-| ADR-007 | Theming, typography, icons and colour from artwork | Proposed | 2026-11-30 | WI-015…WI-018 |
-| ADR-008 | Design elements deferred or reduced in v1 | Proposed | 2026-11-30 | WI-026…WI-050 |
+| ADR-001 | Platforms and code structure | Accepted | 2026-11-30 | WI-014 |
+| ADR-002 | State management: Riverpod | Accepted | 2026-11-30 | WI-014 |
+| ADR-003 | Navigation and the two-mode shell | Accepted | 2026-11-30 | WI-014, WI-027 |
+| ADR-004 | Persistence: drift and shared_preferences | Accepted | 2026-11-30 | WI-020, WI-021 |
+| ADR-005 | Music source: local library through platform channels | Accepted | 2026-11-30 | WI-019, WI-022 |
+| ADR-006 | Audio engine: just_audio, audio_service, audio_session | Accepted | 2026-11-30 | WI-024, WI-041…WI-044 |
+| ADR-007 | Theming, typography, icons and colour from artwork | Accepted | 2026-11-30 | WI-015…WI-018 |
+| ADR-008 | Design elements deferred or reduced in v1 | Accepted | 2026-11-30 | WI-026…WI-050 |

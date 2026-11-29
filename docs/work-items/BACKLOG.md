@@ -9,7 +9,6 @@ _None._
 
 ## Waiting for the owner
 
-- **ADR-001 to ADR-008** (`docs/decisions/`), status `Proposed`. WI-014 and everything after it cannot start until they are accepted (CLAUDE.md §2.3). WI-013 can run now.
 - FEAT-002 Q1: music source (assumed: files on the phone). Q3: app identifier (needed in WI-053).
 
 ## Next IDs
@@ -27,7 +26,7 @@ _None._
 | ID | Name | Status | Folder | Created | Closed |
 |---|---|---|---|---|---|
 | FEAT-001 | Music player UI/UX design (research → direction → all screens → two variants) | Done | `docs/features/FEAT-001-music-player-ui-design/` | 2026-11-30 | 2026-11-30 |
-| FEAT-002 | Build the Offbeat app in Flutter: both modes, every designed feature (41 WIs, WI-013 to WI-053). Planned 2026-11-30; earlier description: "Implement the player in Flutter with both modes, Simple and Studio, and the mode question" | In Progress (WI-014 onward waits for ADR-001…ADR-008) | `docs/features/FEAT-002-flutter-app/` | 2026-11-30 | — |
+| FEAT-002 | Build the Offbeat app in Flutter: both modes, every designed feature (41 WIs, WI-013 to WI-053). Planned 2026-11-30; earlier description: "Implement the player in Flutter with both modes, Simple and Studio, and the mode question" | In Progress | `docs/features/FEAT-002-flutter-app/` | 2026-11-30 | — |
 | FEAT-003 | Two modes in one app: the "Simple or Studio" question (changes FEAT-001 designs; follows the decision in WI-007) | Done | `docs/features/FEAT-003-mode-question/` | 2026-11-30 | 2026-11-30 |
 
 ## Work items (execution order)
