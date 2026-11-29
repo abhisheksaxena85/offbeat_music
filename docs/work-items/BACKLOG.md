@@ -1,0 +1,100 @@
+# Backlog — single source of truth
+
+> Only **one** WI may be `In Progress` at a time.
+> Statuses: Proposed · Ready · In Progress · Done · Blocked · Paused · Cancelled
+
+## Currently in progress
+
+**WI-013** — Initialise git and record the baseline (started 2026-11-30)
+
+## Waiting for the owner
+
+- **ADR-001 to ADR-008** (`docs/decisions/`), status `Proposed`. WI-014 and everything after it cannot start until they are accepted (CLAUDE.md §2.3). WI-013 can run now.
+- FEAT-002 Q1: music source (assumed: files on the phone). Q3: app identifier (needed in WI-053).
+
+## Next IDs
+
+| Type | Next free ID |
+|---|---|
+| FEAT | FEAT-004 |
+| WI | WI-054 |
+| BUG | BUG-002 |
+| ADR | ADR-009 |
+| ARCH snapshot | ARCH-001 |
+
+## Features
+
+| ID | Name | Status | Folder | Created | Closed |
+|---|---|---|---|---|---|
+| FEAT-001 | Music player UI/UX design (research → direction → all screens → two variants) | Done | `docs/features/FEAT-001-music-player-ui-design/` | 2026-11-30 | 2026-11-30 |
+| FEAT-002 | Build the Offbeat app in Flutter: both modes, every designed feature (41 WIs, WI-013 to WI-053). Planned 2026-11-30; earlier description: "Implement the player in Flutter with both modes, Simple and Studio, and the mode question" | In Progress (WI-014 onward waits for ADR-001…ADR-008) | `docs/features/FEAT-002-flutter-app/` | 2026-11-30 | — |
+| FEAT-003 | Two modes in one app: the "Simple or Studio" question (changes FEAT-001 designs; follows the decision in WI-007) | Done | `docs/features/FEAT-003-mode-question/` | 2026-11-30 | 2026-11-30 |
+
+## Work items (execution order)
+
+| ID | Feature | Title | Depends on | Status | Started | Closed |
+|---|---|---|---|---|---|---|
+| WI-001 | FEAT-001 | Research the music-player design landscape and user needs | — | Done | 2026-11-30 | 2026-11-30 |
+| WI-002 | FEAT-001 | Define the design direction (colour, type, shape, motion, UX principles) | WI-001 | Done | 2026-11-30 | 2026-11-30 |
+| WI-003 | FEAT-001 | Screen inventory and navigation map | WI-001, WI-002 | Done | 2026-11-30 | 2026-11-30 |
+| WI-004 | FEAT-001 | Build the design canvas foundation (tokens, frame, components) | WI-002, WI-003 | Done | 2026-11-30 | 2026-11-30 |
+| WI-008 | FEAT-001 | Reconcile the icon family in design-direction.md | WI-004 | Done | 2026-11-30 | 2026-11-30 |
+| WI-005 | FEAT-001 | Design Variant A "Acoustic" — all screens + prototype | WI-004, WI-008 | Done | 2026-11-30 | 2026-11-30 |
+| WI-006 | FEAT-001 | Design Variant B "Studio" — all screens + prototype | WI-005 | Done | 2026-11-30 | 2026-11-30 |
+| WI-007 | FEAT-001 | Comparison and variant decision | WI-005, WI-006 | Done | 2026-11-30 | 2026-11-30 |
+| WI-009 | FEAT-001 | Reconcile documents with Variant B details: 7-band equalizer in `screen-inventory.md`, chart "data tone" rule in `design-direction.md` | WI-007 | Done | 2026-11-30 | 2026-11-30 |
+| WI-010 | FEAT-003 | Design the mode question (S-06) and wire it into first run | — (FEAT-001 closed) | Done | 2026-11-30 | 2026-11-30 |
+| WI-011 | FEAT-003 | Add the mode switch to Settings in both modes | WI-010 | Done | 2026-11-30 | 2026-11-30 |
+| WI-012 | FEAT-003 | Use the owner's names for the two modes on the canvas and in the documents | WI-010, WI-011 | Done | 2026-11-30 | 2026-11-30 |
+| WI-013 | FEAT-002 | Initialise git and record the baseline | — | In Progress | 2026-11-30 | — |
+| WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Ready | — | — |
+| WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Ready | — | — |
+| WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Ready | — | — |
+| WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Ready | — | — |
+| WI-018 | FEAT-002 | Component kit 2: music components and component gallery | WI-016, WI-017 | Ready | — | — |
+| WI-019 | FEAT-002 | Spike: reading the music library on Android and iOS | WI-014; ADR-005 accepted | Ready | — | — |
+| WI-020 | FEAT-002 | Domain models and local database | WI-014; ADR-004 accepted | Ready | — | — |
+| WI-021 | FEAT-002 | Settings store | WI-020 | Ready | — | — |
+| WI-022 | FEAT-002 | Library scanner (platform channels, permission, artwork) | WI-019 (Done, ADR-005 confirmed), WI-020 | Ready | — | — |
+| WI-023 | FEAT-002 | Library queries and search | WI-022 | Ready | — | — |
+| WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Ready | — | — |
+| WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Ready | — | — |
+| WI-026 | FEAT-002 | First run: Launch, Welcome, Choose your mode, Music access | WI-018, WI-021, WI-022 | Ready | — | — |
+| WI-027 | FEAT-002 | Mode-aware router and mode switching | WI-026 | Ready | — | — |
+| WI-028 | FEAT-002 | Simple mode shell: three tabs and the fused dock | WI-027, WI-025 | Ready | — | — |
+| WI-029 | FEAT-002 | Studio mode shell: five tabs and the mini-player | WI-028 | Ready | — | — |
+| WI-030 | FEAT-002 | Home: Simple and the shared parts | WI-028, WI-023 | Ready | — | — |
+| WI-031 | FEAT-002 | Home: Studio, with locally generated mixes | WI-029, WI-030 | Ready | — | — |
+| WI-032 | FEAT-002 | Search, results and no results | WI-030 | Ready | — | — |
+| WI-033 | FEAT-002 | Library and empty library | WI-030 | Ready | — | — |
+| WI-034 | FEAT-002 | Album and artist | WI-033 | Ready | — | — |
+| WI-035 | FEAT-002 | Playlists: playlist, new/edit, add to playlist | WI-034 | Ready | — | — |
+| WI-036 | FEAT-002 | Now Playing (both modes) | WI-035 | Ready | — | — |
+| WI-037 | FEAT-002 | Up Next and lyrics | WI-036 | Ready | — | — |
+| WI-038 | FEAT-002 | Track options and sleep timer | WI-037 | Ready | — | — |
+| WI-039 | FEAT-002 | Settings (with the Mode switch) and appearance | WI-038 | Ready | — | — |
+| WI-040 | FEAT-002 | Studio tab and You tab | WI-039 | Ready | — | — |
+| WI-041 | FEAT-002 | Equalizer | WI-040 | Ready | — | — |
+| WI-042 | FEAT-002 | Playback settings: gapless, speed, normalise volume | WI-041 | Ready | — | — |
+| WI-043 | FEAT-002 | Crossfade | WI-042 | Ready | — | — |
+| WI-044 | FEAT-002 | Output device and car mode | WI-043 | Ready | — | — |
+| WI-045 | FEAT-002 | Folders, genre and history | WI-044 | Ready | — | — |
+| WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Ready | — | — |
+| WI-047 | FEAT-002 | Smart playlists | WI-046 | Ready | — | — |
+| WI-048 | FEAT-002 | Listening stats | WI-047 | Ready | — | — |
+| WI-049 | FEAT-002 | Lyric share card | WI-048 | Ready | — | — |
+| WI-050 | FEAT-002 | Home-screen widgets | WI-049 | Ready | — | — |
+| WI-051 | FEAT-002 | Light theme and accessibility pass | WI-050 | Ready | — | — |
+| WI-052 | FEAT-002 | Large-library performance, error states and integration tests | WI-051 | Ready | — | — |
+| WI-053 | FEAT-002 | Release readiness: identity, icon, splash, store builds | WI-052 | Ready | — | — |
+| BUG-001 | FEAT-001 | Playlist title "Rain on the window" is cut to "Rain on the windo…" by half a pixel on three Studio artboards (`B-S10-Home`, `B-S23-Genre`, `B-S76a-LightHome`), and so in the Studio preview on S-06; the automated truncation check misses overflow under one pixel. Found during WI-010 | — | Proposed | — | — |
+
+## Proposed / parked requests
+
+| Date | Request | Logged by | Notes |
+|---|---|---|---|
+| 2026-11-30 | Amend CLAUDE.md §3.4 so work items that touch no Dart code (research, design, docs) use their own verification steps instead of `dart format` / `flutter analyze` / `flutter test` | Claude (found while planning FEAT-001) | Needs the user's approval before CLAUDE.md is edited. Until then the exception is recorded in each affected WI (CLAUDE.md §6). |
+| 2026-11-30 | Streaming, accounts and sync: S-04 Pick your taste, S-05 Sign in, S-25 Downloads, S-74 Offline, sign-in link and Account row | Claude (FEAT-002 planning, ADR-008) | Reopen if FEAT-002 Q1 is answered "streaming" or "both" |
+| 2026-11-30 | Visualizer (S-39), Bass boost, Wider stereo, mono | Claude (FEAT-002 planning, ADR-006/ADR-008) | Needs native audio effects or audio analysis; plan as a feature with its own ADR |
+| 2026-11-30 | Lyric translation, artist "About", voice search, collaborative playlists, cast targets | Claude (FEAT-002 planning, ADR-008) | No local data source or service in v1 |
+| 2026-11-30 | Web, macOS, Windows and Linux builds | Claude (FEAT-002 planning, ADR-001) | Folders kept in the repo, untouched |

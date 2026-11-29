@@ -1,0 +1,48 @@
+# Changelog
+
+Newest first. Every entry references the WI/BUG that produced it. Entries are never edited after the WI closes — add a new entry to correct one.
+
+## Unreleased
+
+### 2026-11-30 — Planning: FEAT-002 (no WI)
+- Planned the Flutter build of both modes: `requirement.md`, 41 work items with prompts (WI-013 to WI-053), `RUNBOOK.md`, and ADR-001 to ADR-008 (status `Proposed`, waiting for the owner). No code changed.
+
+### 2026-11-30 — WI-012: Use the owner's names for the two modes on the canvas and in the documents
+- The canvas row titles now read "Simple mode: …" and "Studio mode: …" (canvas version `1795989725-9250`; only the text of thirteen notes changed). `design-artifact.md`, the inventory legend and `mode-question.md` state how the modes map to Variant A and B. No app code changed.
+
+### 2026-11-30 — WI-011: Add the mode switch to Settings in both modes
+- Settings in both modes has a Mode switch (Simple | Studio) in the top bar; choosing the other mode opens Settings in that mode. No existing Settings row changed. Canvas version `1795984016-d989`. Inventory and `mode-question.md` updated. No app code changed.
+
+### 2026-11-30 — WI-010: Design the mode question (S-06) and wire it into first run
+- New screen S-06 "Choose your mode" on the canvas (version `1795983566-ed19`, 74 artboards): asks "Simple or Studio?" once after Welcome and continues in the chosen mode. Welcome and Music access link to it in both blocks. Added `mode-question.md`; updated the screen inventory and the canvas description. BUG-001 logged as Proposed. No app code changed.
+
+### 2026-11-30 — WI-009: Reconcile documents with Variant B details
+- `screen-inventory.md` now describes the 7-band equalizer as built; `design-direction.md` gains §2.5, the data-tone rule for chart colours. Earlier wording kept in each document's revision table. No app code changed.
+
+### 2026-11-30 — WI-007: Comparison and variant decision
+- Owner's decision recorded in `decision.md` §6: both designs ship as two modes of one app (Simple = Variant A, Studio = Variant B) and the app asks which one the person wants. FEAT-002's description updated to cover both modes. No app code changed.
+
+### 2026-11-30 — WI-006: Design Variant B "Studio" — all screens + prototype
+- Designed Variant B "Studio": 46 artboards on the canvas (five tabs, full mini-player, Now Playing with tools, equalizer, stats, folders, tags, downloads and more), linked as a clickable prototype; added `variant-b-studio.md` and previews. No code changed.
+
+### 2026-11-30 — WI-005: Design Variant A "Acoustic" — all screens + prototype
+- Designed Variant A "Acoustic": 26 artboards on the canvas (three-tab dock fused with the player, calm Now Playing, queue and lyrics sheet), linked as a clickable prototype; added `variant-a-acoustic.md` and previews. No code changed.
+
+### 2026-11-30 — WI-008: Reconcile the icon family in design-direction.md
+- Updated `design-direction.md`: icon family is now Lucide (was Material Symbols Rounded) to match the canvas; change recorded in the document's new revision history. No code changed.
+
+### 2026-11-30 — WI-004: Build the design canvas foundation (tokens, frame, components)
+- Created the Design canvas with the Foundations board, the shared Lamplight kit and 24 generated sleeve images; added `design-artifact.md` and the `design/` sources. No code changed.
+
+### 2026-11-30 — WI-003: Screen inventory and navigation map
+- Added `screen-inventory.md`: 45 screens, sheets and states with variant scope (A covers 27, B covers 45), navigation maps, feature matrix and a trace to the research implications. No code changed.
+
+### 2026-11-30 — WI-002: Define the design direction (colour, type, shape, motion, UX principles)
+- Added `design-direction.md`: the "Lamplight" design language (colour from the music with brass fallback, dark and light tokens, type scale, shape, motion, 13 UX principles); 73 of 73 contrast pairs pass WCAG AA. No code changed.
+
+### 2026-11-30 — WI-001: Research the music-player design landscape and user needs
+- Added `research.md`: 2025–26 music-player design landscape, listener needs, patterns, pitfalls, colour evidence and 17 implications, from 39 linked sources. No code changed.
+
+### 2026-11-29 — Project setup (no WI)
+- Added `CLAUDE.md`, `.claude/settings.json` (per-message rules hook) and the `docs/` process scaffold.
+- Recorded baseline architecture `ARCH-000`.

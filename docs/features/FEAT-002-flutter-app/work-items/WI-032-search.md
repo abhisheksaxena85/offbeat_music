@@ -1,0 +1,72 @@
+# WI-032 — Search, results and no results
+
+| Field | Value |
+|---|---|
+| Feature | FEAT-002 |
+| Phase | E |
+| Status | Ready |
+| Depends on | WI-030 |
+| Prompt | `../prompts/WI-032.prompt.md` |
+| Related ADR | ADR-001, ADR-002, ADR-003, ADR-007, ADR-008 |
+| Created | 2026-11-30 |
+| Started | — |
+| Closed | — |
+
+## 1. Objective
+
+Search works in both modes: browse state with recent searches and browse tiles, live results with top result and groups (Studio adds filter chips), lyric matches, and the no-results state with suggestions.
+
+## 2. Scope
+
+**In scope**
+- Debounced live search (150 ms)
+- Browse tiles = genres in the library
+- Studio filter chips (All, Songs, Albums, Artists, Playlists, Lyrics)
+- No results: what was searched + suggestions (spelling-tolerant alternatives from FTS prefix matches)
+- Hidden per ADR-008: voice button (S-11 Studio)
+
+**Out of scope**
+- Voice search
+
+## 3. Files allowed to change
+
+| File | New / Modify / Delete |
+|---|---|
+| lib/features/**/presentation/** (screens of this WI) | New / Modify |
+| lib/features/**/{domain,data}/** (only what these screens need) | Modify |
+| lib/app/routes/** (replace placeholders) | Modify |
+| lib/l10n/app_en.arb | Modify |
+| test/features/** | New / Modify |
+| This WI file, `docs/work-items/BACKLOG.md`, `docs/changelog/CHANGELOG.md`, `docs/architecture/ARCHITECTURE.md` (+ history snapshot when the structure changes) | Modify |
+| `docs/features/FEAT-002-flutter-app/screenshots/WI-032/*.png` | New |
+
+## 4. Acceptance criteria
+
+- [ ] AC1 — Widget tests: typing shows results, top result rule, chips filter, lyric match shows the line, clear and recent searches.
+- [ ] AC2 — Screenshots of all six artboards compared.
+
+## 5. Definition of done
+
+- [ ] All acceptance criteria met with evidence
+- [ ] `dart format` clean, `flutter analyze` no issues, `flutter test` green
+- [ ] Tests added/updated for new logic
+- [ ] Screenshots of every implemented artboard stored and compared
+- [ ] ARCHITECTURE.md updated if the structure changed (snapshot first)
+- [ ] CHANGELOG updated
+- [ ] BACKLOG status = Done
+- [ ] Committed as `WI-032: Search, results and no results`
+
+---
+
+## 6. Before (filled when starting)
+
+_Not started._
+
+## 7. Execution log
+
+| Date | Note |
+|---|---|
+
+## 8. After (filled when closing)
+
+_Not closed._
