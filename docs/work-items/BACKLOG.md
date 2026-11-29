@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-**WI-013** — Initialise git and record the baseline (started 2026-11-30)
+_None._
 
 ## Waiting for the owner
 
@@ -20,7 +20,7 @@
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-009 |
-| ARCH snapshot | ARCH-001 |
+| ARCH snapshot | ARCH-002 |
 
 ## Features
 
@@ -46,7 +46,7 @@
 | WI-010 | FEAT-003 | Design the mode question (S-06) and wire it into first run | — (FEAT-001 closed) | Done | 2026-11-30 | 2026-11-30 |
 | WI-011 | FEAT-003 | Add the mode switch to Settings in both modes | WI-010 | Done | 2026-11-30 | 2026-11-30 |
 | WI-012 | FEAT-003 | Use the owner's names for the two modes on the canvas and in the documents | WI-010, WI-011 | Done | 2026-11-30 | 2026-11-30 |
-| WI-013 | FEAT-002 | Initialise git and record the baseline | — | In Progress | 2026-11-30 | — |
+| WI-013 | FEAT-002 | Initialise git and record the baseline | — | Done | 2026-11-30 | 2026-11-30 |
 | WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Ready | — | — |
 | WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Ready | — | — |
 | WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Ready | — | — |

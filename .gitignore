@@ -46,3 +46,8 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Design generator output (docs/features/*/design). Rebuild with:
+#   npm install && node gen/build.js all
+docs/**/design/node_modules/
+docs/**/design/project/
