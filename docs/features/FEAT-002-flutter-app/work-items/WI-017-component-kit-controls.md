@@ -20,8 +20,8 @@ The control components every screen uses exist in `lib/design/components/`, look
 
 **In scope**
 - Icon set decision (ADR-007: maintained Lucide package or `lucide-static` SVGs via `flutter_svg`) and an `OffbeatIcon` wrapper
-- Pill button (primary on accent, secondary on surface), icon button (44 × 44 target), text link button
-- Chip and chip row (selected uses accent)
+- Pill button (primary on accent in the dark theme; in the light theme primary is an Ink fill (`text1`) with a Bone label (`bg`), owner decision 2026-11-30; secondary on surface), icon button (44 × 44 target), text link button
+- Chip and chip row (selected uses accent; `accentFill` is used for selected chips only)
 - Section header with optional link
 - Segmented control (Theme: System / Dark / Light) and the compact mode switch (`K.modeSwitch` in `gen/kit.js`)
 - Switch row, navigation row (icon, label, value, chevron), grouped list container, caption
@@ -48,6 +48,7 @@ The control components every screen uses exist in `lib/design/components/`, look
 - [ ] AC2 — Every tappable component has a hit area of at least 44 × 44 (test with `tester.getSize` on the hit box) and a semantic label or role.
 - [ ] AC3 — Selected, pressed, disabled and focused states are visible and tested.
 - [ ] AC4 — The icon set choice and licence are recorded in ARCHITECTURE.md and ADR-007 (as a note under Consequences; the decision itself is unchanged).
+- [ ] AC5 — In the light theme the primary pill is an Ink fill (`text1`) with a Bone label (`bg`); `accentFill` appears only on selected chips. Tested in both themes.
 
 ## 5. Definition of done
 
@@ -70,6 +71,7 @@ _Not started._
 
 | Date | Note |
 |---|---|
+| 2026-11-30 | Scope amended before execution (owner decision, BACKLOG Proposed table): light theme primary fill is Ink with a Bone label, not `accentFill`; `accentFill` stays for selected chips only. Added to scope and as AC5, in this file and the prompt. Status stays Ready. |
 
 ## 8. After (filled when closing)
 

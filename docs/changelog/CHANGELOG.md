@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-11-30 — Decisions: four open items from WI-014 / WI-015 (no WI)
+- Desktop plugin registrants: committed once (`6167f7f`, "Chore: commit regenerated desktop plugin registrants"); from now on they are committed whenever `pub get` changes them. ARCHITECTURE.md v1.2 (snapshot `ARCH-004`).
+- Dock translucency stays 78 % as in `design-direction.md`; the design generator is not changed.
+- Light theme primary button: Ink fill with a Bone label; `accentFill` only for selected chips. WI-017 gains AC5.
+- Script fallback: the platform fallback stays; WI-051 gains a Devanagari and Tamil title check on both platforms (AC4).
+
 ### 2026-11-30 — WI-015: Design tokens, typography and themes
 - `lib/design/` holds the Lamplight tokens: `OffbeatColors` (`ThemeExtension`, dark and light, every §2.1 value), the eight type styles of §3 in Bricolage Grotesque with the width axis, spacing, radius, elevation and motion. `OffbeatTheme.dark` / `.light` build `ThemeData` with a matching `ColorScheme`. `themeModeControllerProvider` (system / dark / light, default dark) drives `OffbeatApp`. The variable font and its OFL licence are bundled from the official Google Fonts repository and the licence is registered with `LicenseRegistry`. 125 new tests, including all 14 colour rows of §2.1 and all 73 contrast pairs of §9. ARCHITECTURE.md v1.1 (snapshot `ARCH-003`). No package added.
 

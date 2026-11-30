@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.1 (design tokens and themes) · **Last updated:** 2026-11-30 · **Changed by:** WI-015 (implements the token, font and theme parts of ADR-007)
+**Version:** 1.2 (owner decisions on open items) · **Last updated:** 2026-11-30 · **Changed by:** owner decisions of 2026-11-30 recorded in BACKLOG (no WI)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -115,7 +115,7 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 - **Design tokens:** widgets read colours from `Theme.of(context).extension<OffbeatColors>()!` (or the `ColorScheme`) and type from `OffbeatType` / the text theme; no colour literals or ad-hoc font sizes in features. Token names follow `design-direction.md` (`bg`, `surface1…3`, `text1…3`, `line`, `brass`, `onAccent`, …). Spacing, radius, elevation and motion are constants (`OffbeatSpacing`, `OffbeatRadii`, `OffbeatElevation`, `OffbeatMotion`); they do not change with the theme.
 - **Type styles:** weight is set with `fontWeight` only (the engine drives the `wght` axis from it, so `copyWith(fontWeight:)` works). Width and optical size are `FontVariation`s (`wdth`, `opsz` = font size); a style copied with a new `fontSize` keeps its old optical size. Times and counts use `withTabularFigures()` (`micro` has it already).
 - **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
-- **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), so these edits are not committed (see the Proposed backlog entry of 2026-11-30).
+- **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), but the regenerated files are committed (owner decision 2026-11-30; first commit `6167f7f`): whenever `pub get` changes them, they go into the commit of the WI that ran it, even though they are outside its file list.
 
 ## 6. Known gaps / open decisions
 
@@ -124,7 +124,7 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 - Music source on the device (ADR-005): spike WI-019.
 - Accent from artwork, glow and data tone (ADR-007): WI-016. Until then the accent is brass and the glow its fixed fallback.
 - The theme mode lives in memory only; it is persisted by the settings store (WI-021) and changed in Appearance (WI-039).
-- Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled (see the Proposed backlog entry of 2026-11-30).
+- Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android and iOS.
 - Database schema (ADR-004): WI-020.
 
 ## Revision history
@@ -135,3 +135,4 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 | 0.1 | 2026-11-30 | `history/ARCH-001-2026-11-30.md` (the file as it was before this change) | WI-013 | Toolchain versions, version control and baseline check results recorded. No structure change |
 | 1 | 2026-11-30 | `history/ARCH-002-2026-11-30.md` (v0.1, as it was before this change) | WI-014; ADR-001, ADR-002, ADR-003, ADR-004 | Counter removed. Feature-first structure, Riverpod 3 + codegen, go_router with placeholder routes, drift and shared_preferences pinned, localisation, stricter lints |
 | 1.1 | 2026-11-30 | `history/ARCH-003-2026-11-30.md` (v1, as it was before this change) | WI-015; ADR-007 | Design layer added: `lib/design/tokens/` and `lib/design/theme/`, bundled Bricolage Grotesque in `assets/fonts/`, `OffbeatApp` wired to dark/light themes through `themeModeControllerProvider` (default dark). No package added |
+| 1.2 | 2026-11-30 | `history/ARCH-004-2026-11-30.md` (v1.1, as it was before this change) | Owner decisions 2026-11-30 (BACKLOG Proposed table; no WI) | Desktop plugin registrants are now committed whenever `pub get` changes them; script fallback note points to the WI-051 check. No structure change |
