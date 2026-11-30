@@ -1,0 +1,1686 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'library_providers.dart';
+
+// **************************************************************************
+// RiverpodGenerator
+// **************************************************************************
+
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
+@ProviderFor(libraryListings)
+final libraryListingsProvider = LibraryListingsProvider._();
+
+final class LibraryListingsProvider
+    extends
+        $FunctionalProvider<LibraryListings, LibraryListings, LibraryListings>
+    with $Provider<LibraryListings> {
+  LibraryListingsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'libraryListingsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryListingsHash();
+
+  @$internal
+  @override
+  $ProviderElement<LibraryListings> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LibraryListings create(Ref ref) {
+    return libraryListings(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LibraryListings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LibraryListings>(value),
+    );
+  }
+}
+
+String _$libraryListingsHash() => r'dd7703d553931184d48be0b59d974ae018c5deeb';
+
+@ProviderFor(collectionQueries)
+final collectionQueriesProvider = CollectionQueriesProvider._();
+
+final class CollectionQueriesProvider
+    extends
+        $FunctionalProvider<
+          CollectionQueries,
+          CollectionQueries,
+          CollectionQueries
+        >
+    with $Provider<CollectionQueries> {
+  CollectionQueriesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'collectionQueriesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$collectionQueriesHash();
+
+  @$internal
+  @override
+  $ProviderElement<CollectionQueries> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  CollectionQueries create(Ref ref) {
+    return collectionQueries(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CollectionQueries value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CollectionQueries>(value),
+    );
+  }
+}
+
+String _$collectionQueriesHash() => r'eca98fe221421ebe55dab8a99dabfef632070546';
+
+@ProviderFor(folderTree)
+final folderTreeProvider = FolderTreeProvider._();
+
+final class FolderTreeProvider
+    extends $FunctionalProvider<FolderTree, FolderTree, FolderTree>
+    with $Provider<FolderTree> {
+  FolderTreeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'folderTreeProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$folderTreeHash();
+
+  @$internal
+  @override
+  $ProviderElement<FolderTree> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  FolderTree create(Ref ref) {
+    return folderTree(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(FolderTree value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<FolderTree>(value),
+    );
+  }
+}
+
+String _$folderTreeHash() => r'574b79e83d921556f25d012bd220fc7ec7ddb400';
+
+@ProviderFor(pinRepository)
+final pinRepositoryProvider = PinRepositoryProvider._();
+
+final class PinRepositoryProvider
+    extends $FunctionalProvider<PinRepository, PinRepository, PinRepository>
+    with $Provider<PinRepository> {
+  PinRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pinRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pinRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PinRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PinRepository create(Ref ref) {
+    return pinRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PinRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PinRepository>(value),
+    );
+  }
+}
+
+String _$pinRepositoryHash() => r'a540dbe6f87b5997d41fdaac51466fe880d72d2b';
+
+/// Stored recent searches (used by `features/search`, which keeps the
+/// order, dedupe and cap rules).
+
+@ProviderFor(recentSearchRepository)
+final recentSearchRepositoryProvider = RecentSearchRepositoryProvider._();
+
+/// Stored recent searches (used by `features/search`, which keeps the
+/// order, dedupe and cap rules).
+
+final class RecentSearchRepositoryProvider
+    extends
+        $FunctionalProvider<
+          RecentSearchRepository,
+          RecentSearchRepository,
+          RecentSearchRepository
+        >
+    with $Provider<RecentSearchRepository> {
+  /// Stored recent searches (used by `features/search`, which keeps the
+  /// order, dedupe and cap rules).
+  RecentSearchRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'recentSearchRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentSearchRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<RecentSearchRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  RecentSearchRepository create(Ref ref) {
+    return recentSearchRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RecentSearchRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RecentSearchRepository>(value),
+    );
+  }
+}
+
+String _$recentSearchRepositoryHash() =>
+    r'739cd4afb52d68e53e2809fa1eb6c257bf36bb64';
+
+/// What search reads from the library (used by `features/search`).
+
+@ProviderFor(searchIndex)
+final searchIndexProvider = SearchIndexProvider._();
+
+/// What search reads from the library (used by `features/search`).
+
+final class SearchIndexProvider
+    extends $FunctionalProvider<SearchIndex, SearchIndex, SearchIndex>
+    with $Provider<SearchIndex> {
+  /// What search reads from the library (used by `features/search`).
+  SearchIndexProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'searchIndexProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$searchIndexHash();
+
+  @$internal
+  @override
+  $ProviderElement<SearchIndex> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  SearchIndex create(Ref ref) {
+    return searchIndex(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SearchIndex value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SearchIndex>(value),
+    );
+  }
+}
+
+String _$searchIndexHash() => r'384e1ecb0aebe6f2d41531fbf91ada8581dc6d3e';
+
+@ProviderFor(libraryPlaylists)
+final libraryPlaylistsProvider = LibraryPlaylistsFamily._();
+
+final class LibraryPlaylistsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PlaylistSummary>>,
+          List<PlaylistSummary>,
+          Stream<List<PlaylistSummary>>
+        >
+    with
+        $FutureModifier<List<PlaylistSummary>>,
+        $StreamProvider<List<PlaylistSummary>> {
+  LibraryPlaylistsProvider._({
+    required LibraryPlaylistsFamily super.from,
+    required LibrarySort super.argument,
+  }) : super(
+         retry: null,
+         name: r'libraryPlaylistsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryPlaylistsHash();
+
+  @override
+  String toString() {
+    return r'libraryPlaylistsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<PlaylistSummary>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<PlaylistSummary>> create(Ref ref) {
+    final argument = this.argument as LibrarySort;
+    return libraryPlaylists(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LibraryPlaylistsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$libraryPlaylistsHash() => r'07b0b8d0677262dcc9ce82f3b4632a063d7a2111';
+
+final class LibraryPlaylistsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<PlaylistSummary>>, LibrarySort> {
+  LibraryPlaylistsFamily._()
+    : super(
+        retry: null,
+        name: r'libraryPlaylistsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LibraryPlaylistsProvider call(LibrarySort sort) =>
+      LibraryPlaylistsProvider._(argument: sort, from: this);
+
+  @override
+  String toString() => r'libraryPlaylistsProvider';
+}
+
+@ProviderFor(libraryAlbums)
+final libraryAlbumsProvider = LibraryAlbumsFamily._();
+
+final class LibraryAlbumsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Album>>,
+          List<Album>,
+          Stream<List<Album>>
+        >
+    with $FutureModifier<List<Album>>, $StreamProvider<List<Album>> {
+  LibraryAlbumsProvider._({
+    required LibraryAlbumsFamily super.from,
+    required LibrarySort super.argument,
+  }) : super(
+         retry: null,
+         name: r'libraryAlbumsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryAlbumsHash();
+
+  @override
+  String toString() {
+    return r'libraryAlbumsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Album>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Album>> create(Ref ref) {
+    final argument = this.argument as LibrarySort;
+    return libraryAlbums(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LibraryAlbumsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$libraryAlbumsHash() => r'23585175b3a072dd6f7aa0b31f5552a3af5401af';
+
+final class LibraryAlbumsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Album>>, LibrarySort> {
+  LibraryAlbumsFamily._()
+    : super(
+        retry: null,
+        name: r'libraryAlbumsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LibraryAlbumsProvider call(LibrarySort sort) =>
+      LibraryAlbumsProvider._(argument: sort, from: this);
+
+  @override
+  String toString() => r'libraryAlbumsProvider';
+}
+
+@ProviderFor(libraryArtists)
+final libraryArtistsProvider = LibraryArtistsFamily._();
+
+final class LibraryArtistsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Artist>>,
+          List<Artist>,
+          Stream<List<Artist>>
+        >
+    with $FutureModifier<List<Artist>>, $StreamProvider<List<Artist>> {
+  LibraryArtistsProvider._({
+    required LibraryArtistsFamily super.from,
+    required LibrarySort super.argument,
+  }) : super(
+         retry: null,
+         name: r'libraryArtistsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryArtistsHash();
+
+  @override
+  String toString() {
+    return r'libraryArtistsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Artist>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Artist>> create(Ref ref) {
+    final argument = this.argument as LibrarySort;
+    return libraryArtists(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LibraryArtistsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$libraryArtistsHash() => r'dc572b3c067edfdb27ac2dd94e62e425fe6bbddc';
+
+final class LibraryArtistsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Artist>>, LibrarySort> {
+  LibraryArtistsFamily._()
+    : super(
+        retry: null,
+        name: r'libraryArtistsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LibraryArtistsProvider call(LibrarySort sort) =>
+      LibraryArtistsProvider._(argument: sort, from: this);
+
+  @override
+  String toString() => r'libraryArtistsProvider';
+}
+
+@ProviderFor(librarySongs)
+final librarySongsProvider = LibrarySongsFamily._();
+
+final class LibrarySongsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  LibrarySongsProvider._({
+    required LibrarySongsFamily super.from,
+    required LibrarySort super.argument,
+  }) : super(
+         retry: null,
+         name: r'librarySongsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$librarySongsHash();
+
+  @override
+  String toString() {
+    return r'librarySongsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as LibrarySort;
+    return librarySongs(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LibrarySongsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$librarySongsHash() => r'2dc668b61dfae780ccc6d70f8d4fe5991227c7a6';
+
+final class LibrarySongsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, LibrarySort> {
+  LibrarySongsFamily._()
+    : super(
+        retry: null,
+        name: r'librarySongsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LibrarySongsProvider call(LibrarySort sort) =>
+      LibrarySongsProvider._(argument: sort, from: this);
+
+  @override
+  String toString() => r'librarySongsProvider';
+}
+
+@ProviderFor(libraryGenres)
+final libraryGenresProvider = LibraryGenresProvider._();
+
+final class LibraryGenresProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Genre>>,
+          List<Genre>,
+          Stream<List<Genre>>
+        >
+    with $FutureModifier<List<Genre>>, $StreamProvider<List<Genre>> {
+  LibraryGenresProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'libraryGenresProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryGenresHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Genre>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Genre>> create(Ref ref) {
+    return libraryGenres(ref);
+  }
+}
+
+String _$libraryGenresHash() => r'3c49eee01553f5628875a88edf165fbd4f13eaef';
+
+/// Home "Recently added" (S-10).
+
+@ProviderFor(recentlyAdded)
+final recentlyAddedProvider = RecentlyAddedFamily._();
+
+/// Home "Recently added" (S-10).
+
+final class RecentlyAddedProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  /// Home "Recently added" (S-10).
+  RecentlyAddedProvider._({
+    required RecentlyAddedFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'recentlyAddedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentlyAddedHash();
+
+  @override
+  String toString() {
+    return r'recentlyAddedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as int;
+    return recentlyAdded(ref, limit: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecentlyAddedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recentlyAddedHash() => r'9774ce64ad9d2eeddacaef97fabead1d268485ce';
+
+/// Home "Recently added" (S-10).
+
+final class RecentlyAddedFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, int> {
+  RecentlyAddedFamily._()
+    : super(
+        retry: null,
+        name: r'recentlyAddedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Home "Recently added" (S-10).
+
+  RecentlyAddedProvider call({int limit = 20}) =>
+      RecentlyAddedProvider._(argument: limit, from: this);
+
+  @override
+  String toString() => r'recentlyAddedProvider';
+}
+
+/// The Library's Pinned row (S-13).
+
+@ProviderFor(pinnedItems)
+final pinnedItemsProvider = PinnedItemsProvider._();
+
+/// The Library's Pinned row (S-13).
+
+final class PinnedItemsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PinnedItem>>,
+          List<PinnedItem>,
+          Stream<List<PinnedItem>>
+        >
+    with $FutureModifier<List<PinnedItem>>, $StreamProvider<List<PinnedItem>> {
+  /// The Library's Pinned row (S-13).
+  PinnedItemsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pinnedItemsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pinnedItemsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<PinnedItem>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<PinnedItem>> create(Ref ref) {
+    return pinnedItems(ref);
+  }
+}
+
+String _$pinnedItemsHash() => r'2dd9d2899b02525ac888c8106a62b3c55dc37e51';
+
+/// Whether [target] is pinned ("Pin" / "Unpin" in options).
+
+@ProviderFor(isPinned)
+final isPinnedProvider = IsPinnedFamily._();
+
+/// Whether [target] is pinned ("Pin" / "Unpin" in options).
+
+final class IsPinnedProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
+    with $FutureModifier<bool>, $StreamProvider<bool> {
+  /// Whether [target] is pinned ("Pin" / "Unpin" in options).
+  IsPinnedProvider._({
+    required IsPinnedFamily super.from,
+    required PinTarget super.argument,
+  }) : super(
+         retry: null,
+         name: r'isPinnedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$isPinnedHash();
+
+  @override
+  String toString() {
+    return r'isPinnedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<bool> create(Ref ref) {
+    final argument = this.argument as PinTarget;
+    return isPinned(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is IsPinnedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$isPinnedHash() => r'c69544af0a1eba0dcba9eac16a8e1f2a763678c0';
+
+/// Whether [target] is pinned ("Pin" / "Unpin" in options).
+
+final class IsPinnedFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<bool>, PinTarget> {
+  IsPinnedFamily._()
+    : super(
+        retry: null,
+        name: r'isPinnedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether [target] is pinned ("Pin" / "Unpin" in options).
+
+  IsPinnedProvider call(PinTarget target) =>
+      IsPinnedProvider._(argument: target, from: this);
+
+  @override
+  String toString() => r'isPinnedProvider';
+}
+
+@ProviderFor(album)
+final albumProvider = AlbumFamily._();
+
+final class AlbumProvider
+    extends $FunctionalProvider<AsyncValue<Album?>, Album?, Stream<Album?>>
+    with $FutureModifier<Album?>, $StreamProvider<Album?> {
+  AlbumProvider._({
+    required AlbumFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'albumProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$albumHash();
+
+  @override
+  String toString() {
+    return r'albumProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Album?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Album?> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return album(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AlbumProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$albumHash() => r'54cf4bfda824f89b82ea967df5390c003b905024';
+
+final class AlbumFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Album?>, MediaId> {
+  AlbumFamily._()
+    : super(
+        retry: null,
+        name: r'albumProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  AlbumProvider call(MediaId id) => AlbumProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'albumProvider';
+}
+
+@ProviderFor(albumTracks)
+final albumTracksProvider = AlbumTracksFamily._();
+
+final class AlbumTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  AlbumTracksProvider._({
+    required AlbumTracksFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'albumTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$albumTracksHash();
+
+  @override
+  String toString() {
+    return r'albumTracksProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return albumTracks(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AlbumTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$albumTracksHash() => r'5b31bf308b9c0a4ec15acdda0ae9cf3c66956b71';
+
+final class AlbumTracksFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, MediaId> {
+  AlbumTracksFamily._()
+    : super(
+        retry: null,
+        name: r'albumTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  AlbumTracksProvider call(MediaId albumId) =>
+      AlbumTracksProvider._(argument: albumId, from: this);
+
+  @override
+  String toString() => r'albumTracksProvider';
+}
+
+@ProviderFor(artist)
+final artistProvider = ArtistFamily._();
+
+final class ArtistProvider
+    extends $FunctionalProvider<AsyncValue<Artist?>, Artist?, Stream<Artist?>>
+    with $FutureModifier<Artist?>, $StreamProvider<Artist?> {
+  ArtistProvider._({
+    required ArtistFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'artistProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$artistHash();
+
+  @override
+  String toString() {
+    return r'artistProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Artist?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Artist?> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return artist(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ArtistProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$artistHash() => r'eeae59ee24e17cd25041493c88a31b6c94be3649';
+
+final class ArtistFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Artist?>, MediaId> {
+  ArtistFamily._()
+    : super(
+        retry: null,
+        name: r'artistProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ArtistProvider call(MediaId id) => ArtistProvider._(argument: id, from: this);
+
+  @override
+  String toString() => r'artistProvider';
+}
+
+@ProviderFor(artistAlbums)
+final artistAlbumsProvider = ArtistAlbumsFamily._();
+
+final class ArtistAlbumsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Album>>,
+          List<Album>,
+          Stream<List<Album>>
+        >
+    with $FutureModifier<List<Album>>, $StreamProvider<List<Album>> {
+  ArtistAlbumsProvider._({
+    required ArtistAlbumsFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'artistAlbumsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$artistAlbumsHash();
+
+  @override
+  String toString() {
+    return r'artistAlbumsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Album>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Album>> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return artistAlbums(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ArtistAlbumsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$artistAlbumsHash() => r'488753a53cec5dfc48a8b61807286a0eb0112ca5';
+
+final class ArtistAlbumsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Album>>, MediaId> {
+  ArtistAlbumsFamily._()
+    : super(
+        retry: null,
+        name: r'artistAlbumsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ArtistAlbumsProvider call(MediaId artistId) =>
+      ArtistAlbumsProvider._(argument: artistId, from: this);
+
+  @override
+  String toString() => r'artistAlbumsProvider';
+}
+
+@ProviderFor(artistPopularTracks)
+final artistPopularTracksProvider = ArtistPopularTracksFamily._();
+
+final class ArtistPopularTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  ArtistPopularTracksProvider._({
+    required ArtistPopularTracksFamily super.from,
+    required (MediaId, {int limit}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'artistPopularTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$artistPopularTracksHash();
+
+  @override
+  String toString() {
+    return r'artistPopularTracksProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as (MediaId, {int limit});
+    return artistPopularTracks(ref, argument.$1, limit: argument.limit);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ArtistPopularTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$artistPopularTracksHash() =>
+    r'2c81442e248abf30c0325f0ee9874e42bb6504e6';
+
+final class ArtistPopularTracksFamily extends $Family
+    with
+        $FunctionalFamilyOverride<Stream<List<Track>>, (MediaId, {int limit})> {
+  ArtistPopularTracksFamily._()
+    : super(
+        retry: null,
+        name: r'artistPopularTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ArtistPopularTracksProvider call(MediaId artistId, {int limit = 5}) =>
+      ArtistPopularTracksProvider._(
+        argument: (artistId, limit: limit),
+        from: this,
+      );
+
+  @override
+  String toString() => r'artistPopularTracksProvider';
+}
+
+@ProviderFor(artistTracks)
+final artistTracksProvider = ArtistTracksFamily._();
+
+final class ArtistTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  ArtistTracksProvider._({
+    required ArtistTracksFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'artistTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$artistTracksHash();
+
+  @override
+  String toString() {
+    return r'artistTracksProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return artistTracks(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ArtistTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$artistTracksHash() => r'4029f18b71d7757e37189f50983cc8afa7ca8776';
+
+final class ArtistTracksFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, MediaId> {
+  ArtistTracksFamily._()
+    : super(
+        retry: null,
+        name: r'artistTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ArtistTracksProvider call(MediaId artistId) =>
+      ArtistTracksProvider._(argument: artistId, from: this);
+
+  @override
+  String toString() => r'artistTracksProvider';
+}
+
+@ProviderFor(genreTracks)
+final genreTracksProvider = GenreTracksFamily._();
+
+final class GenreTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  GenreTracksProvider._({
+    required GenreTracksFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreTracksHash();
+
+  @override
+  String toString() {
+    return r'genreTracksProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as String;
+    return genreTracks(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreTracksHash() => r'b41a268d73b0d99149c0603b7fec9e2dfd41a737';
+
+final class GenreTracksFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, String> {
+  GenreTracksFamily._()
+    : super(
+        retry: null,
+        name: r'genreTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenreTracksProvider call(String genre) =>
+      GenreTracksProvider._(argument: genre, from: this);
+
+  @override
+  String toString() => r'genreTracksProvider';
+}
+
+@ProviderFor(genrePopularTracks)
+final genrePopularTracksProvider = GenrePopularTracksFamily._();
+
+final class GenrePopularTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  GenrePopularTracksProvider._({
+    required GenrePopularTracksFamily super.from,
+    required (String, {int limit}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'genrePopularTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genrePopularTracksHash();
+
+  @override
+  String toString() {
+    return r'genrePopularTracksProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as (String, {int limit});
+    return genrePopularTracks(ref, argument.$1, limit: argument.limit);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenrePopularTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genrePopularTracksHash() =>
+    r'fcd141c4f210d95c9535ff7f57b59babe5930a5d';
+
+final class GenrePopularTracksFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Track>>, (String, {int limit})> {
+  GenrePopularTracksFamily._()
+    : super(
+        retry: null,
+        name: r'genrePopularTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenrePopularTracksProvider call(String genre, {int limit = 5}) =>
+      GenrePopularTracksProvider._(argument: (genre, limit: limit), from: this);
+
+  @override
+  String toString() => r'genrePopularTracksProvider';
+}
+
+@ProviderFor(genreNewAlbums)
+final genreNewAlbumsProvider = GenreNewAlbumsFamily._();
+
+final class GenreNewAlbumsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Album>>,
+          List<Album>,
+          Stream<List<Album>>
+        >
+    with $FutureModifier<List<Album>>, $StreamProvider<List<Album>> {
+  GenreNewAlbumsProvider._({
+    required GenreNewAlbumsFamily super.from,
+    required (String, {int limit}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreNewAlbumsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreNewAlbumsHash();
+
+  @override
+  String toString() {
+    return r'genreNewAlbumsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Album>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Album>> create(Ref ref) {
+    final argument = this.argument as (String, {int limit});
+    return genreNewAlbums(ref, argument.$1, limit: argument.limit);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreNewAlbumsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreNewAlbumsHash() => r'd2cfefeb5c32c398c4a66fb2fbf66b2f81ef429c';
+
+final class GenreNewAlbumsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Album>>, (String, {int limit})> {
+  GenreNewAlbumsFamily._()
+    : super(
+        retry: null,
+        name: r'genreNewAlbumsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenreNewAlbumsProvider call(String genre, {int limit = 10}) =>
+      GenreNewAlbumsProvider._(argument: (genre, limit: limit), from: this);
+
+  @override
+  String toString() => r'genreNewAlbumsProvider';
+}
+
+@ProviderFor(genreArtists)
+final genreArtistsProvider = GenreArtistsFamily._();
+
+final class GenreArtistsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Artist>>,
+          List<Artist>,
+          Stream<List<Artist>>
+        >
+    with $FutureModifier<List<Artist>>, $StreamProvider<List<Artist>> {
+  GenreArtistsProvider._({
+    required GenreArtistsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreArtistsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreArtistsHash();
+
+  @override
+  String toString() {
+    return r'genreArtistsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Artist>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Artist>> create(Ref ref) {
+    final argument = this.argument as String;
+    return genreArtists(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreArtistsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreArtistsHash() => r'0a9cd406b626503838e792a9e3cf65b1d8ecbb2d';
+
+final class GenreArtistsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Artist>>, String> {
+  GenreArtistsFamily._()
+    : super(
+        retry: null,
+        name: r'genreArtistsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenreArtistsProvider call(String genre) =>
+      GenreArtistsProvider._(argument: genre, from: this);
+
+  @override
+  String toString() => r'genreArtistsProvider';
+}
+
+@ProviderFor(folderRoots)
+final folderRootsProvider = FolderRootsProvider._();
+
+final class FolderRootsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<FolderRoot>>,
+          List<FolderRoot>,
+          Stream<List<FolderRoot>>
+        >
+    with $FutureModifier<List<FolderRoot>>, $StreamProvider<List<FolderRoot>> {
+  FolderRootsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'folderRootsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$folderRootsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<List<FolderRoot>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<FolderRoot>> create(Ref ref) {
+    return folderRoots(ref);
+  }
+}
+
+String _$folderRootsHash() => r'5d031fec0f5801ee71534f892f1325495917d801';
+
+@ProviderFor(folderContents)
+final folderContentsProvider = FolderContentsFamily._();
+
+final class FolderContentsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<FolderContents?>,
+          FolderContents?,
+          Stream<FolderContents?>
+        >
+    with $FutureModifier<FolderContents?>, $StreamProvider<FolderContents?> {
+  FolderContentsProvider._({
+    required FolderContentsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'folderContentsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$folderContentsHash();
+
+  @override
+  String toString() {
+    return r'folderContentsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<FolderContents?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<FolderContents?> create(Ref ref) {
+    final argument = this.argument as String;
+    return folderContents(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FolderContentsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$folderContentsHash() => r'f98f78c1e536c8da0bf80a049b2dd71dc1ff81d6';
+
+final class FolderContentsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<FolderContents?>, String> {
+  FolderContentsFamily._()
+    : super(
+        retry: null,
+        name: r'folderContentsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  FolderContentsProvider call(String path) =>
+      FolderContentsProvider._(argument: path, from: this);
+
+  @override
+  String toString() => r'folderContentsProvider';
+}

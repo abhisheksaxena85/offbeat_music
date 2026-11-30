@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
+import '../../domain/folder_tree.dart';
 import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'music_source.dart';
@@ -437,7 +438,7 @@ Track? trackFromMediaStore(Map<Object?, Object?> row) {
 }
 
 /// MediaStore's volume name for the phone's own shared storage.
-const String primaryVolume = 'external_primary';
+const String primaryVolume = StorageVolume.internalId;
 
 /// The folder of an item in the form `Folder.path` uses: its storage volume
 /// (`VOLUME_NAME`) on top, then its `RELATIVE_PATH` without the trailing

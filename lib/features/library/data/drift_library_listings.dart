@@ -1,0 +1,241 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../playlists/domain/playlist.dart';
+import '../domain/album.dart';
+import '../domain/artist.dart';
+import '../domain/genre.dart';
+import '../domain/library_listings.dart';
+import '../domain/library_sort.dart';
+import '../domain/playlist_summary.dart';
+import '../domain/track.dart';
+import 'drift_album_repository.dart';
+import 'drift_artist_repository.dart';
+import 'drift_genre_repository.dart';
+import 'library_query_support.dart';
+
+/// [LibraryListings] on the library, history and playlist tables.
+///
+/// Each list is one SQL query watched by drift (re-run when a table it reads
+/// changes); text order is applied in Dart (`TextOrder`).
+class DriftLibraryListings implements LibraryListings {
+  DriftLibraryListings(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<List<Track>> songs(LibrarySort sort) {
+    LibraryList.songs.checkSort(sort);
+    return watchListedTracks(_db).map((tracks) {
+      final text = TextOrder();
+      int byId(ListedTrack a, ListedTrack b) =>
+          a.track.id.value.compareTo(b.track.id.value);
+      final int Function(ListedTrack, ListedTrack) compare = switch (sort) {
+        LibrarySort.recent => (a, b) => thenBy([
+          () => newestFirst(a.lastPlayed, b.lastPlayed),
+          () => newestFirst(a.track.dateAdded, b.track.dateAdded),
+          () => text(a.track.title, b.track.title),
+          () => byId(a, b),
+        ]),
+        LibrarySort.alphabetical => (a, b) => thenBy([
+          () => text(a.track.title, b.track.title),
+          () => text(a.track.artist, b.track.artist),
+          () => byId(a, b),
+        ]),
+        LibrarySort.artist => artistOrder(text),
+        LibrarySort.dateAdded => (a, b) => thenBy([
+          () => newestFirst(a.track.dateAdded, b.track.dateAdded),
+          () => text(a.track.title, b.track.title),
+          () => byId(a, b),
+        ]),
+      };
+      return sortedTracks(tracks, compare);
+    });
+  }
+
+  @override
+  Stream<List<Album>> albums(LibrarySort sort) {
+    LibraryList.albums.checkSort(sort);
+    return _db
+        .customSelect(
+          '''
+SELECT a.*,
+  (SELECT MAX(e.played_at) FROM play_events e
+     INNER JOIN tracks t ON t.id = e.track_id
+     WHERE t.album_id = a.id) AS last_played,
+  (SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = a.id)
+    AS newest_added
+FROM albums a''',
+          readsFrom: {_db.albums, _db.tracks, _db.playEvents},
+        )
+        .watch()
+        .map((rows) {
+          final listed = [
+            for (final row in rows)
+              (
+                album: albumFromRow(_db.albums.map(row.data)),
+                lastPlayed: row.readNullable<DateTime>('last_played'),
+                newestAdded: row.readNullable<DateTime>('newest_added'),
+              ),
+          ];
+          final text = TextOrder();
+          listed.sort(
+            (a, b) => thenBy([
+              ...switch (sort) {
+                LibrarySort.recent => [
+                  () => newestFirst(a.lastPlayed, b.lastPlayed),
+                  () => newestFirst(a.newestAdded, b.newestAdded),
+                  () => text(a.album.title, b.album.title),
+                ],
+                LibrarySort.alphabetical => [
+                  () => text(a.album.title, b.album.title),
+                  () => text(a.album.artist, b.album.artist),
+                ],
+                LibrarySort.artist => [
+                  () => text(a.album.artist, b.album.artist),
+                  () => text(a.album.title, b.album.title),
+                ],
+                LibrarySort.dateAdded => [
+                  () => newestFirst(a.newestAdded, b.newestAdded),
+                  () => text(a.album.title, b.album.title),
+                ],
+              },
+              () => a.album.id.value.compareTo(b.album.id.value),
+            ]),
+          );
+          return [for (final item in listed) item.album];
+        });
+  }
+
+  @override
+  Stream<List<Artist>> artists(LibrarySort sort) {
+    LibraryList.artists.checkSort(sort);
+    return _db
+        .customSelect(
+          '''
+SELECT ar.*,
+  (SELECT MAX(e.played_at) FROM play_events e
+     INNER JOIN tracks t ON t.id = e.track_id
+     WHERE t.artist_id = ar.id) AS last_played,
+  (SELECT MAX(t.date_added) FROM tracks t WHERE t.artist_id = ar.id)
+    AS newest_added
+FROM artists ar''',
+          readsFrom: {_db.artists, _db.tracks, _db.playEvents},
+        )
+        .watch()
+        .map((rows) {
+          final listed = [
+            for (final row in rows)
+              (
+                artist: artistFromRow(_db.artists.map(row.data)),
+                lastPlayed: row.readNullable<DateTime>('last_played'),
+                newestAdded: row.readNullable<DateTime>('newest_added'),
+              ),
+          ];
+          final text = TextOrder();
+          listed.sort(
+            (a, b) => thenBy([
+              ...switch (sort) {
+                LibrarySort.recent => [
+                  () => newestFirst(a.lastPlayed, b.lastPlayed),
+                  () => newestFirst(a.newestAdded, b.newestAdded),
+                ],
+                LibrarySort.dateAdded => [
+                  () => newestFirst(a.newestAdded, b.newestAdded),
+                ],
+                LibrarySort.alphabetical || LibrarySort.artist => [],
+              },
+              () => text(a.artist.name, b.artist.name),
+              () => a.artist.id.value.compareTo(b.artist.id.value),
+            ]),
+          );
+          return [for (final item in listed) item.artist];
+        });
+  }
+
+  @override
+  Stream<List<PlaylistSummary>> playlists(LibrarySort sort) {
+    LibraryList.playlists.checkSort(sort);
+    return _db
+        .customSelect(
+          '''
+SELECT p.*,
+  (SELECT COUNT(*) FROM playlist_entries e WHERE e.playlist_id = p.id)
+    AS entry_count
+FROM playlists p''',
+          readsFrom: {_db.playlists, _db.playlistEntries},
+        )
+        .watch()
+        .map((rows) {
+          final listed = [
+            for (final row in rows)
+              playlistSummaryFromRow(
+                _db.playlists.map(row.data),
+                row.read<int>('entry_count'),
+              ),
+          ];
+          final text = TextOrder();
+          listed.sort((a, b) {
+            final pa = a.playlist, pb = b.playlist;
+            return thenBy([
+              ...switch (sort) {
+                LibrarySort.recent => [
+                  () => newestFirst(pa.updatedAt, pb.updatedAt),
+                ],
+                LibrarySort.dateAdded => [
+                  () => newestFirst(pa.createdAt, pb.createdAt),
+                ],
+                LibrarySort.alphabetical || LibrarySort.artist => [],
+              },
+              () => text(pa.name, pb.name),
+              () => pa.id.compareTo(pb.id),
+            ]);
+          });
+          return listed;
+        });
+  }
+
+  @override
+  Stream<List<Genre>> genres() => _db.select(_db.genres).watch().map((rows) {
+    final text = TextOrder();
+    return [for (final row in rows) genreFromRow(row)]
+      ..sort((a, b) => text(a.name, b.name));
+  });
+
+  @override
+  Stream<List<Track>> recentlyAdded({int limit = 20}) {
+    checkLimit(limit);
+    // Only the newest rows are read; the order is completed in Dart.
+    return watchListedTracks(
+      _db,
+      where: 'ORDER BY t.date_added DESC, t.id LIMIT ?1',
+      variables: [Variable.withInt(limit)],
+    ).map((tracks) {
+      final text = TextOrder();
+      return sortedTracks(
+        tracks,
+        (a, b) => thenBy([
+          () => newestFirst(a.track.dateAdded, b.track.dateAdded),
+          () => text(a.track.title, b.track.title),
+          () => a.track.id.value.compareTo(b.track.id.value),
+        ]),
+      );
+    });
+  }
+}
+
+/// A playlist row as the Library lists it: smart playlists have no entry
+/// count (their songs come from rules).
+PlaylistSummary playlistSummaryFromRow(PlaylistRow row, int entryCount) =>
+    PlaylistSummary(
+      playlist: Playlist(
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        coverPath: row.coverPath,
+        isSmart: row.isSmart,
+        createdAt: row.createdAt,
+        updatedAt: row.updatedAt,
+      ),
+      trackCount: row.isSmart ? null : entryCount,
+    );

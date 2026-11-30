@@ -1,0 +1,161 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../core/database/database_provider.dart';
+import '../domain/album.dart';
+import '../domain/artist.dart';
+import '../domain/collection_queries.dart';
+import '../domain/folder_tree.dart';
+import '../domain/genre.dart';
+import '../domain/library_listings.dart';
+import '../domain/library_sort.dart';
+import '../domain/media_id.dart';
+import '../domain/pin.dart';
+import '../domain/pin_repository.dart';
+import '../domain/playlist_summary.dart';
+import '../domain/recent_search_repository.dart';
+import '../domain/search_index.dart';
+import '../domain/track.dart';
+import 'drift_collection_queries.dart';
+import 'drift_folder_tree.dart';
+import 'drift_library_listings.dart';
+import 'drift_pin_repository.dart';
+import 'drift_recent_search_repository.dart';
+import 'drift_search_index.dart';
+
+part 'library_providers.g.dart';
+
+// Providers for what the Library, Home, album, artist, genre and folder
+// screens list (WI-023). Services are keep-alive and read the database from
+// `appDatabaseProvider`; tests override that provider with an in-memory
+// database. The list providers are streams: they hold the current list and
+// update when the library, history, likes, playlists or pins change.
+
+@Riverpod(keepAlive: true)
+LibraryListings libraryListings(Ref ref) =>
+    DriftLibraryListings(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+CollectionQueries collectionQueries(Ref ref) =>
+    DriftCollectionQueries(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+FolderTree folderTree(Ref ref) =>
+    DriftFolderTree(ref.watch(appDatabaseProvider));
+
+@Riverpod(keepAlive: true)
+PinRepository pinRepository(Ref ref) =>
+    DriftPinRepository(ref.watch(appDatabaseProvider));
+
+/// Stored recent searches (used by `features/search`, which keeps the
+/// order, dedupe and cap rules).
+@Riverpod(keepAlive: true)
+RecentSearchRepository recentSearchRepository(Ref ref) =>
+    DriftRecentSearchRepository(ref.watch(appDatabaseProvider));
+
+/// What search reads from the library (used by `features/search`).
+@Riverpod(keepAlive: true)
+SearchIndex searchIndex(Ref ref) =>
+    DriftSearchIndex(ref.watch(appDatabaseProvider));
+
+// Library lists (S-13), in the chosen order.
+
+@riverpod
+Stream<List<PlaylistSummary>> libraryPlaylists(Ref ref, LibrarySort sort) =>
+    ref.watch(libraryListingsProvider).playlists(sort);
+
+@riverpod
+Stream<List<Album>> libraryAlbums(Ref ref, LibrarySort sort) =>
+    ref.watch(libraryListingsProvider).albums(sort);
+
+@riverpod
+Stream<List<Artist>> libraryArtists(Ref ref, LibrarySort sort) =>
+    ref.watch(libraryListingsProvider).artists(sort);
+
+@riverpod
+Stream<List<Track>> librarySongs(Ref ref, LibrarySort sort) =>
+    ref.watch(libraryListingsProvider).songs(sort);
+
+@riverpod
+Stream<List<Genre>> libraryGenres(Ref ref) =>
+    ref.watch(libraryListingsProvider).genres();
+
+/// Home "Recently added" (S-10).
+@riverpod
+Stream<List<Track>> recentlyAdded(Ref ref, {int limit = 20}) =>
+    ref.watch(libraryListingsProvider).recentlyAdded(limit: limit);
+
+/// The Library's Pinned row (S-13).
+@riverpod
+Stream<List<PinnedItem>> pinnedItems(Ref ref) =>
+    ref.watch(pinRepositoryProvider).pinned();
+
+/// Whether [target] is pinned ("Pin" / "Unpin" in options).
+@riverpod
+Stream<bool> isPinned(Ref ref, PinTarget target) =>
+    ref.watch(pinRepositoryProvider).isPinned(target);
+
+// Album (S-20).
+
+@riverpod
+Stream<Album?> album(Ref ref, MediaId id) =>
+    ref.watch(collectionQueriesProvider).album(id);
+
+@riverpod
+Stream<List<Track>> albumTracks(Ref ref, MediaId albumId) =>
+    ref.watch(collectionQueriesProvider).albumTracks(albumId);
+
+// Artist (S-22).
+
+@riverpod
+Stream<Artist?> artist(Ref ref, MediaId id) =>
+    ref.watch(collectionQueriesProvider).artist(id);
+
+@riverpod
+Stream<List<Album>> artistAlbums(Ref ref, MediaId artistId) =>
+    ref.watch(collectionQueriesProvider).artistAlbums(artistId);
+
+@riverpod
+Stream<List<Track>> artistPopularTracks(
+  Ref ref,
+  MediaId artistId, {
+  int limit = 5,
+}) => ref
+    .watch(collectionQueriesProvider)
+    .artistPopularTracks(artistId, limit: limit);
+
+@riverpod
+Stream<List<Track>> artistTracks(Ref ref, MediaId artistId) =>
+    ref.watch(collectionQueriesProvider).artistTracks(artistId);
+
+// Genre (S-23).
+
+@riverpod
+Stream<List<Track>> genreTracks(Ref ref, String genre) =>
+    ref.watch(collectionQueriesProvider).genreTracks(genre);
+
+@riverpod
+Stream<List<Track>> genrePopularTracks(
+  Ref ref,
+  String genre, {
+  int limit = 5,
+}) => ref
+    .watch(collectionQueriesProvider)
+    .genrePopularTracks(genre, limit: limit);
+
+@riverpod
+Stream<List<Album>> genreNewAlbums(Ref ref, String genre, {int limit = 10}) =>
+    ref.watch(collectionQueriesProvider).genreNewAlbums(genre, limit: limit);
+
+@riverpod
+Stream<List<Artist>> genreArtists(Ref ref, String genre) =>
+    ref.watch(collectionQueriesProvider).genreArtists(genre);
+
+// Folders (S-24).
+
+@riverpod
+Stream<List<FolderRoot>> folderRoots(Ref ref) =>
+    ref.watch(folderTreeProvider).roots();
+
+@riverpod
+Stream<FolderContents?> folderContents(Ref ref, String path) =>
+    ref.watch(folderTreeProvider).contents(path);

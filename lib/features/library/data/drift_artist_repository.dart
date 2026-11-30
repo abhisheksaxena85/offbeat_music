@@ -26,13 +26,13 @@ class DriftArtistRepository implements ArtistRepository {
     final row = await (_db.select(
       _db.artists,
     )..where((a) => a.id.equals(id.value))).getSingleOrNull();
-    return row == null ? null : _fromRow(row);
+    return row == null ? null : artistFromRow(row);
   }
 
   @override
   Future<List<Artist>> all() async {
     final rows = await _db.select(_db.artists).get();
-    return [for (final row in rows) _fromRow(row)];
+    return [for (final row in rows) artistFromRow(row)];
   }
 
   @override
@@ -44,7 +44,8 @@ class DriftArtistRepository implements ArtistRepository {
   }
 }
 
-Artist _fromRow(ArtistRow row) => Artist(
+/// The artist in [row] (shared with the library queries).
+Artist artistFromRow(ArtistRow row) => Artist(
   id: MediaId.parse(row.id),
   name: row.name,
   albumCount: row.albumCount,

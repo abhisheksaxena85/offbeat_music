@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-022 — Library scanner (platform channels, permission, artwork), Done 2026-11-30. Next `Ready`: WI-023 — Library queries and search.
+None. Last closed: WI-023 — Library queries and search, Done 2026-11-30. Next `Ready`: WI-024 — Audio engine: background playback, media controls, lock screen.
 
 ## Waiting for the owner
 
@@ -22,7 +22,7 @@ None. Last closed: WI-022 — Library scanner (platform channels, permission, ar
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-009 |
+| ARCH snapshot | ARCH-013 (corrected 2026-11-30 by WI-023: snapshots up to ARCH-012 exist) |
 
 ## Features
 
@@ -58,7 +58,7 @@ None. Last closed: WI-022 — Library scanner (platform channels, permission, ar
 | WI-020 | FEAT-002 | Domain models and local database | WI-014; ADR-004 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-021 | FEAT-002 | Settings store | WI-020 | Done | 2026-11-30 | 2026-11-30 |
 | WI-022 | FEAT-002 | Library scanner (platform channels, permission, artwork) | WI-019 (Done, ADR-005 confirmed), WI-020 | Done | 2026-11-30 | 2026-11-30 |
-| WI-023 | FEAT-002 | Library queries and search | WI-022 | Ready | — | — |
+| WI-023 | FEAT-002 | Library queries and search | WI-022 | Done | 2026-11-30 | 2026-11-30 |
 | WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Ready | — | — |
 | WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Ready | — | — |
 | WI-026 | FEAT-002 | First run: Launch, Welcome, Choose your mode, Music access | WI-018, WI-021, WI-022 | Ready | — | — |

@@ -26,7 +26,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -77,6 +77,29 @@ void main() {
     final tracks = await db.select(db.tracks).get();
     expect(tracks.map((t) => (t.id, t.title)), [('ms:7', 'Low Tide')]);
     expect(await db.select(db.libraryScanMarks).get(), isEmpty);
+  });
+
+  test('upgrade from v2 keeps likes and scan marks and adds no pins', () async {
+    final schema = await verifier.schemaAt(2);
+    schema.rawDatabase.execute(
+      "INSERT INTO likes (track_id, liked_at) VALUES "
+      "('ms:7', '2026-06-01T08:00:00.000Z')",
+    );
+    schema.rawDatabase.execute(
+      "INSERT INTO library_scan_marks (volume, version, generation) VALUES "
+      "('external_primary', 'v1', 42)",
+    );
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 3);
+
+    expect((await db.select(db.likes).get()).map((l) => l.trackId), ['ms:7']);
+    final marks = await db.select(db.libraryScanMarks).get();
+    expect(marks.map((m) => (m.volume, m.generation)), [
+      ('external_primary', 42),
+    ]);
+    expect(await db.select(db.pins).get(), isEmpty);
   });
 
   // Equals AppDatabase.schemaVersion (checked by the first test).

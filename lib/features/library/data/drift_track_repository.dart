@@ -6,6 +6,7 @@ import '../domain/media_id.dart';
 import '../domain/tag_override.dart';
 import '../domain/track.dart';
 import '../domain/track_repository.dart';
+import 'track_rows.dart';
 
 /// [TrackRepository] on the `tracks` and `tag_overrides` tables.
 ///
@@ -46,7 +47,7 @@ class DriftTrackRepository implements TrackRepository {
     final row = await (_db.select(
       _db.tagOverrides,
     )..where((o) => o.trackId.equals(trackId.value))).getSingleOrNull();
-    return row == null ? null : _overrideFromRow(row);
+    return row == null ? null : overrideFromRow(row);
   }
 
   @override
@@ -70,11 +71,10 @@ class DriftTrackRepository implements TrackRepository {
         ),
       ]);
 
-  Track _readTrack(TypedResult row) {
-    final track = _trackFromRow(row.readTable(_db.tracks));
-    final override = row.readTableOrNull(_db.tagOverrides);
-    return override == null ? track : _overrideFromRow(override).applyTo(track);
-  }
+  Track _readTrack(TypedResult row) => readTrack(
+    row.readTable(_db.tracks),
+    row.readTableOrNull(_db.tagOverrides),
+  );
 }
 
 // Every nullable column is passed as a present value, so an update also
@@ -105,32 +105,6 @@ TracksCompanion _trackToRow(Track track) => TracksCompanion.insert(
   artworkPath: Value(track.artworkPath),
 );
 
-Track _trackFromRow(TrackRow row) => Track(
-  id: MediaId.parse(row.id),
-  uri: row.uri,
-  title: row.title,
-  artist: row.artist,
-  artistId: MediaId.parse(row.artistId),
-  album: row.album,
-  albumId: MediaId.parse(row.albumId),
-  albumArtist: row.albumArtist,
-  genre: row.genre,
-  trackNumber: row.trackNumber,
-  discNumber: row.discNumber,
-  year: row.year,
-  duration: Duration(milliseconds: row.durationMs),
-  folderPath: row.folderPath,
-  fileName: row.fileName,
-  mimeType: row.mimeType,
-  sizeBytes: row.sizeBytes,
-  bitrate: row.bitrate,
-  sampleRate: row.sampleRate,
-  bitsPerSample: row.bitsPerSample,
-  dateAdded: row.dateAdded,
-  dateModified: row.dateModified,
-  artworkPath: row.artworkPath,
-);
-
 TagOverridesCompanion _overrideToRow(TagOverride override) =>
     TagOverridesCompanion.insert(
       trackId: override.trackId.value,
@@ -142,14 +116,3 @@ TagOverridesCompanion _overrideToRow(TagOverride override) =>
       artworkPath: Value(override.artworkPath),
       updatedAt: storedDateTime(override.updatedAt),
     );
-
-TagOverride _overrideFromRow(TagOverrideRow row) => TagOverride(
-  trackId: MediaId.parse(row.trackId),
-  title: row.title,
-  artist: row.artist,
-  album: row.album,
-  year: row.year,
-  trackNumber: row.trackNumber,
-  artworkPath: row.artworkPath,
-  updatedAt: row.updatedAt,
-);

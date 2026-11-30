@@ -161,3 +161,23 @@ class RecentSearches extends Table {
   @override
   Set<Column<Object>> get primaryKey => {query};
 }
+
+/// One item pinned to the top of the Library (S-13, `Pin`; schema v3,
+/// WI-023). Like every other row that points at library data, it has no
+/// foreign key: a pin on an album that drops out of a scan comes back with
+/// it, and readers skip pins whose target is missing.
+@DataClassName('PinRow')
+class Pins extends Table {
+  /// `PinKind.name`: `likedSongs`, `album`, `artist` or `playlist`.
+  TextColumn get kind => text()();
+
+  /// The target: `MediaId.value` for an album or artist, the playlist's id
+  /// as text, empty for Liked songs.
+  TextColumn get targetId => text()();
+
+  /// Pins are listed oldest first.
+  DateTimeColumn get pinnedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {kind, targetId};
+}

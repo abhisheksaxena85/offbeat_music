@@ -4,8 +4,8 @@ import '../../domain/track.dart';
 
 // Row-level helpers for LibraryScanner. The scanner compares and writes rows
 // directly so it can batch writes and skip unchanged tracks; the domain
-// mapping for reads stays in DriftTrackRepository (a test checks that a
-// track written here reads back equal through that repository).
+// mapping for reads is in `../track_rows.dart` (a test checks that a track
+// written here reads back equal through DriftTrackRepository).
 
 /// [track] as a `tracks` row, in the form the database returns it (dates
 /// through [storedDateTime]), so it can be compared with a stored row by `==`.

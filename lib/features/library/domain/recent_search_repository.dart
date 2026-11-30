@@ -13,4 +13,18 @@ abstract interface class RecentSearchRepository {
 
   /// Removes the search for [query]. Returns false when there was none.
   Future<bool> delete(String query);
+
+  /// Every recent search, newest first; emits at once and on every change.
+  Stream<List<RecentSearch>> watchAll();
+
+  /// In one transaction: removes the searches for [removing], then saves
+  /// [search] as [save] does (WI-023: dedupe and cap without a moment where
+  /// the list is half-changed).
+  Future<void> replace(
+    RecentSearch search, {
+    Iterable<String> removing = const [],
+  });
+
+  /// Removes every recent search ("Clear").
+  Future<void> deleteAll();
 }

@@ -30,13 +30,13 @@ class DriftAlbumRepository implements AlbumRepository {
     final row = await (_db.select(
       _db.albums,
     )..where((a) => a.id.equals(id.value))).getSingleOrNull();
-    return row == null ? null : _fromRow(row);
+    return row == null ? null : albumFromRow(row);
   }
 
   @override
   Future<List<Album>> all() async {
     final rows = await _db.select(_db.albums).get();
-    return [for (final row in rows) _fromRow(row)];
+    return [for (final row in rows) albumFromRow(row)];
   }
 
   @override
@@ -48,7 +48,8 @@ class DriftAlbumRepository implements AlbumRepository {
   }
 }
 
-Album _fromRow(AlbumRow row) => Album(
+/// The album in [row] (shared with the library queries).
+Album albumFromRow(AlbumRow row) => Album(
   id: MediaId.parse(row.id),
   title: row.title,
   artist: row.artist,

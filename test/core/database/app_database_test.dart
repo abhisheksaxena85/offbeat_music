@@ -31,8 +31,8 @@ void main() {
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  test('an in-memory database opens with every object of schema v2', () async {
-    expect(db.schemaVersion, 2);
+  test('an in-memory database opens with every object of schema v3', () async {
+    expect(db.schemaVersion, 3);
     expect(await namesOf('table'), {
       'tracks',
       'albums',
@@ -43,6 +43,7 @@ void main() {
       'tag_overrides',
       'lyrics_cache',
       'recent_searches',
+      'pins',
       'playlists',
       'playlist_entries',
       'smart_playlist_rules',

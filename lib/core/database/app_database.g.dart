@@ -4359,6 +4359,275 @@ class RecentSearchesCompanion extends UpdateCompanion<RecentSearchRow> {
   }
 }
 
+class $PinsTable extends Pins with TableInfo<$PinsTable, PinRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PinsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetIdMeta = const VerificationMeta(
+    'targetId',
+  );
+  @override
+  late final GeneratedColumn<String> targetId = GeneratedColumn<String>(
+    'target_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinnedAtMeta = const VerificationMeta(
+    'pinnedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> pinnedAt = GeneratedColumn<DateTime>(
+    'pinned_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, targetId, pinnedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pins';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PinRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('target_id')) {
+      context.handle(
+        _targetIdMeta,
+        targetId.isAcceptableOrUnknown(data['target_id']!, _targetIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_targetIdMeta);
+    }
+    if (data.containsKey('pinned_at')) {
+      context.handle(
+        _pinnedAtMeta,
+        pinnedAt.isAcceptableOrUnknown(data['pinned_at']!, _pinnedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinnedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, targetId};
+  @override
+  PinRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PinRow(
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      targetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_id'],
+      )!,
+      pinnedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}pinned_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PinsTable createAlias(String alias) {
+    return $PinsTable(attachedDatabase, alias);
+  }
+}
+
+class PinRow extends DataClass implements Insertable<PinRow> {
+  /// `PinKind.name`: `likedSongs`, `album`, `artist` or `playlist`.
+  final String kind;
+
+  /// The target: `MediaId.value` for an album or artist, the playlist's id
+  /// as text, empty for Liked songs.
+  final String targetId;
+
+  /// Pins are listed oldest first.
+  final DateTime pinnedAt;
+  const PinRow({
+    required this.kind,
+    required this.targetId,
+    required this.pinnedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['kind'] = Variable<String>(kind);
+    map['target_id'] = Variable<String>(targetId);
+    map['pinned_at'] = Variable<DateTime>(pinnedAt);
+    return map;
+  }
+
+  PinsCompanion toCompanion(bool nullToAbsent) {
+    return PinsCompanion(
+      kind: Value(kind),
+      targetId: Value(targetId),
+      pinnedAt: Value(pinnedAt),
+    );
+  }
+
+  factory PinRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PinRow(
+      kind: serializer.fromJson<String>(json['kind']),
+      targetId: serializer.fromJson<String>(json['targetId']),
+      pinnedAt: serializer.fromJson<DateTime>(json['pinnedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(kind),
+      'targetId': serializer.toJson<String>(targetId),
+      'pinnedAt': serializer.toJson<DateTime>(pinnedAt),
+    };
+  }
+
+  PinRow copyWith({String? kind, String? targetId, DateTime? pinnedAt}) =>
+      PinRow(
+        kind: kind ?? this.kind,
+        targetId: targetId ?? this.targetId,
+        pinnedAt: pinnedAt ?? this.pinnedAt,
+      );
+  PinRow copyWithCompanion(PinsCompanion data) {
+    return PinRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      targetId: data.targetId.present ? data.targetId.value : this.targetId,
+      pinnedAt: data.pinnedAt.present ? data.pinnedAt.value : this.pinnedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PinRow(')
+          ..write('kind: $kind, ')
+          ..write('targetId: $targetId, ')
+          ..write('pinnedAt: $pinnedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, targetId, pinnedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PinRow &&
+          other.kind == this.kind &&
+          other.targetId == this.targetId &&
+          other.pinnedAt == this.pinnedAt);
+}
+
+class PinsCompanion extends UpdateCompanion<PinRow> {
+  final Value<String> kind;
+  final Value<String> targetId;
+  final Value<DateTime> pinnedAt;
+  final Value<int> rowid;
+  const PinsCompanion({
+    this.kind = const Value.absent(),
+    this.targetId = const Value.absent(),
+    this.pinnedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PinsCompanion.insert({
+    required String kind,
+    required String targetId,
+    required DateTime pinnedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       targetId = Value(targetId),
+       pinnedAt = Value(pinnedAt);
+  static Insertable<PinRow> custom({
+    Expression<String>? kind,
+    Expression<String>? targetId,
+    Expression<DateTime>? pinnedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (targetId != null) 'target_id': targetId,
+      if (pinnedAt != null) 'pinned_at': pinnedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PinsCompanion copyWith({
+    Value<String>? kind,
+    Value<String>? targetId,
+    Value<DateTime>? pinnedAt,
+    Value<int>? rowid,
+  }) {
+    return PinsCompanion(
+      kind: kind ?? this.kind,
+      targetId: targetId ?? this.targetId,
+      pinnedAt: pinnedAt ?? this.pinnedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (targetId.present) {
+      map['target_id'] = Variable<String>(targetId.value);
+    }
+    if (pinnedAt.present) {
+      map['pinned_at'] = Variable<DateTime>(pinnedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PinsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('targetId: $targetId, ')
+          ..write('pinnedAt: $pinnedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $PlaylistsTable extends Playlists
     with TableInfo<$PlaylistsTable, PlaylistRow> {
   @override
@@ -6434,6 +6703,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $RecentSearchesTable recentSearches = $RecentSearchesTable(this);
+  late final $PinsTable pins = $PinsTable(this);
   late final Index tracksAlbumId = Index(
     'tracks_album_id',
     'CREATE INDEX tracks_album_id ON tracks (album_id)',
@@ -6541,6 +6811,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     folders,
     libraryScanMarks,
     recentSearches,
+    pins,
     tracksAlbumId,
     tracksArtistId,
     tracksGenre,
@@ -8964,6 +9235,167 @@ typedef $$RecentSearchesTableProcessedTableManager =
       RecentSearchRow,
       PrefetchHooks Function()
     >;
+typedef $$PinsTableCreateCompanionBuilder = PinsCompanion Function({
+  required String kind,
+  required String targetId,
+  required DateTime pinnedAt,
+  Value<int> rowid,
+});
+typedef $$PinsTableUpdateCompanionBuilder = PinsCompanion Function({
+  Value<String> kind,
+  Value<String> targetId,
+  Value<DateTime> pinnedAt,
+  Value<int> rowid,
+});
+
+class $$PinsTableFilterComposer extends Composer<_$AppDatabase, $PinsTable> {
+  $$PinsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get pinnedAt => $composableBuilder(
+    column: $table.pinnedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PinsTableOrderingComposer extends Composer<_$AppDatabase, $PinsTable> {
+  $$PinsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetId => $composableBuilder(
+    column: $table.targetId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get pinnedAt => $composableBuilder(
+    column: $table.pinnedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PinsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PinsTable> {
+  $$PinsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get targetId =>
+      $composableBuilder(column: $table.targetId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get pinnedAt =>
+      $composableBuilder(column: $table.pinnedAt, builder: (column) => column);
+}
+
+class $$PinsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PinsTable,
+          PinRow,
+          $$PinsTableFilterComposer,
+          $$PinsTableOrderingComposer,
+          $$PinsTableAnnotationComposer,
+          $$PinsTableCreateCompanionBuilder,
+          $$PinsTableUpdateCompanionBuilder,
+          (PinRow, BaseReferences<_$AppDatabase, $PinsTable, PinRow>),
+          PinRow,
+          PrefetchHooks Function()
+        > {
+  $$PinsTableTableManager(_$AppDatabase db, $PinsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PinsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PinsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PinsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> kind = const Value.absent(),
+                Value<String> targetId = const Value.absent(),
+                Value<DateTime> pinnedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PinsCompanion(
+                kind: kind,
+                targetId: targetId,
+                pinnedAt: pinnedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String kind,
+                required String targetId,
+                required DateTime pinnedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => PinsCompanion.insert(
+                kind: kind,
+                targetId: targetId,
+                pinnedAt: pinnedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PinsTable, PinRow>(table),
+                  BaseReferences<_$AppDatabase, $PinsTable, PinRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PinsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PinsTable,
+      PinRow,
+      $$PinsTableFilterComposer,
+      $$PinsTableOrderingComposer,
+      $$PinsTableAnnotationComposer,
+      $$PinsTableCreateCompanionBuilder,
+      $$PinsTableUpdateCompanionBuilder,
+      (PinRow, BaseReferences<_$AppDatabase, $PinsTable, PinRow>),
+      PinRow,
+      PrefetchHooks Function()
+    >;
 typedef $$PlaylistsTableCreateCompanionBuilder = PlaylistsCompanion Function({
   Value<int> id,
   required String name,
@@ -10589,6 +11021,7 @@ class $AppDatabaseManager {
       $$LibraryScanMarksTableTableManager(_db, _db.libraryScanMarks);
   $$RecentSearchesTableTableManager get recentSearches =>
       $$RecentSearchesTableTableManager(_db, _db.recentSearches);
+  $$PinsTableTableManager get pins => $$PinsTableTableManager(_db, _db.pins);
   $$PlaylistsTableTableManager get playlists =>
       $$PlaylistsTableTableManager(_db, _db.playlists);
   $$PlaylistEntriesTableTableManager get playlistEntries =>

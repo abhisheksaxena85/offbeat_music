@@ -20,13 +20,13 @@ class DriftGenreRepository implements GenreRepository {
     final row = await (_db.select(
       _db.genres,
     )..where((g) => g.name.equals(name))).getSingleOrNull();
-    return row == null ? null : _fromRow(row);
+    return row == null ? null : genreFromRow(row);
   }
 
   @override
   Future<List<Genre>> all() async {
     final rows = await _db.select(_db.genres).get();
-    return [for (final row in rows) _fromRow(row)];
+    return [for (final row in rows) genreFromRow(row)];
   }
 
   @override
@@ -38,5 +38,6 @@ class DriftGenreRepository implements GenreRepository {
   }
 }
 
-Genre _fromRow(GenreRow row) =>
+/// The genre in [row] (shared with the library queries).
+Genre genreFromRow(GenreRow row) =>
     Genre(name: row.name, trackCount: row.trackCount);
