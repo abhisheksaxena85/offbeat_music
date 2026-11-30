@@ -17,5 +17,31 @@
         "example": "/s/unknown"
       }
     }
+  },
+  "controlBack": "Back",
+  "@controlBack": {
+    "description": "Accessible name of the back button in a top bar."
+  },
+  "modeSwitchLabel": "Mode",
+  "@modeSwitchLabel": {
+    "description": "Label before the compact switch between the two modes (Settings top bar)."
+  },
+  "modeSimple": "Simple",
+  "@modeSimple": {
+    "description": "Name of the simple mode, one option of the mode switch."
+  },
+  "modeStudio": "Studio",
+  "@modeStudio": {
+    "description": "Name of the studio mode, one option of the mode switch."
+  },
+  "modeSwitchTo": "Switch to {mode} mode",
+  "@modeSwitchTo": {
+    "description": "Accessible name of the mode switch option that is not on; switches the app to that mode.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Studio"
+      }
+    }
   }
 }

@@ -19,4 +19,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String routeNotFoundBody(String location) {
     return 'There is nothing at $location.';
   }
+
+  @override
+  String get controlBack => 'Back';
+
+  @override
+  String get modeSwitchLabel => 'Mode';
+
+  @override
+  String get modeSimple => 'Simple';
+
+  @override
+  String get modeStudio => 'Studio';
+
+  @override
+  String modeSwitchTo(String mode) {
+    return 'Switch to $mode mode';
+  }
 }

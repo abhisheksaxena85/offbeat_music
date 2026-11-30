@@ -111,6 +111,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'There is nothing at {location}.'**
   String routeNotFoundBody(String location);
+
+  /// Accessible name of the back button in a top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get controlBack;
+
+  /// Label before the compact switch between the two modes (Settings top bar).
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get modeSwitchLabel;
+
+  /// Name of the simple mode, one option of the mode switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get modeSimple;
+
+  /// Name of the studio mode, one option of the mode switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get modeStudio;
+
+  /// Accessible name of the mode switch option that is not on; switches the app to that mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {mode} mode'**
+  String modeSwitchTo(String mode);
 }
 
 class _AppLocalizationsDelegate

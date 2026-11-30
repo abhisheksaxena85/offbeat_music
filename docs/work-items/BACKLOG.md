@@ -19,7 +19,7 @@ _None._
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-009 |
-| ARCH snapshot | ARCH-006 |
+| ARCH snapshot | ARCH-007 |
 
 ## Features
 
@@ -49,7 +49,7 @@ _None._
 | WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Done | 2026-11-30 | 2026-11-30 |
-| WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Ready | — | — |
+| WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Done | 2026-11-30 | 2026-11-30 |
 | WI-018 | FEAT-002 | Component kit 2: music components and component gallery | WI-016, WI-017 | Ready | — | — |
 | WI-019 | FEAT-002 | Spike: reading the music library on Android and iOS | WI-014; ADR-005 accepted | Ready | — | — |
 | WI-020 | FEAT-002 | Domain models and local database | WI-014; ADR-004 accepted | Ready | — | — |
@@ -102,3 +102,6 @@ _None._
 | 2026-11-30 | Reconcile the dock translucency: `design-direction.md` §4 says `surface-2` at 78 %, the design generator's `kit.js` uses 80 % (dark) and 82 % (light). `OffbeatElevation.floatingSurfaceOpacity` follows the document (0.78) | Claude (WI-015) | **Decided 2026-11-30 (owner): resolved, keep 78 %** as in `design-direction.md` §4; the generator (`kit.js`) is not changed. `OffbeatElevation.floatingSurfaceOpacity` stays 0.78; WI-018 and WI-028 use it. Earlier note: decide before the dock is built (WI-018 / WI-028); fix whichever source is wrong |
 | 2026-11-30 | Light theme primary fill: the §2.1 table gives `accent-fill` `#F2C14E` for "filled chips and buttons", but the note under it and `kit.js` use an Ink fill with a Bone label | Claude (WI-015) | **Decided 2026-11-30 (owner): Ink fill with Bone label** (`text1` fill, `bg` label), as the `design-direction.md` §2.1 note, the artboards and the §9 contrast row "bg label on ink button" agree. WI-017 (scope and AC5) uses this; `accentFill` stays for selected chips only. Earlier note: both values are tokens (`accentFill`, `text1`/`bg`). WI-017 must follow one; the artboards use Ink |
 | 2026-11-30 | Script fallback: ADR-007 names Noto Sans for scripts Bricolage Grotesque lacks (e.g. Devanagari, Tamil titles). WI-015 bundles nothing and relies on the platform fallback (Noto on Android, system fonts on iOS) | Claude (WI-015) | **Decided 2026-11-30 (owner): keep the platform fallback for now.** WI-051 checks a Devanagari and a Tamil track title on Android and iOS (added to its scope and AC4); a failure there is logged as a `Proposed` BUG. Earlier note: check with such titles on both platforms (WI-051 accessibility pass is a natural place); bundle Noto subsets only if the platform fallback fails |
+| 2026-11-30 | Register the Lucide icon licence: call `registerIconLicences()` (`lib/design/icons/icon_licences.dart`) next to `registerFontLicences()` in `OffbeatApp`, so the ISC text shows on the licence page. One line in `lib/app/app.dart` plus a test | Claude (WI-017) | Outside WI-017's files. Must be done before release (WI-053 at the latest); WI-039 ("Open-source licences" row) is a natural place |
+| 2026-11-30 | Touch target size: `design-direction.md` §4 says "at least 48 × 48" and `OffbeatSpacing.minTouchTarget` is 48, but the artboards (`kit.js`) and WI-017 AC2 use 44 × 44 targets; the controls follow the artboards (`OffbeatPressable.minTarget` = 44) | Claude (WI-017) | Owner to decide: keep 44 (and correct §4 and the token) or raise the controls to 48 (changes layouts measured from the artboards, e.g. 36 px chips in 44 px targets) |
+| 2026-11-30 | Accent outside the §2.2 list: the Foundations artboard draws the Like button in the accent, and `kit.js` gives a focused text field an accent outline (artboard A-S63), but `design-direction.md` §2.2 lists where the accent may appear and neither "liked" nor inputs are in it. WI-017 follows the artboards: `OffbeatIconButton` takes the liked colour from the caller; `OffbeatTextField` outlines in the accent while focused | Claude (WI-017) | Decide before WI-018 builds the like button (track rows, Now Playing): add both to §2.2, or use `text-1` |
