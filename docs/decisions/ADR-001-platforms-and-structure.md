@@ -7,6 +7,8 @@
 | Related | FEAT-002, WI-014 |
 | Approved by user | Yes (2026-11-30, "ADR-001 to ADR-008 accepted") |
 
+> **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
+
 ## Context
 
 ARCHITECTURE.md v0 is the Flutter counter template with six platform folders and no structure decided (§6 "Known gaps"). The designs are phone screens (390 × 844) for two modes that share most data and logic but differ in layout.

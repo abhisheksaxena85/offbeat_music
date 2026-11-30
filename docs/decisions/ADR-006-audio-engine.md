@@ -7,6 +7,8 @@
 | Related | FEAT-002, WI-024, WI-041…WI-044 |
 | Approved by user | Yes (2026-11-30, "ADR-001 to ADR-008 accepted") |
 
+> **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
+
 ## Context
 
 Both modes need background playback, a gapless queue, shuffle and repeat, the media notification and lock-screen controls (S-70), headset buttons, and correct behaviour on calls and other apps' audio. Studio adds an equalizer, speed, normalise volume, crossfade and output selection.

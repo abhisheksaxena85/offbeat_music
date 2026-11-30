@@ -1,5 +1,7 @@
 # WI-045 — Folders, genre and history
 
+> **Amended by ADR-009 (2026-11-30): Android only.** Skip every iOS step below (iOS code, iOS simulator or iPhone runs, `flutter build ios`/`ipa`, Info.plist, Swift, WidgetKit, VoiceOver). Record each iOS acceptance criterion or verification step as "N/A (ADR-009)" in "After". Do not touch `ios/`.
+
 | Field | Value |
 |---|---|
 | Feature | FEAT-002 |

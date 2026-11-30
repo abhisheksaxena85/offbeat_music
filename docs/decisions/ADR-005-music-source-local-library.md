@@ -7,6 +7,8 @@
 | Related | FEAT-002, WI-019, WI-022 |
 | Approved by user | Yes (2026-11-30, "ADR-001 to ADR-008 accepted") |
 
+> **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
+
 ## Context
 
 Q1 (local files, streaming or both) is still open; the plan assumes **files on the phone** (FEAT-002 A1). Simple and Studio both need: songs, albums, artists, genres, folders, artwork, file paths, and on Android permission to read audio.

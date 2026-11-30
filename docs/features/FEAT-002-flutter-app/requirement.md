@@ -16,7 +16,7 @@ Implements the designs of FEAT-001 (all screens of Variant A and Variant B) and 
 
 ## 3. Goals
 
-- G1 — A Flutter app for Android and iOS that plays the music stored on the phone.
+- G1 — A Flutter app for Android that plays the music stored on the phone. (Amended 2026-11-30 by ADR-009; was "for Android and iOS".)
 - G2 — First run asks "Simple or Studio?" and builds the chosen app shell; Settings switches mode at any time without stopping playback.
 - G3 — Every in-scope screen matches its artboard: layout, copy, tokens, type, accent behaviour, motion, states.
 - G4 — Playback is reliable: background play, lock screen and notification controls, headset buttons, interruptions, gapless queue, last session restored.
@@ -35,7 +35,7 @@ Each deferred item is logged in `docs/work-items/BACKLOG.md` under "Proposed / p
 ## 5. Assumptions
 
 - A1 — **Music source: files on the phone only** (open question Q1 from FEAT-001, still unanswered). All code reads music through a `MusicSource` interface so a streaming source can be added later without touching the screens (ADR-005).
-- A2 — Platforms: Android (min SDK per ADR-001) and iOS. Phone portrait first; tablets get the phone layout centred.
+- A2 — Platforms: Android only (ADR-009, owner decision 2026-11-30; was "Android and iOS"). Phone portrait first; tablets get the phone layout centred.
 - A3 — Design pixels map 1:1 to Flutter logical pixels (artboards are 390 × 844, an iPhone-sized logical screen).
 - A4 — The app ships in English only. Strings go through Flutter's localisation files from the start so translation is possible later.
 - A5 — Tag edits (S-53) are stored by the app and override the file's tags inside Offbeat; the audio files are not rewritten (ADR-005).
@@ -135,3 +135,9 @@ Every WI has a file in `work-items/` and a prompt in `prompts/`. Live status: `d
 | `docs/features/FEAT-001-music-player-ui-design/design/gen/*.js` | The generator that produced the canvas: exact sizes, spacing, colours and copy of every screen |
 | Built artboards (`node gen/build.js all` → `design/project/*.dc.html`) | One HTML file per artboard with literal inline styles; the exact spec for a screen |
 | The canvas: <https://claude.ai/artifact/UrkoyVsCinFLgGomhLyTeC> | Clickable prototype of both modes |
+
+## 12. Change log of this requirement
+
+| Date | Change | Reason |
+|---|---|---|
+| 2026-11-30 | Android only: G1 and A2 amended; every open work item carries an ADR-009 amendment line | Owner: "this app is only for android, you can skip whole ios implemetation at all." (ADR-009) |

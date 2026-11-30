@@ -7,6 +7,8 @@
 | Related | FEAT-002, WI-026…WI-050 |
 | Approved by user | Yes (2026-11-30, "ADR-001 to ADR-008 accepted") |
 
+> **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
+
 ## Context
 
 The canvas shows every screen a listener might want, for a product whose music source and account model were not yet decided. With the assumptions in FEAT-002 (local files, Android and iOS, no accounts) and the limits in ADR-006, some elements cannot be built as drawn. This record lists every one, so the owner approves the cuts instead of discovering them.
