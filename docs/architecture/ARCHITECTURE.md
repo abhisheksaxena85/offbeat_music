@@ -1,19 +1,19 @@
 # Architecture — offbeat_music
 
-**Version:** 1.5 (music components and gallery) · **Last updated:** 2026-11-30 · **Changed by:** WI-018
+**Version:** 1.6 (Android only; library spike) · **Last updated:** 2026-11-30 · **Changed by:** WI-019 (ADR-009)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). No product feature is built yet: no audio, database tables or real screens.
+Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). No product feature is built yet: no audio, database tables or real screens. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
 
 ## 2. Tech stack
 
 | Area | Choice |
 |---|---|
 | Framework | Flutter 3.47.2 stable (framework `d3b14c8769`), Dart 3.13.2; `sdk: ^3.13.2` |
-| Platforms (v1) | Android (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) and iOS (deployment target 15.0) — ADR-001. The web, macOS, Windows and Linux folders stay in the repo but are not built or tested in v1 |
+| Platforms (v1) | **Android only** (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) — ADR-009, amending ADR-001. The `ios/`, web, macOS, Windows and Linux folders stay in the repo untouched but are not built or tested |
 | State management | Riverpod 3 with code generation — ADR-002 |
 | Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003; debug builds only: `/debug/gallery` (WI-018) |
 | Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life) |
@@ -44,7 +44,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
 
-WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`).
+WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. The app adds just_audio itself in WI-024.
 
 ### 2.2 Bundled assets
 
@@ -137,6 +137,16 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 
 `integration_test/` (ADR-001) arrives with WI-052.
 
+Outside the app:
+
+```
+spikes/
+  library_access/           WI-019 throwaway Flutter app (own pubspec, package library_access_spike); never imported by lib/.
+                            Kotlin channel offbeat.spike/library (MediaStore.Audio, MediaMetadataRetriever), just_audio playback,
+                            tool/make_test_audio.sh, evidence/ screenshots. Its ios/ Swift channel is unverified and not pursued (ADR-009).
+                            Report: docs/features/FEAT-002-flutter-app/spike-WI-019-library-access.md. Delete after WI-022 (in a later WI)
+```
+
 ## 4. Modules
 
 | Module | Responsibility | Status |
@@ -166,12 +176,12 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 
 - Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
 - Audio engine (ADR-006): WI-024.
-- Music source on the device (ADR-005): spike WI-019.
+- Music source on the device (ADR-005): confirmed on Android by spike WI-019 (report `docs/features/FEAT-002-flutter-app/spike-WI-019-library-access.md`); WI-022 builds the `MusicSource` interface and the Kotlin channel. The iOS source is dropped (ADR-009).
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. The app theme still shows Brass and its fixed glow until WI-025 provides the palette of the playing track and the shell wraps its content in `AnimatedAccent`. Accent provider: WI-025 (with `AccentEngine` as its service).
 - The theme mode lives in memory only; it is persisted by the settings store (WI-021) and changed in Appearance (WI-039).
-- Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android and iOS.
+- Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android (iOS N/A, ADR-009).
 - Database schema (ADR-004): WI-020.
-- "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (iOS "Increase contrast", Android "High-contrast text"). A native reading of the iOS setting is logged (BACKLOG, Proposed).
+- "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
 ## Revision history
@@ -186,3 +196,4 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 | 1.3 | 2026-11-30 | `history/ARCH-005-2026-11-30.md` (v1.2, as it was before this change) | WI-016; ADR-007 | `lib/design/accent/` added: accent palette from artwork in a background isolate with a per-album cache, data tone, cross-fade helper. `material_color_utilities` 0.13.0 added as a direct dependency |
 | 1.4 | 2026-11-30 | `history/ARCH-006-2026-11-30.md` (v1.3, as it was before this change) | WI-017; ADR-007 (icon note) | `lib/design/icons/` (Lucide via `flutter_lucide` 1.84.0, five painted filled shapes, licence text) and `lib/design/components/controls/` (pressable shell, buttons, chips, section header, caption, group, segmented control, mode switch, switch and navigation rows, text field, top bar). Five control strings in `app_en.arb`. Conventions for icons and controls |
 | 1.5 | 2026-11-30 | `history/ARCH-007-2026-11-30.md` (v1.4, as it was before this change) | WI-018; owner decisions 2026-11-30 (48 px targets, Lucide licence) | `lib/design/components/music/` (artwork, rows, tiles, cards, shelf, seek bar, frosted surface, sheet, empty / error block, disc, glow, fade); debug-only `lib/app/debug/gallery_page.dart` at `/debug/gallery`; control hit areas 44 → 48 with the drawn sizes unchanged; Lucide licence registered by `OffbeatApp`; twelve strings in `app_en.arb`. No package added |
+| 1.6 | 2026-11-30 | `history/ARCH-008-2026-11-30.md` (v1.5, as it was before this change) | WI-019; ADR-009, ADR-005 | Platforms: Android only (ADR-009). Throwaway `spikes/library_access/` app added outside `lib/` (spike-only `just_audio` 0.10.6); ADR-005 music source confirmed on Android. No app code or package change |

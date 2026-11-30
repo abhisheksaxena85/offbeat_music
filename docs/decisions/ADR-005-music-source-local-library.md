@@ -39,3 +39,11 @@ The spike must show on a real device or emulator/simulator: a scan of at least 5
 
 - Native code in `android/app/src/main/kotlin/.../library/` and `ios/Runner/Library/`.
 - iOS users with only Apple Music streaming items will see fewer songs; the empty and partial states say why.
+
+## Spike result
+
+WI-019, 2026-11-30. Full report: `docs/features/FEAT-002-flutter-app/spike-WI-019-library-access.md`.
+
+- **Android: the decision holds.** On an Android 17 (API 37) emulator (Pixel 8 AVD) with 60 generated test tracks, a throwaway Kotlin channel with `READ_MEDIA_AUDIO` (and `READ_EXTERNAL_STORAGE`, `maxSdkVersion="32"`, declared for older versions) listed 50 of 60 tracks from `MediaStore.Audio` with title, artist, album and duration (query 68–143 ms cold, 3–9 ms warm), read one embedded cover through `MediaMetadataRetriever` (40–51 ms cold, 8 ms warm), and played `content://` URIs through just_audio 0.10.6 (load 804 ms cold, 117–150 ms warm; whole files played). Playback needed no extra manifest key. Nothing failed.
+- **iOS: not tested, N/A (ADR-009).** A Swift `MPMediaQuery` channel was written in the spike but never run against a music library, and it is not pursued.
+- No revision of this ADR is needed before WI-022.

@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-_None._
+_None._ WI-019 closed 2026-11-30 (Android only, ADR-009; iOS criteria N/A). Next `Ready`: WI-020.
 
 ## Waiting for the owner
 
@@ -18,8 +18,8 @@ _None._
 | FEAT | FEAT-004 |
 | WI | WI-054 |
 | BUG | BUG-002 |
-| ADR | ADR-009 |
-| ARCH snapshot | ARCH-008 |
+| ADR | ADR-010 |
+| ARCH snapshot | ARCH-009 |
 
 ## Features
 
@@ -51,7 +51,7 @@ _None._
 | WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Done | 2026-11-30 | 2026-11-30 |
 | WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Done | 2026-11-30 | 2026-11-30 |
 | WI-018 | FEAT-002 | Component kit 2: music components and component gallery | WI-016, WI-017 | Done | 2026-11-30 | 2026-11-30 |
-| WI-019 | FEAT-002 | Spike: reading the music library on Android and iOS | WI-014; ADR-005 accepted | Ready | — | — |
+| WI-019 | FEAT-002 | Spike: reading the music library on Android and iOS | WI-014; ADR-005 accepted | Done (Android only, ADR-009; iOS criteria N/A) | 2026-11-30 | 2026-11-30 |
 | WI-020 | FEAT-002 | Domain models and local database | WI-014; ADR-004 accepted | Ready | — | — |
 | WI-021 | FEAT-002 | Settings store | WI-020 | Ready | — | — |
 | WI-022 | FEAT-002 | Library scanner (platform channels, permission, artwork) | WI-019 (Done, ADR-005 confirmed), WI-020 | Ready | — | — |
