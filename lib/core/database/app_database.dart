@@ -1,0 +1,68 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'tables/history_tables.dart';
+import 'tables/library_tables.dart';
+import 'tables/player_tables.dart';
+import 'tables/playlist_tables.dart';
+
+part 'app_database.g.dart';
+
+/// The app's SQLite database (ADR-004).
+///
+/// Every schema change bumps [schemaVersion], adds a step to [migration],
+/// a schema dump (`dart run drift_dev schema dump`) and a migration test
+/// (`test/core/database/migration_test.dart`).
+@DriftDatabase(
+  tables: [
+    Tracks,
+    Albums,
+    Artists,
+    Genres,
+    Folders,
+    TagOverrides,
+    LyricsCache,
+    RecentSearches,
+    Playlists,
+    PlaylistEntries,
+    SmartPlaylistRules,
+    Likes,
+    PlayEvents,
+    EqPresets,
+  ],
+  include: {'search.drift'},
+)
+class AppDatabase extends _$AppDatabase {
+  /// A database on [executor]; tests pass `NativeDatabase.memory()`.
+  AppDatabase(super.executor);
+
+  /// The database file in the app support folder, opened on a background
+  /// isolate when first used.
+  factory AppDatabase.openDefault() => AppDatabase(
+    LazyDatabase(() async {
+      final folder = await getApplicationSupportDirectory();
+      return NativeDatabase.createInBackground(
+        File('${folder.path}${Platform.pathSeparator}$fileName'),
+      );
+    }),
+  );
+
+  /// Name of the database file.
+  static const String fileName = 'offbeat.sqlite';
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) => migrator.createAll(),
+    beforeOpen: (details) async {
+      // SQLite leaves foreign keys off unless every connection turns them on;
+      // playlist entries and rules rely on ON DELETE CASCADE.
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}

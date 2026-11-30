@@ -1,0 +1,28 @@
+import '../../library/domain/media_id.dart';
+import 'play_event.dart';
+
+/// Stores play history (S-26, S-62; ADR-004).
+///
+/// Timestamps come back in UTC and, like durations, with whole milliseconds.
+abstract interface class PlayEventRepository {
+  /// Records a play of [trackId] that started at [playedAt] and returns it
+  /// with its new id.
+  Future<PlayEvent> record({
+    required MediaId trackId,
+    required DateTime playedAt,
+    required Duration listened,
+  });
+
+  /// The play with [id], or null when there is none.
+  Future<PlayEvent?> byId(int id);
+
+  /// Every play, newest first.
+  Future<List<PlayEvent>> all();
+
+  /// Saves the track, time and listened duration of [event]. Returns false
+  /// when there is no play with its id.
+  Future<bool> update(PlayEvent event);
+
+  /// Removes the play with [id]. Returns false when there was none.
+  Future<bool> delete(int id);
+}

@@ -1,0 +1,125 @@
+-- Full-text search over tracks (WI-020, AC4). Needs the `sqlite_modules:
+-- [fts5]` drift option (`build.yaml`, owner approval 2026-11-30).
+--
+-- One row per track: the title, artist and album the person sees (tag
+-- overrides applied) and the cached lyrics. Triggers on `tracks`,
+-- `tag_overrides` and `lyrics_cache` keep it in step, whoever writes.
+--
+-- The FTS rowid is the track row's rowid, so every trigger finds the row to
+-- replace by key instead of scanning the index. `track_id` is kept as a check:
+-- searches join on both, so a stale row can never surface. `VACUUM` may
+-- renumber the rowids of `tracks` (it has no INTEGER PRIMARY KEY); after one,
+-- rebuild the index (`clearTrackSearch` + `fillTrackSearch`).
+--
+-- Tokenizer: unicode61 folds case and removes diacritics ("cafe" finds
+-- "Café").
+--
+-- Naming: nothing else may start with `track_search_`. SQLite names the FTS5
+-- shadow tables that way, and drift's schema validation skips every object
+-- with that prefix, so a view or trigger named like that would go unchecked.
+import 'tables/library_tables.dart';
+
+CREATE VIRTUAL TABLE track_search USING fts5(
+  track_id UNINDEXED,
+  title,
+  artist,
+  album,
+  lyrics,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+-- What the index holds for each track.
+CREATE VIEW search_source AS
+  SELECT
+    t.rowid AS track_rowid,
+    t.id AS track_id,
+    COALESCE(o.title, t.title) AS title,
+    COALESCE(o.artist, t.artist) AS artist,
+    COALESCE(o.album, t.album) AS album,
+    COALESCE(l.lyrics_text, '') AS lyrics
+  FROM tracks t
+    LEFT JOIN tag_overrides o ON o.track_id = t.id
+    LEFT JOIN lyrics_cache l ON l.track_id = t.id;
+
+CREATE TRIGGER search_sync_track_insert AFTER INSERT ON tracks BEGIN
+  DELETE FROM track_search WHERE rowid = new.rowid;
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = new.id;
+END;
+
+CREATE TRIGGER search_sync_track_update AFTER UPDATE ON tracks BEGIN
+  DELETE FROM track_search WHERE rowid IN (old.rowid, new.rowid);
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = new.id;
+END;
+
+CREATE TRIGGER search_sync_track_delete AFTER DELETE ON tracks BEGIN
+  DELETE FROM track_search WHERE rowid = old.rowid;
+END;
+
+-- Overrides and lyrics: refresh the track they belong to (if it is in the
+-- library; user data may point at a track that is not).
+CREATE TRIGGER search_sync_override_insert AFTER INSERT ON tag_overrides BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id = new.track_id);
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = new.track_id;
+END;
+
+CREATE TRIGGER search_sync_override_update AFTER UPDATE ON tag_overrides BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id IN (old.track_id, new.track_id));
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id IN (old.track_id, new.track_id);
+END;
+
+CREATE TRIGGER search_sync_override_delete AFTER DELETE ON tag_overrides BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id = old.track_id);
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = old.track_id;
+END;
+
+CREATE TRIGGER search_sync_lyrics_insert AFTER INSERT ON lyrics_cache BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id = new.track_id);
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = new.track_id;
+END;
+
+CREATE TRIGGER search_sync_lyrics_update AFTER UPDATE ON lyrics_cache BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id IN (old.track_id, new.track_id));
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id IN (old.track_id, new.track_id);
+END;
+
+CREATE TRIGGER search_sync_lyrics_delete AFTER DELETE ON lyrics_cache BEGIN
+  DELETE FROM track_search
+    WHERE rowid IN (SELECT rowid FROM tracks WHERE id = old.track_id);
+  INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+    SELECT track_rowid, track_id, title, artist, album, lyrics
+    FROM search_source WHERE track_id = old.track_id;
+END;
+
+-- Ids of the tracks matching an FTS5 query, best match first. The caller
+-- builds the query from the person's words (never raw input).
+searchTracks: SELECT track_search.track_id
+  FROM track_search
+    INNER JOIN tracks
+      ON tracks.rowid = track_search.rowid AND tracks.id = track_search.track_id
+  WHERE track_search MATCH :query
+  ORDER BY bm25(track_search);
+
+clearTrackSearch: DELETE FROM track_search;
+
+fillTrackSearch: INSERT INTO track_search (rowid, track_id, title, artist, album, lyrics)
+  SELECT track_rowid, track_id, title, artist, album, lyrics
+  FROM search_source;

@@ -1,0 +1,11 @@
+# drift builder options only (owner approvals 2026-11-30, WI-020).
+# Dates are stored as ISO-8601 text, drift's recommendation for new
+# databases: keeps milliseconds and the UTC/local flag on a round trip.
+# fts5 lets drift parse and check the FTS5 search table (WI-020, AC4).
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          store_date_time_values_as_text: true
+          sqlite_modules: [fts5]

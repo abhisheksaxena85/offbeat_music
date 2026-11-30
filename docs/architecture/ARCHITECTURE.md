@@ -1,12 +1,12 @@
 # Architecture — offbeat_music
 
-**Version:** 1.6 (Android only; library spike) · **Last updated:** 2026-11-30 · **Changed by:** WI-019 (ADR-009)
+**Version:** 1.7 (local database) · **Last updated:** 2026-11-30 · **Changed by:** WI-020 (ADR-004)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). No product feature is built yet: no audio, database tables or real screens. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
+Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). The local database exists (WI-020, ADR-004): domain models, a drift schema v1 with 14 tables and an FTS5 search index, and a repository per model, tested against an in-memory database; nothing fills it from the device yet (WI-022) and no provider exposes it yet. No audio or real screens yet. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
 
 ## 2. Tech stack
 
@@ -16,7 +16,7 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | Platforms (v1) | **Android only** (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) — ADR-009, amending ADR-001. The `ios/`, web, macOS, Windows and Linux folders stay in the repo untouched but are not built or tested |
 | State management | Riverpod 3 with code generation — ADR-002 |
 | Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003; debug builds only: `/debug/gallery` (WI-018) |
-| Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life) |
+| Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life). Bundled SQLite on Android: 3.53.4 with FTS5 (checked on an API 37 emulator, WI-020). drift builder options in `build.yaml` (owner approvals 2026-11-30): `store_date_time_values_as_text: true`, `sqlite_modules: [fts5]` |
 | Localisation | `flutter_localizations` + `intl`, ARB files in `lib/l10n/`, `flutter gen-l10n` (`generate: true`, `l10n.yaml`) |
 | Theming and type | Material 3 `ThemeData` from the Lamplight tokens: `ColorScheme` + the `OffbeatColors` `ThemeExtension` (ADR-007). Bricolage Grotesque variable font bundled in `assets/fonts/` (no `google_fonts`, no run-time download); its OFL licence is registered with `LicenseRegistry`. Accent from artwork: `material_color_utilities` (quantise → score → HCT tones) in a background isolate, data tone by an OKLCH port of `design/gen/datatone.js` (`lib/design/accent/`) |
 | Icons | Lucide through `flutter_lucide` 1.84.0 (font; Lucide 1.84.0, the release the design generator uses), chosen in WI-017 under ADR-007. The five shapes `design-direction.md` §5 draws filled (heart, play, pause, skip back, skip forward) are painted from the Lucide 1.84.0 path data in `lib/design/icons/` (owner decision 2026-11-30). Licences: package MIT, icons ISC (with MIT for the icons derived from Feather) |
@@ -44,7 +44,7 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
 
-WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. The app adds just_audio itself in WI-024.
+WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-020 added no package (drift and drift_dev were pinned in WI-014; it added `build.yaml`, see §2). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. The app adds just_audio itself in WI-024.
 
 ### 2.2 Bundled assets
 
@@ -74,6 +74,16 @@ lib/
     shells/simple/          README — Simple shell, WI-028
     shells/studio/          README — Studio shell, WI-029
   core/                     README — logging, errors, result types, platform channels
+    database/               local database (ADR-004), WI-020
+      app_database.dart     AppDatabase (drift): schemaVersion 1, createAll, PRAGMA foreign_keys = ON; openDefault() = app support folder, background isolate
+      app_database.g.dart   generated
+      search.drift          FTS5 table track_search (title, artist, album, lyrics; unicode61, diacritics removed), view search_source
+                            (overrides applied, lyrics joined), nine search_sync_* triggers on tracks / tag_overrides / lyrics_cache,
+                            queries searchTracks, clearTrackSearch, fillTrackSearch
+      stored_date_time.dart storedDateTime(): UTC, whole milliseconds (how every repository writes a timestamp)
+      tables/               library_tables (tracks, albums, artists, genres, folders, tag_overrides, lyrics_cache, recent_searches),
+                            playlist_tables (playlists, playlist_entries, smart_playlist_rules, likes), history_tables (play_events),
+                            player_tables (eq_presets); primitive columns only, no feature imports
   design/                   README — design system (ADR-007)
     tokens/
       colors.dart           OffbeatColors (ThemeExtension): .dark / .light, design-direction.md §2.1 + glow fallback
@@ -122,6 +132,18 @@ lib/
         disc.dart           OffbeatDisc: dock sleeve in a conic progress ring; turns every 9 s while playing, stops when paused, never with reduce motion
         glow.dart, fade.dart OffbeatGlow (radial wash ≤ 60 %), OffbeatFade (K.fade, 150 / 210 px)
   features/                 README — per-feature layout: data/ domain/ presentation/{shared,simple,studio}
+    library/
+      domain/               MediaId (`ms:<id>`), Track, Album, Artist, Genre, Folder, TagOverride (+applyTo), LyricsCacheEntry, RecentSearch;
+                            Track (with tag overrides), Album, Artist, Genre, Folder, LyricsCache, RecentSearch and TrackSearch repository interfaces
+      data/                 Drift…Repository for each; track reads apply the override; DriftTrackSearchRepository + ftsQueryFor (every word quoted)
+    playlists/
+      domain/               Playlist, PlaylistEntry, SmartPlaylistRule (+ sealed SmartCondition), Like; Playlist (with ordered entries),
+                            SmartPlaylistRule and Like repository interfaces
+      data/                 Drift…Repository for each; smart_condition_json.dart (conditions ↔ JSON)
+    history/
+      domain/, data/        PlayEvent, PlayEventRepository, DriftPlayEventRepository
+    player/
+      domain/, data/        EqPreset (7 bands, ±12 dB, five built-ins), EqPresetRepository, DriftEqPresetRepository
   l10n/
     app_en.arb              English strings (template)
     app_localizations*.dart generated by flutter gen-l10n
@@ -132,7 +154,10 @@ test/                       mirrors lib/
     accent/                 data tone (§2.5), extraction rules, engine (isolate, cache, AC4 timing), cross-fade; images.dart generates test artwork
     components/             icons (set, filled shapes vs the font glyph, licence); controls/ per component, layout at 2 sizes × 2 text scales × 2 themes, screenshots_test.dart (writes PNGs with --dart-define=WRITE_SCREENSHOTS=true);
                             music/ per component + screenshots_test.dart; gallery_test.dart (every section × 2 themes × 2 sizes × 2 text scales, the debug route); icon_licence_registration_test.dart
+  core/database/             schema object list, foreign keys, dates; migration_test.dart (harness, see §5); schemas/drift_schema_v1.json; generated/ (verifier helpers)
+  features/                 domain/ model tests and data/ repository tests per feature, on NativeDatabase.memory(); value_equality.dart
 l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
+build.yaml                  drift builder options only (§2)
 ```
 
 `integration_test/` (ADR-001) arrives with WI-052.
@@ -152,9 +177,9 @@ spikes/
 | Module | Responsibility | Status |
 |---|---|---|
 | `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027). Debug-only component gallery (WI-018) |
-| `core` | Cross-cutting utilities | Empty |
+| `core` | Cross-cutting utilities | `database/`: drift database, tables, FTS5 search index (WI-020). No providers yet |
 | `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
-| `features/*` | Product features | None yet (first: WI-020, WI-021) |
+| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; no presentation yet |
 | `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…` |
 
 ## 5. Conventions
@@ -169,6 +194,8 @@ spikes/
 - **Design tokens:** widgets read colours from `Theme.of(context).extension<OffbeatColors>()!` (or the `ColorScheme`) and type from `OffbeatType` / the text theme; no colour literals or ad-hoc font sizes in features. Token names follow `design-direction.md` (`bg`, `surface1…3`, `text1…3`, `line`, `brass`, `onAccent`, …). Spacing, radius, elevation and motion are constants (`OffbeatSpacing`, `OffbeatRadii`, `OffbeatElevation`, `OffbeatMotion`); they do not change with the theme.
 - **Icons and controls:** features draw icons with `OffbeatIcon(OffbeatIcons.x)`, never `Icon(LucideIcons.x)` or Material icons, and build interactive pieces from `lib/design/components/controls/` (or a component built on `OffbeatPressable`), so every tappable thing has a ≥ 48 × 48 target (owner decision 2026-11-30; the drawn part keeps its artboard size and sits centred, and containers the kit owns shrink their padding so drawn positions stay as on the artboards), a semantic label or role, and the kit's pressed / focused / disabled looks. Icon-only buttons take a required `semanticLabel`. Component copy comes from the caller (localised); the kit's own defaults ("Back", "Mode", …) are in `app_en.arb`.
 - **Type styles:** weight is set with `fontWeight` only (the engine drives the `wght` axis from it, so `copyWith(fontWeight:)` works). Width and optical size are `FontVariation`s (`wdth`, `opsz` = font size); a style copied with a new `fontSize` keeps its old optical size. Times and counts use `withTabularFigures()` (`micro` has it already).
+- **Database (ADR-004, WI-020):** tables live in `lib/core/database/tables/` with primitive columns only (media ids as `MediaId.value` text, durations in ms, enums by `name`, smart conditions and EQ gains as JSON), so `core` imports no feature code; each feature's `data/` maps rows ↔ domain models and repositories never return drift rows. Interfaces are in `domain/`, `Drift…Repository` implementations in `data/`. Every timestamp is written through `storedDateTime` (UTC, whole milliseconds; dates are ISO-8601 text and only sort correctly with one offset) and comes back in UTC. Rows that point at a track (overrides, lyrics, likes, entries, history) have no foreign key to `tracks`, so a track missing from one scan keeps the user's data; playlist entries and rules cascade with their playlist. Playlist positions stay 0…n-1: shifts park rows at negative positions first because `UNIQUE(playlist_id, position)` is checked row by row. The search index is kept in step by triggers, whoever writes; nothing but FTS5's own shadow tables may be named `track_search_*` (drift's schema validation skips that prefix). Search input is never passed raw to `MATCH` (`ftsQueryFor`).
+- **Schema changes:** bump `AppDatabase.schemaVersion`, add the migration step, then `dart run build_runner build`, `dart run drift_dev schema dump lib/core/database/app_database.dart test/core/database/schemas/` and `dart run drift_dev schema generate test/core/database/schemas/ test/core/database/generated/`; `test/core/database/migration_test.dart` then checks a fresh install and an upgrade from every older version.
 - **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
 - **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), but the regenerated files are committed (owner decision 2026-11-30; first commit `6167f7f`): whenever `pub get` changes them, they go into the commit of the WI that ran it, even though they are outside its file list.
 
@@ -180,7 +207,7 @@ spikes/
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. The app theme still shows Brass and its fixed glow until WI-025 provides the palette of the playing track and the shell wraps its content in `AnimatedAccent`. Accent provider: WI-025 (with `AccentEngine` as its service).
 - The theme mode lives in memory only; it is persisted by the settings store (WI-021) and changed in Appearance (WI-039).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android (iOS N/A, ADR-009).
-- Database schema (ADR-004): WI-020.
+- Database (ADR-004): built in WI-020. Not yet done: Riverpod providers for the database and repositories (first needed by WI-021 / WI-022); applying an album-title override to the albums list (WI-046); storing the built-in EQ presets (WI-041); prefix search and ranking (WI-023). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
 - "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
@@ -197,3 +224,4 @@ spikes/
 | 1.4 | 2026-11-30 | `history/ARCH-006-2026-11-30.md` (v1.3, as it was before this change) | WI-017; ADR-007 (icon note) | `lib/design/icons/` (Lucide via `flutter_lucide` 1.84.0, five painted filled shapes, licence text) and `lib/design/components/controls/` (pressable shell, buttons, chips, section header, caption, group, segmented control, mode switch, switch and navigation rows, text field, top bar). Five control strings in `app_en.arb`. Conventions for icons and controls |
 | 1.5 | 2026-11-30 | `history/ARCH-007-2026-11-30.md` (v1.4, as it was before this change) | WI-018; owner decisions 2026-11-30 (48 px targets, Lucide licence) | `lib/design/components/music/` (artwork, rows, tiles, cards, shelf, seek bar, frosted surface, sheet, empty / error block, disc, glow, fade); debug-only `lib/app/debug/gallery_page.dart` at `/debug/gallery`; control hit areas 44 → 48 with the drawn sizes unchanged; Lucide licence registered by `OffbeatApp`; twelve strings in `app_en.arb`. No package added |
 | 1.6 | 2026-11-30 | `history/ARCH-008-2026-11-30.md` (v1.5, as it was before this change) | WI-019; ADR-009, ADR-005 | Platforms: Android only (ADR-009). Throwaway `spikes/library_access/` app added outside `lib/` (spike-only `just_audio` 0.10.6); ADR-005 music source confirmed on Android. No app code or package change |
+| 1.7 | 2026-11-30 | `history/ARCH-009-2026-11-30.md` (v1.6, as it was before this change) | WI-020; ADR-004 | Database: `lib/core/database/` (drift schema v1, 14 tables, FTS5 search index with triggers), first features `library`, `playlists`, `history`, `player` (domain models, repository interfaces, drift repositories), `build.yaml` drift options, database conventions and schema-change procedure. No package added |

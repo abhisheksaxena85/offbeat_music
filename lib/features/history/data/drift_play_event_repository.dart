@@ -1,0 +1,88 @@
+import 'package:drift/drift.dart';
+
+import '../../../core/database/app_database.dart';
+import '../../../core/database/stored_date_time.dart';
+import '../../library/domain/media_id.dart';
+import '../domain/play_event.dart';
+import '../domain/play_event_repository.dart';
+
+/// [PlayEventRepository] on the `play_events` table.
+class DriftPlayEventRepository implements PlayEventRepository {
+  DriftPlayEventRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Future<PlayEvent> record({
+    required MediaId trackId,
+    required DateTime playedAt,
+    required Duration listened,
+  }) async {
+    final stored = storedDateTime(playedAt);
+    final listenedMs = listened.inMilliseconds;
+    final id = await _db
+        .into(_db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: trackId.value,
+            playedAt: stored,
+            listenedMs: listenedMs,
+          ),
+        );
+    return PlayEvent(
+      id: id,
+      trackId: trackId,
+      playedAt: stored,
+      listened: Duration(milliseconds: listenedMs),
+    );
+  }
+
+  @override
+  Future<PlayEvent?> byId(int id) async {
+    final row = await (_db.select(
+      _db.playEvents,
+    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _fromRow(row);
+  }
+
+  @override
+  Future<List<PlayEvent>> all() async {
+    final rows =
+        await (_db.select(_db.playEvents)..orderBy([
+              (e) => OrderingTerm.desc(e.playedAt),
+              (e) => OrderingTerm.desc(e.id),
+            ]))
+            .get();
+    return [for (final row in rows) _fromRow(row)];
+  }
+
+  @override
+  Future<bool> update(PlayEvent event) async {
+    final changed =
+        await (_db.update(
+          _db.playEvents,
+        )..where((e) => e.id.equals(event.id))).write(
+          PlayEventsCompanion(
+            trackId: Value(event.trackId.value),
+            playedAt: Value(storedDateTime(event.playedAt)),
+            listenedMs: Value(event.listened.inMilliseconds),
+          ),
+        );
+    return changed > 0;
+  }
+
+  @override
+  Future<bool> delete(int id) async {
+    final removed = await (_db.delete(
+      _db.playEvents,
+    )..where((e) => e.id.equals(id))).go();
+    return removed > 0;
+  }
+}
+
+PlayEvent _fromRow(PlayEventRow row) => PlayEvent(
+  id: row.id,
+  trackId: MediaId.parse(row.trackId),
+  playedAt: row.playedAt,
+  listened: Duration(milliseconds: row.listenedMs),
+);
