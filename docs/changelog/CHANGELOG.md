@@ -4,6 +4,9 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-11-30 — WI-015: Design tokens, typography and themes
+- `lib/design/` holds the Lamplight tokens: `OffbeatColors` (`ThemeExtension`, dark and light, every §2.1 value), the eight type styles of §3 in Bricolage Grotesque with the width axis, spacing, radius, elevation and motion. `OffbeatTheme.dark` / `.light` build `ThemeData` with a matching `ColorScheme`. `themeModeControllerProvider` (system / dark / light, default dark) drives `OffbeatApp`. The variable font and its OFL licence are bundled from the official Google Fonts repository and the licence is registered with `LicenseRegistry`. 125 new tests, including all 14 colour rows of §2.1 and all 73 contrast pairs of §9. ARCHITECTURE.md v1.1 (snapshot `ARCH-003`). No package added.
+
 ### 2026-11-30 — WI-014: Project skeleton, dependencies and architecture v1
 - The counter demo is gone. `main.dart` starts a Riverpod `ProviderScope` and `OffbeatApp` (`MaterialApp.router`) with a generated `routerProvider`: placeholder routes `/start`, `/s/home`, `/x/home` and a localised error page. Feature-first folders from ADR-001 with README placeholders; localisation through `l10n.yaml` and `lib/l10n/app_en.arb`; seven stricter lint rules. Pinned flutter_riverpod 3.5.0, riverpod_annotation 4.0.8, riverpod_generator 4.0.10, go_router 18.1.4, drift 2.35.4, drift_dev 2.35.3, build_runner 2.17.1, shared_preferences 2.5.6, path_provider 2.1.6, intl 0.20.3. Counter test replaced by a 4-test router smoke test. ARCHITECTURE.md v1 (snapshot `ARCH-002`). Android and iOS settings unchanged; they already meet ADR-001.
 

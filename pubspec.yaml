@@ -71,6 +71,16 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Bricolage Grotesque variable font (SIL OFL 1.1), bundled per ADR-007.
+  # Source: github.com/google/fonts, ofl/bricolagegrotesque, commit 6ce172f.
+  # OFL.txt is shown on the licence page (registered in lib/design/theme).
+  fonts:
+    - family: Bricolage Grotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque-Variable.ttf
+  assets:
+    - assets/fonts/OFL.txt
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

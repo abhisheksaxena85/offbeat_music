@@ -19,7 +19,7 @@ _None._
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-009 |
-| ARCH snapshot | ARCH-003 |
+| ARCH snapshot | ARCH-004 |
 
 ## Features
 
@@ -47,7 +47,7 @@ _None._
 | WI-012 | FEAT-003 | Use the owner's names for the two modes on the canvas and in the documents | WI-010, WI-011 | Done | 2026-11-30 | 2026-11-30 |
 | WI-013 | FEAT-002 | Initialise git and record the baseline | — | Done | 2026-11-30 | 2026-11-30 |
 | WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Done | 2026-11-30 | 2026-11-30 |
-| WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Ready | — | — |
+| WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Ready | — | — |
 | WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Ready | — | — |
 | WI-018 | FEAT-002 | Component kit 2: music components and component gallery | WI-016, WI-017 | Ready | — | — |
@@ -99,3 +99,6 @@ _None._
 | 2026-11-30 | Web, macOS, Windows and Linux builds | Claude (FEAT-002 planning, ADR-001) | Folders kept in the repo, untouched |
 | 2026-11-30 | Decide what to do with the desktop plugin registrants (`linux/flutter/generated_plugins.cmake`, `windows/flutter/generated_plugins.cmake`, `macos/Flutter/GeneratedPluginRegistrant.swift`) that `flutter pub get` rewrites whenever plugins change. Options: commit the regenerated files once, or untrack them and add them to `.gitignore` | Claude (WI-014) | Until decided, every WI that runs `pub get` leaves them modified and must restore them before committing; ADR-001 keeps those folders out of v1 |
 | 2026-11-30 | Upgrade `cupertino_icons` 1.0.9 → 2.0.0 (major) | Claude (WI-014) | Template dependency; check whether the app uses Cupertino icons at all before upgrading or removing it |
+| 2026-11-30 | Reconcile the dock translucency: `design-direction.md` §4 says `surface-2` at 78 %, the design generator's `kit.js` uses 80 % (dark) and 82 % (light). `OffbeatElevation.floatingSurfaceOpacity` follows the document (0.78) | Claude (WI-015) | Decide before the dock is built (WI-018 / WI-028); fix whichever source is wrong |
+| 2026-11-30 | Light theme primary fill: the §2.1 table gives `accent-fill` `#F2C14E` for "filled chips and buttons", but the note under it and `kit.js` use an Ink fill with a Bone label | Claude (WI-015) | Both values are tokens (`accentFill`, `text1`/`bg`). WI-017 must follow one; the artboards use Ink |
+| 2026-11-30 | Script fallback: ADR-007 names Noto Sans for scripts Bricolage Grotesque lacks (e.g. Devanagari, Tamil titles). WI-015 bundles nothing and relies on the platform fallback (Noto on Android, system fonts on iOS) | Claude (WI-015) | Check with such titles on both platforms (WI-051 accessibility pass is a natural place); bundle Noto subsets only if the platform fallback fails |

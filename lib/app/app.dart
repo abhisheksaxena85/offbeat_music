@@ -2,19 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/theme/font_licences.dart';
+import '../design/theme/offbeat_theme.dart';
+import '../design/theme/theme_mode.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
 
-/// Root widget: wires the router and localisation into [MaterialApp.router].
-///
-/// Theme comes in WI-015; until then the Material defaults apply.
+/// Root widget: wires the router, the Lamplight themes and localisation into
+/// [MaterialApp.router].
 class OffbeatApp extends ConsumerWidget {
   const OffbeatApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Idempotent: registers the bundled font's licence on the first build.
+    registerFontLicences();
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
+      theme: OffbeatTheme.light,
+      darkTheme: OffbeatTheme.dark,
+      themeMode: ref.watch(themeModeControllerProvider),
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: const [
         AppLocalizations.delegate,
