@@ -22,7 +22,7 @@ None. Last closed: WI-025 — Playback state, queue, history and likes, Done 202
 |---|---|
 | FEAT | FEAT-004 |
 | WI | WI-054 |
-| BUG | BUG-003 |
+| BUG | BUG-004 |
 | ADR | ADR-010 |
 | ARCH snapshot | ARCH-016 |
 
@@ -107,6 +107,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-052 | FEAT-002 | Large-library performance, error states and integration tests | WI-051 | Ready | — | — |
 | WI-053 | FEAT-002 | Release readiness: identity, icon, splash, store builds | WI-052 | Ready | — | — |
 | BUG-002 | FEAT-002 | Playback stalls when a queued file is deleted after the queue was set (WI-024 AC1; stall watchdog in `OffbeatAudioHandler`). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-002-deleted-file-stall.md` | WI-024 | Done | 2026-12-01 | 2026-12-01 |
+| BUG-003 | FEAT-002 | A restored or rebuilt shuffle order is replaced by a random one: just_audio 0.10.6 reshuffles every playlist it loads, discarding the given order (restored session, BUG-002 stall rebuild); `StartFirstShuffleOrder` now keeps it through that reshuffle. Found in WI-026 session 1. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-003-restored-shuffle-order.md` | WI-025 | Done | 2026-12-01 | 2026-12-01 |
 | BUG-001 | FEAT-001 | Playlist title "Rain on the window" is cut to "Rain on the windo…" by half a pixel on three Studio artboards (`B-S10-Home`, `B-S23-Genre`, `B-S76a-LightHome`), and so in the Studio preview on S-06; the automated truncation check misses overflow under one pixel. Found during WI-010 | — | Proposed | — | — |
 
 ## Proposed / parked requests

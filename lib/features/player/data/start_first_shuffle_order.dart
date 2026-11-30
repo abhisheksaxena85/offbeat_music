@@ -3,6 +3,13 @@ import 'package:just_audio/just_audio.dart';
 /// just_audio's shuffle order, except that a newly loaded queue is shuffled
 /// with [start] first (WI-024), or loaded in a given [order] (BUG-002).
 ///
+/// just_audio 0.10.6 reshuffles every playlist it loads
+/// (`AudioPlayer._load` calls `shuffle(initialIndex:)` after
+/// `setAudioSources` has filled the order), which threw the loaded order
+/// away: a restored session or a stall rebuild came back in a random order
+/// (BUG-003). So the first reshuffle after the load keeps the loaded order;
+/// any change before it, or [loaded], ends that.
+///
 /// just_audio fills the order of a new playlist by inserting every index at
 /// a random place, so with shuffle on, "play this album shuffled from song 4"
 /// would start anywhere in the order and skip next would leave out some
@@ -27,14 +34,33 @@ final class StartFirstShuffleOrder extends DefaultShuffleOrder {
   /// (a move removes, then inserts: it applies after the insert).
   List<int>? next;
 
+  /// True from loading a new playlist until just_audio's load reshuffle
+  /// (kept as it is), the next change, or [loaded].
+  bool _keepLoadedOrder = false;
+
+  /// The engine calls this when `setAudioSources` has finished, so a later
+  /// reshuffle (turning shuffle on) is always a fresh one, even if just_audio
+  /// did not reshuffle on load.
+  void loaded() => _keepLoadedOrder = false;
+
+  @override
+  void clear() {
+    _keepLoadedOrder = false;
+    super.clear();
+  }
+
   @override
   void insert(int index, int count) {
+    final isLoad = indices.isEmpty && index == 0;
+    _keepLoadedOrder = false;
     _insert(index, count);
+    if (isLoad) _keepLoadedOrder = true;
     _takeNext();
   }
 
   @override
   void removeRange(int start, int end) {
+    _keepLoadedOrder = false;
     super.removeRange(start, end);
     _takeNext();
   }
@@ -44,9 +70,14 @@ final class StartFirstShuffleOrder extends DefaultShuffleOrder {
     final given = next;
     if (given != null && _isPermutation(given, indices.length)) {
       next = null;
+      _keepLoadedOrder = false;
       indices
         ..clear()
         ..addAll(given);
+      return;
+    }
+    if (_keepLoadedOrder) {
+      _keepLoadedOrder = false;
       return;
     }
     super.shuffle(initialIndex: initialIndex);

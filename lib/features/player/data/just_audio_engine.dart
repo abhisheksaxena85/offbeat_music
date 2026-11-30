@@ -54,13 +54,16 @@ final class JustAudioEngine implements PlaybackEngine {
     List<int>? playOrder,
   }) async {
     await _player.pause();
-    _shuffleOrder = StartFirstShuffleOrder(index, order: playOrder);
+    final order = _shuffleOrder = StartFirstShuffleOrder(
+      index,
+      order: playOrder,
+    );
     try {
       await _player.setAudioSources(
         [for (final uri in sources) AudioSource.uri(uri)],
         initialIndex: sources.isEmpty ? null : index,
         initialPosition: position,
-        shuffleOrder: _shuffleOrder,
+        shuffleOrder: order,
       );
     } on PlayerInterruptedException {
       // A later setSources replaced this one; nothing to report.
@@ -68,6 +71,10 @@ final class JustAudioEngine implements PlaybackEngine {
       // The first item could not be loaded. Reported like a failure while
       // playing (the handler ignores a second report of the same item).
       _forwardError(e);
+    } finally {
+      // This order only (a later setSources has its own): from now on a
+      // reshuffle is a fresh one (BUG-003).
+      order.loaded();
     }
   }
 

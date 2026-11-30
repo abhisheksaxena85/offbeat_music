@@ -117,4 +117,100 @@ void main() {
       expect(order.indices, isNot(const [0, 1, 2, 9]));
     });
   });
+
+  group('the reshuffle just_audio makes when it loads (BUG-003)', () {
+    /// What `AudioPlayer.setAudioSources` does in just_audio 0.10.6: the
+    /// playlist's `_init` (`clear`, `insert(0, count)`), then `_load`, which
+    /// always calls `shuffle(initialIndex: <initial index>)`.
+    StartFirstShuffleOrder load(
+      int start,
+      int count, {
+      List<int>? order,
+      int seed = 1,
+    }) => StartFirstShuffleOrder(start, order: order, random: Random(seed))
+      ..clear()
+      ..insert(0, count)
+      ..shuffle(initialIndex: start);
+
+    test('a given order is kept (restored session, stall rebuild)', () {
+      for (var seed = 0; seed < 30; seed++) {
+        expect(load(1, 3, order: const [1, 0, 2], seed: seed).indices, [
+          1,
+          0,
+          2,
+        ], reason: 'seed $seed');
+        expect(
+          load(4, 8, order: const [6, 4, 0, 7, 2, 5, 1, 3], seed: seed).indices,
+          [6, 4, 0, 7, 2, 5, 1, 3],
+          reason: 'the current item need not come first; seed $seed',
+        );
+      }
+    });
+
+    test('a new shuffled queue keeps the order it was loaded with', () {
+      for (var seed = 0; seed < 30; seed++) {
+        final first = StartFirstShuffleOrder(3, random: Random(seed))
+          ..clear()
+          ..insert(0, 10);
+        final loadedOrder = List.of(first.indices);
+        first.shuffle(initialIndex: 3);
+        expect(first.indices, loadedOrder, reason: 'seed $seed');
+        expect(first.indices.first, 3);
+      }
+    });
+
+    test('only that one reshuffle: turning shuffle on later is fresh', () {
+      final orders = <String>{};
+      for (var seed = 0; seed < 20; seed++) {
+        final order = load(
+          0,
+          8,
+          order: const [0, 1, 2, 3, 4, 5, 6, 7],
+          seed: seed,
+        )..shuffle(initialIndex: 5);
+        expect(order.indices.first, 5, reason: 'seed $seed');
+        expect([...order.indices]..sort(), List.generate(8, (i) => i));
+        orders.add(order.indices.join(','));
+      }
+      expect(orders.length, greaterThan(1));
+    });
+
+    test('an edit before the load reshuffle ends the wait', () {
+      final order =
+          StartFirstShuffleOrder(
+              0,
+              order: const [0, 1, 2, 3],
+              random: Random(2),
+            )
+            ..clear()
+            ..insert(0, 4)
+            ..insert(4, 1)
+            ..shuffle(initialIndex: 4);
+      expect(order.indices.first, 4);
+    });
+
+    test('loaded() ends the wait when no load reshuffle came', () {
+      final order =
+          StartFirstShuffleOrder(
+              0,
+              order: const [0, 1, 2, 3],
+              random: Random(2),
+            )
+            ..clear()
+            ..insert(0, 4)
+            ..loaded()
+            ..shuffle(initialIndex: 2);
+      expect(order.indices.first, 2);
+    });
+
+    test('an order for the next edit still wins over the loaded order', () {
+      final order = StartFirstShuffleOrder(0, order: const [0, 1, 2, 3])
+        ..clear()
+        ..insert(0, 4)
+        ..next = const [0, 2, 3, 1]
+        ..shuffle(initialIndex: 0);
+      expect(order.indices, [0, 2, 3, 1]);
+      expect(order.next, isNull);
+    });
+  });
 }

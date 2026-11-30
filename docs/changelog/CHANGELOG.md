@@ -4,6 +4,10 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — BUG-003: A restored or rebuilt shuffle order is replaced by a random one
+- Fixed (found in WI-026 session 1, owner decision: fix now): just_audio 0.10.6 reshuffles every playlist it loads, so the shuffle order of a restored session (WI-025) or of a playlist rebuilt after a deleted file (BUG-002) came back random on the phone; with three tracks it matched by chance half the time (3 of 6 launches on the API 37 emulator). The loaded order now survives that reshuffle; new shuffled queues, turning shuffle on and queue edits are unchanged.
+- On the API 37 emulator: 15 of 15 launches restored the stored order (3 and 8 tracks); playback harness 8/9 (gapless, missing files, deleted file rebuild, shuffle, repeat one, queue edits; the ninth needs `CHECK_URIS`). 6 new tests (1246 in total). No structure change.
+
 ### 2026-12-01 — WI-025: Playback state, queue, history and likes
 - Fixed first (owner decision, BUG-002 follow-up): a seek, skip or jump into a file deleted after the queue was set now always completes, without an error, once the stall watchdog rebuilds the playlist (also when a new queue, stop or dispose replaces or releases the player); the state then shows where playback really is. Before, just_audio 0.10.6 never answered it.
 - Playback for screens (`lib/features/player/data/`), so screens never touch the audio handler: current track, playback status (playing, phase, error), position (moves every 200 ms while playing, only while something listens), the queue and Up Next in play order (wrapping with repeat all), shuffle and repeat, controls, and the accent palette of the current artwork (WI-016, cached per album, Brass when there is none; the previous palette stays while the next is computed).
