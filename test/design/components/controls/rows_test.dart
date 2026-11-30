@@ -86,7 +86,7 @@ void main() {
   });
 
   group('OffbeatSwitch', () {
-    testWidgets('AC2: 60 × 44 target, named, toggles', (tester) async {
+    testWidgets('AC2: 60 × 48 target, named, toggles', (tester) async {
       final handle = tester.ensureSemantics();
       var value = false;
       await pumpControl(
@@ -103,7 +103,12 @@ void main() {
         theme: OffbeatTheme.dark,
       );
       final hit = hitBoxOf(find.byType(OffbeatSwitch));
-      expect(tester.getSize(hit), const Size(60, 44));
+      expect(tester.getSize(hit), const Size(60, 48));
+      // The track is drawn at the design's size.
+      expect(
+        tester.getSize(find.byType(OffbeatSwitchTrack)),
+        OffbeatSwitchTrack.size,
+      );
       expect(
         tester.getSemantics(hit),
         isSemantics(

@@ -1,6 +1,7 @@
 // WI-017 verification: every control lays out without overflow at text
 // scale 1.0 and 2.0, at 360 × 640 and 430 × 932, in both themes; every
-// tappable control has a 44 × 44 target (AC2); and the accent fill appears
+// tappable control has a 48 × 48 target (AC2, 48 since the owner's decision
+// of 2026-11-30, WI-018); and the accent fill appears
 // only on selected chips (AC5).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,7 +58,7 @@ void main() {
     }
   }
 
-  testWidgets('AC2: every tappable control has a 44 × 44 target', (
+  testWidgets('AC2: every tappable control has a 48 × 48 target', (
     tester,
   ) async {
     await pumpControl(
@@ -70,8 +71,8 @@ void main() {
     expect(hits, findsAtLeastNWidgets(30));
     for (final element in hits.evaluate()) {
       final size = (element.renderObject! as RenderBox).size;
-      expect(size.width, greaterThanOrEqualTo(44), reason: '$element');
-      expect(size.height, greaterThanOrEqualTo(44), reason: '$element');
+      expect(size.width, greaterThanOrEqualTo(48), reason: '$element');
+      expect(size.height, greaterThanOrEqualTo(48), reason: '$element');
     }
   });
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../icons/filled_glyphs.dart';
@@ -36,7 +38,8 @@ enum OffbeatPillSize {
 /// 600, with an optional 20 px icon before it.
 ///
 /// Grows taller when the text is scaled up, and wraps a long label instead
-/// of cutting it. Stretch it with a parent (`Expanded`, `SizedBox`).
+/// of cutting it. Stretch it with a parent (`Expanded`, `SizedBox`). The
+/// 44 px size is drawn 44 tall in a 48 px target.
 class OffbeatPillButton extends StatelessWidget {
   const OffbeatPillButton({
     super.key,
@@ -85,7 +88,10 @@ class OffbeatPillButton extends StatelessWidget {
       onPressed: onPressed,
       isLink: isLink,
       focusNode: focusNode,
-      minSize: Size(OffbeatPressable.minTarget, size.height),
+      minSize: Size(
+        OffbeatPressable.minTarget,
+        math.max(OffbeatPressable.minTarget, size.height),
+      ),
       builder: (context, states) {
         final pressed = states.contains(WidgetState.pressed);
         final background = !pressed
@@ -98,6 +104,8 @@ class OffbeatPillButton extends StatelessWidget {
           child: AnimatedContainer(
             duration: OffbeatMotion.micro,
             constraints: BoxConstraints(minHeight: size.height),
+            // A pill drawn smaller than the target sits centred in it.
+            margin: EdgeInsets.symmetric(vertical: _targetMargin(size.height)),
             padding: icon == null ? paddingTextOnly : paddingWithIcon,
             decoration: ShapeDecoration(
               color: background,
@@ -139,6 +147,7 @@ class OffbeatPillButton extends StatelessWidget {
 
 /// Round icon-only button (`kit.js` `K.iconBtn`): a [size] circle (44 by
 /// default) with a [iconSize] icon, transparent unless [background] is set.
+/// The circle sits centred in a target of at least 48 × 48.
 ///
 /// [semanticLabel] is required: it is the button's only name.
 ///
@@ -150,7 +159,7 @@ class OffbeatIconButton extends StatelessWidget {
     required this.icon,
     required this.semanticLabel,
     required this.onPressed,
-    this.size = OffbeatPressable.minTarget,
+    this.size = defaultSize,
     this.iconSize = 24,
     this.color,
     this.background,
@@ -165,8 +174,11 @@ class OffbeatIconButton extends StatelessWidget {
   final String semanticLabel;
   final VoidCallback? onPressed;
 
-  /// Edge of the visible circle. The hit area is never smaller than 44.
+  /// Edge of the visible circle. The hit area is never smaller than 48.
   final double size;
+
+  /// The design's icon button circle (`kit.js`: 44).
+  static const double defaultSize = 44;
   final double iconSize;
 
   /// Icon colour; `text-1` by default.
@@ -211,7 +223,7 @@ class OffbeatIconButton extends StatelessWidget {
             : fill == null
             ? colors.pressedSurface
             : ControlColors.pressedFill(fill, iconColor);
-        // Centred, so a circle smaller than 44 keeps a 44 px target.
+        // Centred, so a circle smaller than 48 keeps a 48 px target.
         return Center(
           widthFactor: 1,
           heightFactor: 1,
@@ -240,8 +252,9 @@ class OffbeatIconButton extends StatelessWidget {
   }
 }
 
-/// Text link button: label type in `text-2`, 44 px tall (the "See all" link
-/// of a section header, "Skip" and "Clear" in a top bar).
+/// Text link button: label type in `text-2`, its pressed pill 44 px tall in
+/// a 48 px target (the "See all" link of a section header, "Skip" and
+/// "Clear" in a top bar).
 class OffbeatLinkButton extends StatelessWidget {
   const OffbeatLinkButton({
     super.key,
@@ -266,6 +279,9 @@ class OffbeatLinkButton extends StatelessWidget {
   final bool isLink;
   final FocusNode? focusNode;
 
+  /// Height of the pressed pill (`kit.js`: 44).
+  static const double visualHeight = 44;
+
   @override
   Widget build(BuildContext context) {
     final colors = ControlColors.of(context);
@@ -281,9 +297,8 @@ class OffbeatLinkButton extends StatelessWidget {
           visible: states.contains(WidgetState.focused),
           child: AnimatedContainer(
             duration: OffbeatMotion.micro,
-            constraints: const BoxConstraints(
-              minHeight: OffbeatPressable.minTarget,
-            ),
+            constraints: const BoxConstraints(minHeight: visualHeight),
+            margin: EdgeInsets.symmetric(vertical: _targetMargin(visualHeight)),
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             decoration: ShapeDecoration(
               color: pressed ? colors.pressedSurface : Colors.transparent,
@@ -305,3 +320,8 @@ class OffbeatLinkButton extends StatelessWidget {
     );
   }
 }
+
+/// Space above and below a part drawn [height] tall, so its box reaches the
+/// 48 px target.
+double _targetMargin(double height) =>
+    math.max(0, (OffbeatPressable.minTarget - height) / 2);

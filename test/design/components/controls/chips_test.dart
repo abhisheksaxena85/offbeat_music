@@ -11,7 +11,7 @@ import 'harness.dart';
 
 void main() {
   group('OffbeatChip', () {
-    testWidgets('AC2: a 36 px pill inside a 44 px target', (tester) async {
+    testWidgets('AC2: a 36 px pill inside a 48 px target', (tester) async {
       var taps = 0;
       await pumpControl(
         tester,
@@ -25,8 +25,8 @@ void main() {
         theme: OffbeatTheme.dark,
       );
       final hit = hitBoxOf(find.byType(OffbeatChip));
-      expect(tester.getSize(hit).height, 44);
-      expect(tester.getSize(hit).width, greaterThanOrEqualTo(44));
+      expect(tester.getSize(hit).height, 48);
+      expect(tester.getSize(hit).width, greaterThanOrEqualTo(48));
       expect(tester.getSize(find.byType(AnimatedContainer)).height, 36);
       // 1 px inside the top edge of the target is outside the visible pill
       // and still hits.

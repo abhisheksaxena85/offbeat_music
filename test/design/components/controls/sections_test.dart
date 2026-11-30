@@ -37,7 +37,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('with a link: same height and title position; 44 target', (
+    testWidgets('with a link: same height and title position; 48 target', (
       tester,
     ) async {
       var taps = 0;
@@ -61,8 +61,13 @@ void main() {
       expect(tester.getSize(header).height, 20 + 24 + 12);
       expect(tester.getTopLeft(find.text('Daily mixes')).dy, 20);
       final link = hitBoxOf(find.byType(OffbeatLinkButton));
-      expect(tester.getSize(link).height, 44);
-      expect(tester.getSize(link).width, greaterThanOrEqualTo(44));
+      expect(tester.getSize(link).height, 48);
+      expect(tester.getSize(link).width, greaterThanOrEqualTo(48));
+      // The target is centred on the title line.
+      expect(
+        tester.getCenter(link).dy,
+        tester.getCenter(find.text('Daily mixes')).dy,
+      );
       // The link text ends 20 from the right edge (8 px padding + 12).
       expect(tester.getTopRight(find.text('See all')).dx, 390 - 20);
       await tester.tap(link);

@@ -19,7 +19,9 @@ class OffbeatSegment<T> {
 /// Segmented control (`kit.js` `K.segment`): one choice out of a few
 /// ("System / Dark / Light"). A `surface-3` track with 4 px padding; the
 /// chosen option is a `surface-2` pill in `text-1`, the others `text-2`.
-/// Options share the width equally and are 44 tall.
+/// Options share the width equally and are drawn 44 tall; each one's target
+/// is 48 tall, reaching 2 px into the track's padding, so the track stays
+/// 52.
 ///
 /// Read out as a group of radio buttons: each option is "checked" or not.
 class OffbeatSegmentedControl<T> extends StatelessWidget {
@@ -44,6 +46,14 @@ class OffbeatSegmentedControl<T> extends StatelessWidget {
   static const double padding = OffbeatSpacing.s4;
   static const double gap = OffbeatSpacing.s4;
 
+  /// Height of an option's pill.
+  static const double optionHeight = 44;
+
+  /// Track padding above and below the options' targets: the design's 4,
+  /// less the 2 px each 48 px target reaches beyond its 44 px pill.
+  static const double _verticalPadding =
+      padding - (OffbeatPressable.minTarget - optionHeight) / 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = ControlColors.of(context);
@@ -58,7 +68,10 @@ class OffbeatSegmentedControl<T> extends StatelessWidget {
           shape: const StadiumBorder(),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(padding),
+          padding: const EdgeInsets.symmetric(
+            horizontal: padding,
+            vertical: _verticalPadding,
+          ),
           // Equal heights when one label wraps at a large text size.
           child: IntrinsicHeight(
             child: Row(
@@ -99,8 +112,9 @@ class OffbeatSegmentedControl<T> extends StatelessWidget {
           visible: states.contains(WidgetState.focused),
           child: AnimatedContainer(
             duration: OffbeatMotion.micro,
-            constraints: const BoxConstraints(
-              minHeight: OffbeatPressable.minTarget,
+            constraints: const BoxConstraints(minHeight: optionHeight),
+            margin: const EdgeInsets.symmetric(
+              vertical: (OffbeatPressable.minTarget - optionHeight) / 2,
             ),
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: OffbeatSpacing.s8),
@@ -126,7 +140,8 @@ class OffbeatSegmentedControl<T> extends StatelessWidget {
 /// read as "Switch to Studio mode".
 ///
 /// Same look as [OffbeatSegmentedControl] one size down, so it fits the
-/// 48 px top bar: 44 px targets with a 36 px visible pill.
+/// 48 px top bar: a 44 px track with 36 px pills, each option a 48 px
+/// target (the track is drawn 2 px inside the targets).
 class OffbeatModeSwitch extends StatelessWidget {
   const OffbeatModeSwitch({
     super.key,
@@ -141,9 +156,12 @@ class OffbeatModeSwitch extends StatelessWidget {
   /// disables the switch.
   final ValueChanged<bool>? onChanged;
 
-  /// Space after the control (`kit.js`: `margin-right: 12px`), so with the
-  /// top bar's 8 px it ends 20 px from the edge.
-  static const double trailing = OffbeatSpacing.s12;
+  /// Space after the control, so with the top bar's side padding it ends
+  /// 20 px from the edge (`kit.js`: 12 after the bar's 8).
+  static const double trailing = 14;
+
+  /// Height of the drawn track (`kit.js`: 44).
+  static const double trackHeight = 44;
   static const double labelGap = 10;
   static const double pillHeight = 36;
   static const double pillPadding = 14;
@@ -172,23 +190,32 @@ class OffbeatModeSwitch extends StatelessWidget {
                 style: OffbeatType.label.copyWith(color: t.text2),
               ),
             ),
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: t.surface3,
-                shape: const StadiumBorder(),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: OffbeatSpacing.s4,
+            // The track is drawn 44 tall behind 48 px targets.
+            Stack(
+              children: [
+                Positioned.fill(
+                  top: (OffbeatPressable.minTarget - trackHeight) / 2,
+                  bottom: (OffbeatPressable.minTarget - trackHeight) / 2,
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: t.surface3,
+                      shape: const StadiumBorder(),
+                    ),
+                  ),
                 ),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    _option(context, l10n.modeSimple, on: !isStudio),
-                    _option(context, l10n.modeStudio, on: isStudio),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: OffbeatSpacing.s4,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      _option(context, l10n.modeSimple, on: !isStudio),
+                      _option(context, l10n.modeStudio, on: isStudio),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ],
         ),

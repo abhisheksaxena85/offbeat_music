@@ -43,5 +43,79 @@
         "example": "Studio"
       }
     }
+  },
+  "trackNowPlaying": "Now playing",
+  "@trackNowPlaying": {
+    "description": "Read with the track row of the track that is playing (the row also shows animated bars in the accent)."
+  },
+  "trackMoreOptions": "More options for {title}",
+  "@trackMoreOptions": {
+    "description": "Accessible name of the \"more\" button at the end of a track row; opens the track options.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Salt in the Wiring"
+      }
+    }
+  },
+  "seekLabel": "Position in track",
+  "@seekLabel": {
+    "description": "Accessible name of the seek bar."
+  },
+  "seekValue": "{elapsed} of {total}",
+  "@seekValue": {
+    "description": "Spoken value of the seek bar: time played and length of the track.",
+    "placeholders": {
+      "elapsed": {
+        "type": "String",
+        "example": "1:24"
+      },
+      "total": {
+        "type": "String",
+        "example": "3:42"
+      }
+    }
+  },
+  "discOpenPlayer": "Open player. {title} by {artist}",
+  "@discOpenPlayer": {
+    "description": "Accessible name of the spinning sleeve in the dock; opens the player.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Salt in the Wiring"
+      },
+      "artist": {
+        "type": "String",
+        "example": "Mira Solanke"
+      }
+    }
+  },
+  "emptyLibraryTitle": "Nothing here yet",
+  "@emptyLibraryTitle": {
+    "description": "Heading of the empty library (artboard S-72)."
+  },
+  "emptyLibraryBody": "Songs you save, or copy onto this phone, show up here.",
+  "@emptyLibraryBody": {
+    "description": "Body of the empty library (artboard S-72)."
+  },
+  "emptyLibraryFind": "Find something to play",
+  "@emptyLibraryFind": {
+    "description": "Primary button of the empty library; opens Search (artboard S-72)."
+  },
+  "emptyLibraryScan": "Scan this phone",
+  "@emptyLibraryScan": {
+    "description": "Secondary button of the empty library; scans the phone for music (artboard S-72)."
+  },
+  "errorStateTitle": "Something went wrong",
+  "@errorStateTitle": {
+    "description": "Heading of the general error block, when a screen cannot show its content."
+  },
+  "errorStateBody": "Offbeat couldn't load this. Try again, or restart the app if it keeps happening.",
+  "@errorStateBody": {
+    "description": "Body of the general error block: what happened and how to fix it (design-direction.md §8)."
+  },
+  "errorStateRetry": "Try again",
+  "@errorStateRetry": {
+    "description": "Button of the general error block; repeats what failed."
   }
 }

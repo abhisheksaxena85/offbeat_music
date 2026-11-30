@@ -44,7 +44,7 @@ class OffbeatTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final IconData icon;
 
-  /// A 44 px action at the right end, usually an `OffbeatIconButton`.
+  /// A 48 px action at the right end, usually an `OffbeatIconButton`.
   final Widget? trailing;
 
   final ValueChanged<String>? onChanged;
@@ -59,9 +59,10 @@ class OffbeatTextField extends StatefulWidget {
   static const double iconGap = 10;
   static const double sidePadding = 16;
 
-  /// Right padding with a trailing action: its 44 px target reaches into
-  /// the padding (`kit.js`: `margin-right: -12px`).
-  static const double sidePaddingWithTrailing = 4;
+  /// Right padding with a trailing action: its target reaches into the
+  /// padding (`kit.js`: `margin-right: -12px` with a 44 px button). 2 with a
+  /// 48 px target, so the 44 px circle sits where the design draws it.
+  static const double sidePaddingWithTrailing = 2;
 
   @override
   State<OffbeatTextField> createState() => _OffbeatTextFieldState();

@@ -1,5 +1,6 @@
 // WI-017: pill button, icon button and text link (`kit.js` `K.pill`,
-// `K.iconBtn`, the head / top-bar links). AC2 (44 px targets, semantics),
+// `K.iconBtn`, the head / top-bar links). AC2 (targets, semantics; 48 px
+// since the owner's decision of 2026-11-30, WI-018),
 // AC3 (states) and AC5 (primary fill per theme).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,7 +46,9 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('is 52 / 48 / 44 tall and a full pill', (tester) async {
+    testWidgets('is drawn 52 / 48 / 44 tall in a target of at least 48', (
+      tester,
+    ) async {
       for (final size in OffbeatPillSize.values) {
         await pumpControl(
           tester,
@@ -61,8 +64,18 @@ void main() {
         // The same pill is pumped again with a new size: let it settle.
         await tester.pumpAndSettle();
         final box = tester.getSize(hitBoxOf(find.byType(OffbeatPillButton)));
-        expect(box.height, size.height, reason: size.name);
-        expect(box.width, greaterThanOrEqualTo(44));
+        expect(box.height, size == OffbeatPillSize.small ? 48 : size.height);
+        expect(box.width, greaterThanOrEqualTo(48));
+        // The pill itself is drawn at the design's height.
+        final pill = find.descendant(
+          of: find.byType(AnimatedContainer),
+          matching: find.byType(DecoratedBox),
+        );
+        expect(tester.getSize(pill).height, size.height, reason: size.name);
+        expect(
+          tester.getCenter(pill),
+          tester.getCenter(hitBoxOf(find.byType(OffbeatPillButton))),
+        );
         final container = tester.widget<AnimatedContainer>(
           find.byType(AnimatedContainer),
         );
@@ -330,7 +343,9 @@ void main() {
   });
 
   group('OffbeatIconButton', () {
-    testWidgets('AC2: 44 × 44 target, label and tap', (tester) async {
+    testWidgets('AC2: 48 × 48 target around a 44 px circle, label and tap', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       var taps = 0;
       await pumpControl(
@@ -345,7 +360,11 @@ void main() {
         theme: OffbeatTheme.dark,
       );
       final hit = hitBoxOf(find.byType(OffbeatIconButton));
-      expect(tester.getSize(hit), const Size(44, 44));
+      expect(tester.getSize(hit), const Size(48, 48));
+      expect(
+        tester.getSize(find.byType(AnimatedContainer)),
+        const Size(44, 44),
+      );
       expect(
         tester.getSemantics(hit),
         isSemantics(
@@ -364,7 +383,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('AC2: a smaller circle keeps a 44 × 44 target', (tester) async {
+    testWidgets('AC2: a smaller circle keeps a 48 × 48 target', (tester) async {
       await pumpControl(
         tester,
         Center(
@@ -380,7 +399,7 @@ void main() {
       );
       expect(
         tester.getSize(hitBoxOf(find.byType(OffbeatIconButton))),
-        const Size(44, 44),
+        const Size(48, 48),
       );
       expect(
         tester.getSize(find.byType(AnimatedContainer)),
@@ -486,7 +505,9 @@ void main() {
   });
 
   group('OffbeatLinkButton', () {
-    testWidgets('label type in text-2, 44 tall, acts on tap', (tester) async {
+    testWidgets('label type in text-2, 48 px target, acts on tap', (
+      tester,
+    ) async {
       final handle = tester.ensureSemantics();
       var taps = 0;
       await pumpControl(
@@ -501,8 +522,14 @@ void main() {
         theme: OffbeatTheme.dark,
       );
       final hit = hitBoxOf(find.byType(OffbeatLinkButton));
-      expect(tester.getSize(hit).height, 44);
-      expect(tester.getSize(hit).width, greaterThanOrEqualTo(44));
+      expect(tester.getSize(hit).height, 48);
+      expect(tester.getSize(hit).width, greaterThanOrEqualTo(48));
+      // The pressed pill is drawn 44 tall, centred in the target.
+      final pill = find.descendant(
+        of: find.byType(AnimatedContainer),
+        matching: find.byType(DecoratedBox),
+      );
+      expect(tester.getSize(pill).height, 44);
       final style = tester.widget<Text>(find.text('See all')).style!;
       expect(style.fontSize, 13);
       expect(style.color, OffbeatColors.dark.text2);

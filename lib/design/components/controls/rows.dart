@@ -81,7 +81,7 @@ class OffbeatSwitchTrack extends StatelessWidget {
 }
 
 /// A switch on its own, for a top bar ("Equalizer on"): the track in a
-/// 60 × 44 target. [semanticLabel] names it.
+/// 60 × 48 target. [semanticLabel] names it.
 class OffbeatSwitch extends StatelessWidget {
   const OffbeatSwitch({
     super.key,

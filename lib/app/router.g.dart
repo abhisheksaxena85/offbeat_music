@@ -12,6 +12,10 @@ part of 'router.dart';
 ///
 /// WI-014 skeleton: three placeholder routes and an error page. The shells,
 /// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+///
+/// Debug builds also have the component gallery at [GalleryPage.location]
+/// (WI-018); release and profile builds leave the route, and the gallery
+/// code, out.
 
 @ProviderFor(router)
 final routerProvider = RouterProvider._();
@@ -20,6 +24,10 @@ final routerProvider = RouterProvider._();
 ///
 /// WI-014 skeleton: three placeholder routes and an error page. The shells,
 /// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+///
+/// Debug builds also have the component gallery at [GalleryPage.location]
+/// (WI-018); release and profile builds leave the route, and the gallery
+/// code, out.
 
 final class RouterProvider
     extends $FunctionalProvider<GoRouter, GoRouter, GoRouter>
@@ -28,6 +36,10 @@ final class RouterProvider
   ///
   /// WI-014 skeleton: three placeholder routes and an error page. The shells,
   /// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+  ///
+  /// Debug builds also have the component gallery at [GalleryPage.location]
+  /// (WI-018); release and profile builds leave the route, and the gallery
+  /// code, out.
   RouterProvider._()
     : super(
         from: null,
@@ -61,4 +73,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'47db139be3c0c1aac6052dd0a0fa924cf8d80b4c';
+String _$routerHash() => r'845d24614415861edf997fe43987d0f06f4ef926';

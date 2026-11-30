@@ -1,12 +1,12 @@
 # Architecture — offbeat_music
 
-**Version:** 1.4 (controls and icons) · **Last updated:** 2026-11-30 · **Changed by:** WI-017
+**Version:** 1.5 (music components and gallery) · **Last updated:** 2026-11-30 · **Changed by:** WI-018
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; no screen uses them yet (gallery: WI-018). No product feature is built yet: no audio, database tables or real screens.
+Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). No product feature is built yet: no audio, database tables or real screens.
 
 ## 2. Tech stack
 
@@ -15,7 +15,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | Framework | Flutter 3.47.2 stable (framework `d3b14c8769`), Dart 3.13.2; `sdk: ^3.13.2` |
 | Platforms (v1) | Android (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) and iOS (deployment target 15.0) — ADR-001. The web, macOS, Windows and Linux folders stay in the repo but are not built or tested in v1 |
 | State management | Riverpod 3 with code generation — ADR-002 |
-| Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003 |
+| Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003; debug builds only: `/debug/gallery` (WI-018) |
 | Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life) |
 | Localisation | `flutter_localizations` + `intl`, ARB files in `lib/l10n/`, `flutter gen-l10n` (`generate: true`, `l10n.yaml`) |
 | Theming and type | Material 3 `ThemeData` from the Lamplight tokens: `ColorScheme` + the `OffbeatColors` `ThemeExtension` (ADR-007). Bricolage Grotesque variable font bundled in `assets/fonts/` (no `google_fonts`, no run-time download); its OFL licence is registered with `LicenseRegistry`. Accent from artwork: `material_color_utilities` (quantise → score → HCT tones) in a background isolate, data tone by an OKLCH port of `design/gen/datatone.js` (`lib/design/accent/`) |
@@ -44,7 +44,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
 
-WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change).
+WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`).
 
 ### 2.2 Bundled assets
 
@@ -52,7 +52,7 @@ WI-015 added no package. WI-016 added `material_color_utilities` (until then a t
 |---|---|---|---|
 | `assets/fonts/BricolageGrotesque-Variable.ttf` (family `Bricolage Grotesque`; axes `wght` 200–800, `wdth` 75–100, `opsz` 12–96) | `github.com/google/fonts`, `ofl/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf`, commit `6ce172f74aa3` | SIL OFL 1.1 | `413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682` |
 | `assets/fonts/OFL.txt` | same folder and commit | — | `4b5a7d8f37f5602621c8a8d7358a6a2e71317e6c231c661e15aef0275d3e07ba` |
-| Lucide icon font (`packages/flutter_lucide/lucide`) | `flutter_lucide` 1.84.0 `lib/fonts/lucide.ttf`, declared by the package | ISC (licence text in `lib/design/icons/icon_licences.dart`) | — |
+| Lucide icon font (`packages/flutter_lucide/lucide`) | `flutter_lucide` 1.84.0 `lib/fonts/lucide.ttf`, declared by the package | ISC (licence text in `lib/design/icons/icon_licences.dart`, registered by `OffbeatApp` since WI-018) | — |
 
 ## 3. Code structure
 
@@ -62,8 +62,11 @@ Feature-first (ADR-001). Folders without code hold a short `README.md`.
 lib/
   main.dart                 runApp(ProviderScope(OffbeatApp))
   app/
-    app.dart                OffbeatApp: MaterialApp.router + themes + localisation delegates
-    router.dart             routerProvider (@Riverpod keepAlive) → GoRouter
+    app.dart                OffbeatApp: MaterialApp.router + themes + localisation delegates; registers the font and icon licences
+    router.dart             routerProvider (@Riverpod keepAlive) → GoRouter; + /debug/gallery when kDebugMode
+    debug/
+      gallery_page.dart     GalleryPage (WI-018): every control and music component, dark / light, Low Tide sample accent;
+                            ?section=…&theme=… opens a section directly; SampleSleeve paints the design's sample sleeves
     router.g.dart           generated
     routes.dart             AppRoutes: /start, /s/home, /x/home
     placeholder_pages.dart  RoutePlaceholderPage (shows its location), RouteErrorPage
@@ -94,18 +97,30 @@ lib/
       offbeat_icons.dart    OffbeatIcons: the 63 icons the design uses (lower camel case), byName
       offbeat_icon.dart     OffbeatIcon(icon, size, color, filled): font outline, or a painted filled shape
       filled_glyphs.dart    FilledGlyphs: heart, play, pause, skip back / forward from Lucide 1.84.0 path data (ISC)
-      icon_licences.dart    lucideLicenceText (verbatim), registerIconLicences() (not called by the app yet)
+      icon_licences.dart    lucideLicenceText (verbatim), registerIconLicences() (called by OffbeatApp)
     components/
       controls/             component kit 1 (kit.js controls), WI-017; controls.dart exports them all
-        pressable.dart      OffbeatPressable: ≥ 44 × 44 hit area, tap + Enter/Space, semantics, pressed/focused/selected/disabled states; FocusRing
+        pressable.dart      OffbeatPressable: ≥ 48 × 48 hit area (the drawn part keeps the artboard size, centred), tap + Enter/Space, semantics, pressed/focused/selected/disabled states; FocusRing
         control_colors.dart ControlColors.of(context): accent, primary fill (dark: accent; light: Ink + Bone), selected-chip fill (accentFill), pressed and disabled looks
-        buttons.dart        OffbeatPillButton (primary / secondary / on sheet; 52 / 48 / 44), OffbeatIconButton, OffbeatLinkButton
-        chips.dart          OffbeatChip (36 px pill in a 44 px target), OffbeatChipRow
+        buttons.dart        OffbeatPillButton (primary / secondary / on sheet; 52 / 48 / 44 drawn), OffbeatIconButton (44 px circle), OffbeatLinkButton
+        chips.dart          OffbeatChip (36 px pill in a 48 px target), OffbeatChipRow
         sections.dart       OffbeatSectionHeader, OffbeatCaption, OffbeatGroup
         segmented.dart      OffbeatSegmentedControl<T>, OffbeatModeSwitch
         rows.dart           OffbeatSwitchTrack, OffbeatSwitch, OffbeatSwitchRow, OffbeatNavRow
         text_field.dart     OffbeatTextField (search field with trailing action)
         top_bar.dart        OffbeatTopBar (back, title, right slot)
+      music/                component kit 2 (kit.js music parts), WI-018; music.dart exports them all
+        artwork.dart        OffbeatArtwork: sleeve (6 / 10 px corners by size) or artist circle, placeholder, thumbnail decoded at display size (ResizeImage → image cache)
+        list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none)
+        eq_bars.dart        OffbeatEqBars: three bars in the accent, 0.9 s loop; stop when paused, still with reduce motion
+        tile.dart, card.dart, shelf.dart   OffbeatTile (K.tile), OffbeatCard (K.card, round for artists), OffbeatShelf (header + horizontal row)
+        seek_bar.dart       OffbeatSeekBar: start / change / end callbacks, thickens under the finger, time label above the thumb, slider semantics, arrow keys
+        track_time.dart     formatTrackTime (m:ss, h:mm:ss)
+        frosted_surface.dart OffbeatFrostedSurface: surface-2 at 78 % over a 24 px blur; solid when MediaQuery.highContrast (stand-in for "reduce transparency")
+        sheet.dart          OffbeatSheet: 28 px top corners, handle, pinned frosted header, content as box or slivers
+        empty_state.dart    OffbeatEmptyState (S-72 layout; .error variant), OffbeatGhostSleeves
+        disc.dart           OffbeatDisc: dock sleeve in a conic progress ring; turns every 9 s while playing, stops when paused, never with reduce motion
+        glow.dart, fade.dart OffbeatGlow (radial wash ≤ 60 %), OffbeatFade (K.fade, 150 / 210 px)
   features/                 README — per-feature layout: data/ domain/ presentation/{shared,simple,studio}
   l10n/
     app_en.arb              English strings (template)
@@ -115,7 +130,8 @@ test/                       mirrors lib/
   app/router_smoke_test.dart
   design/                   colours (§2.1), contrast (§9), typography, tokens, themes; support.dart (hex, WCAG ratio)
     accent/                 data tone (§2.5), extraction rules, engine (isolate, cache, AC4 timing), cross-fade; images.dart generates test artwork
-    components/             icons (set, filled shapes vs the font glyph, licence); controls/ per component, layout at 2 sizes × 2 text scales × 2 themes, screenshots_test.dart (writes PNGs with --dart-define=WRITE_SCREENSHOTS=true)
+    components/             icons (set, filled shapes vs the font glyph, licence); controls/ per component, layout at 2 sizes × 2 text scales × 2 themes, screenshots_test.dart (writes PNGs with --dart-define=WRITE_SCREENSHOTS=true);
+                            music/ per component + screenshots_test.dart; gallery_test.dart (every section × 2 themes × 2 sizes × 2 text scales, the debug route); icon_licence_registration_test.dart
 l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
 ```
 
@@ -125,11 +141,11 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 
 | Module | Responsibility | Status |
 |---|---|---|
-| `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027) |
+| `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027). Debug-only component gallery (WI-018) |
 | `core` | Cross-cutting utilities | Empty |
-| `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Icons and control components (WI-017); music components and the gallery WI-018 |
+| `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
 | `features/*` | Product features | None yet (first: WI-020, WI-021) |
-| `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo` |
+| `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…` |
 
 ## 5. Conventions
 
@@ -141,7 +157,7 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 - **Strings:** user-facing text comes from `AppLocalizations`.
 - **Features:** logic, models and repositories exist once; only layouts differ by mode; features never import each other's `data/` (ADR-001).
 - **Design tokens:** widgets read colours from `Theme.of(context).extension<OffbeatColors>()!` (or the `ColorScheme`) and type from `OffbeatType` / the text theme; no colour literals or ad-hoc font sizes in features. Token names follow `design-direction.md` (`bg`, `surface1…3`, `text1…3`, `line`, `brass`, `onAccent`, …). Spacing, radius, elevation and motion are constants (`OffbeatSpacing`, `OffbeatRadii`, `OffbeatElevation`, `OffbeatMotion`); they do not change with the theme.
-- **Icons and controls:** features draw icons with `OffbeatIcon(OffbeatIcons.x)`, never `Icon(LucideIcons.x)` or Material icons, and build interactive pieces from `lib/design/components/controls/` (or a component built on `OffbeatPressable`), so every tappable thing has a ≥ 44 × 44 target, a semantic label or role, and the kit's pressed / focused / disabled looks. Icon-only buttons take a required `semanticLabel`. Component copy comes from the caller (localised); the kit's own defaults ("Back", "Mode", …) are in `app_en.arb`.
+- **Icons and controls:** features draw icons with `OffbeatIcon(OffbeatIcons.x)`, never `Icon(LucideIcons.x)` or Material icons, and build interactive pieces from `lib/design/components/controls/` (or a component built on `OffbeatPressable`), so every tappable thing has a ≥ 48 × 48 target (owner decision 2026-11-30; the drawn part keeps its artboard size and sits centred, and containers the kit owns shrink their padding so drawn positions stay as on the artboards), a semantic label or role, and the kit's pressed / focused / disabled looks. Icon-only buttons take a required `semanticLabel`. Component copy comes from the caller (localised); the kit's own defaults ("Back", "Mode", …) are in `app_en.arb`.
 - **Type styles:** weight is set with `fontWeight` only (the engine drives the `wght` axis from it, so `copyWith(fontWeight:)` works). Width and optical size are `FontVariation`s (`wdth`, `opsz` = font size); a style copied with a new `fontSize` keeps its old optical size. Times and counts use `withTabularFigures()` (`micro` has it already).
 - **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
 - **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), but the regenerated files are committed (owner decision 2026-11-30; first commit `6167f7f`): whenever `pub get` changes them, they go into the commit of the WI that ran it, even though they are outside its file list.
@@ -155,8 +171,8 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 - The theme mode lives in memory only; it is persisted by the settings store (WI-021) and changed in Appearance (WI-039).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android and iOS.
 - Database schema (ADR-004): WI-020.
-- The Lucide licence (ISC) is ready in `registerIconLicences()` but not registered by the app: calling it next to `registerFontLicences()` in `OffbeatApp` is outside WI-017's files (BACKLOG, Proposed).
-- Touch targets: the controls use 44 × 44 (the artboards and WI-017 AC2), while `OffbeatSpacing.minTouchTarget` is 48 (`design-direction.md` §4). Logged for the owner (BACKLOG, Proposed).
+- "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (iOS "Increase contrast", Android "High-contrast text"). A native reading of the iOS setting is logged (BACKLOG, Proposed).
+- Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
 ## Revision history
 
@@ -169,3 +185,4 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 | 1.2 | 2026-11-30 | `history/ARCH-004-2026-11-30.md` (v1.1, as it was before this change) | Owner decisions 2026-11-30 (BACKLOG Proposed table; no WI) | Desktop plugin registrants are now committed whenever `pub get` changes them; script fallback note points to the WI-051 check. No structure change |
 | 1.3 | 2026-11-30 | `history/ARCH-005-2026-11-30.md` (v1.2, as it was before this change) | WI-016; ADR-007 | `lib/design/accent/` added: accent palette from artwork in a background isolate with a per-album cache, data tone, cross-fade helper. `material_color_utilities` 0.13.0 added as a direct dependency |
 | 1.4 | 2026-11-30 | `history/ARCH-006-2026-11-30.md` (v1.3, as it was before this change) | WI-017; ADR-007 (icon note) | `lib/design/icons/` (Lucide via `flutter_lucide` 1.84.0, five painted filled shapes, licence text) and `lib/design/components/controls/` (pressable shell, buttons, chips, section header, caption, group, segmented control, mode switch, switch and navigation rows, text field, top bar). Five control strings in `app_en.arb`. Conventions for icons and controls |
+| 1.5 | 2026-11-30 | `history/ARCH-007-2026-11-30.md` (v1.4, as it was before this change) | WI-018; owner decisions 2026-11-30 (48 px targets, Lucide licence) | `lib/design/components/music/` (artwork, rows, tiles, cards, shelf, seek bar, frosted surface, sheet, empty / error block, disc, glow, fade); debug-only `lib/app/debug/gallery_page.dart` at `/debug/gallery`; control hit areas 44 → 48 with the drawn sizes unchanged; Lucide licence registered by `OffbeatApp`; twelve strings in `app_en.arb`. No package added |

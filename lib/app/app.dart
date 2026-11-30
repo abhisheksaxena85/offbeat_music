@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../design/icons/icon_licences.dart';
 import '../design/theme/font_licences.dart';
 import '../design/theme/offbeat_theme.dart';
 import '../design/theme/theme_mode.dart';
@@ -15,8 +16,10 @@ class OffbeatApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Idempotent: registers the bundled font's licence on the first build.
+    // Idempotent: register the bundled font's and the icons' licences on the
+    // first build.
     registerFontLicences();
+    registerIconLicences();
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       theme: OffbeatTheme.light,

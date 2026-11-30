@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../tokens/colors.dart';
+import '../../tokens/spacing.dart';
 import 'control_colors.dart';
 
 /// Builds a control's look from its current [WidgetState]s.
@@ -24,8 +25,12 @@ typedef ControlStateBuilder = Widget Function(
 /// The hit area is the box [builder] returns, made at least [minSize]: it
 /// receives the parent's constraints with that minimum, so it fills a tight
 /// parent (`Expanded`). A control whose visible part is smaller than its
-/// target centres it itself (`kit.js`: "44 px target with a 36 px visible
-/// pill").
+/// target centres it itself (a 36 px chip in a 48 px target).
+///
+/// The visible sizes are the artboards'; only the hit area is 48 (owner
+/// decision 2026-11-30, `design-direction.md` §4). Flutter hit-tests inside
+/// a widget's layout box only, so the box is the target and the drawn part
+/// sits centred in it.
 class OffbeatPressable extends StatefulWidget {
   const OffbeatPressable({
     super.key,
@@ -44,9 +49,10 @@ class OffbeatPressable extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// Smallest hit area, both sides, in logical pixels (WI-017 AC2; the
-  /// artboards use 44 px targets throughout).
-  static const double minTarget = 44;
+  /// Smallest hit area, both sides, in logical pixels
+  /// (`OffbeatSpacing.minTouchTarget`; the artboards draw 44 px targets,
+  /// raised to 48 by the owner's decision of 2026-11-30).
+  static const double minTarget = OffbeatSpacing.minTouchTarget;
 
   /// Called on tap and on keyboard activation. Null disables the control.
   final VoidCallback? onPressed;

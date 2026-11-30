@@ -60,9 +60,9 @@ class OffbeatSectionHeader extends StatelessWidget {
         child: Align(alignment: Alignment.centerLeft, child: heading),
       );
     }
-    // The link's target is 44 tall, the title line 24. The design overlaps
-    // the link into the margins (-14 px); here the margins shrink by the
-    // difference instead, so the title sits where the design puts it.
+    // The link's target is 48 tall, the title line 24. The design overlaps
+    // its 44 px link into the margins (-14 px); here the margins shrink by
+    // the difference instead, so the title sits where the design puts it.
     const overhang = (OffbeatPressable.minTarget - _titleLine) / 2;
     return Padding(
       padding: EdgeInsets.fromLTRB(

@@ -141,6 +141,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch to {mode} mode'**
   String modeSwitchTo(String mode);
+
+  /// Read with the track row of the track that is playing (the row also shows animated bars in the accent).
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get trackNowPlaying;
+
+  /// Accessible name of the "more" button at the end of a track row; opens the track options.
+  ///
+  /// In en, this message translates to:
+  /// **'More options for {title}'**
+  String trackMoreOptions(String title);
+
+  /// Accessible name of the seek bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Position in track'**
+  String get seekLabel;
+
+  /// Spoken value of the seek bar: time played and length of the track.
+  ///
+  /// In en, this message translates to:
+  /// **'{elapsed} of {total}'**
+  String seekValue(String elapsed, String total);
+
+  /// Accessible name of the spinning sleeve in the dock; opens the player.
+  ///
+  /// In en, this message translates to:
+  /// **'Open player. {title} by {artist}'**
+  String discOpenPlayer(String title, String artist);
+
+  /// Heading of the empty library (artboard S-72).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get emptyLibraryTitle;
+
+  /// Body of the empty library (artboard S-72).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs you save, or copy onto this phone, show up here.'**
+  String get emptyLibraryBody;
+
+  /// Primary button of the empty library; opens Search (artboard S-72).
+  ///
+  /// In en, this message translates to:
+  /// **'Find something to play'**
+  String get emptyLibraryFind;
+
+  /// Secondary button of the empty library; scans the phone for music (artboard S-72).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this phone'**
+  String get emptyLibraryScan;
+
+  /// Heading of the general error block, when a screen cannot show its content.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorStateTitle;
+
+  /// Body of the general error block: what happened and how to fix it (design-direction.md §8).
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat couldn\'t load this. Try again, or restart the app if it keeps happening.'**
+  String get errorStateBody;
+
+  /// Button of the general error block; repeats what failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get errorStateRetry;
 }
 
 class _AppLocalizationsDelegate

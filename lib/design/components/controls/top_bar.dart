@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../icons/offbeat_icons.dart';
 import '../../tokens/colors.dart';
-import '../../tokens/spacing.dart';
 import '../../tokens/typography.dart';
 import 'buttons.dart';
 import 'pressable.dart';
 
-/// Top bar of a pushed screen (`kit.js` `K.topBar`): 48 tall, padded 8 at
-/// the sides; a back button at the left, an optional centred title in
-/// label type, and a right slot (an icon button, a link, the mode switch).
-/// Empty slots keep 44 px so the title stays centred.
+/// Top bar of a pushed screen (`kit.js` `K.topBar`): 48 tall; a back button
+/// at the left, an optional centred title in label type, and a right slot
+/// (an icon button, a link, the mode switch). Empty slots keep 48 px so the
+/// title stays centred.
+///
+/// The design pads the bar 8 at the sides around 44 px buttons; here the
+/// buttons' targets are 48, so the padding is 6 and the circles stay where
+/// the design draws them.
 ///
 /// The back button is read as "Back" unless [backLabel] says otherwise.
 /// Without [onBack] the left slot is empty.
@@ -32,7 +35,7 @@ class OffbeatTopBar extends StatelessWidget {
   final String? backLabel;
 
   static const double height = 48;
-  static const double sidePadding = OffbeatSpacing.s8;
+  static const double sidePadding = 6;
 
   @override
   Widget build(BuildContext context) {

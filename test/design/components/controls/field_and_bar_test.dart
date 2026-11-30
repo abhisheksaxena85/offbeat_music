@@ -154,10 +154,17 @@ void main() {
         theme: OffbeatTheme.dark,
       );
       final clear = find.byType(OffbeatIconButton);
-      // As in the CSS (border-box): 16 padding + 1 border - 12 = 5 from the
-      // field's edge.
-      expect(tester.getTopRight(clear).dx, 390 - 20 - 5);
-      expect(tester.getSize(hitBoxOf(clear)), const Size(44, 44));
+      final circle = find.descendant(
+        of: clear,
+        matching: find.byType(AnimatedContainer),
+      );
+      // The 44 px circle sits as in the CSS (border-box): 16 padding +
+      // 1 border - 12 = 5 from the field's edge; its 48 px target reaches
+      // 2 px further.
+      expect(tester.getTopRight(circle).dx, 390 - 20 - 5);
+      expect(tester.getSize(circle), const Size(44, 44));
+      expect(tester.getSize(hitBoxOf(clear)), const Size(48, 48));
+      expect(tester.getTopRight(hitBoxOf(clear)).dx, 390 - 20 - 3);
       await tester.tap(clear);
       expect(cleared, 1);
     });
@@ -179,7 +186,21 @@ void main() {
       final bar = find.byType(OffbeatTopBar);
       expect(tester.getSize(bar), const Size(390, 48));
       final backButton = find.byType(OffbeatIconButton);
-      expect(tester.getTopLeft(backButton).dx, 8);
+      // The 44 px circle starts 8 from the edge, as drawn; its 48 px target
+      // starts at 6.
+      expect(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: backButton,
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .dx,
+        8,
+      );
+      expect(tester.getTopLeft(hitBoxOf(backButton)).dx, 6);
+      expect(tester.getSize(hitBoxOf(backButton)), const Size(48, 48));
       expect(
         tester.widget<OffbeatIconButton>(backButton).icon,
         OffbeatIcons.chevronLeft,
@@ -188,7 +209,7 @@ void main() {
         tester.getSemantics(hitBoxOf(backButton)),
         isSemantics(label: 'Back', isButton: true),
       );
-      // The title is centred on the bar because both slots are 44 wide.
+      // The title is centred on the bar because both slots are 48 wide.
       final title = find.text('Equalizer');
       expect(tester.getCenter(title).dx, closeTo(195, 0.01));
       final style = tester.widget<Text>(title).style!;

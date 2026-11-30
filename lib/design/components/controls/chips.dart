@@ -7,8 +7,8 @@ import '../../tokens/typography.dart';
 import 'control_colors.dart';
 import 'pressable.dart';
 
-/// Chip (`kit.js` `K.chip`): a 36 px pill in label type inside a 44 px
-/// target. Unselected it is `surface-1` with a hairline; selected it is the
+/// Chip (`kit.js` `K.chip`): a 36 px pill in label type inside a 48 px
+/// target (the artboards draw 44; owner decision 2026-11-30). Unselected it is `surface-1` with a hairline; selected it is the
 /// accent fill with on-accent ink, in both themes (owner decision
 /// 2026-11-30: `accentFill` is for selected chips only).
 ///

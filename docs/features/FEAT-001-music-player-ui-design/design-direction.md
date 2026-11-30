@@ -73,7 +73,7 @@ For each track:
 
 **Readability guard (I-3).** Text is never placed on artwork or on the accent tone 80 unless it is `on-accent` ink. Text over the glow must keep ≥ 7:1 for `text-1` and ≥ 4.5:1 for `text-2`; if a glow would break that, darken it. Lists, tracklists and lyrics always sit on `bg` or a surface.
 
-**Where the accent may appear:** the play button, the dock's progress ring, the active tab, the seek bar's played part, the current track in a list, the current lyric line, a selected chip. Nowhere else.
+**Where the accent may appear:** the play button, the dock's progress ring, the active tab, the seek bar's played part, the current track in a list, the current lyric line, a selected chip, the liked heart, the outline of a focused text field. Nowhere else.
 
 ### 2.3 Sample sleeve palette (used in the mock-ups)
 
@@ -332,3 +332,4 @@ These are notes, not decisions. Each becomes an ADR when the implementation feat
 |---|---|---|---|---|---|
 | 2026-11-30 | §5, §10 | Icon family set to Lucide | Material Symbols Rounded, weight 400, outline with filled active states | The design canvas requires inline stroke icons, so the kit and every artboard use Lucide; the document now matches the designs | WI-008 |
 | 2026-11-30 | §2.5 (new) | Added the data-tone rule for chart marks | Not covered: charts were not mentioned, and the first Studio charts used the UI accent | The chart rules ask for marks inside a lightness band and above a chroma floor; the pale accent failed both (deviation 2 in `variant-b-studio.md`) | WI-009 |
+| 2026-11-30 | §2.2 | Added the liked heart and the outline of a focused text field to "Where the accent may appear" | "… the current lyric line, a selected chip. Nowhere else." | The artboards (Foundations, A-S63) and the WI-017 controls already use the accent there; owner decision 2026-11-30 | WI-018 |
