@@ -35,6 +35,21 @@ import 'playback_failure.dart';
 ///   skipped (in play order, wrapping with repeat all); when every item has
 ///   failed in a row, or nothing follows, playback pauses with an error
 ///   state.
+/// - Stalls (BUG-002): just_audio reports nothing for a file deleted after
+///   the queue was set; it stays loading or buffering once it prepares that
+///   item, or reports it only after about 3 s per file. When playback has
+///   made no progress for [stallLimit] (loading or buffering, also across
+///   items, e.g. one slow engine error after another) while the current or
+///   next item is a local file, the handler checks the queue again
+///   ([SourceAvailability]). Items that are gone are left out:
+///   the playlist is rebuilt at the same item and position (or, when the
+///   current item is gone, at the start of the next playable one in play
+///   order), keeping the shuffle order and repeat mode, each gone item is
+///   reported once on [failures] (not again when the engine-error skip
+///   already reported it), and playback goes on as it was (playing
+///   or paused). When nothing playable follows, playback stops with an
+///   error state. When every item is still there (a slow file), nothing is
+///   skipped; the handler looks again after another [stallLimit].
 /// - Interruptions ([AudioFocus], Android conventions plus the user's
 ///   [InterruptionPreferences]): a call or other short interruption pauses
 ///   and, with "Resume after a call" on, plays again when it ends (only if
@@ -50,7 +65,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     this._availability, {
     required AudioFocus focus,
     required this._preferences,
-  }) {
+    this.stallLimit = defaultStallLimit,
+    Timer Function(Duration duration, void Function() callback)? timer,
+  }) : _startTimer = timer ?? Timer.new {
     _subscription = _engine.snapshots.listen(_publish, onError: _onEngineError);
     _focusSubscriptions = [
       focus.interruptions.listen(_onInterruption),
@@ -62,6 +79,20 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// Output level while another app's short sound plays over the music
   /// (close to Android's own ducking).
   static const duckedVolume = 0.2;
+
+  /// How long the engine may load or buffer a local file before the handler
+  /// checks whether a queued file is gone (BUG-002), so that a stall on a
+  /// deleted file lasts at most about 4 s: this, plus the check and the
+  /// reload (0.1–0.5 s). Present files never got near it: on the API 37
+  /// emulator, 10 files in five formats (3 and 10 minutes) loaded, sought
+  /// and joined in at most 0.55 s idle and 1.9 s with the device fully
+  /// busy (BUG-002 work item, §7). Too short a limit would only cost an
+  /// extra check: a file that is still there is never skipped.
+  static const defaultStallLimit = Duration(milliseconds: 3500);
+
+  /// See [defaultStallLimit]; tests pass a fake timer instead of waiting.
+  final Duration stallLimit;
+  final Timer Function(Duration, void Function()) _startTimer;
 
   final PlaybackEngine _engine;
   final SourceAvailability _availability;
@@ -82,6 +113,25 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// The item whose failure was handled last, until another item loads; a
   /// second report of it is ignored.
   int? _failedIndex;
+
+  /// Runs out [stallLimit] after playback stopped making progress (see
+  /// [_isStuck]); not started again while it stays stuck, even when the
+  /// engine moves from one item to another (one slow engine error after
+  /// another is still one stall).
+  Timer? _stallTimer;
+  bool _stallCheckRunning = false;
+
+  /// The playlist is being rebuilt; engine errors about the one it replaces
+  /// are ignored.
+  bool _rebuilding = false;
+
+  /// Queue indices the engine-error skip already reported for this queue;
+  /// the stall check does not report them again.
+  final _reportedByEngine = <int>{};
+
+  /// Changes whenever the queue is replaced, so a stall check that was
+  /// running meanwhile leaves the new queue alone.
+  int _queueVersion = 0;
 
   /// Items the engine could not play, in the order they failed.
   Stream<PlaybackFailure> get failures => _failures.stream;
@@ -112,6 +162,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     } else {
       RangeError.checkValidIndex(startIndex, items, 'startIndex');
     }
+    _queueVersion++;
     final openable = await _openable(sources);
     final kept = [
       for (var i = 0; i < items.length; i++)
@@ -124,6 +175,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
             orElse: () => kept.firstOrNull ?? -1,
           );
 
+    _queueVersion++;
+    _stopStallWatch();
+    _reportedByEngine.clear();
     queue.add(List.unmodifiable([for (final i in kept) items[i]]));
     _clearFailures();
     await _engine.setSources(
@@ -292,6 +346,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
 
   /// Stops listening to the engine and releases it.
   Future<void> dispose() async {
+    _stopStallWatch();
     await _subscription.cancel();
     for (final subscription in _focusSubscriptions) {
       await subscription.cancel();
@@ -340,6 +395,184 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       ),
     );
     if (mediaItem.value != current) mediaItem.add(current);
+    _watchForStall(snapshot);
+  }
+
+  /// Whether playback is stuck in [snapshot]: the engine is loading or
+  /// buffering a queue item (or idle while it should play, between an
+  /// engine error and the skip past it), and that item or the next one is a
+  /// local file.
+  bool _isStuck(EngineSnapshot snapshot) {
+    final waiting = switch (snapshot.processing) {
+      EngineProcessing.loading || EngineProcessing.buffering => true,
+      EngineProcessing.idle => snapshot.playing,
+      EngineProcessing.ready || EngineProcessing.completed => false,
+    };
+    final index = snapshot.index;
+    final items = queue.value;
+    if (!waiting || index == null || index < 0 || index >= items.length) {
+      return false;
+    }
+    bool local(int i) => switch (OffbeatMediaItems.sourceOf(items[i]).scheme) {
+      'file' || 'content' => true,
+      _ => false,
+    };
+    final next = TransportRules.nextIn(
+      _engine.playOrder,
+      index,
+      wrap: _repeat == EngineRepeat.all,
+    );
+    return local(index) || (next != null && next < items.length && local(next));
+  }
+
+  /// Starts the stall timer when playback gets stuck and stops it when it
+  /// makes progress again.
+  void _watchForStall(EngineSnapshot snapshot) {
+    if (!_isStuck(snapshot)) {
+      _stopStallWatch();
+    } else if (_stallTimer == null) {
+      _startStallWatch();
+    }
+  }
+
+  void _startStallWatch() {
+    _stallTimer?.cancel();
+    _stallTimer = _startTimer(stallLimit, () {
+      if (_stallCheckRunning) {
+        // A check is still running; look again after another limit.
+        _startStallWatch();
+      } else {
+        unawaited(_checkStall());
+      }
+    });
+  }
+
+  void _stopStallWatch() {
+    _stallTimer?.cancel();
+    _stallTimer = null;
+  }
+
+  /// Playback has been stuck for [stallLimit]: checks the queue again and
+  /// leaves out the items that are gone. A present file is never skipped.
+  Future<void> _checkStall() async {
+    _stallCheckRunning = true;
+    try {
+      final version = _queueVersion;
+      final items = queue.value;
+      final sources = [
+        for (final item in items) OffbeatMediaItems.sourceOf(item),
+      ];
+      final List<bool> openable;
+      try {
+        openable = await _availability.canOpen(sources);
+      } on Object {
+        return; // Cannot tell: nothing is skipped, looked at again later.
+      }
+      if (_failures.isClosed ||
+          version != _queueVersion ||
+          !_isStuck(_engine.snapshot) ||
+          openable.every((ok) => ok)) {
+        return;
+      }
+      await _rebuildWithout(items, sources, openable);
+    } finally {
+      _stallCheckRunning = false;
+      if (!_failures.isClosed) {
+        // Still stuck (a slow file, or the rebuilt playlist is loading):
+        // a new limit from now; otherwise the watch stops.
+        _isStuck(_engine.snapshot) ? _startStallWatch() : _stopStallWatch();
+      }
+    }
+  }
+
+  /// Gives the engine [items] without the ones [openable] marks as gone, at
+  /// the same logical place: the current item and position when it is
+  /// still there, else the start of the next playable item in play order
+  /// (wrapping with repeat all). The play order of the kept items stays the
+  /// same. Reports each gone item once (not again when the engine-error
+  /// skip already reported it); playback goes on as it was, or
+  /// stops with an error state when nothing playable follows.
+  Future<void> _rebuildWithout(
+    List<MediaItem> items,
+    List<Uri> sources,
+    List<bool> openable,
+  ) async {
+    final snapshot = _engine.snapshot;
+    final current = snapshot.index!;
+    final order = _engine.playOrder;
+    int? target;
+    var position = Duration.zero;
+    if (openable[current]) {
+      target = current;
+      position = _engine.position;
+    } else {
+      final wrap = _repeat == EngineRepeat.all;
+      var at = current;
+      while (true) {
+        final next = TransportRules.nextIn(order, at, wrap: wrap);
+        if (next == null || next == current) break;
+        if (next < openable.length && openable[next]) {
+          target = next;
+          break;
+        }
+        at = next;
+      }
+    }
+
+    final kept = [
+      for (var i = 0; i < items.length; i++)
+        if (openable[i]) i,
+    ];
+    final newIndex = {for (var k = 0; k < kept.length; k++) kept[k]: k};
+    final newOrder = [for (final i in order) ?newIndex[i]];
+    final goesOn = target != null;
+
+    final alreadyReported = {..._reportedByEngine};
+    _queueVersion++;
+    _stopStallWatch();
+    _reportedByEngine.clear();
+    queue.add(List.unmodifiable([for (final i in kept) items[i]]));
+    _clearFailures();
+    _rebuilding = true;
+    try {
+      // Releases the stuck player first: just_audio would otherwise take
+      // the new sources only once its retries on the gone file run out
+      // (about 3 s on the API 37 emulator, BUG-002 §7).
+      await _engine.stop();
+      await _engine.setSources(
+        [for (final i in kept) sources[i]],
+        index: goesOn ? newIndex[target]! : newOrder.firstOrNull ?? 0,
+        position: position,
+        playOrder: _shuffle ? newOrder : null,
+      );
+    } finally {
+      _rebuilding = false;
+    }
+    _publish(_engine.snapshot);
+
+    for (var i = 0; i < items.length; i++) {
+      if (openable[i] || alreadyReported.contains(i) || _failures.isClosed) {
+        continue;
+      }
+      _failures.add(
+        PlaybackFailure(
+          index: i,
+          item: items[i],
+          cause: PlaybackFailureCause.notOpenable,
+          skipped: goesOn,
+          message: 'Gone after the queue was set (playback stalled)',
+        ),
+      );
+    }
+    if (!goesOn) {
+      _publishError(
+        message: kept.isEmpty
+            ? 'No item in the queue can be opened'
+            : 'Nothing after the current item can be opened',
+      );
+    } else if (snapshot.playing) {
+      await _engine.play();
+    }
   }
 
   void _onInterruption(AudioInterruption interruption) {
@@ -383,6 +616,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   }
 
   void _onEngineError(Object error, StackTrace stackTrace) {
+    if (_rebuilding) return; // About the playlist being replaced.
     final engineError = error is PlaybackEngineException ? error : null;
     final index = engineError?.index ?? _engine.snapshot.index;
     final items = queue.value;
@@ -395,6 +629,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     }
     if (index == _failedIndex) return;
     _failedIndex = index;
+    _reportedByEngine.add(index);
     _failedInARow++;
     // Not from inside the engine's event: the engine may still be sending it
     // (just_audio defers its own skip on errors the same way).

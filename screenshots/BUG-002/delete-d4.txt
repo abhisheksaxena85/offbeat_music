@@ -1,0 +1,16 @@
+1796071177103 mode delete, 4 URIs, stall limit 4000 ms
+1796071178411 CHECK 4 sources
+1796071178412 state idle playing false index null (null)
+1796071178412 queue []
+1796071178870 CHECKED in 458 ms: 0 gone
+1796071178871 queue [bug002_d4_t1.wav, bug002_d4_t2.wav, bug002_d4_t3.wav, bug002_d4_t4.wav]
+1796071178877 state loading playing false index 0 (bug002_d4_t1.wav)
+1796071179678 state ready playing false index 0 (bug002_d4_t1.wav)
+1796071179693 state ready playing true index 0 (bug002_d4_t1.wav)
+1796071269824 state ready playing true index 1 (bug002_d4_t2.wav)
+1796071269824 state idle playing true index 1 (bug002_d4_t2.wav)
+1796071269824 FAILURE PlaybackFailure(playbackError, index: 1, test:1, skipped: true, code: 0, Source error)
+1796071269831 state idle playing true index 2 (bug002_d4_t3.wav)
+1796071269831 state loading playing true index 2 (bug002_d4_t3.wav)
+1796071269861 state ready playing true index 2 (bug002_d4_t3.wav)
+1796071309700 DONE

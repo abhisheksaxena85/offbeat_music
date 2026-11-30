@@ -53,4 +53,25 @@ void main() {
     expect(order.indices.first, 4);
     expect([...order.indices]..sort(), List.generate(7, (i) => i));
   });
+
+  test('a given order is loaded as it is (BUG-002 rebuild)', () {
+    final order = StartFirstShuffleOrder(2, order: [0, 3, 2, 1])
+      ..clear()
+      ..insert(0, 4);
+    expect(order.indices, [0, 3, 2, 1]);
+  });
+
+  test('a given order that is not every index once is ignored', () {
+    for (final wrong in [
+      [0, 1],
+      [0, 1, 1, 2],
+      [0, 1, 2, 4],
+    ]) {
+      final order = StartFirstShuffleOrder(3, order: wrong, random: Random(1))
+        ..clear()
+        ..insert(0, 4);
+      expect(order.indices.first, 3, reason: '$wrong');
+      expect([...order.indices]..sort(), [0, 1, 2, 3]);
+    }
+  });
 }

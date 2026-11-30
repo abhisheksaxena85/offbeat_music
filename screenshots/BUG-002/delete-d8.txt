@@ -1,0 +1,26 @@
+1796072054161 mode delete, 4 URIs, stall limit 3500 ms
+1796072055327 CHECK 4 sources
+1796072055327 state idle playing false index null (null)
+1796072055327 queue []
+1796072055735 CHECKED in 408 ms: 0 gone
+1796072055735 queue [bug002_d8_t1.wav, bug002_d8_t2.wav, bug002_d8_t3.wav, bug002_d8_t4.wav]
+1796072055740 state loading playing false index 0 (bug002_d8_t1.wav)
+1796072056276 state ready playing false index 0 (bug002_d8_t1.wav)
+1796072056276 state ready playing true index 0 (bug002_d8_t1.wav)
+1796072066279 SEEK to 88500 ms of bug002_d8_t1.wav
+1796072066281 state buffering playing true index 0 (bug002_d8_t1.wav)
+1796072069314 state idle playing true index 0 (bug002_d8_t1.wav)
+1796072069315 FAILURE PlaybackFailure(playbackError, index: 0, test:0, skipped: true, code: 0, Source error)
+1796072069321 state idle playing true index 1 (bug002_d8_t2.wav)
+1796072069323 state loading playing true index 1 (bug002_d8_t2.wav)
+1796072069785 CHECK 4 sources
+1796072069799 CHECKED in 14 ms: 2 gone
+1796072069800 queue [bug002_d8_t3.wav, bug002_d8_t4.wav]
+1796072069800 state loading playing false index 1 (bug002_d8_t4.wav)
+1796072069802 state idle playing false index 1 (bug002_d8_t4.wav)
+1796072069804 state loading playing false index 1 (bug002_d8_t4.wav)
+1796072069810 state loading playing false index 0 (bug002_d8_t3.wav)
+1796072069830 state ready playing false index 0 (bug002_d8_t3.wav)
+1796072069831 FAILURE PlaybackFailure(notOpenable, index: 1, test:1, skipped: true, code: null, Gone after the queue was set (playback stalled))
+1796072069831 state ready playing true index 0 (bug002_d8_t3.wav)
+1796072096285 DONE

@@ -62,4 +62,24 @@ void main() {
     expect(error.code, 0);
     expect(error.message, 'Source error');
   });
+
+  test('an aborted load is not a failure (BUG-002)', () {
+    expect(
+      JustAudioEngine.isAbort(
+        PlayerInterruptedException('Loading interrupted'),
+      ),
+      isTrue,
+    );
+    expect(
+      JustAudioEngine.isAbort(
+        PlayerException(JustAudioEngine.abortCode, 'Connection aborted', 1),
+      ),
+      isTrue,
+    );
+    expect(
+      JustAudioEngine.isAbort(PlayerException(0, 'Source error', 1)),
+      isFalse,
+    );
+    expect(JustAudioEngine.isAbort(StateError('other')), isFalse);
+  });
 }

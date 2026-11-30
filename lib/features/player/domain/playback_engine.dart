@@ -20,7 +20,10 @@ abstract interface class PlaybackEngine {
   List<int> get playOrder;
 
   /// Replaces every loaded source and stops at [index] / [position], paused.
-  /// With shuffle on, the new play order starts at [index].
+  /// With shuffle on, the new play order starts at [index], unless
+  /// [playOrder] gives it (every source index once, e.g. the order kept when
+  /// a playlist is rebuilt without some items, BUG-002); a [playOrder] that
+  /// is not such a list is ignored.
   ///
   /// When the source at [index] cannot be loaded, the failure is reported on
   /// [snapshots] (never thrown), as it is while playing.
@@ -28,6 +31,7 @@ abstract interface class PlaybackEngine {
     List<Uri> sources, {
     int index = 0,
     Duration position = Duration.zero,
+    List<int>? playOrder,
   });
 
   /// Starts or resumes playback. Completes once playback has been asked to

@@ -21,6 +21,15 @@ final class FakePlaybackEngine implements PlaybackEngine {
   /// Indices of sources that cannot be played.
   Set<int> missing = {};
 
+  /// Indices of sources the engine gets stuck on: landing there, it stays
+  /// loading and reports nothing, as just_audio does on a file deleted after
+  /// the queue was set (BUG-002).
+  Set<int> stalls = {};
+
+  /// Called inside [setSources] before the new sources are loaded (e.g. to
+  /// send an error about the old ones while the new ones load).
+  void Function()? onSetSources;
+
   /// The play order; null means the engine's own (queue order, or the
   /// shuffled order while shuffle is on).
   List<int>? order;
@@ -61,8 +70,13 @@ final class FakePlaybackEngine implements PlaybackEngine {
     List<Uri> sources, {
     int index = 0,
     Duration position = Duration.zero,
+    List<int>? playOrder,
   }) async {
-    calls.add('setSources(${sources.length}, index: $index)');
+    calls.add(
+      'setSources(${sources.length}, index: $index'
+      '${playOrder == null ? '' : ', order: $playOrder'})',
+    );
+    onSetSources?.call();
     this.sources = List.unmodifiable(sources);
     this.position = position;
     if (sources.isEmpty) {
@@ -73,7 +87,9 @@ final class FakePlaybackEngine implements PlaybackEngine {
       );
       return;
     }
-    _shuffled = _shuffledFrom(index);
+    _shuffled = playOrder != null && playOrder.length == sources.length
+        ? List.unmodifiable(playOrder)
+        : _shuffledFrom(index);
     _land(index, playing: false);
   }
 
@@ -145,9 +161,16 @@ final class FakePlaybackEngine implements PlaybackEngine {
   /// Whether anything still listens to [snapshots].
   bool get hasListener => _snapshots.hasListener;
 
-  /// Arrives at [index]: ready, or failed when it is [missing].
+  /// Arrives at [index]: ready, failed when it is [missing], or loading
+  /// for good when it is in [stalls].
   void _land(int? index, {bool? playing}) {
-    if (index != null && missing.contains(index)) {
+    if (index != null && stalls.contains(index)) {
+      _emit(
+        playing: playing,
+        index: index,
+        processing: EngineProcessing.loading,
+      );
+    } else if (index != null && missing.contains(index)) {
       _emit(playing: playing, index: index, processing: EngineProcessing.idle);
       fail(index: index, code: 0, message: 'Source error');
     } else {

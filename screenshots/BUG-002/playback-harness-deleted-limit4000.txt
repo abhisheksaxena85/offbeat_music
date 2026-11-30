@@ -1,0 +1,15 @@
+--- deleted after the queue was set
+    0 ms state idle playing false index null
+    1 ms state loading playing false index 0
+   21 ms state ready playing false index 0
+deleted test:doomed after the queue was set
+   24 ms state ready playing true index 0
+   25 ms state buffering playing true index 0
+ 4034 ms state buffering playing false index 0
+ 4046 ms state loading playing false index 0
+ 4139 ms state ready playing false index 0
+ 4143 ms failure PlaybackFailure(notOpenable, index: 1, test:doomed, skipped: true, code: null, Gone after the queue was set (playback stalled))
+ 4143 ms state ready playing true index 0
+ 4982 ms state ready playing true index 1
+now: test:b ready 4977 ms after the seek, failures [PlaybackFailure(notOpenable, index: 1, test:doomed, skipped: true, code: null, Gone after the queue was set (playback stalled))]
+PASS deleted after the queue was set

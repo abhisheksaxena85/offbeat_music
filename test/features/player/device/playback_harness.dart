@@ -19,8 +19,10 @@
 //             files: left out when the queue is set (SourceCheckPlugin; just_audio
 //             0.10.6 never finishes loading a playlist with a missing file
 //             after the first item, WI-024 log, session 2); and a file deleted
-//             after the queue was set (known to fail: just_audio stalls on it
-//             with no error, see the WI-024 log). Loads time out after 8 s;
+//             after the queue was set (just_audio stalls on it with no error,
+//             WI-024 log; BUG-002: the handler's stall watchdog checks the
+//             queue again after OffbeatAudioHandler.defaultStallLimit and
+//             leaves the file out). Loads time out after 8 s;
 //   check     how long the check takes for 1000 content URIs: pass real
 //             ones with --dart-define=CHECK_URIS=<comma-separated> (they are
 //             repeated up to 1000), e.g. from
@@ -311,8 +313,10 @@ class _HarnessPageState extends State<_HarnessPage> {
       ).delete();
       _log('deleted ${doomed.id} after the queue was set');
       await s.handler.play();
-      // Known limit (WI-024 log): just_audio stalls once it prepares the
-      // deleted next item, and this seek may never complete.
+      // just_audio stalls once it prepares the deleted next item (WI-024
+      // log), and this seek may never complete; the stall watchdog (BUG-002)
+      // leaves the item out after the stall limit.
+      final clock = Stopwatch()..start();
       try {
         await s.handler
             .seek(files.sine.firstLength - const Duration(milliseconds: 500))
@@ -325,16 +329,19 @@ class _HarnessPageState extends State<_HarnessPage> {
             h.mediaItem.value?.id == files.second.id &&
             h.playbackState.value.playing &&
             h.playbackState.value.processingState == AudioProcessingState.ready,
-        const Duration(seconds: 10),
+        const Duration(seconds: 15),
       );
       _log(
         'now: ${s.handler.mediaItem.value?.id} '
-        '${s.handler.playbackState.value.processingState.name}, '
+        '${s.handler.playbackState.value.processingState.name} '
+        '${clock.elapsedMilliseconds} ms after the seek, '
         'failures ${s.failures}',
       );
+      // Reported once, by the watchdog (notOpenable) or, when just_audio
+      // does report it, by the error skip (playbackError).
       return reached &&
           s.failures.length == 1 &&
-          s.failures.single.cause == PlaybackFailureCause.playbackError;
+          s.failures.single.item.id == doomed.id;
     } finally {
       await s.close();
     }

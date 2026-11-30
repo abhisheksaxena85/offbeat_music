@@ -47,6 +47,7 @@ final class JustAudioEngine implements PlaybackEngine {
     List<Uri> sources, {
     int index = 0,
     Duration position = Duration.zero,
+    List<int>? playOrder,
   }) async {
     await _player.pause();
     try {
@@ -54,7 +55,7 @@ final class JustAudioEngine implements PlaybackEngine {
         [for (final uri in sources) AudioSource.uri(uri)],
         initialIndex: sources.isEmpty ? null : index,
         initialPosition: position,
-        shuffleOrder: StartFirstShuffleOrder(index),
+        shuffleOrder: StartFirstShuffleOrder(index, order: playOrder),
       );
     } on PlayerInterruptedException {
       // A later setSources replaced this one; nothing to report.
@@ -107,12 +108,24 @@ final class JustAudioEngine implements PlaybackEngine {
   }
 
   void _forwardError(Object error, [StackTrace? stackTrace]) {
-    if (_snapshots.isClosed) return;
+    // A load replaced or stopped by a later command (just_audio aborts it):
+    // not a source that failed (BUG-002: the handler stops a stuck engine
+    // before rebuilding its playlist).
+    if (_snapshots.isClosed || isAbort(error)) return;
     _snapshots.addError(
       error is PlayerException ? engineExceptionOf(error) : error,
       stackTrace,
     );
   }
+
+  /// just_audio's code for a load it aborted (`ERROR_ABORT` on Android).
+  static const abortCode = 10000000;
+
+  /// Whether [error] only says that just_audio aborted a load because a
+  /// later command replaced or stopped it.
+  static bool isAbort(Object error) =>
+      error is PlayerInterruptedException ||
+      (error is PlayerException && error.code == abortCode);
 
   /// The engine state for one just_audio [PlayerEvent].
   static EngineSnapshot snapshotOf(PlayerEvent event) {

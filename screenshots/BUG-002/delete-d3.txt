@@ -1,0 +1,16 @@
+1796070985863 mode delete, 4 URIs, stall limit 4000 ms
+1796070987302 CHECK 4 sources
+1796070987302 state idle playing false index null (null)
+1796070987302 queue []
+1796070987757 CHECKED in 455 ms: 0 gone
+1796070987758 queue [124, 125, 126, 127]
+1796070987775 state loading playing false index 0 (124)
+1796070988442 state ready playing false index 0 (124)
+1796070988472 state ready playing true index 0 (124)
+1796071078609 state ready playing true index 1 (125)
+1796071078610 state idle playing true index 1 (125)
+1796071078610 FAILURE PlaybackFailure(playbackError, index: 1, test:1, skipped: true, code: 0, Source error)
+1796071078617 state idle playing true index 2 (126)
+1796071078618 state loading playing true index 2 (126)
+1796071078644 state ready playing true index 2 (126)
+1796071118486 DONE
