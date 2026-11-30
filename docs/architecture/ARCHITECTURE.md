@@ -1,12 +1,12 @@
 # Architecture — offbeat_music
 
-**Version:** 1.8 (settings store) · **Last updated:** 2026-11-30 · **Changed by:** WI-021 (ADR-004)
+**Version:** 1.9 (library scanner) · **Last updated:** 2026-11-30 · **Changed by:** WI-022 (ADR-005, ADR-004)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). The local database exists (WI-020, ADR-004): domain models, a drift schema v1 with 14 tables and an FTS5 search index, and a repository per model, tested against an in-memory database; nothing fills it from the device yet (WI-022) and no provider exposes it yet. The settings store exists (WI-021, ADR-004): every user setting typed on `shared_preferences` with a provider each; nothing loads it at start-up yet (WI-026). No audio or real screens yet. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
+Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). The local database exists (WI-020, ADR-004): domain models, a drift schema (v2 since WI-022) with 15 tables and an FTS5 search index, and a repository per model, tested against an in-memory database; no provider exposes it yet. The library scanner exists (WI-022, ADR-005): the app's own Kotlin plugin reads `MediaStore.Audio` (and each new or changed file once with `MediaMetadataRetriever`), `LibraryScanner` fills the library tables and an album artwork cache from it and rescans incrementally; nothing starts a scan in the app yet (first run, WI-026). The settings store exists (WI-021, ADR-004): every user setting typed on `shared_preferences` with a provider each; nothing loads it at start-up yet (WI-026). No audio or real screens yet. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
 
 ## 2. Tech stack
 
@@ -75,13 +75,13 @@ lib/
     shells/studio/          README — Studio shell, WI-029
   core/                     README — logging, errors, result types, platform channels
     database/               local database (ADR-004), WI-020
-      app_database.dart     AppDatabase (drift): schemaVersion 1, createAll, PRAGMA foreign_keys = ON; openDefault() = app support folder, background isolate
+      app_database.dart     AppDatabase (drift): schemaVersion 2 (v2: library_scan_marks, WI-022), createAll + migration steps, PRAGMA foreign_keys = ON; openDefault() = app support folder, background isolate
       app_database.g.dart   generated
       search.drift          FTS5 table track_search (title, artist, album, lyrics; unicode61, diacritics removed), view search_source
                             (overrides applied, lyrics joined), nine search_sync_* triggers on tracks / tag_overrides / lyrics_cache,
                             queries searchTracks, clearTrackSearch, fillTrackSearch
       stored_date_time.dart storedDateTime(): UTC, whole milliseconds (how every repository writes a timestamp)
-      tables/               library_tables (tracks, albums, artists, genres, folders, tag_overrides, lyrics_cache, recent_searches),
+      tables/               library_tables (tracks, albums, artists, genres, folders, library_scan_marks, tag_overrides, lyrics_cache, recent_searches),
                             playlist_tables (playlists, playlist_entries, smart_playlist_rules, likes), history_tables (play_events),
                             player_tables (eq_presets); primitive columns only, no feature imports
   design/                   README — design system (ADR-007)
@@ -136,6 +136,17 @@ lib/
       domain/               MediaId (`ms:<id>`), Track, Album, Artist, Genre, Folder, TagOverride (+applyTo), LyricsCacheEntry, RecentSearch;
                             Track (with tag overrides), Album, Artist, Genre, Folder, LyricsCache, RecentSearch and TrackSearch repository interfaces
       data/                 Drift…Repository for each; track reads apply the override; DriftTrackSearchRepository + ftsQueryFor (every word quoted)
+        source/             the phone's music library (ADR-005), WI-022:
+          music_source.dart MusicSource (checkAccess, requestAccess, scan(baseline:) event stream, artwork(trackId, size), lyrics(trackId)),
+                            MusicAccess (granted / limited / denied / revoked), ScanBaseline.needsRead (DATE_MODIFIED + generation),
+                            SourceTracks (+ albumArtwork), SourceScanEnd (+ volume marks), SourceArtwork, ArtworkSize (256 / 1024), SourceLyrics
+          media_store_music_source.dart  MediaStoreMusicSource on channel offbeat/music_library (protocol table in its doc comment):
+                            cheap listing → reads only what needsRead wants, in pages of 250 → per-file pass (genre on API 24–29, year when
+                            MediaStore has none, one picture per album); trackFromMediaStore; folders volume first (folderOnVolume, folderFromFilePath)
+          library_scanner.dart LibraryScanner: progress events, batched writes (250 per transaction), only differing rows, removal of
+                            gone tracks, albums / artists / genres / folders rebuilt by diff, scan marks, artwork before its tracks
+          library_rows.dart trackRowFor, LibraryCollections (collections derived from the tracks; enclosing folders up to the volume)
+          artwork_cache.dart ArtworkCache: <app support>/artwork/{small,large}/<album id>, written via .part + rename
     playlists/
       domain/               Playlist, PlaylistEntry, SmartPlaylistRule (+ sealed SmartCondition), Like; Playlist (with ordered entries),
                             SmartPlaylistRule and Like repository interfaces
@@ -161,14 +172,30 @@ test/                       mirrors lib/
     accent/                 data tone (§2.5), extraction rules, engine (isolate, cache, AC4 timing), cross-fade; images.dart generates test artwork
     components/             icons (set, filled shapes vs the font glyph, licence); controls/ per component, layout at 2 sizes × 2 text scales × 2 themes, screenshots_test.dart (writes PNGs with --dart-define=WRITE_SCREENSHOTS=true);
                             music/ per component + screenshots_test.dart; gallery_test.dart (every section × 2 themes × 2 sizes × 2 text scales, the debug route); icon_licence_registration_test.dart
-  core/database/             schema object list, foreign keys, dates; migration_test.dart (harness, see §5); schemas/drift_schema_v1.json; generated/ (verifier helpers)
+  core/database/             schema object list, foreign keys, dates; migration_test.dart (harness, see §5; v1 → v2); schemas/drift_schema_v{1,2}.json; generated/ (verifier helpers)
   features/                 domain/ model tests and data/ repository tests per feature, on NativeDatabase.memory(); value_equality.dart;
-                            settings/ on SharedPreferences.setMockInitialValues (support.dart: freshStore, restartApp, RefusingPreferences)
+                            settings/ on SharedPreferences.setMockInitialValues (support.dart: freshStore, restartApp, RefusingPreferences);
+                            library/data/source/: FakeMusicSource + WriteCounter (counts writes), the channel source against a fake plugin
+                            (FakeMediaStorePlatform), scanner, artwork cache; device/ (not run by flutter test): library_scan_harness.dart
+                            (flutter run -t …; --dart-define=EMULATE_SDK=29|28) and make_scan_audio.py (fictional 1000-track test library)
 l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
 build.yaml                  drift builder options only (§2)
 ```
 
 `integration_test/` (ADR-001) arrives with WI-052.
+
+Android host (WI-022):
+
+```
+android/app/src/main/
+  AndroidManifest.xml       READ_MEDIA_AUDIO (API 33+), READ_EXTERNAL_STORAGE (maxSdkVersion 32), requestLegacyExternalStorage (Android 10 sidecar reads)
+  kotlin/com/example/offbeat_music/
+    MainActivity.kt         configureFlutterEngine adds MusicLibraryPlugin (the app's own plugin cannot be registered otherwise)
+    library/
+      MusicLibraryPlugin.kt channel offbeat/music_library: permission request, one worker thread, SecurityException → noAccess, others → queryFailed
+      MediaStoreReader.kt   listItems / readItems (MediaStore.Audio, IS_MUSIC, columns by API level, maxSdk for the harness), readFiles
+                            (MediaMetadataRetriever: genre, year, embedded picture scaled to JPEG), readLyrics (sidecar .lrc by DATA path)
+```
 
 Outside the app:
 
@@ -185,9 +212,9 @@ spikes/
 | Module | Responsibility | Status |
 |---|---|---|
 | `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027). Debug-only component gallery (WI-018) |
-| `core` | Cross-cutting utilities | `database/`: drift database, tables, FTS5 search index (WI-020). No providers yet |
+| `core` | Cross-cutting utilities | `database/`: drift database (schema v2), tables, FTS5 search index (WI-020, WI-022). No providers yet. `core/platform/` is not used: the only platform channel belongs to the library feature (`features/library/data/source/`) |
 | `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
-| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `settings`: the settings store and its providers (WI-021); no presentation yet |
+| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); no presentation yet |
 | `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…` |
 
 ## 5. Conventions
@@ -204,6 +231,7 @@ spikes/
 - **Type styles:** weight is set with `fontWeight` only (the engine drives the `wght` axis from it, so `copyWith(fontWeight:)` works). Width and optical size are `FontVariation`s (`wdth`, `opsz` = font size); a style copied with a new `fontSize` keeps its old optical size. Times and counts use `withTabularFigures()` (`micro` has it already).
 - **Settings (ADR-004, WI-021):** settings live in `shared_preferences` behind `SettingsRepository`, under fixed keys `settings.<name>` that are part of the stored format (never rename a key or an enum value's name). The store is loaded once before the first frame and `settingsRepositoryProvider` is overridden with it, so every setting provider is synchronous. A setter stores first and then updates the provider's state: listeners hear a change once, only after it is stored, and not for an equal value. Getters never throw: missing, unreadable or out-of-range values read as the default; out-of-range input throws `ArgumentError` before writing; a refused write throws `SettingsWriteException` and reloads the cache. Sound settings are one value for both modes.
 - **Database (ADR-004, WI-020):** tables live in `lib/core/database/tables/` with primitive columns only (media ids as `MediaId.value` text, durations in ms, enums by `name`, smart conditions and EQ gains as JSON), so `core` imports no feature code; each feature's `data/` maps rows ↔ domain models and repositories never return drift rows. Interfaces are in `domain/`, `Drift…Repository` implementations in `data/`. Every timestamp is written through `storedDateTime` (UTC, whole milliseconds; dates are ISO-8601 text and only sort correctly with one offset) and comes back in UTC. Rows that point at a track (overrides, lyrics, likes, entries, history) have no foreign key to `tracks`, so a track missing from one scan keeps the user's data; playlist entries and rules cascade with their playlist. Playlist positions stay 0…n-1: shifts park rows at negative positions first because `UNIQUE(playlist_id, position)` is checked row by row. The search index is kept in step by triggers, whoever writes; nothing but FTS5's own shadow tables may be named `track_search_*` (drift's schema validation skips that prefix). Search input is never passed raw to `MATCH` (`ftsQueryFor`).
+- **Music library (ADR-005, WI-022):** the Kotlin side stays thin and read-only (never writes audio files): it answers plain values; what to read, mapping, paging and storage happen in Dart. Channel methods and argument shapes are documented on `MediaStoreMusicSource`; Kotlin work runs on the plugin's single worker thread. A rescan reads only items whose `DATE_MODIFIED` differs from the stored track's, or (API 30+) whose `GENERATION_MODIFIED` is past the volume mark kept after the last completed scan; a scan stopped part-way loses nothing. Artwork is per album (`Track.artworkPath` stays the tag editor's override) and lives in `ArtworkCache`, not the database. `Folder.path` / `Track.folderPath` start with the MediaStore volume name (`external_primary`, a card's `1234-abcd`), so each volume is a top folder. Lyrics come from a sidecar `.lrc` (Android exposes no embedded lyrics) and are read on demand; the scan does not fill `lyrics_cache`.
 - **Schema changes:** bump `AppDatabase.schemaVersion`, add the migration step, then `dart run build_runner build`, `dart run drift_dev schema dump lib/core/database/app_database.dart test/core/database/schemas/` and `dart run drift_dev schema generate test/core/database/schemas/ test/core/database/generated/`; `test/core/database/migration_test.dart` then checks a fresh install and an upgrade from every older version.
 - **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
 - **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), but the regenerated files are committed (owner decision 2026-11-30; first commit `6167f7f`): whenever `pub get` changes them, they go into the commit of the WI that ran it, even though they are outside its file list.
@@ -212,11 +240,11 @@ spikes/
 
 - Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
 - Audio engine (ADR-006): WI-024.
-- Music source on the device (ADR-005): confirmed on Android by spike WI-019 (report `docs/features/FEAT-002-flutter-app/spike-WI-019-library-access.md`); WI-022 builds the `MusicSource` interface and the Kotlin channel. The iOS source is dropped (ADR-009).
+- Music source on the device (ADR-005): built in WI-022 (Android; the iOS source is dropped, ADR-009). Not yet done: providers for the scanner and source, and starting a scan (WI-026); filling `lyrics_cache` (lyrics screens). Checked on API 30 and API 37 emulators (plus the API 24–29 column paths emulated on them), not on a phone: real-device timing and sidecars copied by MTP are left to WI-051. Logged `Proposed`: WAV `LIST INFO` tags (Android reads none), a faster per-file pass. Stored folder paths only take the volume-first form when a track is read again (no migration: no library existed outside dev harnesses). `spikes/library_access/` can now be deleted (a later WI).
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. The app theme still shows Brass and its fixed glow until WI-025 provides the palette of the playing track and the shell wraps its content in `AnimatedAccent`. Accent provider: WI-025 (with `AccentEngine` as its service).
 - The app still shows the in-memory theme mode (`themeModeControllerProvider`); the persisted `themeModeSettingProvider` exists since WI-021 but nothing loads the store before the first frame yet. Switching the app to it is logged as Proposed (natural places: WI-026, which loads the store, or WI-039, which changes it).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android (iOS N/A, ADR-009).
-- Database (ADR-004): built in WI-020. Not yet done: Riverpod providers for the database and repositories (first needed by WI-021 / WI-022); applying an album-title override to the albums list (WI-046); storing the built-in EQ presets (WI-041); prefix search and ranking (WI-023). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
+- Database (ADR-004): built in WI-020. Not yet done: Riverpod providers for the database and repositories (WI-022 added none; first needed by WI-023 / WI-026); applying an album-title override to the albums list (WI-046); storing the built-in EQ presets (WI-041); prefix search and ranking (WI-023). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
 - "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
@@ -235,3 +263,4 @@ spikes/
 | 1.6 | 2026-11-30 | `history/ARCH-008-2026-11-30.md` (v1.5, as it was before this change) | WI-019; ADR-009, ADR-005 | Platforms: Android only (ADR-009). Throwaway `spikes/library_access/` app added outside `lib/` (spike-only `just_audio` 0.10.6); ADR-005 music source confirmed on Android. No app code or package change |
 | 1.7 | 2026-11-30 | `history/ARCH-009-2026-11-30.md` (v1.6, as it was before this change) | WI-020; ADR-004 | Database: `lib/core/database/` (drift schema v1, 14 tables, FTS5 search index with triggers), first features `library`, `playlists`, `history`, `player` (domain models, repository interfaces, drift repositories), `build.yaml` drift options, database conventions and schema-change procedure. No package added |
 | 1.8 | 2026-11-30 | `history/ARCH-010-2026-11-30.md` (v1.7, as it was before this change) | WI-021; ADR-004 | `lib/features/settings/` (settings store on `shared_preferences`, a provider per setting, fixed accent swatches, EQ per output route); settings conventions; theme-mode gap restated. No package added |
+| 1.9 | 2026-11-30 | `history/ARCH-011-2026-11-30.md` (v1.8, as it was before this change) | WI-022; ADR-005, ADR-004; owner decisions 2026-11-30 (schema v2, `MainActivity` hook, volume as top folder) | Library scanner: `lib/features/library/data/source/` (MusicSource, MediaStoreMusicSource, LibraryScanner, ArtworkCache), Kotlin plugin `MusicLibraryPlugin` + `MediaStoreReader` on channel `offbeat/music_library`, registered in `MainActivity`; manifest permissions; drift schema v2 (`library_scan_marks`) with migration; album artwork cache in the app support folder; folder paths volume first; music-library convention (§5) and Android host tree (§3) added |

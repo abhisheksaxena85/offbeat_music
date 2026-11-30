@@ -3865,6 +3865,282 @@ class FoldersCompanion extends UpdateCompanion<FolderRow> {
   }
 }
 
+class $LibraryScanMarksTable extends LibraryScanMarks
+    with TableInfo<$LibraryScanMarksTable, LibraryScanMarkRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LibraryScanMarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _volumeMeta = const VerificationMeta('volume');
+  @override
+  late final GeneratedColumn<String> volume = GeneratedColumn<String>(
+    'volume',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<String> version = GeneratedColumn<String>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _generationMeta = const VerificationMeta(
+    'generation',
+  );
+  @override
+  late final GeneratedColumn<int> generation = GeneratedColumn<int>(
+    'generation',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [volume, version, generation];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'library_scan_marks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LibraryScanMarkRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('volume')) {
+      context.handle(
+        _volumeMeta,
+        volume.isAcceptableOrUnknown(data['volume']!, _volumeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_volumeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('generation')) {
+      context.handle(
+        _generationMeta,
+        generation.isAcceptableOrUnknown(data['generation']!, _generationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_generationMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {volume};
+  @override
+  LibraryScanMarkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LibraryScanMarkRow(
+      volume: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}volume'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}version'],
+      )!,
+      generation: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}generation'],
+      )!,
+    );
+  }
+
+  @override
+  $LibraryScanMarksTable createAlias(String alias) {
+    return $LibraryScanMarksTable(attachedDatabase, alias);
+  }
+}
+
+class LibraryScanMarkRow extends DataClass
+    implements Insertable<LibraryScanMarkRow> {
+  /// MediaStore volume name, e.g. `external_primary`.
+  final String volume;
+
+  /// `MediaStore.getVersion` of the volume: generations compare only within
+  /// one version.
+  final String version;
+
+  /// `MediaStore.getGeneration` of the volume.
+  final int generation;
+  const LibraryScanMarkRow({
+    required this.volume,
+    required this.version,
+    required this.generation,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['volume'] = Variable<String>(volume);
+    map['version'] = Variable<String>(version);
+    map['generation'] = Variable<int>(generation);
+    return map;
+  }
+
+  LibraryScanMarksCompanion toCompanion(bool nullToAbsent) {
+    return LibraryScanMarksCompanion(
+      volume: Value(volume),
+      version: Value(version),
+      generation: Value(generation),
+    );
+  }
+
+  factory LibraryScanMarkRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LibraryScanMarkRow(
+      volume: serializer.fromJson<String>(json['volume']),
+      version: serializer.fromJson<String>(json['version']),
+      generation: serializer.fromJson<int>(json['generation']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'volume': serializer.toJson<String>(volume),
+      'version': serializer.toJson<String>(version),
+      'generation': serializer.toJson<int>(generation),
+    };
+  }
+
+  LibraryScanMarkRow copyWith({
+    String? volume,
+    String? version,
+    int? generation,
+  }) => LibraryScanMarkRow(
+    volume: volume ?? this.volume,
+    version: version ?? this.version,
+    generation: generation ?? this.generation,
+  );
+  LibraryScanMarkRow copyWithCompanion(LibraryScanMarksCompanion data) {
+    return LibraryScanMarkRow(
+      volume: data.volume.present ? data.volume.value : this.volume,
+      version: data.version.present ? data.version.value : this.version,
+      generation: data.generation.present
+          ? data.generation.value
+          : this.generation,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LibraryScanMarkRow(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(volume, version, generation);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LibraryScanMarkRow &&
+          other.volume == this.volume &&
+          other.version == this.version &&
+          other.generation == this.generation);
+}
+
+class LibraryScanMarksCompanion extends UpdateCompanion<LibraryScanMarkRow> {
+  final Value<String> volume;
+  final Value<String> version;
+  final Value<int> generation;
+  final Value<int> rowid;
+  const LibraryScanMarksCompanion({
+    this.volume = const Value.absent(),
+    this.version = const Value.absent(),
+    this.generation = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LibraryScanMarksCompanion.insert({
+    required String volume,
+    required String version,
+    required int generation,
+    this.rowid = const Value.absent(),
+  }) : volume = Value(volume),
+       version = Value(version),
+       generation = Value(generation);
+  static Insertable<LibraryScanMarkRow> custom({
+    Expression<String>? volume,
+    Expression<String>? version,
+    Expression<int>? generation,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (volume != null) 'volume': volume,
+      if (version != null) 'version': version,
+      if (generation != null) 'generation': generation,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LibraryScanMarksCompanion copyWith({
+    Value<String>? volume,
+    Value<String>? version,
+    Value<int>? generation,
+    Value<int>? rowid,
+  }) {
+    return LibraryScanMarksCompanion(
+      volume: volume ?? this.volume,
+      version: version ?? this.version,
+      generation: generation ?? this.generation,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (volume.present) {
+      map['volume'] = Variable<String>(volume.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<String>(version.value);
+    }
+    if (generation.present) {
+      map['generation'] = Variable<int>(generation.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LibraryScanMarksCompanion(')
+          ..write('volume: $volume, ')
+          ..write('version: $version, ')
+          ..write('generation: $generation, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $RecentSearchesTable extends RecentSearches
     with TableInfo<$RecentSearchesTable, RecentSearchRow> {
   @override
@@ -6154,6 +6430,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ArtistsTable artists = $ArtistsTable(this);
   late final $GenresTable genres = $GenresTable(this);
   late final $FoldersTable folders = $FoldersTable(this);
+  late final $LibraryScanMarksTable libraryScanMarks = $LibraryScanMarksTable(
+    this,
+  );
   late final $RecentSearchesTable recentSearches = $RecentSearchesTable(this);
   late final Index tracksAlbumId = Index(
     'tracks_album_id',
@@ -6260,6 +6539,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     artists,
     genres,
     folders,
+    libraryScanMarks,
     recentSearches,
     tracksAlbumId,
     tracksArtistId,
@@ -8339,6 +8619,191 @@ typedef $$FoldersTableProcessedTableManager =
       FolderRow,
       PrefetchHooks Function()
     >;
+typedef $$LibraryScanMarksTableCreateCompanionBuilder =
+    LibraryScanMarksCompanion Function({
+      required String volume,
+      required String version,
+      required int generation,
+      Value<int> rowid,
+    });
+typedef $$LibraryScanMarksTableUpdateCompanionBuilder =
+    LibraryScanMarksCompanion Function({
+      Value<String> volume,
+      Value<String> version,
+      Value<int> generation,
+      Value<int> rowid,
+    });
+
+class $$LibraryScanMarksTableFilterComposer
+    extends Composer<_$AppDatabase, $LibraryScanMarksTable> {
+  $$LibraryScanMarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LibraryScanMarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $LibraryScanMarksTable> {
+  $$LibraryScanMarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get volume => $composableBuilder(
+    column: $table.volume,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LibraryScanMarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LibraryScanMarksTable> {
+  $$LibraryScanMarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get volume =>
+      $composableBuilder(column: $table.volume, builder: (column) => column);
+
+  GeneratedColumn<String> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get generation => $composableBuilder(
+    column: $table.generation,
+    builder: (column) => column,
+  );
+}
+
+class $$LibraryScanMarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LibraryScanMarksTable,
+          LibraryScanMarkRow,
+          $$LibraryScanMarksTableFilterComposer,
+          $$LibraryScanMarksTableOrderingComposer,
+          $$LibraryScanMarksTableAnnotationComposer,
+          $$LibraryScanMarksTableCreateCompanionBuilder,
+          $$LibraryScanMarksTableUpdateCompanionBuilder,
+          (
+            LibraryScanMarkRow,
+            BaseReferences<
+              _$AppDatabase,
+              $LibraryScanMarksTable,
+              LibraryScanMarkRow
+            >,
+          ),
+          LibraryScanMarkRow,
+          PrefetchHooks Function()
+        > {
+  $$LibraryScanMarksTableTableManager(
+    _$AppDatabase db,
+    $LibraryScanMarksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LibraryScanMarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LibraryScanMarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LibraryScanMarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> volume = const Value.absent(),
+                Value<String> version = const Value.absent(),
+                Value<int> generation = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LibraryScanMarksCompanion(
+                volume: volume,
+                version: version,
+                generation: generation,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String volume,
+                required String version,
+                required int generation,
+                Value<int> rowid = const Value.absent(),
+              }) => LibraryScanMarksCompanion.insert(
+                volume: volume,
+                version: version,
+                generation: generation,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LibraryScanMarksTable, LibraryScanMarkRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LibraryScanMarksTable,
+                    LibraryScanMarkRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LibraryScanMarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LibraryScanMarksTable,
+      LibraryScanMarkRow,
+      $$LibraryScanMarksTableFilterComposer,
+      $$LibraryScanMarksTableOrderingComposer,
+      $$LibraryScanMarksTableAnnotationComposer,
+      $$LibraryScanMarksTableCreateCompanionBuilder,
+      $$LibraryScanMarksTableUpdateCompanionBuilder,
+      (
+        LibraryScanMarkRow,
+        BaseReferences<
+          _$AppDatabase,
+          $LibraryScanMarksTable,
+          LibraryScanMarkRow
+        >,
+      ),
+      LibraryScanMarkRow,
+      PrefetchHooks Function()
+    >;
 typedef $$RecentSearchesTableCreateCompanionBuilder =
     RecentSearchesCompanion Function({
       required String query,
@@ -10120,6 +10585,8 @@ class $AppDatabaseManager {
       $$GenresTableTableManager(_db, _db.genres);
   $$FoldersTableTableManager get folders =>
       $$FoldersTableTableManager(_db, _db.folders);
+  $$LibraryScanMarksTableTableManager get libraryScanMarks =>
+      $$LibraryScanMarksTableTableManager(_db, _db.libraryScanMarks);
   $$RecentSearchesTableTableManager get recentSearches =>
       $$RecentSearchesTableTableManager(_db, _db.recentSearches);
   $$PlaylistsTableTableManager get playlists =>

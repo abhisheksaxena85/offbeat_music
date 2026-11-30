@@ -26,7 +26,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 1);
+    expect(db.schemaVersion, 2);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -58,6 +58,25 @@ void main() {
         reason: drop,
       );
     }
+  });
+
+  test('upgrade from v1 keeps the library and adds empty scan marks', () async {
+    final schema = await verifier.schemaAt(1);
+    schema.rawDatabase.execute(
+      "INSERT INTO tracks (id, uri, title, artist, artist_id, album, "
+      "album_id, duration_ms, date_added, date_modified) VALUES ('ms:7', "
+      "'content://media/external/audio/media/7', 'Low Tide', 'Mira Solanke', "
+      "'ms:1', 'Harbour Lights', 'ms:10', 180000, "
+      "'2026-06-01T08:00:00.000Z', '2026-06-01T08:00:00.000Z')",
+    );
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 2);
+
+    final tracks = await db.select(db.tracks).get();
+    expect(tracks.map((t) => (t.id, t.title)), [('ms:7', 'Low Tide')]);
+    expect(await db.select(db.libraryScanMarks).get(), isEmpty);
   });
 
   // Equals AppDatabase.schemaVersion (checked by the first test).

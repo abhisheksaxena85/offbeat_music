@@ -31,14 +31,15 @@ void main() {
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  test('an in-memory database opens with every object of schema v1', () async {
-    expect(db.schemaVersion, 1);
+  test('an in-memory database opens with every object of schema v2', () async {
+    expect(db.schemaVersion, 2);
     expect(await namesOf('table'), {
       'tracks',
       'albums',
       'artists',
       'genres',
       'folders',
+      'library_scan_marks',
       'tag_overrides',
       'lyrics_cache',
       'recent_searches',

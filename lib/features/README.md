@@ -27,7 +27,7 @@ Features so far (`domain/` and `data/` only, no `presentation/` yet):
 
 | Feature | Holds | Since |
 |---|---|---|
-| `library/` | Tracks (with tag overrides), albums, artists, genres, folders, lyrics cache, recent searches, track search | WI-020 |
+| `library/` | Tracks (with tag overrides), albums, artists, genres, folders, lyrics cache, recent searches, track search; `data/source/`: the `MusicSource` interface (access, scan, artwork, lyrics), `MediaStoreMusicSource` (Android `MediaStore` through the app's own plugin, channel `offbeat/music_library`, Kotlin in `android/app/src/main/kotlin/.../library/`) and `LibraryScanner`, which fills the library tables from it, rescans by `DATE_MODIFIED` and MediaStore generations, and keeps album artwork thumbnails (256 and 1024 px) in `ArtworkCache` (`<app support>/artwork`); lyrics come from a sidecar `.lrc` next to the file (WI-022) | WI-020, WI-022 |
 | `playlists/` | Playlists and their entries, smart playlist rules, likes | WI-020 |
 | `history/` | Play events | WI-020 |
 | `player/` | Equalizer presets | WI-020 |

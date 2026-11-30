@@ -97,6 +97,26 @@ class Folders extends Table {
   Set<Column<Object>> get primaryKey => {path};
 }
 
+/// MediaStore's change counter for one storage volume, as read when the last
+/// completed scan started (WI-022, schema v2). A rescan reads only the items
+/// changed since (`GENERATION_MODIFIED` above [generation], Android 11+),
+/// besides items whose `DATE_MODIFIED` differs from the stored track's.
+@DataClassName('LibraryScanMarkRow')
+class LibraryScanMarks extends Table {
+  /// MediaStore volume name, e.g. `external_primary`.
+  TextColumn get volume => text()();
+
+  /// `MediaStore.getVersion` of the volume: generations compare only within
+  /// one version.
+  TextColumn get version => text()();
+
+  /// `MediaStore.getGeneration` of the volume.
+  IntColumn get generation => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {volume};
+}
+
 /// Tag edits for one track (`TagOverride`); a null column keeps the file's
 /// tag.
 @DataClassName('TagOverrideRow')

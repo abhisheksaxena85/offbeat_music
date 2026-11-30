@@ -57,8 +57,9 @@ final class Track {
   final int? year;
   final Duration duration;
 
-  /// Folder relative to the storage volume, in the form `Folder.path` uses
-  /// (e.g. `Music/Mira Solanke/Low Tide Radio`).
+  /// Folder on its storage volume, volume name first, in the form
+  /// `Folder.path` uses (e.g. `external_primary/Music/Mira Solanke/Low Tide
+  /// Radio`).
   final String? folderPath;
   final String? fileName;
 

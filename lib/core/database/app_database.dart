@@ -23,6 +23,7 @@ part 'app_database.g.dart';
     Artists,
     Genres,
     Folders,
+    LibraryScanMarks,
     TagOverrides,
     LyricsCache,
     RecentSearches,
@@ -53,12 +54,16 @@ class AppDatabase extends _$AppDatabase {
   /// Name of the database file.
   static const String fileName = 'offbeat.sqlite';
 
+  // v1: WI-020. v2: WI-022, `library_scan_marks`.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) => migrator.createAll(),
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(libraryScanMarks);
+    },
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off unless every connection turns them on;
       // playlist entries and rules rely on ON DELETE CASCADE.
