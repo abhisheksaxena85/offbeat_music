@@ -4,13 +4,17 @@ One folder per feature (ADR-001):
 
 ```
 features/<feature>/
-  data/                 repositories, data sources, database tables
-  domain/               models and pure logic
+  data/                 repositories, data sources, providers
+  domain/               models, repository interfaces and pure logic
   presentation/
     shared/             widgets used by both modes
     simple/             Simple mode layouts
     studio/             Studio mode layouts
 ```
+
+Database tables are not in `data/`: they all live in
+`lib/core/database/tables/` (WI-020), and each feature's `data/` maps their
+rows to its models.
 
 Rules:
 - Logic, models and repositories exist once; only layouts differ by mode.
@@ -19,4 +23,12 @@ Rules:
 - Features never import each other's `data/` directly; they go through
   providers.
 
-No features yet; the first arrive with WI-020 and WI-021.
+Features so far (`domain/` and `data/` only, no `presentation/` yet):
+
+| Feature | Holds | Since |
+|---|---|---|
+| `library/` | Tracks (with tag overrides), albums, artists, genres, folders, lyrics cache, recent searches, track search | WI-020 |
+| `playlists/` | Playlists and their entries, smart playlist rules, likes | WI-020 |
+| `history/` | Play events | WI-020 |
+| `player/` | Equalizer presets | WI-020 |
+| `settings/` | The settings store on `shared_preferences` (ADR-004) and a provider per setting: mode, first run, appearance (incl. the fixed colour), playback, equalizer per output route, sleep timer, music folders | WI-021 |
