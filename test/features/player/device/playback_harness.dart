@@ -30,6 +30,12 @@
 //   shuffle   a queue loaded with shuffle on starts its order at the start
 //             item; turning shuffle on keeps the current item first;
 //   repeat    repeat one plays the item again;
+//   edits     WI-025 queue edits on a playing queue, shuffle off and on:
+//             play next, add to queue, move in Up Next, remove, clear. Each
+//             edit must leave playback ready and playing (no reload), and
+//             at the end of the current item ExoPlayer itself must move to
+//             the item Up Next shows first (so the platform follows the
+//             play order the engine gives it on insert, move and reshuffle);
 //   call      with --dart-define=CALL_TEST=true only: plays and waits up to
 //             60 s for a call (`adb emu gsm call 5551234`, then
 //             `adb emu gsm cancel 5551234`); passes when the call pauses
@@ -51,6 +57,7 @@ import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
 import 'package:offbeat_music/features/player/data/playback_failure.dart';
 import 'package:offbeat_music/features/player/domain/audio_focus.dart';
+import 'package:offbeat_music/features/player/domain/transport_rules.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../support/sine_wav.dart';
@@ -105,6 +112,7 @@ class _HarnessPageState extends State<_HarnessPage> {
         'check 1000 content URIs': _checkSpeed,
         'shuffle starts at the start item': _shuffle,
         'repeat one': _repeatOne,
+        'queue edits (WI-025)': _queueEdits,
         if (const bool.fromEnvironment('CALL_TEST'))
           'call pauses and resumes': _call,
       }.entries) {
@@ -423,6 +431,134 @@ class _HarnessPageState extends State<_HarnessPage> {
       return ok;
     } finally {
       await handler.dispose();
+    }
+  }
+
+  Future<bool> _queueEdits(_Files files) async {
+    final s = await _session();
+    try {
+      final h = s.handler;
+      String current() => h.mediaItem.value?.id ?? '-';
+      List<String> upNext() {
+        final index = h.playbackState.value.queueIndex;
+        if (index == null) return const [];
+        return [
+          for (final i in TransportRules.upNextIn(
+            h.playOrder,
+            index,
+            wrap:
+                h.playbackState.value.repeatMode == AudioServiceRepeatMode.all,
+          ))
+            h.queue.value[i].id,
+        ];
+      }
+
+      var ok = true;
+      void expectThat(bool holds, String what) {
+        _log('${holds ? 'ok  ' : 'BAD '} $what');
+        ok &= holds;
+      }
+
+      /// Runs [edit]; playback must stay ready and playing throughout.
+      Future<void> edit(String name, Future<void> Function() edit) async {
+        final from = s.states.length;
+        final clock = Stopwatch()..start();
+        await edit();
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+        final during = s.states.sublist(from);
+        final state = h.playbackState.value;
+        expectThat(
+          during.every((x) => x.$1 == AudioProcessingState.ready && x.$2) &&
+              state.playing &&
+              state.processingState == AudioProcessingState.ready,
+          '$name in ${clock.elapsedMilliseconds} ms, still playing '
+          '(states ${[for (final x in during) '${x.$1.name}/${x.$2}/${x.$3}']})',
+        );
+        _log('  queue ${[for (final i in h.queue.value) i.id]}');
+        _log('  current ${current()}, up next ${upNext()}');
+      }
+
+      /// Lets the current item play to its end; the item ExoPlayer moves to
+      /// must be what Up Next showed first.
+      Future<void> naturalNext() async {
+        final expected = upNext().firstOrNull;
+        final before = current();
+        await h.seek(
+          files.sine.firstLength - const Duration(milliseconds: 300),
+        );
+        await s.waitFor((h) => current() != before, const Duration(seconds: 3));
+        expectThat(
+          current() == expected,
+          'at the end of $before ExoPlayer moved to ${current()} '
+          '(Up Next showed $expected)',
+        );
+      }
+
+      await h.setQueue([for (var i = 0; i < 6; i++) files.copyOfFirst(i)]);
+      await h.play();
+      await s.waitFor(
+        (h) =>
+            h.playbackState.value.processingState == AudioProcessingState.ready,
+        const Duration(seconds: 3),
+      );
+
+      await edit(
+        'play next (shuffle off)',
+        () => h.playNext([files.copyOfFirst(10)]),
+      );
+      expectThat(upNext().first == 'test:a10', 'a10 is next');
+      await naturalNext();
+      await edit(
+        'add to queue (shuffle off)',
+        () => h.addToQueue([files.copyOfFirst(11)]),
+      );
+      expectThat(h.queue.value.last.id == 'test:a11', 'a11 is last');
+      await edit(
+        'move in Up Next (shuffle off)',
+        () => h.moveUpNext(upNext().length - 1, 0),
+      );
+      expectThat(upNext().first == 'test:a11', 'a11 moved to next');
+      await naturalNext();
+
+      await h.setShuffleMode(AudioServiceShuffleMode.all);
+      _log('shuffle on: order ${h.playOrder}, up next ${upNext()}');
+      // Turning shuffle on (WI-024) must reach the platform too.
+      await naturalNext();
+      await edit(
+        'play next (shuffle on)',
+        () => h.playNext([files.copyOfFirst(12)]),
+      );
+      expectThat(upNext().first == 'test:a12', 'a12 is next');
+      await naturalNext();
+      final last = upNext().last;
+      await edit(
+        'move in Up Next (shuffle on)',
+        () => h.moveUpNext(upNext().length - 1, 0),
+      );
+      expectThat(upNext().first == last, '$last moved to next');
+      await naturalNext();
+      await edit(
+        'add to queue (shuffle on)',
+        () => h.addToQueue([files.copyOfFirst(13)]),
+      );
+      expectThat(upNext().last == 'test:a13', 'a13 plays last');
+      final second = upNext()[1];
+      final removing = h.queue.value.indexWhere((i) => i.id == upNext().first);
+      await edit(
+        'remove the next item (shuffle on)',
+        () => h.removeQueueItemAt(removing),
+      );
+      expectThat(upNext().first == second, '$second is next');
+      await naturalNext();
+      await edit('clear Up Next', h.clearUpNext);
+      expectThat(
+        h.queue.value.length == 1 && upNext().isEmpty,
+        'only the current item left',
+      );
+      expectThat(s.failures.isEmpty, 'no failures');
+      return ok;
+    } finally {
+      await s.close();
     }
   }
 

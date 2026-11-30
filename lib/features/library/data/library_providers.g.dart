@@ -282,6 +282,162 @@ final class SearchIndexProvider
 
 String _$searchIndexHash() => r'384e1ecb0aebe6f2d41531fbf91ada8581dc6d3e';
 
+/// Tracks by id, with tag overrides applied (used by `features/player` to
+/// build queues and restore the last session, WI-025).
+
+@ProviderFor(trackRepository)
+final trackRepositoryProvider = TrackRepositoryProvider._();
+
+/// Tracks by id, with tag overrides applied (used by `features/player` to
+/// build queues and restore the last session, WI-025).
+
+final class TrackRepositoryProvider
+    extends
+        $FunctionalProvider<TrackRepository, TrackRepository, TrackRepository>
+    with $Provider<TrackRepository> {
+  /// Tracks by id, with tag overrides applied (used by `features/player` to
+  /// build queues and restore the last session, WI-025).
+  TrackRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'trackRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$trackRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<TrackRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TrackRepository create(Ref ref) {
+    return trackRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TrackRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TrackRepository>(value),
+    );
+  }
+}
+
+String _$trackRepositoryHash() => r'a731c229fef9f1828223729986b2462ab77e9ba8';
+
+/// The album artwork thumbnails the scanner keeps (`<app support>/artwork`;
+/// used by `features/player` for queue items and the accent, WI-025). Tests
+/// override it with a cache in a temporary folder.
+
+@ProviderFor(artworkCache)
+final artworkCacheProvider = ArtworkCacheProvider._();
+
+/// The album artwork thumbnails the scanner keeps (`<app support>/artwork`;
+/// used by `features/player` for queue items and the accent, WI-025). Tests
+/// override it with a cache in a temporary folder.
+
+final class ArtworkCacheProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ArtworkCache>,
+          ArtworkCache,
+          FutureOr<ArtworkCache>
+        >
+    with $FutureModifier<ArtworkCache>, $FutureProvider<ArtworkCache> {
+  /// The album artwork thumbnails the scanner keeps (`<app support>/artwork`;
+  /// used by `features/player` for queue items and the accent, WI-025). Tests
+  /// override it with a cache in a temporary folder.
+  ArtworkCacheProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'artworkCacheProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$artworkCacheHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<ArtworkCache> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ArtworkCache> create(Ref ref) {
+    return artworkCache(ref);
+  }
+}
+
+String _$artworkCacheHash() => r'a9ca7c14659af1ed11591ed582b0ac01c5cd515e';
+
+/// The album artwork queue items show (`OffbeatMediaItems.fromTrack`, used
+/// by `features/player`, WI-025), from [artworkCacheProvider].
+
+@ProviderFor(albumArtworkFinder)
+final albumArtworkFinderProvider = AlbumArtworkFinderProvider._();
+
+/// The album artwork queue items show (`OffbeatMediaItems.fromTrack`, used
+/// by `features/player`, WI-025), from [artworkCacheProvider].
+
+final class AlbumArtworkFinderProvider
+    extends
+        $FunctionalProvider<
+          AlbumArtworkFinder,
+          AlbumArtworkFinder,
+          AlbumArtworkFinder
+        >
+    with $Provider<AlbumArtworkFinder> {
+  /// The album artwork queue items show (`OffbeatMediaItems.fromTrack`, used
+  /// by `features/player`, WI-025), from [artworkCacheProvider].
+  AlbumArtworkFinderProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'albumArtworkFinderProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$albumArtworkFinderHash();
+
+  @$internal
+  @override
+  $ProviderElement<AlbumArtworkFinder> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AlbumArtworkFinder create(Ref ref) {
+    return albumArtworkFinder(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AlbumArtworkFinder value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AlbumArtworkFinder>(value),
+    );
+  }
+}
+
+String _$albumArtworkFinderHash() =>
+    r'adaf3c838d2978d4d6146ce68c23d4e56427a78e';
+
 @ProviderFor(libraryPlaylists)
 final libraryPlaylistsProvider = LibraryPlaylistsFamily._();
 

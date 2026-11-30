@@ -34,6 +34,35 @@ abstract interface class PlaybackEngine {
     List<int>? playOrder,
   });
 
+  /// Inserts [sources] before the source at [index] (at the end when
+  /// [index] is the number of sources), without interrupting playback: the
+  /// current item stays current (its index moves on when the insert is
+  /// before it). WI-025.
+  ///
+  /// [playOrder] is the whole play order after the insert (every source
+  /// index once); the engine follows it while shuffle is on. Without it (or
+  /// when it is not such a list), the engine places the new sources itself.
+  Future<void> insertSources(
+    int index,
+    List<Uri> sources, {
+    List<int>? playOrder,
+  });
+
+  /// Removes the sources from [start] up to, not including, [end], without
+  /// interrupting playback. The range must not hold the current item.
+  /// [playOrder] as in [insertSources]. WI-025.
+  Future<void> removeSources(int start, int end, {List<int>? playOrder});
+
+  /// Moves the source at [from] so that it ends up at [to], without
+  /// interrupting playback (the current item stays current). [playOrder] as
+  /// in [insertSources]. WI-025.
+  Future<void> moveSource(int from, int to, {List<int>? playOrder});
+
+  /// Replaces the play order used while shuffle is on with [order] (every
+  /// source index once; anything else is ignored), without interrupting
+  /// playback. WI-025.
+  Future<void> setPlayOrder(List<int> order);
+
   /// Starts or resumes playback. Completes once playback has been asked to
   /// start, not when it ends.
   Future<void> play();
@@ -42,6 +71,11 @@ abstract interface class PlaybackEngine {
 
   /// Moves to [position] in the item at [index] (the current item when
   /// null). Keeps playing or paused as it was.
+  ///
+  /// May never complete when the engine gets stuck on the item and is then
+  /// stopped or given new sources (just_audio 0.10.6 on a file deleted after
+  /// the queue was set, BUG-002); callers that must go on do not wait past
+  /// that (`OffbeatAudioHandler`, WI-025).
   Future<void> seek(Duration position, {int? index});
 
   /// What plays after the end of an item: the next one ([EngineRepeat.off]),

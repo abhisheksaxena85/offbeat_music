@@ -14,6 +14,14 @@ abstract interface class LikeRepository {
   /// Every like, newest first.
   Future<List<Like>> all();
 
+  /// Every like, newest first; updates on every change (the "Liked songs"
+  /// list, WI-025).
+  Stream<List<Like>> watchAll();
+
+  /// Whether the track with [trackId] is liked; updates on every change
+  /// (the heart, WI-025).
+  Stream<bool> watchIsLiked(MediaId trackId);
+
   /// Removes the like of the track with [trackId]. Returns false when it
   /// was not liked.
   Future<bool> delete(MediaId trackId);

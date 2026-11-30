@@ -27,6 +27,10 @@ final class JustAudioEngine implements PlaybackEngine {
   }
 
   final AudioPlayer _player;
+
+  /// The shuffle order of the loaded playlist; queue edits set its
+  /// [StartFirstShuffleOrder.next] to place items in the play order.
+  StartFirstShuffleOrder _shuffleOrder = StartFirstShuffleOrder(0);
   final _snapshots = StreamController<EngineSnapshot>.broadcast();
   late final List<StreamSubscription<Object?>> _subscriptions;
 
@@ -50,12 +54,13 @@ final class JustAudioEngine implements PlaybackEngine {
     List<int>? playOrder,
   }) async {
     await _player.pause();
+    _shuffleOrder = StartFirstShuffleOrder(index, order: playOrder);
     try {
       await _player.setAudioSources(
         [for (final uri in sources) AudioSource.uri(uri)],
         initialIndex: sources.isEmpty ? null : index,
         initialPosition: position,
-        shuffleOrder: StartFirstShuffleOrder(index, order: playOrder),
+        shuffleOrder: _shuffleOrder,
       );
     } on PlayerInterruptedException {
       // A later setSources replaced this one; nothing to report.
@@ -63,6 +68,69 @@ final class JustAudioEngine implements PlaybackEngine {
       // The first item could not be loaded. Reported like a failure while
       // playing (the handler ignores a second report of the same item).
       _forwardError(e);
+    }
+  }
+
+  @override
+  Future<void> insertSources(
+    int index,
+    List<Uri> sources, {
+    List<int>? playOrder,
+  }) async {
+    if (sources.isEmpty) return;
+    await _withNextOrder(
+      playOrder,
+      () => _player.insertAudioSources(index, [
+        for (final uri in sources) AudioSource.uri(uri),
+      ]),
+    );
+  }
+
+  @override
+  Future<void> removeSources(int start, int end, {List<int>? playOrder}) async {
+    if (end <= start) return;
+    await _withNextOrder(
+      playOrder,
+      () => _player.removeAudioSourceRange(start, end),
+    );
+  }
+
+  @override
+  Future<void> moveSource(int from, int to, {List<int>? playOrder}) async {
+    await _withNextOrder(playOrder, () => _player.moveAudioSource(from, to));
+  }
+
+  @override
+  Future<void> setPlayOrder(List<int> order) => _sendPlayOrder(order);
+
+  /// Gives the player [order] as its shuffle order. just_audio 0.10.6 on
+  /// Android hands a new shuffle order to the player only with an insert, a
+  /// removal or a move: its reshuffle (`shuffle()`) updates nested
+  /// playlists, not the player's own (API 37 emulator, WI-025 harness: after
+  /// `shuffle()` the player moved on in its old order). So the order goes
+  /// with a move of the current item onto its own place, which leaves the
+  /// playlist as it is and does not interrupt playback.
+  Future<void> _sendPlayOrder(List<int> order) async {
+    final current = _player.currentIndex;
+    if (current == null || _player.audioSources.isEmpty) return;
+    await _withNextOrder(
+      order,
+      () => _player.moveAudioSource(current, current),
+    );
+  }
+
+  /// Runs [change] with [order] as the shuffle order to take; an order that
+  /// did not fit is dropped afterwards, so it never applies to a later
+  /// change.
+  Future<void> _withNextOrder(
+    List<int>? order,
+    Future<void> Function() change,
+  ) async {
+    final shuffleOrder = _shuffleOrder..next = order;
+    try {
+      await change();
+    } finally {
+      shuffleOrder.next = null;
     }
   }
 
@@ -87,8 +155,13 @@ final class JustAudioEngine implements PlaybackEngine {
 
   @override
   Future<void> setShuffle(bool enabled) async {
-    // A fresh order that starts with the current item.
-    if (enabled) await _player.shuffle();
+    if (enabled) {
+      // A fresh order that starts with the current item, made on the Dart
+      // side and then sent to the player (see [_sendPlayOrder]; before
+      // WI-025 the player kept its previous order).
+      await _player.shuffle();
+      await _sendPlayOrder(List.of(_shuffleOrder.indices));
+    }
     await _player.setShuffleModeEnabled(enabled);
   }
 

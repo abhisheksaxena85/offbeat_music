@@ -34,6 +34,9 @@ part 'app_database.g.dart';
     Likes,
     PlayEvents,
     EqPresets,
+    SavedQueues,
+    SavedQueueEntries,
+    PlaybackSessions,
   ],
   include: {'search.drift'},
 )
@@ -56,8 +59,9 @@ class AppDatabase extends _$AppDatabase {
   static const String fileName = 'offbeat.sqlite';
 
   // v1: WI-020. v2: WI-022, `library_scan_marks`. v3: WI-023, `pins`.
+  // v4: WI-025, `saved_queues`, `saved_queue_entries`, `playback_sessions`.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -65,6 +69,11 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 2) await migrator.createTable(libraryScanMarks);
       if (from < 3) await migrator.createTable(pins);
+      if (from < 4) {
+        await migrator.createTable(savedQueues);
+        await migrator.createTable(savedQueueEntries);
+        await migrator.createTable(playbackSessions);
+      }
     },
     beforeOpen: (details) async {
       // SQLite leaves foreign keys off unless every connection turns them on;

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 
 import '../../library/domain/fixtures.dart';
@@ -48,6 +49,56 @@ void main() {
         albumArtwork: album,
       );
       expect(item.artUri!.scheme, 'file');
+    });
+  });
+
+  group('artworkOf (WI-025: the accent is cached per album)', () {
+    final album = File('/data/user/0/app/files/artwork/large/ms_31');
+
+    test('album artwork: the album id, the same for every track of it', () {
+      final first = OffbeatMediaItems.fromTrack(
+        sampleTrack(),
+        albumArtwork: album,
+      );
+      final second = OffbeatMediaItems.fromTrack(
+        sampleTrack().copyWith(id: MediaId.mediaStore(102), title: 'Other'),
+        albumArtwork: album,
+      );
+      final artwork = OffbeatMediaItems.artworkOf(first)!;
+      expect(artwork.id, sampleTrack().albumId.value);
+      expect(artwork.uri, Uri.file(album.path));
+      expect(OffbeatMediaItems.artworkOf(second), artwork);
+    });
+
+    test("a track's own picture is its own artwork", () {
+      final item = OffbeatMediaItems.fromTrack(
+        sampleTrack().copyWith(
+          artworkPath: '/data/user/0/app/files/covers/mine.jpg',
+        ),
+        albumArtwork: album,
+      );
+      final artwork = OffbeatMediaItems.artworkOf(item)!;
+      expect(artwork.id, 'file:/data/user/0/app/files/covers/mine.jpg');
+      expect(artwork.id, isNot(sampleTrack().albumId.value));
+    });
+
+    test('no artwork, or no item: null', () {
+      expect(OffbeatMediaItems.artworkOf(null), isNull);
+      final bare = OffbeatMediaItems.fromTrack(sampleTrack());
+      expect(OffbeatMediaItems.artworkOf(bare), isNull);
+      expect(bare.extras!.containsKey(OffbeatMediaItems.artworkIdKey), isFalse);
+    });
+
+    test('an item built elsewhere is keyed by its artwork URI', () {
+      final item = MediaItem(
+        id: 'ms:9',
+        title: 'Song',
+        artUri: Uri.file('/covers/9.jpg'),
+      );
+      expect(OffbeatMediaItems.artworkOf(item), (
+        id: 'file:///covers/9.jpg',
+        uri: Uri.file('/covers/9.jpg'),
+      ));
     });
   });
 

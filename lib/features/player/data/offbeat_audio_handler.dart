@@ -18,7 +18,13 @@ import 'playback_failure.dart';
 /// repeat, shuffle), [queue] and [mediaItem] (the current item); items that
 /// could not be played are reported on [failures].
 ///
-/// - Queue: [setQueue] (with a start item and position), [updateQueue].
+/// - Queue: [setQueue] (with a start item and position, and a play order
+///   to restore), [updateQueue]. Edits without a break in playback
+///   (WI-025): [playNext], [addToQueue], [moveUpNext], [removeQueueItemAt],
+///   [clearUpNext]; with shuffle on they keep the shuffled order and place
+///   added items in it (play next: right after the current item; add: at
+///   the end). Queue changes (a new queue, an edit, a stall rebuild) run one
+///   at a time, in the order they were asked for.
 ///   Items whose file cannot be opened are left out before the queue reaches
 ///   the engine ([SourceAvailability]; just_audio stalls on a missing file
 ///   after the first item) and reported on [failures]; [queue] holds the
@@ -50,6 +56,13 @@ import 'playback_failure.dart';
 ///   or paused). When nothing playable follows, playback stops with an
 ///   error state. When every item is still there (a slow file), nothing is
 ///   skipped; the handler looks again after another [stallLimit].
+/// - Seeks always complete (WI-025): every seek, skip and jump the handler
+///   makes completes when the engine has moved, or when the playlist it was
+///   made in is replaced or released ([setQueue], the stall rebuild,
+///   [stop], [dispose]), with no error. just_audio never answers a seek
+///   into a file deleted after the queue was set once the watchdog releases
+///   that player; [playbackState] then already holds where playback really
+///   is.
 /// - Interruptions ([AudioFocus], Android conventions plus the user's
 ///   [InterruptionPreferences]): a call or other short interruption pauses
 ///   and, with "Resume after a call" on, plays again when it ends (only if
@@ -133,8 +146,28 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// running meanwhile leaves the new queue alone.
   int _queueVersion = 0;
 
+  /// The last queue change asked for; the next one runs after it
+  /// ([_serially]).
+  Future<void> _queueTail = Future<void>.value();
+
+  /// An edit is running: the engine states it sends meanwhile (indices
+  /// moving) are published once, when it is done.
+  bool _editing = false;
+
+  /// Completed whenever the handler replaces or releases the engine's
+  /// playlist; seeks still waiting for the engine complete with it (see
+  /// [_seekEngine]).
+  Completer<void> _playlistReleased = Completer<void>();
+
   /// Items the engine could not play, in the order they failed.
   Stream<PlaybackFailure> get failures => _failures.stream;
+
+  /// Queue indices in the order they play (shuffled or not). It changes only
+  /// with the queue or the shuffle mode, and each change is followed by a
+  /// new [playbackState], so readers look again on each state (the Up Next
+  /// list, WI-025). Between a new [queue] and that state it may still be the
+  /// previous queue's order.
+  List<int> get playOrder => _engine.playOrder;
 
   /// Replaces the queue with [items] and stops at [startIndex], at
   /// [startPosition], paused. With shuffle on, the play order starts there.
@@ -145,6 +178,11 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// playable item (after the last, the first), at zero. When none is
   /// playable, the queue is empty and an error state is published.
   ///
+  /// With shuffle on, [playOrder] (indices of [items] in the order to play,
+  /// each once) is used instead of a new shuffled order, e.g. to restore the
+  /// last session (WI-025); it is ignored with shuffle off or when it is not
+  /// such a list.
+  ///
   /// Throws (and keeps the current queue) an [ArgumentError] when an item
   /// has no playable URI (see [OffbeatMediaItems.sourceOf]) and a
   /// [RangeError] when [startIndex] is outside [items] (an empty queue takes
@@ -153,6 +191,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     List<MediaItem> items, {
     int startIndex = 0,
     Duration startPosition = Duration.zero,
+    List<int>? playOrder,
   }) async {
     final sources = [
       for (final item in items) OffbeatMediaItems.sourceOf(item),
@@ -163,7 +202,28 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       RangeError.checkValidIndex(startIndex, items, 'startIndex');
     }
     _queueVersion++;
-    final openable = await _openable(sources);
+    await _serially(
+      () async => _replaceQueue(
+        items,
+        sources,
+        await _openable(sources),
+        startIndex: startIndex,
+        startPosition: startPosition,
+        playOrder: playOrder,
+      ),
+    );
+  }
+
+  /// [setQueue] once the files are checked ([openable]), inside
+  /// [_serially].
+  Future<void> _replaceQueue(
+    List<MediaItem> items,
+    List<Uri> sources,
+    List<bool> openable, {
+    int startIndex = 0,
+    Duration startPosition = Duration.zero,
+    List<int>? playOrder,
+  }) async {
     final kept = [
       for (var i = 0; i < items.length; i++)
         if (openable[i]) i,
@@ -175,19 +235,30 @@ class OffbeatAudioHandler extends BaseAudioHandler {
             orElse: () => kept.firstOrNull ?? -1,
           );
 
+    final newIndex = {for (var k = 0; k < kept.length; k++) kept[k]: k};
+    final order = _shuffle && _isOrderOf(playOrder, items.length)
+        ? [for (final i in playOrder!) ?newIndex[i]]
+        : null;
+
     _queueVersion++;
     _stopStallWatch();
     _reportedByEngine.clear();
     queue.add(List.unmodifiable([for (final i in kept) items[i]]));
     _clearFailures();
-    await _engine.setSources(
-      [for (final i in kept) sources[i]],
-      index: kept.isEmpty ? 0 : kept.indexOf(start),
-      position: start != startIndex || startPosition < Duration.zero
-          ? Duration.zero
-          : startPosition,
-    );
-    _publish(_engine.snapshot);
+    final pendingSeeks = _detachPendingSeeks();
+    try {
+      await _engine.setSources(
+        [for (final i in kept) sources[i]],
+        index: kept.isEmpty ? 0 : kept.indexOf(start),
+        position: start != startIndex || startPosition < Duration.zero
+            ? Duration.zero
+            : startPosition,
+        playOrder: order,
+      );
+      _publish(_engine.snapshot);
+    } finally {
+      pendingSeeks.complete();
+    }
 
     for (var i = 0; i < items.length; i++) {
       if (openable[i] || _failures.isClosed) continue;
@@ -220,6 +291,245 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> updateQueue(List<MediaItem> items) => setQueue(items);
 
+  /// Puts [items] right after the current item, in the queue and in play
+  /// order (with shuffle on too), so they play next, in the given order.
+  /// Playback goes on without a break. With an empty queue, the same as
+  /// [setQueue].
+  ///
+  /// Items whose file cannot be opened are left out and reported on
+  /// [failures] (`notOpenable`, index in [items]). Throws an
+  /// [ArgumentError] when an item has no playable URI.
+  Future<void> playNext(List<MediaItem> items) => _add(items, next: true);
+
+  /// Puts [items] at the end of the queue (with shuffle on, at the end of
+  /// the play order). Otherwise as [playNext].
+  Future<void> addToQueue(List<MediaItem> items) => _add(items, next: false);
+
+  Future<void> _add(List<MediaItem> items, {required bool next}) async {
+    final sources = [
+      for (final item in items) OffbeatMediaItems.sourceOf(item),
+    ];
+    if (items.isEmpty) return;
+    await _serially(() async {
+      final openable = await _openable(sources);
+      if (queue.value.isEmpty) {
+        _queueVersion++;
+        await _replaceQueue(items, sources, openable);
+        return;
+      }
+      final kept = [
+        for (var i = 0; i < items.length; i++)
+          if (openable[i]) i,
+      ];
+      if (kept.isNotEmpty) {
+        final old = queue.value;
+        final current = _engine.snapshot.index;
+        final at = next ? (current ?? -1) + 1 : old.length;
+        final count = kept.length;
+        List<int>? order;
+        if (_shuffle) {
+          final shifted = [
+            for (final i in _engine.playOrder) i >= at ? i + count : i,
+          ];
+          final added = [for (var k = 0; k < count; k++) at + k];
+          final after = next && current != null
+              ? shifted.indexOf(current) + 1
+              : shifted.length;
+          order = [...shifted.take(after), ...added, ...shifted.skip(after)];
+        }
+        await _edit(() async {
+          await _engine.insertSources(at, [
+            for (final i in kept) sources[i],
+          ], playOrder: order);
+          _remapIndices((i) => i >= at ? i + count : i);
+          queue.add(
+            List.unmodifiable([
+              ...old.take(at),
+              for (final i in kept) items[i],
+              ...old.skip(at),
+            ]),
+          );
+        });
+      }
+      for (var i = 0; i < items.length; i++) {
+        if (openable[i] || _failures.isClosed) continue;
+        _failures.add(
+          PlaybackFailure(
+            index: i,
+            item: items[i],
+            cause: PlaybackFailureCause.notOpenable,
+            skipped: true,
+            message: 'Not added: the file cannot be opened',
+          ),
+        );
+      }
+    });
+  }
+
+  /// Moves the item at [from] in the Up Next list to [to] (positions as
+  /// [TransportRules.upNextIn] lists them: what plays after the current
+  /// item, in play order, wrapping with repeat all), without a break in
+  /// playback. With shuffle on only the play order changes; with shuffle
+  /// off the queue order does (play order is queue order).
+  ///
+  /// Throws a [RangeError] when [from] or [to] is outside the Up Next list.
+  Future<void> moveUpNext(int from, int to) => _serially(() async {
+    final current = _engine.snapshot.index;
+    final items = queue.value;
+    final order = _engine.playOrder;
+    final wrap = _repeat == EngineRepeat.all;
+    final upNext = current == null || current >= items.length
+        ? const <int>[]
+        : TransportRules.upNextIn(order, current, wrap: wrap);
+    RangeError.checkValidIndex(from, upNext, 'from');
+    RangeError.checkValidIndex(to, upNext, 'to');
+    if (from == to) return;
+    final moving = upNext[from];
+    final moved = [...upNext]
+      ..removeAt(from)
+      ..insert(to, moving);
+    final at = order.indexOf(current!);
+    final afterCount = order.length - 1 - at;
+    var newOrder = wrap
+        ? [...moved.skip(afterCount), current, ...moved.take(afterCount)]
+        : [...order.take(at), current, ...moved];
+
+    if (_shuffle) {
+      await _edit(() => _engine.setPlayOrder(newOrder));
+      return;
+    }
+    if (wrap) {
+      // Repeat all plays the order round and round: of its rotations, take
+      // the one that is the queue with only [moving] moved (the others keep
+      // their queue order), so one engine move does it.
+      var start = 0;
+      for (var p = 0; p < newOrder.length; p++) {
+        if (newOrder[p] == moving) continue;
+        if (newOrder[start] == moving || newOrder[p] < newOrder[start]) {
+          start = p;
+        }
+      }
+      newOrder = [...newOrder.skip(start), ...newOrder.take(start)];
+    }
+    final target = newOrder.indexOf(moving);
+    await _edit(() async {
+      await _engine.moveSource(moving, target);
+      final position = {
+        for (var p = 0; p < newOrder.length; p++) newOrder[p]: p,
+      };
+      _remapIndices((i) => position[i]);
+      queue.add(List.unmodifiable([for (final i in newOrder) items[i]]));
+    });
+  });
+
+  /// Removes the queue item at [index] (not the current one) without a
+  /// break in playback.
+  ///
+  /// Throws a [RangeError] when [index] is outside the queue and an
+  /// [ArgumentError] when it is the current item.
+  @override
+  Future<void> removeQueueItemAt(int index) => _serially(() async {
+    final items = queue.value;
+    RangeError.checkValidIndex(index, items, 'index');
+    if (index == _engine.snapshot.index) {
+      throw ArgumentError.value(index, 'index', 'is the current item');
+    }
+    int? shift(int i) => i == index ? null : (i > index ? i - 1 : i);
+    await _edit(() async {
+      await _engine.removeSources(
+        index,
+        index + 1,
+        playOrder: _shuffle
+            ? [for (final i in _engine.playOrder) ?shift(i)]
+            : null,
+      );
+      _remapIndices(shift);
+      queue.add(List.unmodifiable([...items]..removeAt(index)));
+    });
+  });
+
+  /// Removes every item except the current one ("Clear" in Studio's Up
+  /// Next), without a break in playback. Does nothing when nothing is
+  /// current.
+  Future<void> clearUpNext() => _serially(() async {
+    final items = queue.value;
+    final current = _engine.snapshot.index;
+    if (current == null || current >= items.length || items.length == 1) {
+      return;
+    }
+    await _edit(() async {
+      if (current + 1 < items.length) {
+        await _engine.removeSources(
+          current + 1,
+          items.length,
+          playOrder: _shuffle
+              ? [
+                  for (final i in _engine.playOrder)
+                    if (i <= current) i,
+                ]
+              : null,
+        );
+      }
+      if (current > 0) {
+        await _engine.removeSources(
+          0,
+          current,
+          playOrder: _shuffle ? const [0] : null,
+        );
+      }
+      _remapIndices((i) => i == current ? 0 : null);
+      queue.add(List.unmodifiable([items[current]]));
+    });
+  });
+
+  /// Runs [action] after every queue change asked for before it (a new
+  /// queue, an edit, a stall rebuild), so they never interleave and apply in
+  /// the order they were asked for: the turn is taken when this is called,
+  /// and the files a change brings are checked inside its turn (else a short
+  /// check, e.g. one song added, would overtake a long one, e.g. an album
+  /// set just before it).
+  Future<T> _serially<T>(Future<T> Function() action) {
+    final result = _queueTail.then((_) => action());
+    _queueTail = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
+  /// Runs one queue edit: the queue version moves on (a stall check that
+  /// was running leaves the edited queue alone), engine states are held
+  /// back until [change] is done, then the state is published once.
+  Future<void> _edit(Future<void> Function() change) async {
+    _queueVersion++;
+    _editing = true;
+    try {
+      await change();
+    } finally {
+      _editing = false;
+      _publish(_engine.snapshot);
+    }
+  }
+
+  /// Gives the queue indices the handler keeps (items already reported,
+  /// the item whose failure was handled last) their place after an edit;
+  /// null drops one.
+  void _remapIndices(int? Function(int index) newIndex) {
+    final reported = {for (final i in _reportedByEngine) ?newIndex(i)};
+    _reportedByEngine
+      ..clear()
+      ..addAll(reported);
+    final failed = _failedIndex;
+    _failedIndex = failed == null ? null : newIndex(failed);
+  }
+
+  static bool _isOrderOf(List<int>? order, int length) {
+    if (order == null || order.length != length) return false;
+    final seen = List.filled(length, false);
+    for (final i in order) {
+      if (i < 0 || i >= length || seen[i]) return false;
+      seen[i] = true;
+    }
+    return true;
+  }
+
   /// Plays from where the queue stands. After the end of the queue (repeat
   /// off), plays it again from the first item in play order. After the
   /// handler gave up on items that failed, tries them again.
@@ -233,7 +543,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     if (_engine.snapshot.processing == EngineProcessing.completed) {
       final order = _engine.playOrder;
       if (order.isNotEmpty) {
-        await _engine.seek(Duration.zero, index: order.first);
+        await _seekEngine(Duration.zero, index: order.first);
       }
     }
     await _engine.play();
@@ -245,21 +555,30 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     await _engine.pause();
   }
 
+  /// Stops playback and releases the decoder; a seek still waiting for the
+  /// engine completes.
   @override
   Future<void> stop() async {
     _resumeAfterInterruption = false;
-    await _engine.stop();
+    final pendingSeeks = _detachPendingSeeks();
+    try {
+      await _engine.stop();
+    } finally {
+      pendingSeeks.complete();
+    }
   }
 
   /// Moves within the current item; [position] is kept between zero and the
-  /// item's length (when known).
+  /// item's length (when known). Always completes, without an error, once
+  /// the engine has moved or its playlist was replaced (see the class
+  /// documentation).
   @override
   Future<void> seek(Duration position) async {
     if (_engine.snapshot.index == null) return;
     var target = position < Duration.zero ? Duration.zero : position;
     final length = _engine.snapshot.duration ?? mediaItem.value?.duration;
     if (length != null && target > length) target = length;
-    await _engine.seek(target);
+    await _seekEngine(target);
   }
 
   /// Goes to the start of the next item in play order. On the last one:
@@ -274,7 +593,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       wrap: TransportRules.skipsWrap(_repeat),
     );
     if (next == null) return;
-    await _engine.seek(Duration.zero, index: next);
+    await _seekEngine(Duration.zero, index: next);
   }
 
   /// Restarts the current item when more than 3 s have played, else goes to
@@ -285,7 +604,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     final current = _engine.snapshot.index;
     if (current == null) return;
     if (TransportRules.previousRestarts(_engine.position)) {
-      await _engine.seek(Duration.zero);
+      await _seekEngine(Duration.zero);
       return;
     }
     final previous = TransportRules.previousIn(
@@ -293,7 +612,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       current,
       wrap: TransportRules.skipsWrap(_repeat),
     );
-    await _engine.seek(Duration.zero, index: previous ?? current);
+    await _seekEngine(Duration.zero, index: previous ?? current);
   }
 
   /// Goes to the start of the queue item at [index], keeping play or pause.
@@ -302,7 +621,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> skipToQueueItem(int index) async {
     RangeError.checkValidIndex(index, queue.value, 'index');
-    await _engine.seek(Duration.zero, index: index);
+    await _seekEngine(Duration.zero, index: index);
   }
 
   /// Plays the queue from the start of the item at [index].
@@ -344,9 +663,11 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     if (!_engine.snapshot.playing) await stop();
   }
 
-  /// Stops listening to the engine and releases it.
+  /// Stops listening to the engine and releases it; a seek still waiting
+  /// for the engine completes.
   Future<void> dispose() async {
     _stopStallWatch();
+    _detachPendingSeeks().complete();
     await _subscription.cancel();
     for (final subscription in _focusSubscriptions) {
       await subscription.cancel();
@@ -355,7 +676,31 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     await _engine.dispose();
   }
 
+  /// Seeks the engine. Completes when the engine has moved, or when the
+  /// playlist the seek was made in is replaced or released
+  /// ([_detachPendingSeeks]), whichever comes first; an error the engine
+  /// reports for a seek after that is dropped. (just_audio 0.10.6 never
+  /// answers a seek into a file deleted after the queue was set once the
+  /// stall watchdog releases that player: BUG-002 follow-up, WI-025.)
+  Future<void> _seekEngine(Duration position, {int? index}) => Future.any([
+    _engine.seek(position, index: index),
+    _playlistReleased.future,
+  ]);
+
+  /// Called when the handler starts replacing or releasing the engine's
+  /// playlist: seeks made from now on wait for the new one, and the seeks
+  /// still waiting for the old one complete when the returned completer is
+  /// completed. Callers complete it once the new playlist (or the stopped
+  /// state) is published, so whoever awaited a seek reads where playback
+  /// really is.
+  Completer<void> _detachPendingSeeks() {
+    final pending = _playlistReleased;
+    _playlistReleased = Completer<void>();
+    return pending;
+  }
+
   void _publish(EngineSnapshot snapshot) {
+    if (_editing) return; // Published once the edit is done (see [_edit]).
     if (snapshot.processing == EngineProcessing.ready &&
         snapshot.index != _failedIndex) {
       _clearFailures();
@@ -468,13 +813,16 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       } on Object {
         return; // Cannot tell: nothing is skipped, looked at again later.
       }
-      if (_failures.isClosed ||
-          version != _queueVersion ||
-          !_isStuck(_engine.snapshot) ||
-          openable.every((ok) => ok)) {
-        return;
-      }
-      await _rebuildWithout(items, sources, openable);
+      if (openable.every((ok) => ok)) return;
+      await _serially(() async {
+        // Checked again in turn: a queue change asked for meanwhile has run.
+        if (_failures.isClosed ||
+            version != _queueVersion ||
+            !_isStuck(_engine.snapshot)) {
+          return;
+        }
+        await _rebuildWithout(items, sources, openable);
+      });
     } finally {
       _stallCheckRunning = false;
       if (!_failures.isClosed) {
@@ -528,50 +876,57 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     final goesOn = target != null;
 
     final alreadyReported = {..._reportedByEngine};
-    _queueVersion++;
-    _stopStallWatch();
-    _reportedByEngine.clear();
-    queue.add(List.unmodifiable([for (final i in kept) items[i]]));
-    _clearFailures();
-    _rebuilding = true;
+    final pendingSeeks = _detachPendingSeeks();
     try {
-      // Releases the stuck player first: just_audio would otherwise take
-      // the new sources only once its retries on the gone file run out
-      // (about 3 s on the API 37 emulator, BUG-002 §7).
-      await _engine.stop();
-      await _engine.setSources(
-        [for (final i in kept) sources[i]],
-        index: goesOn ? newIndex[target]! : newOrder.firstOrNull ?? 0,
-        position: position,
-        playOrder: _shuffle ? newOrder : null,
-      );
-    } finally {
-      _rebuilding = false;
-    }
-    _publish(_engine.snapshot);
-
-    for (var i = 0; i < items.length; i++) {
-      if (openable[i] || alreadyReported.contains(i) || _failures.isClosed) {
-        continue;
+      _queueVersion++;
+      _stopStallWatch();
+      _reportedByEngine.clear();
+      queue.add(List.unmodifiable([for (final i in kept) items[i]]));
+      _clearFailures();
+      _rebuilding = true;
+      try {
+        // Releases the stuck player first: just_audio would otherwise take
+        // the new sources only once its retries on the gone file run out
+        // (about 3 s on the API 37 emulator, BUG-002 §7).
+        await _engine.stop();
+        await _engine.setSources(
+          [for (final i in kept) sources[i]],
+          index: goesOn ? newIndex[target]! : newOrder.firstOrNull ?? 0,
+          position: position,
+          playOrder: _shuffle ? newOrder : null,
+        );
+      } finally {
+        _rebuilding = false;
       }
-      _failures.add(
-        PlaybackFailure(
-          index: i,
-          item: items[i],
-          cause: PlaybackFailureCause.notOpenable,
-          skipped: goesOn,
-          message: 'Gone after the queue was set (playback stalled)',
-        ),
-      );
-    }
-    if (!goesOn) {
-      _publishError(
-        message: kept.isEmpty
-            ? 'No item in the queue can be opened'
-            : 'Nothing after the current item can be opened',
-      );
-    } else if (snapshot.playing) {
-      await _engine.play();
+      _publish(_engine.snapshot);
+
+      for (var i = 0; i < items.length; i++) {
+        if (openable[i] || alreadyReported.contains(i) || _failures.isClosed) {
+          continue;
+        }
+        _failures.add(
+          PlaybackFailure(
+            index: i,
+            item: items[i],
+            cause: PlaybackFailureCause.notOpenable,
+            skipped: goesOn,
+            message: 'Gone after the queue was set (playback stalled)',
+          ),
+        );
+      }
+      if (!goesOn) {
+        _publishError(
+          message: kept.isEmpty
+              ? 'No item in the queue can be opened'
+              : 'Nothing after the current item can be opened',
+        );
+      } else if (snapshot.playing) {
+        await _engine.play();
+      }
+    } finally {
+      // Seeks made into the stuck playlist complete now, after the new one
+      // is published (and playing again when it was).
+      pendingSeeks.complete();
     }
   }
 
@@ -665,7 +1020,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       ),
     );
     if (next != null) {
-      await _engine.seek(Duration.zero, index: next);
+      await _seekEngine(Duration.zero, index: next);
       return;
     }
     await _engine.pause();

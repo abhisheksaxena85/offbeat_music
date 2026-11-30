@@ -26,7 +26,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -100,6 +100,39 @@ void main() {
       ('external_primary', 42),
     ]);
     expect(await db.select(db.pins).get(), isEmpty);
+  });
+
+  test('upgrade from v3 keeps pins and playlists and adds empty queue and '
+      'session tables', () async {
+    final schema = await verifier.schemaAt(3);
+    schema.rawDatabase.execute(
+      "INSERT INTO playlists (id, name, is_smart, created_at, updated_at) "
+      "VALUES (1, 'Night drive', 0, '2026-06-01T08:00:00.000Z', "
+      "'2026-06-01T08:00:00.000Z')",
+    );
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 4);
+
+    expect((await db.select(db.playlists).get()).map((p) => p.name), [
+      'Night drive',
+    ]);
+    expect(await db.select(db.savedQueues).get(), isEmpty);
+    expect(await db.select(db.savedQueueEntries).get(), isEmpty);
+    expect(await db.select(db.playbackSessions).get(), isEmpty);
+  });
+
+  test('the session table holds one row only (id 0)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    Future<void> insert(int id) => db.customStatement(
+      'INSERT INTO playback_sessions (id, track_ids_json, position_ms, '
+      "shuffle, repeat, saved_at) VALUES ($id, '[]', 0, 0, 'off', "
+      "'2026-12-01T08:00:00.000Z')",
+    );
+    await insert(0);
+    await expectLater(insert(1), throwsA(anything));
   });
 
   // Equals AppDatabase.schemaVersion (checked by the first test).

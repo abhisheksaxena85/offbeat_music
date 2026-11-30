@@ -74,4 +74,47 @@ void main() {
       expect([...order.indices]..sort(), [0, 1, 2, 3]);
     }
   });
+
+  group('next: the order an edit lands on (WI-025)', () {
+    StartFirstShuffleOrder fresh() =>
+        StartFirstShuffleOrder(0, order: const [0, 1, 2, 3])
+          ..clear()
+          ..insert(0, 4);
+
+    test('an insert takes the given order, once', () {
+      final order = fresh()..next = const [0, 4, 5, 1, 2, 3];
+      order.insert(1, 2);
+      expect(order.indices, [0, 4, 5, 1, 2, 3]);
+      expect(order.next, isNull);
+    });
+
+    test('a removal takes it', () {
+      final order = fresh()..next = const [2, 0, 1];
+      order.removeRange(3, 4);
+      expect(order.indices, [2, 0, 1]);
+    });
+
+    test('a move (remove, then insert) takes it after the insert', () {
+      final order = fresh()..next = const [0, 3, 1, 2];
+      order
+        ..removeRange(3, 4)
+        ..insert(1, 1);
+      expect(order.indices, [0, 3, 1, 2]);
+      expect(order.next, isNull);
+    });
+
+    test('a reshuffle takes it (Up Next moves with shuffle on)', () {
+      final order = fresh()..next = const [0, 2, 3, 1];
+      order.shuffle(initialIndex: 0);
+      expect(order.indices, [0, 2, 3, 1]);
+      expect(order.next, isNull);
+    });
+
+    test('an order that does not fit is not taken', () {
+      final order = fresh()..next = const [0, 1, 2, 9];
+      order.removeRange(3, 4);
+      expect([...order.indices]..sort(), [0, 1, 2]);
+      expect(order.indices, isNot(const [0, 1, 2, 9]));
+    });
+  });
 }

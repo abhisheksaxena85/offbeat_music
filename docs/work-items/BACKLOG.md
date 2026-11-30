@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: BUG-002 — Playback stalls when a queued file is deleted after the queue was set, Done 2026-12-01. Next `Ready`: WI-025 — Playback state, queue, history and likes.
+None. Last closed: WI-025 — Playback state, queue, history and likes, Done 2026-12-01. Next `Ready`: WI-026 — First run: Launch, Welcome, Choose your mode, Music access.
 
 ## Waiting for the owner
 
@@ -24,9 +24,15 @@ None. Last closed: BUG-002 — Playback stalls when a queued file is deleted aft
 | WI | WI-054 |
 | BUG | BUG-003 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-015 |
+| ARCH snapshot | ARCH-016 |
 
 ## Open device checks (by work item)
+
+### WI-026 — First run: Launch, Welcome, Choose your mode, Music access
+
+Owner decision 2026-12-01 (WI-025 session 2): WI-025 builds and tests the session restore (`playbackSessionProvider`, automated kill-and-relaunch test on a database file) and the play recorder (`playHistoryRecordingProvider`); WI-026 reads both at start-up once `main.dart` opens the database, so AC2's manual check is made there.
+
+- [ ] **Kill and relaunch** (WI-025 AC2, manual part): play a queue from the library, turn shuffle on and repeat all, skip, seek to about 1:20, pause; swipe the app away from recent apps (or `adb shell am force-stop`) and start it again → the same track at the same position, paused, the same Up Next order, shuffle and repeat as they were. Once more while playing (killed without pausing) → back to within 10 s of where it was.
 
 ### WI-052 — Large-library performance, error states and integration tests
 
@@ -71,7 +77,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-022 | FEAT-002 | Library scanner (platform channels, permission, artwork) | WI-019 (Done, ADR-005 confirmed), WI-020 | Done | 2026-11-30 | 2026-11-30 |
 | WI-023 | FEAT-002 | Library queries and search | WI-022 | Done | 2026-11-30 | 2026-11-30 |
 | WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Done (Android only, ADR-009; device checks on the API 37 emulator, owner decision) | 2026-11-30 | 2026-12-01 |
-| WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Ready | — | — |
+| WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Done (Android only, ADR-009; AC2 manual check moved to WI-026, owner decision) | 2026-12-01 | 2026-12-01 |
 | WI-026 | FEAT-002 | First run: Launch, Welcome, Choose your mode, Music access | WI-018, WI-021, WI-022 | Ready | — | — |
 | WI-027 | FEAT-002 | Mode-aware router and mode switching | WI-026 | Ready | — | — |
 | WI-028 | FEAT-002 | Simple mode shell: three tabs and the fused dock | WI-027, WI-025 | Ready | — | — |
@@ -129,4 +135,4 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | 2026-11-30 | Speed of the per-file pass: one `MediaMetadataRetriever` open costs 17–54 ms on the emulators, and a first scan of 1000 tracks opens about 280 files (about 5–6 s of a 6.2 s scan on an idle API 37 emulator; more when the device is busy). An album without any picture costs one open per track. Options: open files on 2–4 threads; stop looking for an album's picture after a few files without one | Claude (WI-022) | Found in WI-022 session 3. The scan already shows progress and stores tracks batch by batch, so the library fills while it runs. Owner to decide; measure on a phone first (WI-051). 2026-11-30 (owner): not in WI-022, stays `Proposed`. Update after session 4: reading the year when MediaStore has none (FLAC, OGG, untagged files) raised the files opened on a first scan of the test library from about 280 to about 670 (API 30 full scan 6.2 s → 10.0–10.4 s) |
 | 2026-12-01 | Playback stall when a queued file is deleted after the queue was set: just_audio 0.10.6 stays `buffering` once it prepares the deleted item (no error event; checked on the API 30 emulator, WI-024 harness). Option: a stall watchdog in `OffbeatAudioHandler` (buffering or loading for more than a few seconds while playing → re-run the `SourceAvailability` check, rebuild the engine playlist without the gone items at the same item and position, report them) | Claude (WI-024) | **Taken into BUG-002 (owner, 2026-12-01)**, fixed before WI-025 (part of WI-024's AC1). Earlier note: Rare (a file deleted while queued); queues set later are checked. Owner to decide: a WI after WI-024, or with WI-052 (error states) |
 | 2026-12-01 | Phone checks left from WI-024 (an emulator cannot do them): unplug the headphones (or switch Bluetooth off) while playing → pauses and stays paused; listen at the join (0:30) and the wrap (1:00) on headphones → no click, gap or thump. How: `flutter run --release -d <phone> -t test/features/player/device/service_harness.dart --dart-define=TONE_AMPLITUDE=0.3`. On the emulator the join measured 0 underruns over 21 joins, and the unplug path is unit-tested | Claude (WI-024) | **Decided 2026-12-01 (owner): WI-052, not WI-051**; listed under "Open device checks" above (with both values of "Pause when headphones disconnect"). Earlier note: Natural place: WI-051's device pass (owner to decide) |
-| 2026-12-01 | A seek that runs into a stall on a deleted file never completes: just_audio 0.10.6 keeps its answer until the seek finishes, and the stall watchdog (BUG-002) releases the stuck player, so the `seek` future of the handler stays pending (seen in `playback_harness.dart`, "seek did not complete in 5 s"; it hung before BUG-002 too). Playback itself goes on. Option: in `JustAudioEngine.seek`, complete when the engine moves on (a new playlist or another index) instead of waiting for just_audio | Claude (BUG-002) | Harmless while nothing awaits a seek; matters if a screen waits for one (WI-036 seek bar). Owner to decide: a small fix with WI-025 / WI-036, or leave |
+| 2026-12-01 | A seek that runs into a stall on a deleted file never completes: just_audio 0.10.6 keeps its answer until the seek finishes, and the stall watchdog (BUG-002) releases the stuck player, so the `seek` future of the handler stays pending (seen in `playback_harness.dart`, "seek did not complete in 5 s"; it hung before BUG-002 too). Playback itself goes on. Option: in `JustAudioEngine.seek`, complete when the engine moves on (a new playlist or another index) instead of waiting for just_audio | Claude (BUG-002) | **Decided 2026-12-01 (owner): fixed in WI-025, first. Done by WI-025 (session 1, 2026-12-01):** every seek, skip and jump of `OffbeatAudioHandler` completes when the engine has moved or when the handler replaces or releases the playlist it was made in (new queue, stall rebuild, stop, dispose), with no error; the state (and `playbackPositionProvider`) then shows where playback really is. Tested with the fake engine (a seek into a stalled item never answers, as just_audio): 8 handler tests + 1 provider test; without the fix 7 of them fail. Earlier note: Harmless while nothing awaits a seek; matters if a screen waits for one (WI-036 seek bar). Owner to decide: a small fix with WI-025 / WI-036, or leave |

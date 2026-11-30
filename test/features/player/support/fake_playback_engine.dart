@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:offbeat_music/features/player/domain/playback_engine.dart';
 
 /// A [PlaybackEngine] in memory, behaving like `JustAudioEngine` where the
-/// handler can tell: a seek keeps play / pause, loading stops paused, stop
-/// keeps the current index, an item in [missing] fails as soon as the engine
+/// handler can tell: a seek keeps play / pause (and never completes when it
+/// lands on a [stalls] item), loading stops paused, stop keeps the current
+/// index, an item in [missing] fails as soon as the engine
 /// lands on it (an error event, processing idle, still "playing" as
 /// just_audio leaves it). Every command is recorded in [calls].
 ///
@@ -23,12 +24,24 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
   /// Indices of sources the engine gets stuck on: landing there, it stays
   /// loading and reports nothing, as just_audio does on a file deleted after
-  /// the queue was set (BUG-002).
+  /// the queue was set (BUG-002). A [seek] that lands there does not
+  /// complete on its own either (see [stuckSeeks]).
   Set<int> stalls = {};
+
+  /// The answers of seeks that landed on a stalled item, oldest first: none
+  /// is ever completed by the fake (just_audio drops them when the stuck
+  /// player is stopped or given new sources); a test may complete one, e.g.
+  /// with an error, to stand for a late answer.
+  final stuckSeeks = <Completer<void>>[];
 
   /// Called inside [setSources] before the new sources are loaded (e.g. to
   /// send an error about the old ones while the new ones load).
   void Function()? onSetSources;
+
+  /// When set, queue edits (insert, remove, move, play order) wait for it
+  /// before they apply, as a real engine takes a moment (WI-025: edits
+  /// asked for one after another must not interleave).
+  Completer<void>? editGate;
 
   /// The play order; null means the engine's own (queue order, or the
   /// shuffled order while shuffle is on).
@@ -36,6 +49,10 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
   /// Length reported for every loaded item.
   Duration itemLength = const Duration(minutes: 3);
+
+  /// The time the engine's own states are stamped with (WI-025: provider
+  /// tests give it their fake clock).
+  DateTime Function() now = DateTime.now;
 
   EngineRepeat repeat = EngineRepeat.off;
   double volume = 1;
@@ -94,6 +111,103 @@ final class FakePlaybackEngine implements PlaybackEngine {
   }
 
   @override
+  Future<void> insertSources(
+    int index,
+    List<Uri> sources, {
+    List<int>? playOrder,
+  }) async {
+    calls.add(
+      'insertSources($index, ${sources.length}'
+      '${playOrder == null ? '' : ', order: $playOrder'})',
+    );
+    await editGate?.future;
+    if (sources.isEmpty) return;
+    RangeError.checkValueInInterval(index, 0, this.sources.length, 'index');
+    final count = sources.length;
+    this.sources = List.unmodifiable(
+      [...this.sources]..insertAll(index, sources),
+    );
+    _renumber((i) => i >= index ? i + count : i);
+    _shuffled = _orderOr(playOrder, [
+      ..._shuffled,
+      for (var i = 0; i < count; i++) index + i,
+    ]);
+  }
+
+  @override
+  Future<void> removeSources(int start, int end, {List<int>? playOrder}) async {
+    calls.add(
+      'removeSources($start, $end'
+      '${playOrder == null ? '' : ', order: $playOrder'})',
+    );
+    await editGate?.future;
+    if (end <= start) return;
+    RangeError.checkValidRange(start, end, sources.length);
+    final current = _snapshot.index;
+    if (current != null && current >= start && current < end) {
+      throw StateError('the fake does not remove the current item');
+    }
+    final count = end - start;
+    sources = List.unmodifiable([...sources]..removeRange(start, end));
+    _shuffled = [
+      for (final i in _shuffled)
+        if (i < start || i >= end) i,
+    ];
+    _renumber((i) => i >= end ? i - count : i);
+    _shuffled = _orderOr(playOrder, _shuffled);
+  }
+
+  @override
+  Future<void> moveSource(int from, int to, {List<int>? playOrder}) async {
+    calls.add(
+      'moveSource($from, $to'
+      '${playOrder == null ? '' : ', order: $playOrder'})',
+    );
+    await editGate?.future;
+    RangeError.checkValidIndex(from, sources, 'from');
+    RangeError.checkValidIndex(to, sources, 'to');
+    final moved = [...sources];
+    moved.insert(to, moved.removeAt(from));
+    sources = List.unmodifiable(moved);
+    _renumber((i) {
+      if (i == from) return to;
+      if (from < to && i > from && i <= to) return i - 1;
+      if (to < from && i >= to && i < from) return i + 1;
+      return i;
+    });
+    _shuffled = _orderOr(playOrder, _shuffled);
+  }
+
+  @override
+  Future<void> setPlayOrder(List<int> order) async {
+    calls.add('setPlayOrder($order)');
+    await editGate?.future;
+    _shuffled = _orderOr(order, _shuffled);
+  }
+
+  /// Gives every index-based value (the shuffled order, [missing],
+  /// [stalls], the current index) its new index after an edit.
+  void _renumber(int Function(int) newIndex) {
+    _shuffled = [for (final i in _shuffled) newIndex(i)];
+    missing = {for (final i in missing) newIndex(i)};
+    stalls = {for (final i in stalls) newIndex(i)};
+    final current = _snapshot.index;
+    if (current != null && newIndex(current) != current) {
+      _emit(index: newIndex(current));
+    }
+  }
+
+  /// [given] when it lists every source index once, else [fallback].
+  List<int> _orderOr(List<int>? given, List<int> fallback) {
+    final valid =
+        given != null &&
+        given.length == sources.length &&
+        given.toSet().length == given.length &&
+        given.every((i) => i >= 0 && i < sources.length);
+    return List.unmodifiable(valid ? given : fallback);
+  }
+
+  @override
   Future<void> play() async {
     calls.add('play');
     _emit(playing: true);
@@ -106,10 +220,17 @@ final class FakePlaybackEngine implements PlaybackEngine {
   }
 
   @override
-  Future<void> seek(Duration position, {int? index}) async {
+  Future<void> seek(Duration position, {int? index}) {
     calls.add('seek($position, index: $index)');
     this.position = position;
-    _land(index ?? _snapshot.index);
+    final target = index ?? _snapshot.index;
+    _land(target);
+    if (target != null && stalls.contains(target)) {
+      final answer = Completer<void>();
+      stuckSeeks.add(answer);
+      return answer.future;
+    }
+    return Future.value();
   }
 
   @override
@@ -196,6 +317,7 @@ final class FakePlaybackEngine implements PlaybackEngine {
       processing: processing ?? _snapshot.processing,
       index: nextIndex,
       updatePosition: position,
+      updateTime: now(),
       duration: nextIndex == null ? null : itemLength,
     );
     _snapshots.add(_snapshot);

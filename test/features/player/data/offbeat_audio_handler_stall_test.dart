@@ -496,6 +496,204 @@ void main() {
     });
   });
 
+  // WI-025 (owner decision 2026-12-01, BUG-002 follow-up): just_audio
+  // never answers a seek into a file deleted after the queue was set once
+  // the watchdog releases that player. Every seek must still complete.
+  group('a seek into the stall always completes (WI-025)', () {
+    /// Tracks whether [future] has completed, and with what error.
+    ({bool Function() done, Object? Function() error}) watch(
+      Future<void> future,
+    ) {
+      var done = false;
+      Object? error;
+      future.then(
+        (_) => done = true,
+        onError: (Object e) {
+          done = true;
+          error = e;
+        },
+      );
+      return (done: () => done, error: () => error);
+    }
+
+    /// The engine gets stuck on the sources at [indices] until the playlist
+    /// is rebuilt (the fake's stalls are by source index, which the rebuilt
+    /// playlist renumbers).
+    void stallUntilRebuilt(Set<int> indices) {
+      engine
+        ..stalls = indices
+        ..onSetSources = () => engine.stalls = {};
+    }
+
+    test('a seek into the deleted current file completes at the rebuild; '
+        'the state then shows the next item at its start', () async {
+      await playing(items);
+      availability.missing = {uriOf(1)};
+      stallUntilRebuilt({0});
+
+      final seek = watch(handler.seek(const Duration(minutes: 1)));
+      await timers.elapse(limit - ms);
+      expect(seek.done(), isFalse, reason: 'the engine has not answered');
+      expect(engine.stuckSeeks, hasLength(1));
+
+      await timers.elapse(ms);
+      expect(seek.done(), isTrue);
+      expect(seek.error(), isNull);
+      expect(engine.calls, [
+        'seek(0:01:00.000000, index: null)',
+        'stop',
+        'setSources(2, index: 0)',
+        'play',
+      ]);
+      expect(state().queueIndex, 0);
+      expect(handler.mediaItem.value, items[1]);
+      expect(state().updatePosition, zero);
+      expect(state().playing, isTrue);
+      expect(state().processingState, AudioProcessingState.ready);
+      expect(failures.single.index, 0);
+    });
+
+    test('a seek into a present file stuck because the next one is gone '
+        'completes at the rebuild, at the position it went to', () async {
+      await playing(items);
+      availability.missing = {uriOf(2)};
+      stallUntilRebuilt({0});
+
+      final seek = watch(handler.seek(const Duration(minutes: 2, seconds: 59)));
+      await timers.elapse(limit);
+
+      expect(seek.done(), isTrue);
+      expect(seek.error(), isNull);
+      expect(engine.calls.last, 'play');
+      expect(engine.sources, [uriOf(1), uriOf(3)]);
+      expect(state().queueIndex, 0);
+      expect(handler.mediaItem.value, items[0]);
+      expect(
+        state().updatePosition,
+        const Duration(minutes: 2, seconds: 59),
+        reason: 'where playback really is: the seek target, same item',
+      );
+    });
+
+    test('a skip into a deleted file completes at the rebuild', () async {
+      await playing(items);
+      availability.missing = {uriOf(2)};
+      stallUntilRebuilt({1});
+
+      final skip = watch(handler.skipToNext());
+      await timers.elapse(limit);
+
+      expect(skip.done(), isTrue);
+      expect(skip.error(), isNull);
+      expect(handler.queue.value, [items[0], items[2]]);
+      expect(handler.mediaItem.value, items[2]);
+      expect(state().updatePosition, zero);
+    });
+
+    test('skip to a queue item and play from an index complete too', () async {
+      await playing(items);
+      availability.missing = {uriOf(3)};
+      stallUntilRebuilt({2});
+
+      final jump = watch(handler.skipToQueueItem(2));
+      await timers.elapse(limit);
+      expect(jump.done(), isTrue);
+      expect(jump.error(), isNull);
+      // Nothing follows item 3: stopped with an error state, as BUG-002.
+      expect(state().processingState, AudioProcessingState.error);
+
+      engine.calls.clear();
+      stallUntilRebuilt({1});
+      availability.missing = {uriOf(2)};
+      final play = watch(handler.playFromIndex(1));
+      await timers.elapse(limit);
+      expect(play.done(), isTrue);
+      expect(play.error(), isNull);
+    });
+
+    test('a late error from the dropped seek is not thrown', () async {
+      await playing(items);
+      availability.missing = {uriOf(1)};
+      stallUntilRebuilt({0});
+
+      final seek = watch(handler.seek(const Duration(seconds: 30)));
+      await timers.elapse(limit);
+      expect(seek.done(), isTrue);
+
+      // The old player answers after all, with an error: nobody hears it
+      // (an unhandled error would fail this test).
+      engine.stuckSeeks.single.completeError(StateError('player released'));
+      await pumpEventQueue();
+      expect(seek.error(), isNull);
+    });
+
+    test('a slow file (nothing gone): the seek waits for the engine', () async {
+      await playing(items);
+      stallUntilRebuilt({0});
+
+      final seek = watch(handler.seek(const Duration(seconds: 30)));
+      await timers.elapse(limit * 3);
+      expect(seek.done(), isFalse, reason: 'no rebuild, the engine is slow');
+      expect(engine.calls, ['seek(0:00:30.000000, index: null)']);
+
+      engine.stuckSeeks.single.complete();
+      await pumpEventQueue();
+      expect(seek.done(), isTrue);
+      expect(seek.error(), isNull);
+    });
+
+    test('a new queue, stop or dispose complete a waiting seek', () async {
+      await playing(items);
+      engine.stalls = {0};
+      final beforeQueue = watch(handler.seek(const Duration(seconds: 10)));
+      await handler.setQueue([item(4), item(5)]);
+      await pumpEventQueue();
+      expect(beforeQueue.done(), isTrue);
+      expect(beforeQueue.error(), isNull);
+      expect(handler.mediaItem.value?.id, 'ms:4');
+
+      final beforeStop = watch(handler.seek(const Duration(seconds: 10)));
+      await pumpEventQueue();
+      expect(beforeStop.done(), isFalse);
+      await handler.stop();
+      await pumpEventQueue();
+      expect(beforeStop.done(), isTrue);
+      expect(beforeStop.error(), isNull);
+
+      final beforeDispose = watch(handler.seek(const Duration(seconds: 10)));
+      await pumpEventQueue();
+      expect(beforeDispose.done(), isFalse);
+      await handler.dispose();
+      await pumpEventQueue();
+      expect(beforeDispose.done(), isTrue);
+      expect(beforeDispose.error(), isNull);
+    });
+
+    test('a seek made while the new queue loads waits for the new playlist, '
+        'not the old one', () async {
+      await playing(items);
+      engine.stalls = {0};
+      final old = watch(handler.seek(const Duration(seconds: 10)));
+      Future<void>? during;
+      engine.onSetSources = () {
+        engine.stalls = {0};
+        during = handler.seek(const Duration(seconds: 20));
+      };
+      // The new queue's first item loads stalled too (setSources lands on
+      // a stall), so the seek made during the load is answered by nobody.
+      await handler.setQueue([item(4), item(5)]);
+      engine.onSetSources = null;
+      final duringLoad = watch(during!);
+      await pumpEventQueue();
+
+      expect(old.done(), isTrue);
+      expect(duringLoad.done(), isFalse, reason: 'made in the new playlist');
+      await handler.stop();
+      await pumpEventQueue();
+      expect(duringLoad.done(), isTrue);
+    });
+  });
+
   group('what the watch leaves alone', () {
     test('a source that is not a local file', () async {
       final remote = [

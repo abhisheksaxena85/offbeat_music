@@ -31,8 +31,8 @@ void main() {
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  test('an in-memory database opens with every object of schema v3', () async {
-    expect(db.schemaVersion, 3);
+  test('an in-memory database opens with every object of schema v4', () async {
+    expect(db.schemaVersion, 4);
     expect(await namesOf('table'), {
       'tracks',
       'albums',
@@ -50,6 +50,9 @@ void main() {
       'likes',
       'play_events',
       'eq_presets',
+      'saved_queues',
+      'saved_queue_entries',
+      'playback_sessions',
       // The FTS5 search table and the shadow tables SQLite keeps for it.
       'track_search',
       'track_search_data',

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -15,12 +17,16 @@ import '../domain/playlist_summary.dart';
 import '../domain/recent_search_repository.dart';
 import '../domain/search_index.dart';
 import '../domain/track.dart';
+import '../domain/track_repository.dart';
 import 'drift_collection_queries.dart';
 import 'drift_folder_tree.dart';
 import 'drift_library_listings.dart';
 import 'drift_pin_repository.dart';
 import 'drift_recent_search_repository.dart';
 import 'drift_search_index.dart';
+import 'drift_track_repository.dart';
+import 'source/artwork_cache.dart';
+import 'source/music_source.dart' show ArtworkSize;
 
 part 'library_providers.g.dart';
 
@@ -56,6 +62,30 @@ RecentSearchRepository recentSearchRepository(Ref ref) =>
 @Riverpod(keepAlive: true)
 SearchIndex searchIndex(Ref ref) =>
     DriftSearchIndex(ref.watch(appDatabaseProvider));
+
+/// Tracks by id, with tag overrides applied (used by `features/player` to
+/// build queues and restore the last session, WI-025).
+@Riverpod(keepAlive: true)
+TrackRepository trackRepository(Ref ref) =>
+    DriftTrackRepository(ref.watch(appDatabaseProvider));
+
+/// The album artwork thumbnails the scanner keeps (`<app support>/artwork`;
+/// used by `features/player` for queue items and the accent, WI-025). Tests
+/// override it with a cache in a temporary folder.
+@Riverpod(keepAlive: true)
+Future<ArtworkCache> artworkCache(Ref ref) => ArtworkCache.inAppSupport();
+
+/// Finds an album's large artwork thumbnail (1024 px), or null when the
+/// album has none.
+typedef AlbumArtworkFinder = Future<File?> Function(MediaId albumId);
+
+/// The album artwork queue items show (`OffbeatMediaItems.fromTrack`, used
+/// by `features/player`, WI-025), from [artworkCacheProvider].
+@Riverpod(keepAlive: true)
+AlbumArtworkFinder albumArtworkFinder(Ref ref) => (albumId) async {
+  final cache = await ref.read(artworkCacheProvider.future);
+  return cache.find(albumId, ArtworkSize.large);
+};
 
 // Library lists (S-13), in the chosen order.
 

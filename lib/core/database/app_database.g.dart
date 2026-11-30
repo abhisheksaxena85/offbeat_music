@@ -6651,6 +6651,1057 @@ class EqPresetsCompanion extends UpdateCompanion<EqPresetRow> {
   }
 }
 
+class $SavedQueuesTable extends SavedQueues
+    with TableInfo<$SavedQueuesTable, SavedQueueRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedQueuesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_queues';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedQueueRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedQueueRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedQueueRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedQueuesTable createAlias(String alias) {
+    return $SavedQueuesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedQueueRow extends DataClass implements Insertable<SavedQueueRow> {
+  final int id;
+  final String name;
+  final DateTime createdAt;
+  const SavedQueueRow({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SavedQueuesCompanion toCompanion(bool nullToAbsent) {
+    return SavedQueuesCompanion(
+      id: Value(id),
+      name: Value(name),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedQueueRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedQueueRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SavedQueueRow copyWith({int? id, String? name, DateTime? createdAt}) =>
+      SavedQueueRow(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        createdAt: createdAt ?? this.createdAt,
+      );
+  SavedQueueRow copyWithCompanion(SavedQueuesCompanion data) {
+    return SavedQueueRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedQueueRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedQueueRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.createdAt == this.createdAt);
+}
+
+class SavedQueuesCompanion extends UpdateCompanion<SavedQueueRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<DateTime> createdAt;
+  const SavedQueuesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SavedQueuesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required DateTime createdAt,
+  }) : name = Value(name),
+       createdAt = Value(createdAt);
+  static Insertable<SavedQueueRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SavedQueuesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<DateTime>? createdAt,
+  }) {
+    return SavedQueuesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedQueuesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavedQueueEntriesTable extends SavedQueueEntries
+    with TableInfo<$SavedQueueEntriesTable, SavedQueueEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedQueueEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _queueIdMeta = const VerificationMeta(
+    'queueId',
+  );
+  @override
+  late final GeneratedColumn<int> queueId = GeneratedColumn<int>(
+    'queue_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES saved_queues (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trackIdMeta = const VerificationMeta(
+    'trackId',
+  );
+  @override
+  late final GeneratedColumn<String> trackId = GeneratedColumn<String>(
+    'track_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [queueId, position, trackId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_queue_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedQueueEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('queue_id')) {
+      context.handle(
+        _queueIdMeta,
+        queueId.isAcceptableOrUnknown(data['queue_id']!, _queueIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_queueIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('track_id')) {
+      context.handle(
+        _trackIdMeta,
+        trackId.isAcceptableOrUnknown(data['track_id']!, _trackIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {queueId, position};
+  @override
+  SavedQueueEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedQueueEntryRow(
+      queueId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}queue_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      trackId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_id'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedQueueEntriesTable createAlias(String alias) {
+    return $SavedQueueEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedQueueEntryRow extends DataClass
+    implements Insertable<SavedQueueEntryRow> {
+  final int queueId;
+  final int position;
+
+  /// `MediaId.value`, without a foreign key to `tracks` (as playlists).
+  final String trackId;
+  const SavedQueueEntryRow({
+    required this.queueId,
+    required this.position,
+    required this.trackId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['queue_id'] = Variable<int>(queueId);
+    map['position'] = Variable<int>(position);
+    map['track_id'] = Variable<String>(trackId);
+    return map;
+  }
+
+  SavedQueueEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SavedQueueEntriesCompanion(
+      queueId: Value(queueId),
+      position: Value(position),
+      trackId: Value(trackId),
+    );
+  }
+
+  factory SavedQueueEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedQueueEntryRow(
+      queueId: serializer.fromJson<int>(json['queueId']),
+      position: serializer.fromJson<int>(json['position']),
+      trackId: serializer.fromJson<String>(json['trackId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'queueId': serializer.toJson<int>(queueId),
+      'position': serializer.toJson<int>(position),
+      'trackId': serializer.toJson<String>(trackId),
+    };
+  }
+
+  SavedQueueEntryRow copyWith({int? queueId, int? position, String? trackId}) =>
+      SavedQueueEntryRow(
+        queueId: queueId ?? this.queueId,
+        position: position ?? this.position,
+        trackId: trackId ?? this.trackId,
+      );
+  SavedQueueEntryRow copyWithCompanion(SavedQueueEntriesCompanion data) {
+    return SavedQueueEntryRow(
+      queueId: data.queueId.present ? data.queueId.value : this.queueId,
+      position: data.position.present ? data.position.value : this.position,
+      trackId: data.trackId.present ? data.trackId.value : this.trackId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedQueueEntryRow(')
+          ..write('queueId: $queueId, ')
+          ..write('position: $position, ')
+          ..write('trackId: $trackId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(queueId, position, trackId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedQueueEntryRow &&
+          other.queueId == this.queueId &&
+          other.position == this.position &&
+          other.trackId == this.trackId);
+}
+
+class SavedQueueEntriesCompanion extends UpdateCompanion<SavedQueueEntryRow> {
+  final Value<int> queueId;
+  final Value<int> position;
+  final Value<String> trackId;
+  final Value<int> rowid;
+  const SavedQueueEntriesCompanion({
+    this.queueId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.trackId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedQueueEntriesCompanion.insert({
+    required int queueId,
+    required int position,
+    required String trackId,
+    this.rowid = const Value.absent(),
+  }) : queueId = Value(queueId),
+       position = Value(position),
+       trackId = Value(trackId);
+  static Insertable<SavedQueueEntryRow> custom({
+    Expression<int>? queueId,
+    Expression<int>? position,
+    Expression<String>? trackId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (queueId != null) 'queue_id': queueId,
+      if (position != null) 'position': position,
+      if (trackId != null) 'track_id': trackId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedQueueEntriesCompanion copyWith({
+    Value<int>? queueId,
+    Value<int>? position,
+    Value<String>? trackId,
+    Value<int>? rowid,
+  }) {
+    return SavedQueueEntriesCompanion(
+      queueId: queueId ?? this.queueId,
+      position: position ?? this.position,
+      trackId: trackId ?? this.trackId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (queueId.present) {
+      map['queue_id'] = Variable<int>(queueId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (trackId.present) {
+      map['track_id'] = Variable<String>(trackId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedQueueEntriesCompanion(')
+          ..write('queueId: $queueId, ')
+          ..write('position: $position, ')
+          ..write('trackId: $trackId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PlaybackSessionsTable extends PlaybackSessions
+    with TableInfo<$PlaybackSessionsTable, PlaybackSessionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PlaybackSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trackIdsJsonMeta = const VerificationMeta(
+    'trackIdsJson',
+  );
+  @override
+  late final GeneratedColumn<String> trackIdsJson = GeneratedColumn<String>(
+    'track_ids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _playOrderJsonMeta = const VerificationMeta(
+    'playOrderJson',
+  );
+  @override
+  late final GeneratedColumn<String> playOrderJson = GeneratedColumn<String>(
+    'play_order_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currentIndexMeta = const VerificationMeta(
+    'currentIndex',
+  );
+  @override
+  late final GeneratedColumn<int> currentIndex = GeneratedColumn<int>(
+    'current_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _positionMsMeta = const VerificationMeta(
+    'positionMs',
+  );
+  @override
+  late final GeneratedColumn<int> positionMs = GeneratedColumn<int>(
+    'position_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shuffleMeta = const VerificationMeta(
+    'shuffle',
+  );
+  @override
+  late final GeneratedColumn<bool> shuffle = GeneratedColumn<bool>(
+    'shuffle',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("shuffle" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _repeatMeta = const VerificationMeta('repeat');
+  @override
+  late final GeneratedColumn<String> repeat = GeneratedColumn<String>(
+    'repeat',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    trackIdsJson,
+    playOrderJson,
+    currentIndex,
+    positionMs,
+    shuffle,
+    repeat,
+    savedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'playback_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PlaybackSessionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('track_ids_json')) {
+      context.handle(
+        _trackIdsJsonMeta,
+        trackIdsJson.isAcceptableOrUnknown(
+          data['track_ids_json']!,
+          _trackIdsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_trackIdsJsonMeta);
+    }
+    if (data.containsKey('play_order_json')) {
+      context.handle(
+        _playOrderJsonMeta,
+        playOrderJson.isAcceptableOrUnknown(
+          data['play_order_json']!,
+          _playOrderJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_index')) {
+      context.handle(
+        _currentIndexMeta,
+        currentIndex.isAcceptableOrUnknown(
+          data['current_index']!,
+          _currentIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('position_ms')) {
+      context.handle(
+        _positionMsMeta,
+        positionMs.isAcceptableOrUnknown(data['position_ms']!, _positionMsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMsMeta);
+    }
+    if (data.containsKey('shuffle')) {
+      context.handle(
+        _shuffleMeta,
+        shuffle.isAcceptableOrUnknown(data['shuffle']!, _shuffleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shuffleMeta);
+    }
+    if (data.containsKey('repeat')) {
+      context.handle(
+        _repeatMeta,
+        repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_repeatMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PlaybackSessionRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PlaybackSessionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      trackIdsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}track_ids_json'],
+      )!,
+      playOrderJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}play_order_json'],
+      ),
+      currentIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_index'],
+      ),
+      positionMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position_ms'],
+      )!,
+      shuffle: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}shuffle'],
+      )!,
+      repeat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}repeat'],
+      )!,
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PlaybackSessionsTable createAlias(String alias) {
+    return $PlaybackSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class PlaybackSessionRow extends DataClass
+    implements Insertable<PlaybackSessionRow> {
+  final int id;
+
+  /// The queue's track ids (`MediaId.value`) in queue order, as a JSON
+  /// array.
+  final String trackIdsJson;
+
+  /// Queue indices in play order as a JSON array, or null for queue order.
+  final String? playOrderJson;
+
+  /// The current item in the queue, or null when nothing was loaded.
+  final int? currentIndex;
+  final int positionMs;
+  final bool shuffle;
+
+  /// `RepeatMode.name`: `off`, `all` or `one`.
+  final String repeat;
+  final DateTime savedAt;
+  const PlaybackSessionRow({
+    required this.id,
+    required this.trackIdsJson,
+    this.playOrderJson,
+    this.currentIndex,
+    required this.positionMs,
+    required this.shuffle,
+    required this.repeat,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['track_ids_json'] = Variable<String>(trackIdsJson);
+    if (!nullToAbsent || playOrderJson != null) {
+      map['play_order_json'] = Variable<String>(playOrderJson);
+    }
+    if (!nullToAbsent || currentIndex != null) {
+      map['current_index'] = Variable<int>(currentIndex);
+    }
+    map['position_ms'] = Variable<int>(positionMs);
+    map['shuffle'] = Variable<bool>(shuffle);
+    map['repeat'] = Variable<String>(repeat);
+    map['saved_at'] = Variable<DateTime>(savedAt);
+    return map;
+  }
+
+  PlaybackSessionsCompanion toCompanion(bool nullToAbsent) {
+    return PlaybackSessionsCompanion(
+      id: Value(id),
+      trackIdsJson: Value(trackIdsJson),
+      playOrderJson: playOrderJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playOrderJson),
+      currentIndex: currentIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(currentIndex),
+      positionMs: Value(positionMs),
+      shuffle: Value(shuffle),
+      repeat: Value(repeat),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory PlaybackSessionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PlaybackSessionRow(
+      id: serializer.fromJson<int>(json['id']),
+      trackIdsJson: serializer.fromJson<String>(json['trackIdsJson']),
+      playOrderJson: serializer.fromJson<String?>(json['playOrderJson']),
+      currentIndex: serializer.fromJson<int?>(json['currentIndex']),
+      positionMs: serializer.fromJson<int>(json['positionMs']),
+      shuffle: serializer.fromJson<bool>(json['shuffle']),
+      repeat: serializer.fromJson<String>(json['repeat']),
+      savedAt: serializer.fromJson<DateTime>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'trackIdsJson': serializer.toJson<String>(trackIdsJson),
+      'playOrderJson': serializer.toJson<String?>(playOrderJson),
+      'currentIndex': serializer.toJson<int?>(currentIndex),
+      'positionMs': serializer.toJson<int>(positionMs),
+      'shuffle': serializer.toJson<bool>(shuffle),
+      'repeat': serializer.toJson<String>(repeat),
+      'savedAt': serializer.toJson<DateTime>(savedAt),
+    };
+  }
+
+  PlaybackSessionRow copyWith({
+    int? id,
+    String? trackIdsJson,
+    Value<String?> playOrderJson = const Value.absent(),
+    Value<int?> currentIndex = const Value.absent(),
+    int? positionMs,
+    bool? shuffle,
+    String? repeat,
+    DateTime? savedAt,
+  }) => PlaybackSessionRow(
+    id: id ?? this.id,
+    trackIdsJson: trackIdsJson ?? this.trackIdsJson,
+    playOrderJson: playOrderJson.present
+        ? playOrderJson.value
+        : this.playOrderJson,
+    currentIndex: currentIndex.present ? currentIndex.value : this.currentIndex,
+    positionMs: positionMs ?? this.positionMs,
+    shuffle: shuffle ?? this.shuffle,
+    repeat: repeat ?? this.repeat,
+    savedAt: savedAt ?? this.savedAt,
+  );
+  PlaybackSessionRow copyWithCompanion(PlaybackSessionsCompanion data) {
+    return PlaybackSessionRow(
+      id: data.id.present ? data.id.value : this.id,
+      trackIdsJson: data.trackIdsJson.present
+          ? data.trackIdsJson.value
+          : this.trackIdsJson,
+      playOrderJson: data.playOrderJson.present
+          ? data.playOrderJson.value
+          : this.playOrderJson,
+      currentIndex: data.currentIndex.present
+          ? data.currentIndex.value
+          : this.currentIndex,
+      positionMs: data.positionMs.present
+          ? data.positionMs.value
+          : this.positionMs,
+      shuffle: data.shuffle.present ? data.shuffle.value : this.shuffle,
+      repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaybackSessionRow(')
+          ..write('id: $id, ')
+          ..write('trackIdsJson: $trackIdsJson, ')
+          ..write('playOrderJson: $playOrderJson, ')
+          ..write('currentIndex: $currentIndex, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('shuffle: $shuffle, ')
+          ..write('repeat: $repeat, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    trackIdsJson,
+    playOrderJson,
+    currentIndex,
+    positionMs,
+    shuffle,
+    repeat,
+    savedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PlaybackSessionRow &&
+          other.id == this.id &&
+          other.trackIdsJson == this.trackIdsJson &&
+          other.playOrderJson == this.playOrderJson &&
+          other.currentIndex == this.currentIndex &&
+          other.positionMs == this.positionMs &&
+          other.shuffle == this.shuffle &&
+          other.repeat == this.repeat &&
+          other.savedAt == this.savedAt);
+}
+
+class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
+  final Value<int> id;
+  final Value<String> trackIdsJson;
+  final Value<String?> playOrderJson;
+  final Value<int?> currentIndex;
+  final Value<int> positionMs;
+  final Value<bool> shuffle;
+  final Value<String> repeat;
+  final Value<DateTime> savedAt;
+  const PlaybackSessionsCompanion({
+    this.id = const Value.absent(),
+    this.trackIdsJson = const Value.absent(),
+    this.playOrderJson = const Value.absent(),
+    this.currentIndex = const Value.absent(),
+    this.positionMs = const Value.absent(),
+    this.shuffle = const Value.absent(),
+    this.repeat = const Value.absent(),
+    this.savedAt = const Value.absent(),
+  });
+  PlaybackSessionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String trackIdsJson,
+    this.playOrderJson = const Value.absent(),
+    this.currentIndex = const Value.absent(),
+    required int positionMs,
+    required bool shuffle,
+    required String repeat,
+    required DateTime savedAt,
+  }) : trackIdsJson = Value(trackIdsJson),
+       positionMs = Value(positionMs),
+       shuffle = Value(shuffle),
+       repeat = Value(repeat),
+       savedAt = Value(savedAt);
+  static Insertable<PlaybackSessionRow> custom({
+    Expression<int>? id,
+    Expression<String>? trackIdsJson,
+    Expression<String>? playOrderJson,
+    Expression<int>? currentIndex,
+    Expression<int>? positionMs,
+    Expression<bool>? shuffle,
+    Expression<String>? repeat,
+    Expression<DateTime>? savedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (trackIdsJson != null) 'track_ids_json': trackIdsJson,
+      if (playOrderJson != null) 'play_order_json': playOrderJson,
+      if (currentIndex != null) 'current_index': currentIndex,
+      if (positionMs != null) 'position_ms': positionMs,
+      if (shuffle != null) 'shuffle': shuffle,
+      if (repeat != null) 'repeat': repeat,
+      if (savedAt != null) 'saved_at': savedAt,
+    });
+  }
+
+  PlaybackSessionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? trackIdsJson,
+    Value<String?>? playOrderJson,
+    Value<int?>? currentIndex,
+    Value<int>? positionMs,
+    Value<bool>? shuffle,
+    Value<String>? repeat,
+    Value<DateTime>? savedAt,
+  }) {
+    return PlaybackSessionsCompanion(
+      id: id ?? this.id,
+      trackIdsJson: trackIdsJson ?? this.trackIdsJson,
+      playOrderJson: playOrderJson ?? this.playOrderJson,
+      currentIndex: currentIndex ?? this.currentIndex,
+      positionMs: positionMs ?? this.positionMs,
+      shuffle: shuffle ?? this.shuffle,
+      repeat: repeat ?? this.repeat,
+      savedAt: savedAt ?? this.savedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (trackIdsJson.present) {
+      map['track_ids_json'] = Variable<String>(trackIdsJson.value);
+    }
+    if (playOrderJson.present) {
+      map['play_order_json'] = Variable<String>(playOrderJson.value);
+    }
+    if (currentIndex.present) {
+      map['current_index'] = Variable<int>(currentIndex.value);
+    }
+    if (positionMs.present) {
+      map['position_ms'] = Variable<int>(positionMs.value);
+    }
+    if (shuffle.present) {
+      map['shuffle'] = Variable<bool>(shuffle.value);
+    }
+    if (repeat.present) {
+      map['repeat'] = Variable<String>(repeat.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<DateTime>(savedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PlaybackSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('trackIdsJson: $trackIdsJson, ')
+          ..write('playOrderJson: $playOrderJson, ')
+          ..write('currentIndex: $currentIndex, ')
+          ..write('positionMs: $positionMs, ')
+          ..write('shuffle: $shuffle, ')
+          ..write('repeat: $repeat, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6741,6 +7792,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LikesTable likes = $LikesTable(this);
   late final $PlayEventsTable playEvents = $PlayEventsTable(this);
   late final $EqPresetsTable eqPresets = $EqPresetsTable(this);
+  late final $SavedQueuesTable savedQueues = $SavedQueuesTable(this);
+  late final $SavedQueueEntriesTable savedQueueEntries =
+      $SavedQueueEntriesTable(this);
+  late final $PlaybackSessionsTable playbackSessions = $PlaybackSessionsTable(
+    this,
+  );
   late final Index playlistEntriesPlaylistPosition = Index(
     'playlist_entries_playlist_position',
     'CREATE UNIQUE INDEX playlist_entries_playlist_position ON playlist_entries (playlist_id, position)',
@@ -6825,6 +7882,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     likes,
     playEvents,
     eqPresets,
+    savedQueues,
+    savedQueueEntries,
+    playbackSessions,
     playlistEntriesPlaylistPosition,
     playlistEntriesTrackId,
     likesLikedAt,
@@ -6933,6 +7993,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('smart_playlist_rules', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'saved_queues',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('saved_queue_entries', kind: UpdateKind.delete)],
     ),
   ]);
   @override
@@ -10997,6 +12064,838 @@ typedef $$EqPresetsTableProcessedTableManager =
       EqPresetRow,
       PrefetchHooks Function()
     >;
+typedef $$SavedQueuesTableCreateCompanionBuilder =
+    SavedQueuesCompanion Function({
+      Value<int> id,
+      required String name,
+      required DateTime createdAt,
+    });
+typedef $$SavedQueuesTableUpdateCompanionBuilder =
+    SavedQueuesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SavedQueuesTableReferences
+    extends BaseReferences<_$AppDatabase, $SavedQueuesTable, SavedQueueRow> {
+  $$SavedQueuesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$SavedQueueEntriesTable, List<SavedQueueEntryRow>>
+  _savedQueueEntriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.savedQueueEntries,
+        aliasName: 'saved_queues__id__saved_queue_entries__queue_id',
+      );
+
+  $$SavedQueueEntriesTableProcessedTableManager get savedQueueEntriesRefs {
+    final manager = $$SavedQueueEntriesTableTableManager(
+      $_db,
+      $_db.savedQueueEntries,
+    ).filter((f) => f.queueId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _savedQueueEntriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$SavedQueuesTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedQueuesTable> {
+  $$SavedQueuesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> savedQueueEntriesRefs(
+    Expression<bool> Function($$SavedQueueEntriesTableFilterComposer f) f,
+  ) {
+    final $$SavedQueueEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedQueueEntries,
+      getReferencedColumn: (t) => t.queueId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedQueueEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.savedQueueEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$SavedQueuesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedQueuesTable> {
+  $$SavedQueuesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedQueuesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedQueuesTable> {
+  $$SavedQueuesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> savedQueueEntriesRefs<T extends Object>(
+    Expression<T> Function($$SavedQueueEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$SavedQueueEntriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.savedQueueEntries,
+          getReferencedColumn: (t) => t.queueId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SavedQueueEntriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.savedQueueEntries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$SavedQueuesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedQueuesTable,
+          SavedQueueRow,
+          $$SavedQueuesTableFilterComposer,
+          $$SavedQueuesTableOrderingComposer,
+          $$SavedQueuesTableAnnotationComposer,
+          $$SavedQueuesTableCreateCompanionBuilder,
+          $$SavedQueuesTableUpdateCompanionBuilder,
+          (SavedQueueRow, $$SavedQueuesTableReferences),
+          SavedQueueRow,
+          PrefetchHooks Function({bool savedQueueEntriesRefs})
+        > {
+  $$SavedQueuesTableTableManager(_$AppDatabase db, $SavedQueuesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedQueuesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedQueuesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedQueuesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<String> name = const Value.absent(),
+            Value<DateTime> createdAt = const Value.absent(),
+          }) => SavedQueuesCompanion(id: id, name: name, createdAt: createdAt),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required DateTime createdAt,
+              }) => SavedQueuesCompanion.insert(
+                id: id,
+                name: name,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedQueuesTable, SavedQueueRow>(table),
+                  $$SavedQueuesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({savedQueueEntriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (savedQueueEntriesRefs) db.savedQueueEntries,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (savedQueueEntriesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      SavedQueueRow,
+                      $SavedQueuesTable,
+                      SavedQueueEntryRow,
+                      $SavedQueueEntriesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$SavedQueuesTableReferences
+                          ._savedQueueEntriesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$SavedQueuesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).savedQueueEntriesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'queue_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedQueuesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedQueuesTable,
+      SavedQueueRow,
+      $$SavedQueuesTableFilterComposer,
+      $$SavedQueuesTableOrderingComposer,
+      $$SavedQueuesTableAnnotationComposer,
+      $$SavedQueuesTableCreateCompanionBuilder,
+      $$SavedQueuesTableUpdateCompanionBuilder,
+      (SavedQueueRow, $$SavedQueuesTableReferences),
+      SavedQueueRow,
+      PrefetchHooks Function({bool savedQueueEntriesRefs})
+    >;
+typedef $$SavedQueueEntriesTableCreateCompanionBuilder =
+    SavedQueueEntriesCompanion Function({
+      required int queueId,
+      required int position,
+      required String trackId,
+      Value<int> rowid,
+    });
+typedef $$SavedQueueEntriesTableUpdateCompanionBuilder =
+    SavedQueueEntriesCompanion Function({
+      Value<int> queueId,
+      Value<int> position,
+      Value<String> trackId,
+      Value<int> rowid,
+    });
+
+final class $$SavedQueueEntriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SavedQueueEntriesTable,
+          SavedQueueEntryRow
+        > {
+  $$SavedQueueEntriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $SavedQueuesTable _queueIdTable(_$AppDatabase db) => db.savedQueues
+      .createAlias('saved_queue_entries__queue_id__saved_queues__id');
+
+  $$SavedQueuesTableProcessedTableManager get queueId {
+    final $_column = $_itemColumn<int>('queue_id')!;
+
+    final manager = $$SavedQueuesTableTableManager(
+      $_db,
+      $_db.savedQueues,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_queueIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SavedQueueEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedQueueEntriesTable> {
+  $$SavedQueueEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$SavedQueuesTableFilterComposer get queueId {
+    final $$SavedQueuesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.queueId,
+      referencedTable: $db.savedQueues,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedQueuesTableFilterComposer(
+            $db: $db,
+            $table: $db.savedQueues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedQueueEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedQueueEntriesTable> {
+  $$SavedQueueEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackId => $composableBuilder(
+    column: $table.trackId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$SavedQueuesTableOrderingComposer get queueId {
+    final $$SavedQueuesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.queueId,
+      referencedTable: $db.savedQueues,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedQueuesTableOrderingComposer(
+            $db: $db,
+            $table: $db.savedQueues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedQueueEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedQueueEntriesTable> {
+  $$SavedQueueEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get trackId =>
+      $composableBuilder(column: $table.trackId, builder: (column) => column);
+
+  $$SavedQueuesTableAnnotationComposer get queueId {
+    final $$SavedQueuesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.queueId,
+      referencedTable: $db.savedQueues,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedQueuesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedQueues,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedQueueEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedQueueEntriesTable,
+          SavedQueueEntryRow,
+          $$SavedQueueEntriesTableFilterComposer,
+          $$SavedQueueEntriesTableOrderingComposer,
+          $$SavedQueueEntriesTableAnnotationComposer,
+          $$SavedQueueEntriesTableCreateCompanionBuilder,
+          $$SavedQueueEntriesTableUpdateCompanionBuilder,
+          (SavedQueueEntryRow, $$SavedQueueEntriesTableReferences),
+          SavedQueueEntryRow,
+          PrefetchHooks Function({bool queueId})
+        > {
+  $$SavedQueueEntriesTableTableManager(
+    _$AppDatabase db,
+    $SavedQueueEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedQueueEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedQueueEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedQueueEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> queueId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> trackId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedQueueEntriesCompanion(
+                queueId: queueId,
+                position: position,
+                trackId: trackId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int queueId,
+                required int position,
+                required String trackId,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedQueueEntriesCompanion.insert(
+                queueId: queueId,
+                position: position,
+                trackId: trackId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedQueueEntriesTable, SavedQueueEntryRow>(
+                    table,
+                  ),
+                  $$SavedQueueEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({queueId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (queueId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.queueId,
+                        referencedTable: $$SavedQueueEntriesTableReferences
+                            ._queueIdTable(db),
+                        referencedColumn: $$SavedQueueEntriesTableReferences
+                            ._queueIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedQueueEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedQueueEntriesTable,
+      SavedQueueEntryRow,
+      $$SavedQueueEntriesTableFilterComposer,
+      $$SavedQueueEntriesTableOrderingComposer,
+      $$SavedQueueEntriesTableAnnotationComposer,
+      $$SavedQueueEntriesTableCreateCompanionBuilder,
+      $$SavedQueueEntriesTableUpdateCompanionBuilder,
+      (SavedQueueEntryRow, $$SavedQueueEntriesTableReferences),
+      SavedQueueEntryRow,
+      PrefetchHooks Function({bool queueId})
+    >;
+typedef $$PlaybackSessionsTableCreateCompanionBuilder =
+    PlaybackSessionsCompanion Function({
+      Value<int> id,
+      required String trackIdsJson,
+      Value<String?> playOrderJson,
+      Value<int?> currentIndex,
+      required int positionMs,
+      required bool shuffle,
+      required String repeat,
+      required DateTime savedAt,
+    });
+typedef $$PlaybackSessionsTableUpdateCompanionBuilder =
+    PlaybackSessionsCompanion Function({
+      Value<int> id,
+      Value<String> trackIdsJson,
+      Value<String?> playOrderJson,
+      Value<int?> currentIndex,
+      Value<int> positionMs,
+      Value<bool> shuffle,
+      Value<String> repeat,
+      Value<DateTime> savedAt,
+    });
+
+class $$PlaybackSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $PlaybackSessionsTable> {
+  $$PlaybackSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get trackIdsJson => $composableBuilder(
+    column: $table.trackIdsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get playOrderJson => $composableBuilder(
+    column: $table.playOrderJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentIndex => $composableBuilder(
+    column: $table.currentIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shuffle => $composableBuilder(
+    column: $table.shuffle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PlaybackSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PlaybackSessionsTable> {
+  $$PlaybackSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trackIdsJson => $composableBuilder(
+    column: $table.trackIdsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get playOrderJson => $composableBuilder(
+    column: $table.playOrderJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentIndex => $composableBuilder(
+    column: $table.currentIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shuffle => $composableBuilder(
+    column: $table.shuffle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get repeat => $composableBuilder(
+    column: $table.repeat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PlaybackSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PlaybackSessionsTable> {
+  $$PlaybackSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get trackIdsJson => $composableBuilder(
+    column: $table.trackIdsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get playOrderJson => $composableBuilder(
+    column: $table.playOrderJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get currentIndex => $composableBuilder(
+    column: $table.currentIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get positionMs => $composableBuilder(
+    column: $table.positionMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get shuffle =>
+      $composableBuilder(column: $table.shuffle, builder: (column) => column);
+
+  GeneratedColumn<String> get repeat =>
+      $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+}
+
+class $$PlaybackSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PlaybackSessionsTable,
+          PlaybackSessionRow,
+          $$PlaybackSessionsTableFilterComposer,
+          $$PlaybackSessionsTableOrderingComposer,
+          $$PlaybackSessionsTableAnnotationComposer,
+          $$PlaybackSessionsTableCreateCompanionBuilder,
+          $$PlaybackSessionsTableUpdateCompanionBuilder,
+          (
+            PlaybackSessionRow,
+            BaseReferences<
+              _$AppDatabase,
+              $PlaybackSessionsTable,
+              PlaybackSessionRow
+            >,
+          ),
+          PlaybackSessionRow,
+          PrefetchHooks Function()
+        > {
+  $$PlaybackSessionsTableTableManager(
+    _$AppDatabase db,
+    $PlaybackSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PlaybackSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PlaybackSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PlaybackSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> trackIdsJson = const Value.absent(),
+                Value<String?> playOrderJson = const Value.absent(),
+                Value<int?> currentIndex = const Value.absent(),
+                Value<int> positionMs = const Value.absent(),
+                Value<bool> shuffle = const Value.absent(),
+                Value<String> repeat = const Value.absent(),
+                Value<DateTime> savedAt = const Value.absent(),
+              }) => PlaybackSessionsCompanion(
+                id: id,
+                trackIdsJson: trackIdsJson,
+                playOrderJson: playOrderJson,
+                currentIndex: currentIndex,
+                positionMs: positionMs,
+                shuffle: shuffle,
+                repeat: repeat,
+                savedAt: savedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String trackIdsJson,
+                Value<String?> playOrderJson = const Value.absent(),
+                Value<int?> currentIndex = const Value.absent(),
+                required int positionMs,
+                required bool shuffle,
+                required String repeat,
+                required DateTime savedAt,
+              }) => PlaybackSessionsCompanion.insert(
+                id: id,
+                trackIdsJson: trackIdsJson,
+                playOrderJson: playOrderJson,
+                currentIndex: currentIndex,
+                positionMs: positionMs,
+                shuffle: shuffle,
+                repeat: repeat,
+                savedAt: savedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PlaybackSessionsTable, PlaybackSessionRow>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PlaybackSessionsTable,
+                    PlaybackSessionRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PlaybackSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PlaybackSessionsTable,
+      PlaybackSessionRow,
+      $$PlaybackSessionsTableFilterComposer,
+      $$PlaybackSessionsTableOrderingComposer,
+      $$PlaybackSessionsTableAnnotationComposer,
+      $$PlaybackSessionsTableCreateCompanionBuilder,
+      $$PlaybackSessionsTableUpdateCompanionBuilder,
+      (
+        PlaybackSessionRow,
+        BaseReferences<
+          _$AppDatabase,
+          $PlaybackSessionsTable,
+          PlaybackSessionRow
+        >,
+      ),
+      PlaybackSessionRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -11034,4 +12933,10 @@ class $AppDatabaseManager {
       $$PlayEventsTableTableManager(_db, _db.playEvents);
   $$EqPresetsTableTableManager get eqPresets =>
       $$EqPresetsTableTableManager(_db, _db.eqPresets);
+  $$SavedQueuesTableTableManager get savedQueues =>
+      $$SavedQueuesTableTableManager(_db, _db.savedQueues);
+  $$SavedQueueEntriesTableTableManager get savedQueueEntries =>
+      $$SavedQueueEntriesTableTableManager(_db, _db.savedQueueEntries);
+  $$PlaybackSessionsTableTableManager get playbackSessions =>
+      $$PlaybackSessionsTableTableManager(_db, _db.playbackSessions);
 }

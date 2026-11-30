@@ -31,15 +31,26 @@ class DriftLikeRepository implements LikeRepository {
   }
 
   @override
-  Future<List<Like>> all() async {
-    final rows =
-        await (_db.select(_db.likes)..orderBy([
-              (l) => OrderingTerm.desc(l.likedAt),
-              (l) => OrderingTerm.asc(l.trackId),
-            ]))
-            .get();
-    return [for (final row in rows) _fromRow(row)];
-  }
+  Future<List<Like>> all() async => [
+    for (final row in await _newestFirst().get()) _fromRow(row),
+  ];
+
+  @override
+  Stream<List<Like>> watchAll() => _newestFirst().watch().map(
+    (rows) => [for (final row in rows) _fromRow(row)],
+  );
+
+  @override
+  Stream<bool> watchIsLiked(MediaId trackId) =>
+      (_db.select(_db.likes)..where((l) => l.trackId.equals(trackId.value)))
+          .watchSingleOrNull()
+          .map((row) => row != null);
+
+  SimpleSelectStatement<$LikesTable, LikeRow> _newestFirst() =>
+      _db.select(_db.likes)..orderBy([
+        (l) => OrderingTerm.desc(l.likedAt),
+        (l) => OrderingTerm.asc(l.trackId),
+      ]);
 
   @override
   Future<bool> delete(MediaId trackId) async {

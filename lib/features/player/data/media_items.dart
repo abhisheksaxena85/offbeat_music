@@ -13,6 +13,13 @@ abstract final class OffbeatMediaItems {
   /// Key of the playable URI in `MediaItem.extras`.
   static const uriKey = 'uri';
 
+  /// Key in `MediaItem.extras` of what the artwork is (WI-025): the album's
+  /// `MediaId` when the item shows the album's picture, else `file:` and
+  /// the path of the track's own picture. Items with the same value show the
+  /// same artwork, so the accent palette is computed once for them (per
+  /// album).
+  static const artworkIdKey = 'artworkId';
+
   /// The queue item for [track]: title, artist, album, genre and length as
   /// the notification, lock screen and headset controls show them (S-70),
   /// and the artwork as a local file.
@@ -35,8 +42,25 @@ abstract final class OffbeatMediaItems {
       genre: track.genre,
       duration: track.duration,
       artUri: artwork == null || artwork.isEmpty ? null : Uri.file(artwork),
-      extras: {uriKey: track.uri},
+      extras: {
+        uriKey: track.uri,
+        if (artwork != null && artwork.isNotEmpty)
+          artworkIdKey: artwork == chosen
+              ? 'file:$artwork'
+              : track.albumId.value,
+      },
     );
+  }
+
+  /// The artwork [item] shows: an id that is the same for every item with
+  /// the same picture (the album's for album artwork, see [artworkIdKey];
+  /// the artwork URI for items built elsewhere) and the local file. Null
+  /// when [item] is null or has no artwork.
+  static ({String id, Uri uri})? artworkOf(MediaItem? item) {
+    final uri = item?.artUri;
+    if (uri == null) return null;
+    final id = item?.extras?[artworkIdKey];
+    return (id: id is String && id.isNotEmpty ? id : uri.toString(), uri: uri);
   }
 
   /// The URI the engine plays for [item].

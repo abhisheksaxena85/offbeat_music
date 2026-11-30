@@ -78,4 +78,31 @@ void main() {
       expect(TransportRules.skipsWrap(EngineRepeat.one), isFalse);
     });
   });
+
+  group('upNextIn (WI-025)', () {
+    test('the rest of the play order after the current item', () {
+      expect(TransportRules.upNextIn(const [0, 1, 2, 3], 1), [2, 3]);
+      expect(TransportRules.upNextIn(const [2, 0, 3, 1], 2), [0, 3, 1]);
+      expect(TransportRules.upNextIn(const [2, 0, 3, 1], 1), isEmpty);
+    });
+
+    test('with wrap (repeat all), the items before it follow', () {
+      expect(TransportRules.upNextIn(const [0, 1, 2, 3], 2, wrap: true), [
+        3,
+        0,
+        1,
+      ]);
+      expect(TransportRules.upNextIn(const [3, 1, 0, 2], 2, wrap: true), [
+        3,
+        1,
+        0,
+      ]);
+      expect(TransportRules.upNextIn(const [5], 5, wrap: true), isEmpty);
+    });
+
+    test('a current item not in the order: nothing', () {
+      expect(TransportRules.upNextIn(const [0, 1], 4), isEmpty);
+      expect(TransportRules.upNextIn(const [], 0, wrap: true), isEmpty);
+    });
+  });
 }

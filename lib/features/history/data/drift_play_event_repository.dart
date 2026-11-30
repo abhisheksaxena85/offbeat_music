@@ -57,6 +57,15 @@ class DriftPlayEventRepository implements PlayEventRepository {
   }
 
   @override
+  Stream<int> watchPlayCount(MediaId trackId) {
+    final count = _db.playEvents.id.count();
+    final query = _db.selectOnly(_db.playEvents)
+      ..addColumns([count])
+      ..where(_db.playEvents.trackId.equals(trackId.value));
+    return query.watchSingle().map((row) => row.read(count) ?? 0);
+  }
+
+  @override
   Future<bool> update(PlayEvent event) async {
     final changed =
         await (_db.update(

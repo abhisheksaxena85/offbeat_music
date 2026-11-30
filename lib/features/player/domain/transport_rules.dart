@@ -30,6 +30,20 @@ abstract final class TransportRules {
     bool wrap = false,
   }) => _step(playOrder, current, -1, wrap);
 
+  /// The source indices that play after [current], in play order: the rest
+  /// of [playOrder], then, with [wrap] (repeat all), the items before
+  /// [current] (what plays after the wrap). Empty when [current] is not in
+  /// [playOrder]. (The "Up next" list, WI-025.)
+  static List<int> upNextIn(
+    List<int> playOrder,
+    int current, {
+    bool wrap = false,
+  }) {
+    final at = playOrder.indexOf(current);
+    if (at < 0) return const [];
+    return [...playOrder.skip(at + 1), if (wrap) ...playOrder.take(at)];
+  }
+
   /// Whether a skip by the user wraps around the play order in [mode].
   ///
   /// Repeat one loops an item only while it plays on its own; skips move as
