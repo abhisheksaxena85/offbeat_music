@@ -1,12 +1,12 @@
 # Architecture — offbeat_music
 
-**Version:** 1.10 (library queries and search) · **Last updated:** 2026-11-30 · **Changed by:** WI-023 (ADR-004)
+**Version:** 1.11 (audio engine) · **Last updated:** 2026-12-01 · **Changed by:** WI-024 (ADR-006, ADR-009)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). The local database exists (WI-020, ADR-004): domain models, a drift schema (v3 since WI-023) with 16 tables and an FTS5 search index, and a repository per model, tested against an in-memory database; `appDatabaseProvider` (WI-023) exposes it and must be overridden with the opened database (WI-026 does that in the app). The queries the library, detail and search screens list exist (WI-023): sorted Library lists, album / artist / genre / folder queries and pins as watched streams with Riverpod providers, and a ranked search (top result, groups, lyric lines) with recent searches; no screen uses them yet. The library scanner exists (WI-022, ADR-005): the app's own Kotlin plugin reads `MediaStore.Audio` (and each new or changed file once with `MediaMetadataRetriever`), `LibraryScanner` fills the library tables and an album artwork cache from it and rescans incrementally; nothing starts a scan in the app yet (first run, WI-026). The settings store exists (WI-021, ADR-004): every user setting typed on `shared_preferences` with a provider each; nothing loads it at start-up yet (WI-026). No audio or real screens yet. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
+Offbeat is an offline music player for Android (Android only since ADR-009) with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). The first component kit (WI-017) holds the controls every screen uses (buttons, chips, rows, switches, fields, top bar) and the Lucide icon set; the second (WI-018) holds the music components (artwork, track rows, tiles, cards, shelves, seek bar, sheet, empty / error block, dock disc, glow, fade). No screen uses them yet; debug builds show all of them in a component gallery at `/debug/gallery`. Every tappable thing has a hit area of at least 48 × 48 (owner decision 2026-11-30). The local database exists (WI-020, ADR-004): domain models, a drift schema (v3 since WI-023) with 16 tables and an FTS5 search index, and a repository per model, tested against an in-memory database; `appDatabaseProvider` (WI-023) exposes it and must be overridden with the opened database (WI-026 does that in the app). The queries the library, detail and search screens list exist (WI-023): sorted Library lists, album / artist / genre / folder queries and pins as watched streams with Riverpod providers, and a ranked search (top result, groups, lyric lines) with recent searches; no screen uses them yet. The library scanner exists (WI-022, ADR-005): the app's own Kotlin plugin reads `MediaStore.Audio` (and each new or changed file once with `MediaMetadataRetriever`), `LibraryScanner` fills the library tables and an album artwork cache from it and rescans incrementally; nothing starts a scan in the app yet (first run, WI-026). The settings store exists (WI-021, ADR-004): every user setting typed on `shared_preferences` with a provider each; nothing loads it at start-up yet (WI-026). The audio engine exists (WI-024, ADR-006): `OffbeatAudioHandler` (audio_service) drives one just_audio player with the queue as one gapless playlist (set queue, transport, the 3 s previous rule, shuffle with the start item first, repeat off / all / one), leaves out files that cannot be opened before they reach just_audio (the app's Kotlin `SourceCheckPlugin`), handles calls, other apps and unplugged headphones with the user's S-51 settings, and runs as a foreground media service with the notification, lock-screen controls and headset buttons; `main.dart` starts it before the first frame and overrides `audioHandlerProvider`. Nothing plays yet: queues, playback state and screens come with WI-025 onwards. A throwaway spike app in `spikes/library_access/` (WI-019) proved the ADR-005 music source on Android; the app does not depend on it.
 
 ## 2. Tech stack
 
@@ -20,7 +20,8 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | Localisation | `flutter_localizations` + `intl`, ARB files in `lib/l10n/`, `flutter gen-l10n` (`generate: true`, `l10n.yaml`) |
 | Theming and type | Material 3 `ThemeData` from the Lamplight tokens: `ColorScheme` + the `OffbeatColors` `ThemeExtension` (ADR-007). Bricolage Grotesque variable font bundled in `assets/fonts/` (no `google_fonts`, no run-time download); its OFL licence is registered with `LicenseRegistry`. Accent from artwork: `material_color_utilities` (quantise → score → HCT tones) in a background isolate, data tone by an OKLCH port of `design/gen/datatone.js` (`lib/design/accent/`) |
 | Icons | Lucide through `flutter_lucide` 1.84.0 (font; Lucide 1.84.0, the release the design generator uses), chosen in WI-017 under ADR-007. The five shapes `design-direction.md` §5 draws filled (heart, play, pause, skip back, skip forward) are painted from the Lucide 1.84.0 path data in `lib/design/icons/` (owner decision 2026-11-30). Licences: package MIT, icons ISC (with MIT for the icons derived from Feather) |
-| Networking / audio | None. The app makes no network calls at run time (offline-only in v1) |
+| Audio | ADR-006: `just_audio` (one `AudioPlayer`; the queue is one playlist, gapless on ExoPlayer) under `audio_service` (foreground service of type `mediaPlayback`, media session, notification, lock screen, headset and Bluetooth buttons) and `audio_session` (set up for music). Only `OffbeatAudioHandler` drives the player (WI-024) |
+| Networking | None. The app makes no network calls at run time (offline-only in v1); artwork reaches audio_service only as `file:` URIs |
 | Version control | git, branch `main`, remote `origin` on GitHub |
 
 ### 2.1 Pinned packages (resolved 2026-11-30, latest stable on pub.dev)
@@ -36,6 +37,9 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | `intl` | `^0.20.3` | 0.20.3 | dependency | Localisation |
 | `material_color_utilities` | `^0.13.0` | 0.13.0 | dependency | ADR-007, accent from artwork (WI-016). Pinned by the Flutter SDK (3.47.2 pins 0.13.0), so the constraint must accept that version; pub.dev latest is 0.13.1 |
 | `flutter_lucide` | `^1.84.0` | 1.84.0 | dependency | ADR-007, icons (WI-017). Published 2026-11-30, 160/160 pub points; package MIT, icons ISC. Compared with `lucide_icons_flutter` 4.0.5 (Lucide 1.81.0, seven fonts); `lucide_icons` is unmaintained (2023) |
+| `just_audio` | `^0.10.6` | 0.10.6 | dependency | ADR-006, the player (WI-024). Its own interruption handling is off (`handleInterruptions: false`, the handler applies the user's settings) and so is its error skipping (`maxSkipsOnError` 0) |
+| `audio_service` | `^0.18.19` | 0.18.19 | dependency | ADR-006, background service, media session and notification (WI-024). Needs `MainActivity` to extend `AudioServiceActivity` |
+| `audio_session` | `^0.2.4` | 0.2.4 | dependency | ADR-006, audio focus, calls and becoming noisy (WI-024) |
 | `flutter_localizations` | SDK | — | dependency | Localisation |
 | `cupertino_icons` | `^1.0.8` | 1.0.9 | dependency | Template; 2.0.0 exists, not upgraded here |
 | `riverpod_generator` | `^4.0.10` | 4.0.10 | dev | ADR-002 |
@@ -44,7 +48,7 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
 
-WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-020 added no package (drift and drift_dev were pinned in WI-014; it added `build.yaml`, see §2). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. The app adds just_audio itself in WI-024.
+WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-020 added no package (drift and drift_dev were pinned in WI-014; it added `build.yaml`, see §2). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. WI-024 added `just_audio` 0.10.6, `audio_service` 0.18.19 and `audio_session` 0.2.4 (all published 2026-06-29, the latest stable); new transitive packages include `rxdart` 0.28.0 and, through audio_service, `flutter_cache_manager` 3.5.0 (with `sqflite` and `http`), which audio_service uses only for network artwork URIs: the app passes `file:` URIs only. `pub get` rewrote the macOS plugin registrant, committed with WI-024 (§5).
 
 ### 2.2 Bundled assets
 
@@ -60,7 +64,8 @@ Feature-first (ADR-001). Folders without code hold a short `README.md`.
 
 ```
 lib/
-  main.dart                 runApp(ProviderScope(OffbeatApp))
+  main.dart                 loads the settings store, starts audio (startOffbeatAudio: channel strings for the device locale) and runs
+                            ProviderScope(overrides: audioHandlerProvider, OffbeatApp); the settings providers are overridden in WI-026
   app/
     app.dart                OffbeatApp: MaterialApp.router + themes + localisation delegates; registers the font and icon licences
     router.dart             routerProvider (@Riverpod keepAlive) → GoRouter; + /debug/gallery when kDebugMode
@@ -168,7 +173,15 @@ lib/
     history/
       domain/, data/        PlayEvent, PlayEventRepository, DriftPlayEventRepository
     player/
-      domain/, data/        EqPreset (7 bands, ±12 dB, five built-ins), EqPresetRepository, DriftEqPresetRepository
+      domain/               EqPreset (7 bands, ±12 dB, five built-ins), EqPresetRepository (WI-020); WI-024 (pure Dart): PlaybackEngine
+                            (+ EngineSnapshot, EngineProcessing, EngineRepeat, PlaybackEngineException), TransportRules (3 s previous
+                            rule, next / previous in play order, wrap with repeat all only), SourceAvailability, AudioFocus
+                            (+ AudioInterruption, InterruptionKind), InterruptionPreferences
+      data/                 DriftEqPresetRepository (WI-020); WI-024: OffbeatAudioHandler (BaseAudioHandler: set queue, transport,
+                            repeat, shuffle, failures stream, interruptions, onTaskRemoved), JustAudioEngine, StartFirstShuffleOrder,
+                            ChannelSourceAvailability (channel offbeat/player_sources), AudioSessionFocus, SettingsInterruptionPreferences,
+                            OffbeatMediaItems (fromTrack, sourceOf: URI in extras), PlaybackFailure (+ cause), audio_startup.dart
+                            (offbeatAudioServiceConfig, startOffbeatAudio), audio_providers.dart (+ .g.dart): audioHandlerProvider
     settings/               settings store on shared_preferences (ADR-004), WI-021
       domain/               AppMode, AccentSource, SleeveCorners (settings_values), FixedAccent (four B-S61 swatches; light = HCT tone 40),
                             EqSettings (enabled, preset id, 7 gains; initial = off, Flat), SettingsRepository (typed getter + setter per setting),
@@ -178,7 +191,7 @@ lib/
                             loaded store) and one keep-alive Notifier per setting, eqSettingProvider(routeId) a family; generated .g.dart
   l10n/
     app_en.arb              English strings (template)
-    app_localizations*.dart generated by flutter gen-l10n
+    app_localizations*.dart generated by flutter gen-l10n (lookupAppLocalizations is used by main.dart before the first frame)
 assets/fonts/               Bricolage Grotesque variable TTF + OFL.txt (§2.2)
 test/                       mirrors lib/
   app/router_smoke_test.dart
@@ -194,20 +207,33 @@ test/                       mirrors lib/
                             (flutter run -t …; --dart-define=EMULATE_SDK=29|28) and make_scan_audio.py (fictional 1000-track test library);
                             library/data/seeded_library.dart (WI-023: 240 fictional tracks, two volumes, plays, likes, playlists) for the
                             listing, folder, pin, search-index and provider tests; search/: search_samples.dart, ranking, text, recent searches,
-                            providers, search_benchmark_test.dart (AC3: 10 000 tracks, prints the medians)
+                            providers, search_benchmark_test.dart (AC3: 10 000 tracks, prints the medians);
+                            player/: support/ (FakePlaybackEngine, FakeSourceAvailability, FakeAudioFocus + FakeInterruptionPreferences,
+                            sine_wav.dart: a sine cut in two WAV files at a peak, for gapless checks), handler / engine / shuffle order /
+                            channel / focus / start-up tests; device/ (not run by flutter test): playback_harness.dart (gapless, missing
+                            files, source-check speed, shuffle, repeat, CALL_TEST) and service_harness.dart (the service as main.dart starts it,
+                            TONE_AMPLITUDE for the listening check)
 l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
 build.yaml                  drift builder options only (§2)
 ```
 
 `integration_test/` (ADR-001) arrives with WI-052.
 
-Android host (WI-022):
+Android host (WI-022, WI-024):
 
 ```
 android/app/src/main/
-  AndroidManifest.xml       READ_MEDIA_AUDIO (API 33+), READ_EXTERNAL_STORAGE (maxSdkVersion 32), requestLegacyExternalStorage (Android 10 sidecar reads)
+  AndroidManifest.xml       READ_MEDIA_AUDIO (API 33+), READ_EXTERNAL_STORAGE (maxSdkVersion 32), requestLegacyExternalStorage (Android 10 sidecar reads);
+                            WI-024: WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK; audio_service's AudioService
+                            (foregroundServiceType mediaPlayback, MediaBrowserService) and MediaButtonReceiver
+  res/drawable/ic_stat_offbeat.xml  notification small icon: the S-01 mark in one colour (placeholder until WI-053)
+  res/raw/keep.xml          keeps ic_stat_offbeat and audio_service_* in release builds (found by name at run time)
   kotlin/com/example/offbeat_music/
-    MainActivity.kt         configureFlutterEngine adds MusicLibraryPlugin (the app's own plugin cannot be registered otherwise)
+    MainActivity.kt         extends AudioServiceActivity (one engine shared with the audio service, WI-024); configureFlutterEngine adds
+                            MusicLibraryPlugin and SourceCheckPlugin (the app's own plugins cannot be registered otherwise)
+    player/
+      SourceCheckPlugin.kt  channel offbeat/player_sources: canOpen(uris) on one worker thread; MediaStore audio URIs in bulk (one query per
+                            volume, pages of 500, then whether each row's file exists), other URIs opened one by one
     library/
       MusicLibraryPlugin.kt channel offbeat/music_library: permission request, one worker thread, SecurityException → noAccess, others → queryFailed
       MediaStoreReader.kt   listItems / readItems (MediaStore.Audio, IS_MUSIC, columns by API level, maxSdk for the harness), readFiles
@@ -231,8 +257,8 @@ spikes/
 | `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027). Debug-only component gallery (WI-018) |
 | `core` | Cross-cutting utilities | `database/`: drift database (schema v3), tables, FTS5 search index (WI-020, WI-022, WI-023); `appDatabaseProvider` (WI-023). `core/platform/` is not used: the only platform channel belongs to the library feature (`features/library/data/source/`) |
 | `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
-| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); library queries, pins and the search index with providers (WI-023); `search`: ranking, top result, lyric lines, recent searches and providers (WI-023); no presentation yet |
-| `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…` |
+| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `player`: the audio engine (WI-024); `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); library queries, pins and the search index with providers (WI-023); `search`: ranking, top result, lyric lines, recent searches and providers (WI-023); no presentation yet |
+| `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…`; notification channel (WI-024): `playbackChannelName`, `playbackChannelDescription` |
 
 ## 5. Conventions
 
@@ -251,6 +277,7 @@ spikes/
 - **Music library (ADR-005, WI-022):** the Kotlin side stays thin and read-only (never writes audio files): it answers plain values; what to read, mapping, paging and storage happen in Dart. Channel methods and argument shapes are documented on `MediaStoreMusicSource`; Kotlin work runs on the plugin's single worker thread. A rescan reads only items whose `DATE_MODIFIED` differs from the stored track's, or (API 30+) whose `GENERATION_MODIFIED` is past the volume mark kept after the last completed scan; a scan stopped part-way loses nothing. Artwork is per album (`Track.artworkPath` stays the tag editor's override) and lives in `ArtworkCache`, not the database. `Folder.path` / `Track.folderPath` start with the MediaStore volume name (`external_primary`, a card's `1234-abcd`), so each volume is a top folder. Lyrics come from a sidecar `.lrc` (Android exposes no embedded lyrics) and are read on demand; the scan does not fill `lyrics_cache`.
 - **Library queries (WI-023):** lists for screens are streams watched by drift over every table they read (tracks, overrides, plays, likes, playlists, pins), so screens refresh while a scan fills the library. Text order is done in Dart with `sortKeyOf` / `TextOrder` (SQLite `NOCASE` folds ASCII only); every order ends with the id. Folders "below" a path are matched with a range (`>= 'P/' AND < 'P0'`), never `LIKE`. The domain names a storage volume by kind and number (`StorageVolume`), never by display text; screens localise it. Providers: services keep-alive, lists auto-dispose, all from `appDatabaseProvider`; other features read the library through `library/data/library_providers.dart`.
 - **Search (WI-023):** words are runs of letters, digits and marks; each matches the start of a word, case and accents ignored, every word required. Typed words reach FTS5 only as quoted prefixes (`ftsPrefixQueryFor`). Ranking by `MatchTier` of the item's own name (exact > prefix > contains > all words > found by artist or album); top result = best tier, artist > album > playlist > song on a tie, none when no name matches; lyric matches need every word on one line. Songs found only by artist or album are read only when title matches leave room (AC3).
+- **Audio (ADR-006, WI-024):** only `OffbeatAudioHandler` talks to the player, through `PlaybackEngine`; everything the UI needs comes from the handler's streams (`playbackState`, `queue`, `mediaItem`, `failures`). Queue items are `MediaItem`s built with `OffbeatMediaItems.fromTrack` (id = `MediaId`, `extras.uri` = the track's URI, artwork only as a `file:` URI). Before a queue reaches just_audio every URI is checked (`SourceAvailability`) and unopenable items are left out and reported: just_audio 0.10.6 never finishes loading a playlist with a missing file after the first item, and reports nothing. Skips follow the engine's play order; previous restarts the item after 3 s; repeat one loops only on its own (skips move as with repeat off). Interruptions follow Android conventions plus S-51's "Resume after a call" and "Pause when headphones disconnect"; just_audio's own handling stays off. The service stays in the foreground while paused (Android 12+ refuses to bring it back from the background after a call). Device checks: the harnesses in `test/features/player/device/`.
 - **Schema changes:** bump `AppDatabase.schemaVersion`, add the migration step, then `dart run build_runner build`, `dart run drift_dev schema dump lib/core/database/app_database.dart test/core/database/schemas/` and `dart run drift_dev schema generate test/core/database/schemas/ test/core/database/generated/`; `test/core/database/migration_test.dart` then checks a fresh install and an upgrade from every older version.
 - **Version control:** one commit per work item, message `WI-NNN: <title>` (CLAUDE.md §3.7). The design generator's output (`docs/**/design/node_modules/`, `docs/**/design/project/`) is ignored; its sources are tracked.
 - **Desktop plugin registrants:** `flutter pub get` rewrites `linux/`, `macos/` and `windows/` plugin registrant files when plugins change. Those folders are out of scope in v1 (ADR-001), but the regenerated files are committed (owner decision 2026-11-30; first commit `6167f7f`): whenever `pub get` changes them, they go into the commit of the WI that ran it, even though they are outside its file list.
@@ -258,14 +285,14 @@ spikes/
 ## 6. Known gaps / open decisions
 
 - Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
-- Audio engine (ADR-006): WI-024.
+- Audio engine (ADR-006): built in WI-024 and checked on the API 30 and API 37 emulators (10 minutes screen off, lock screen, notification, calls, gapless joins with 0 underruns). Not yet done: queues from the library, playback-state providers, restore on launch (WI-025, which also looks up the album artwork for `OffbeatMediaItems.fromTrack`); the app's settings providers overridden with the store `main.dart` loads (WI-026). Known limit, logged `Proposed`: a file deleted after its queue was set stalls just_audio with no error (a stall watchdog is proposed). The notification icon is a placeholder (WI-053). Left for a phone (BACKLOG `Proposed`): headphones unplugged, listening at the join.
 - Music source on the device (ADR-005): built in WI-022 (Android; the iOS source is dropped, ADR-009). Not yet done: providers for the scanner and source, and starting a scan (WI-026); filling `lyrics_cache` (lyrics screens). Checked on API 30 and API 37 emulators (plus the API 24–29 column paths emulated on them), not on a phone: real-device timing and sidecars copied by MTP are left to WI-051. Logged `Proposed`: WAV `LIST INFO` tags (Android reads none), a faster per-file pass. Stored folder paths only take the volume-first form when a track is read again (no migration: no library existed outside dev harnesses). `spikes/library_access/` can now be deleted (a later WI).
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. The app theme still shows Brass and its fixed glow until WI-025 provides the palette of the playing track and the shell wraps its content in `AnimatedAccent`. Accent provider: WI-025 (with `AccentEngine` as its service).
 - The app still shows the in-memory theme mode (`themeModeControllerProvider`); the persisted `themeModeSettingProvider` exists since WI-021 but nothing loads the store before the first frame yet. Switching the app to it is logged as Proposed (natural places: WI-026, which loads the store, or WI-039, which changes it).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android (iOS N/A, ADR-009).
 - Database (ADR-004): built in WI-020; `appDatabaseProvider` since WI-023 (the app overrides it from WI-026). Not yet done: applying an album-title override to the albums list (WI-046); storing the built-in EQ presets (WI-041). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
 - "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
-- Library queries and search (WI-023): smart playlists list without a track count until WI-047 evaluates rules; the folder roots' display names ("Internal storage", "SD card", "SD card 2") come with the Folders screen (WI-045); the top result rule was defined in WI-023 (no document had one) and may be revised by the owner; search results are read once per query (not watched); pins have no cap and no reordering (none drawn). Search benchmark (desktop, 10 000 tracks): median 3.7–32 ms per query, broadest one letter.
+- Library queries and search (WI-023): smart playlists list without a track count until WI-047 evaluates rules; the folder roots' display names ("Internal storage", "SD card", "SD card 2") come with the Folders screen (WI-045); the top result rule was defined in WI-023 (no document had one) and approved by the owner as built (2026-11-30); search results are read once per query (not watched); pins have no cap and no reordering (none drawn). Search benchmark (desktop, 10 000 tracks): median 3.7–32 ms per query, broadest one letter.
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
 ## Revision history
@@ -285,3 +312,4 @@ spikes/
 | 1.8 | 2026-11-30 | `history/ARCH-010-2026-11-30.md` (v1.7, as it was before this change) | WI-021; ADR-004 | `lib/features/settings/` (settings store on `shared_preferences`, a provider per setting, fixed accent swatches, EQ per output route); settings conventions; theme-mode gap restated. No package added |
 | 1.9 | 2026-11-30 | `history/ARCH-011-2026-11-30.md` (v1.8, as it was before this change) | WI-022; ADR-005, ADR-004; owner decisions 2026-11-30 (schema v2, `MainActivity` hook, volume as top folder) | Library scanner: `lib/features/library/data/source/` (MusicSource, MediaStoreMusicSource, LibraryScanner, ArtworkCache), Kotlin plugin `MusicLibraryPlugin` + `MediaStoreReader` on channel `offbeat/music_library`, registered in `MainActivity`; manifest permissions; drift schema v2 (`library_scan_marks`) with migration; album artwork cache in the app support folder; folder paths volume first; music-library convention (§5) and Android host tree (§3) added |
 | 1.10 | 2026-11-30 | `history/ARCH-012-2026-11-30.md` (v1.9, as it was before this change) | WI-023; ADR-004; owner decisions 2026-11-30 (pins table, `appDatabaseProvider` in `core/`) | Drift schema v3 (`pins`, migration tested); `appDatabaseProvider`; library queries (sorted lists, album / artist / genre / folder tree, pins) as watched streams with providers; `SearchIndex` on FTS5 prefixes; new feature `search` (ranking, top result, lyric lines, recent searches); library-queries and search conventions. No package added |
+| 1.11 | 2026-12-01 | `history/ARCH-013-2026-12-01.md` (v1.10, as it was before this change) | WI-024; ADR-006, ADR-009; owner decisions 2026-11-30 / 2026-12-01 (`AudioServiceActivity`, option A source check, channel strings in `app_en.arb`, `res/raw/keep.xml`) | Audio layer: `just_audio`, `audio_service`, `audio_session` added; `player` domain (engine port, transport rules, source availability, audio focus) and data (`OffbeatAudioHandler`, `JustAudioEngine`, start-first shuffle order, source check channel, audio-session focus, media items, start-up and `audioHandlerProvider`); `main.dart` starts audio; Android: `MainActivity` → `AudioServiceActivity`, Kotlin `SourceCheckPlugin`, manifest service / receiver / permissions, notification icon, keep rules; audio convention (§5); top result rule settled |

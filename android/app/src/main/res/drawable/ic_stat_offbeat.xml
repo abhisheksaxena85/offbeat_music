@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-024: small icon of the playback notification (status bar and the
+     notification header). Android tints it; only the shape counts. The S-01
+     Launch mark in one colour: the sleeve (a 92 x 92 square, 12 corners) and
+     the part of the record (a circle of 92 at x 48) that shows beside it,
+     with a gap so the two read apart. Drawn in the mark's 140 x 92 space,
+     scaled to 22 dp wide and centred. Placeholder until the app's identity
+     work (WI-053). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.15714286"
+        android:scaleY="0.15714286"
+        android:translateX="1"
+        android:translateY="4.7714286">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M12,0 H80 A12,12 0 0 1 92,12 V80 A12,12 0 0 1 80,92 H12 A12,12 0 0 1 0,80 V12 A12,12 0 0 1 12,0 Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M100,0.39 A46,46 0 0 1 100,91.61 Z" />
+    </group>
+</vector>

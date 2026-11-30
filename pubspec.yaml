@@ -49,6 +49,12 @@ dependencies:
   # Lucide icons (ADR-007, WI-017): one font at Lucide 1.84.0, the release
   # the design generator uses. Package MIT, icons ISC.
   flutter_lucide: ^1.84.0
+  # Audio engine (ADR-006, WI-024): just_audio plays, audio_service runs it
+  # in the background with the media notification and headset buttons,
+  # audio_session sets up focus, calls and unplugged headphones.
+  just_audio: ^0.10.6
+  audio_service: ^0.18.19
+  audio_session: ^0.2.4
 
 dev_dependencies:
   flutter_test:

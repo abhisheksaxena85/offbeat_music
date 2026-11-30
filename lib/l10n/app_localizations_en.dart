@@ -80,4 +80,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorStateRetry => 'Try again';
+
+  @override
+  String get playbackChannelName => 'Playback';
+
+  @override
+  String get playbackChannelDescription => 'What\'s playing, with controls';
 }

@@ -117,5 +117,13 @@
   "errorStateRetry": "Try again",
   "@errorStateRetry": {
     "description": "Button of the general error block; repeats what failed."
+  },
+  "playbackChannelName": "Playback",
+  "@playbackChannelName": {
+    "description": "Name of the Android notification channel for the playing music; shown in the phone's notification settings for the app."
+  },
+  "playbackChannelDescription": "What's playing, with controls",
+  "@playbackChannelDescription": {
+    "description": "Description of the playback notification channel in the phone's notification settings."
   }
 }

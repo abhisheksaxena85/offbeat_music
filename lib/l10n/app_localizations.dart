@@ -213,6 +213,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get errorStateRetry;
+
+  /// Name of the Android notification channel for the playing music; shown in the phone's notification settings for the app.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playbackChannelName;
+
+  /// Description of the playback notification channel in the phone's notification settings.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s playing, with controls'**
+  String get playbackChannelDescription;
 }
 
 class _AppLocalizationsDelegate

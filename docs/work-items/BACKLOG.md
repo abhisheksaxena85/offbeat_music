@@ -5,10 +5,12 @@
 
 ## Currently in progress
 
-None. Last closed: WI-023 — Library queries and search, Done 2026-11-30. Next `Ready`: WI-024 — Audio engine: background playback, media controls, lock screen.
+None. Last closed: WI-024 — Audio engine: background playback, media controls, lock screen, Done 2026-12-01. Next `Ready`: WI-025 — Playback state, queue, history and likes.
 
 ## Waiting for the owner
 
+- ~~WI-024: phone checks for AC2 / AC3 (procedure in the WI's §8, about 20 minutes), or a decision to close WI-024 on the emulator evidence and move the phone checks elsewhere (e.g. WI-051's device pass).~~ **Answered 2026-12-01 (owner): run them on the emulator** (done in session 5; what an emulator cannot do is logged `Proposed` below).
+- ~~WI-024 (session 2): a missing file **after the first item** of a queue makes just_audio 0.10.6 stay in `loading` with no error (checked on the API 30 emulator with raw just_audio), so the handler cannot skip it. Options: (A, recommended) check the files natively before handing the queue to just_audio and leave unplayable ones out (needs a small Kotlin method outside WI-024's file list); (B) rely on rescans only; (C) a short playlist window (still needs A's check). Details: WI-024 execution log.~~ **Answered 2026-12-01 (owner): option A**; built in WI-024 (Kotlin `SourceCheckPlugin`, channel `offbeat/player_sources`; 1000 tracks checked in 172–394 ms on the API 30 emulator).
 - FEAT-002 Q1: music source (assumed: files on the phone). Q3: app identifier (needed in WI-053).
 - ~~WI-021: `B-S61-Appearance` draws four swatches (`#F2C14E`, `#AEB8FF`, `#FF9F85`, `#A8DDB5`) beside "One fixed colour"; WI-021's scope says "fixed brass". Is the fixed colour a choice of four (needs a fixed-colour setting) or Brass only? Needed by WI-039 at the latest; WI-021 stores `AccentSource.fixed` = Brass for now.~~ **Answered 2026-11-30 (owner): a choice of the four swatches, default Brass**; stored as `FixedAccent` in WI-021 session 2 (light accents at HCT tone 40, §9 contrast tested). Picker: WI-039.
 - ~~WI-021: confirm Brass's light accent in the fixed-colour choice stays the existing Brass deep `#7A5A00` (the fallback's; tone 40.3) rather than the derived `#785A00`, so the app has one Brass (WI-021 execution log).~~ **Answered 2026-11-30 (owner): approved, keep `#7A5A00`** (one Brass in the app; already what `FixedAccent.brass` uses). The two extra playback settings stored in WI-021 ("Resume after a call", "Pause when headphones disconnect") are approved too. Recorded in WI-022's execution log.
@@ -22,7 +24,7 @@ None. Last closed: WI-023 — Library queries and search, Done 2026-11-30. Next 
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-013 (corrected 2026-11-30 by WI-023: snapshots up to ARCH-012 exist) |
+| ARCH snapshot | ARCH-014 |
 
 ## Features
 
@@ -59,7 +61,7 @@ None. Last closed: WI-023 — Library queries and search, Done 2026-11-30. Next 
 | WI-021 | FEAT-002 | Settings store | WI-020 | Done | 2026-11-30 | 2026-11-30 |
 | WI-022 | FEAT-002 | Library scanner (platform channels, permission, artwork) | WI-019 (Done, ADR-005 confirmed), WI-020 | Done | 2026-11-30 | 2026-11-30 |
 | WI-023 | FEAT-002 | Library queries and search | WI-022 | Done | 2026-11-30 | 2026-11-30 |
-| WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Ready | — | — |
+| WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Done (Android only, ADR-009; device checks on the API 37 emulator, owner decision) | 2026-11-30 | 2026-12-01 |
 | WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Ready | — | — |
 | WI-026 | FEAT-002 | First run: Launch, Welcome, Choose your mode, Music access | WI-018, WI-021, WI-022 | Ready | — | — |
 | WI-027 | FEAT-002 | Mode-aware router and mode switching | WI-026 | Ready | — | — |
@@ -115,3 +117,5 @@ None. Last closed: WI-023 — Library queries and search, Done 2026-11-30. Next 
 | 2026-11-30 | Year of FLAC and OGG tracks: MediaStore leaves `YEAR` empty for the Vorbis `DATE` comment (API 30 and 37), so these tracks have no year (album year, sorting, S-54). Read it in the per-file pass (`METADATA_KEY_YEAR` / `METADATA_KEY_DATE`) when MediaStore gives none; costs one file open per such track on a first scan | Claude (WI-022) | Found in WI-022 session 3 (1000-track scan). **Decided 2026-11-30 (owner): taken into WI-022** (session 4) |
 | 2026-11-30 | WAV tags: Android reads no RIFF `LIST INFO` tags (title, artist, album, genre, track, year); a tagged WAV shows its file name as title, a blank artist and its folder name as album. Option: read the `INFO` chunk in the plugin for `audio/x-wav` | Claude (WI-022) | Found in WI-022 session 3. Owner to decide; tagged WAV is rare in music libraries. 2026-11-30 (owner): not in WI-022, stays `Proposed` |
 | 2026-11-30 | Speed of the per-file pass: one `MediaMetadataRetriever` open costs 17–54 ms on the emulators, and a first scan of 1000 tracks opens about 280 files (about 5–6 s of a 6.2 s scan on an idle API 37 emulator; more when the device is busy). An album without any picture costs one open per track. Options: open files on 2–4 threads; stop looking for an album's picture after a few files without one | Claude (WI-022) | Found in WI-022 session 3. The scan already shows progress and stores tracks batch by batch, so the library fills while it runs. Owner to decide; measure on a phone first (WI-051). 2026-11-30 (owner): not in WI-022, stays `Proposed`. Update after session 4: reading the year when MediaStore has none (FLAC, OGG, untagged files) raised the files opened on a first scan of the test library from about 280 to about 670 (API 30 full scan 6.2 s → 10.0–10.4 s) |
+| 2026-12-01 | Playback stall when a queued file is deleted after the queue was set: just_audio 0.10.6 stays `buffering` once it prepares the deleted item (no error event; checked on the API 30 emulator, WI-024 harness). Option: a stall watchdog in `OffbeatAudioHandler` (buffering or loading for more than a few seconds while playing → re-run the `SourceAvailability` check, rebuild the engine playlist without the gone items at the same item and position, report them) | Claude (WI-024) | Rare (a file deleted while queued); queues set later are checked. Owner to decide: a WI after WI-024, or with WI-052 (error states) |
+| 2026-12-01 | Phone checks left from WI-024 (an emulator cannot do them): unplug the headphones (or switch Bluetooth off) while playing → pauses and stays paused; listen at the join (0:30) and the wrap (1:00) on headphones → no click, gap or thump. How: `flutter run --release -d <phone> -t test/features/player/device/service_harness.dart --dart-define=TONE_AMPLITUDE=0.3`. On the emulator the join measured 0 underruns over 21 joins, and the unplug path is unit-tested | Claude (WI-024) | Natural place: WI-051's device pass (owner to decide) |

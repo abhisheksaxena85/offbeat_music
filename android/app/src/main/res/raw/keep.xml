@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-024: audio_service finds these drawables by name at run time
+     (getIdentifier), so release builds would strip them: the notification's
+     small icon and audio_service's action icons. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_offbeat,@drawable/audio_service_*" />

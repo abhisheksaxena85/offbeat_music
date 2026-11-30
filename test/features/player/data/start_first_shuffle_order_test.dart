@@ -1,0 +1,56 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:offbeat_music/features/player/data/start_first_shuffle_order.dart';
+
+/// Loads a playlist of [count] the way just_audio does (`clear`, then one
+/// `insert(0, count)`).
+List<int> loaded(int start, int count, {int seed = 1}) {
+  final order = StartFirstShuffleOrder(start, random: Random(seed))
+    ..clear()
+    ..insert(0, count);
+  return order.indices;
+}
+
+void main() {
+  test('a new queue is shuffled with the start item first', () {
+    for (var seed = 0; seed < 50; seed++) {
+      for (final (start, count) in [(0, 2), (3, 10), (9, 10), (17, 40)]) {
+        final indices = loaded(start, count, seed: seed);
+        expect(indices.first, start, reason: 'seed $seed, start $start');
+        expect(
+          [...indices]..sort(),
+          List.generate(count, (i) => i),
+          reason: 'every item once',
+        );
+      }
+    }
+  });
+
+  test('the rest is actually shuffled', () {
+    final orders = {
+      for (var seed = 0; seed < 20; seed++) loaded(0, 12, seed: seed).join(','),
+    };
+    expect(orders.length, greaterThan(1));
+    expect(orders, isNot(contains(List.generate(12, (i) => i).join(','))));
+  });
+
+  test('empty, one item, and a start outside the queue', () {
+    expect(loaded(0, 0), isEmpty);
+    expect(loaded(0, 1), [0]);
+    final outside = loaded(5, 4);
+    expect([...outside]..sort(), [0, 1, 2, 3]);
+  });
+
+  test('later inserts and reshuffles work as in just_audio', () {
+    final order = StartFirstShuffleOrder(2, random: Random(3))
+      ..clear()
+      ..insert(0, 5)
+      ..insert(5, 2);
+    expect([...order.indices]..sort(), List.generate(7, (i) => i));
+
+    order.shuffle(initialIndex: 4);
+    expect(order.indices.first, 4);
+    expect([...order.indices]..sort(), List.generate(7, (i) => i));
+  });
+}
