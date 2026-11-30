@@ -1,12 +1,12 @@
 # Architecture — offbeat_music
 
-**Version:** 1.2 (owner decisions on open items) · **Last updated:** 2026-11-30 · **Changed by:** owner decisions of 2026-11-30 recorded in BACKLOG (no WI)
+**Version:** 1.3 (accent engine) · **Last updated:** 2026-11-30 · **Changed by:** WI-016
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
 ## 1. Overview
 
-Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). No product feature is built yet: no audio, database tables or real screens.
+Offbeat is an offline music player for Android and iOS with two modes, Simple and Studio (FEAT-002, FEAT-003). The counter demo is gone. The app starts into a Riverpod `ProviderScope` and a `go_router` router with three placeholder routes, themed with the Lamplight tokens (dark by default, light and system on request). The accent engine (WI-016) can compute an accent palette from artwork bytes and cross-fade a theme to it, but nothing drives it yet (playback state, WI-025). No product feature is built yet: no audio, database tables or real screens.
 
 ## 2. Tech stack
 
@@ -18,7 +18,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003 |
 | Persistence | drift (SQLite) for data, `shared_preferences` for settings — ADR-004. drift bundles SQLite through `sqlite3` 3.x build hooks; `sqlite3_flutter_libs` is not used (end-of-life) |
 | Localisation | `flutter_localizations` + `intl`, ARB files in `lib/l10n/`, `flutter gen-l10n` (`generate: true`, `l10n.yaml`) |
-| Theming and type | Material 3 `ThemeData` from the Lamplight tokens: `ColorScheme` + the `OffbeatColors` `ThemeExtension` (ADR-007). Bricolage Grotesque variable font bundled in `assets/fonts/` (no `google_fonts`, no run-time download); its OFL licence is registered with `LicenseRegistry` |
+| Theming and type | Material 3 `ThemeData` from the Lamplight tokens: `ColorScheme` + the `OffbeatColors` `ThemeExtension` (ADR-007). Bricolage Grotesque variable font bundled in `assets/fonts/` (no `google_fonts`, no run-time download); its OFL licence is registered with `LicenseRegistry`. Accent from artwork: `material_color_utilities` (quantise → score → HCT tones) in a background isolate, data tone by an OKLCH port of `design/gen/datatone.js` (`lib/design/accent/`) |
 | Networking / audio | None. The app makes no network calls at run time (offline-only in v1) |
 | Version control | git, branch `main`, remote `origin` on GitHub |
 
@@ -33,6 +33,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | `shared_preferences` | `^2.5.6` | 2.5.6 | dependency | ADR-004 |
 | `path_provider` | `^2.1.6` | 2.1.6 | dependency | ADR-004 (database and artwork folders) |
 | `intl` | `^0.20.3` | 0.20.3 | dependency | Localisation |
+| `material_color_utilities` | `^0.13.0` | 0.13.0 | dependency | ADR-007, accent from artwork (WI-016). Pinned by the Flutter SDK (3.47.2 pins 0.13.0), so the constraint must accept that version; pub.dev latest is 0.13.1 |
 | `flutter_localizations` | SDK | — | dependency | Localisation |
 | `cupertino_icons` | `^1.0.8` | 1.0.9 | dependency | Template; 2.0.0 exists, not upgraded here |
 | `riverpod_generator` | `^4.0.10` | 4.0.10 | dev | ADR-002 |
@@ -41,7 +42,7 @@ Offbeat is an offline music player for Android and iOS with two modes, Simple an
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
 
-WI-015 added no package.
+WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK).
 
 ### 2.2 Bundled assets
 
@@ -80,6 +81,12 @@ lib/
       theme_mode.dart       themeModeControllerProvider (@Riverpod keepAlive): ThemeMode, default dark
       theme_mode.g.dart     generated
       font_licences.dart    registerFontLicences() (idempotent, called by OffbeatApp)
+    accent/                 accent from artwork (§2.2, §2.5), WI-016
+      accent_palette.dart   AccentPalette (ThemeExtension): accentDark, accentLight, glow, dataTone, onAccent; .fallback = Brass
+      accent_extractor.dart AccentRules (tones 80 / 40, glow 14, chroma 16–48, grey < 12); paletteFromRgba, seedFromPixels, paletteFromSeed (pure Dart)
+      accent_engine.dart    AccentEngine: decode scaled to ≤ 112 px (engine threads) → Isolate.run → per-album LRU cache (200)
+      data_tone.dart        dataTone(accent), Oklch (port of design/gen/datatone.js)
+      animated_accent.dart  AnimatedAccent (600 ms, 120 ms with reduce motion), themeWithAccent(theme, palette)
   features/                 README — per-feature layout: data/ domain/ presentation/{shared,simple,studio}
   l10n/
     app_en.arb              English strings (template)
@@ -88,6 +95,7 @@ assets/fonts/               Bricolage Grotesque variable TTF + OFL.txt (§2.2)
 test/                       mirrors lib/
   app/router_smoke_test.dart
   design/                   colours (§2.1), contrast (§9), typography, tokens, themes; support.dart (hex, WCAG ratio)
+    accent/                 data tone (§2.5), extraction rules, engine (isolate, cache, AC4 timing), cross-fade; images.dart generates test artwork
 l10n.yaml                   gen-l10n settings (output class AppLocalizations, non-nullable getter)
 ```
 
@@ -99,7 +107,7 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 |---|---|---|
 | `app` | App widget, router, (later) shells and first run | Skeleton: three placeholder routes and an error page; no redirects yet (WI-027) |
 | `core` | Cross-cutting utilities | Empty |
-| `design` | Tokens, theme, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine WI-016; components WI-017, WI-018 |
+| `design` | Tokens, theme, accent, components | Tokens, dark and light themes, theme-mode provider (WI-015). Accent engine and cross-fade helper (WI-016), not wired into the app yet: WI-025 adds the palette provider, WI-036 the cross-fade on track change. Components WI-017, WI-018 |
 | `features/*` | Product features | None yet (first: WI-020, WI-021) |
 | `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody` |
 
@@ -122,7 +130,7 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 - Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
 - Audio engine (ADR-006): WI-024.
 - Music source on the device (ADR-005): spike WI-019.
-- Accent from artwork, glow and data tone (ADR-007): WI-016. Until then the accent is brass and the glow its fixed fallback.
+- Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. The app theme still shows Brass and its fixed glow until WI-025 provides the palette of the playing track and the shell wraps its content in `AnimatedAccent`. Accent provider: WI-025 (with `AccentEngine` as its service).
 - The theme mode lives in memory only; it is persisted by the settings store (WI-021) and changed in Appearance (WI-039).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android and iOS.
 - Database schema (ADR-004): WI-020.
@@ -136,3 +144,4 @@ l10n.yaml                   gen-l10n settings (output class AppLocalizations, no
 | 1 | 2026-11-30 | `history/ARCH-002-2026-11-30.md` (v0.1, as it was before this change) | WI-014; ADR-001, ADR-002, ADR-003, ADR-004 | Counter removed. Feature-first structure, Riverpod 3 + codegen, go_router with placeholder routes, drift and shared_preferences pinned, localisation, stricter lints |
 | 1.1 | 2026-11-30 | `history/ARCH-003-2026-11-30.md` (v1, as it was before this change) | WI-015; ADR-007 | Design layer added: `lib/design/tokens/` and `lib/design/theme/`, bundled Bricolage Grotesque in `assets/fonts/`, `OffbeatApp` wired to dark/light themes through `themeModeControllerProvider` (default dark). No package added |
 | 1.2 | 2026-11-30 | `history/ARCH-004-2026-11-30.md` (v1.1, as it was before this change) | Owner decisions 2026-11-30 (BACKLOG Proposed table; no WI) | Desktop plugin registrants are now committed whenever `pub get` changes them; script fallback note points to the WI-051 check. No structure change |
+| 1.3 | 2026-11-30 | `history/ARCH-005-2026-11-30.md` (v1.2, as it was before this change) | WI-016; ADR-007 | `lib/design/accent/` added: accent palette from artwork in a background isolate with a per-album cache, data tone, cross-fade helper. `material_color_utilities` 0.13.0 added as a direct dependency |

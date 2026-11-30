@@ -19,7 +19,7 @@ _None._
 | WI | WI-054 |
 | BUG | BUG-002 |
 | ADR | ADR-009 |
-| ARCH snapshot | ARCH-005 |
+| ARCH snapshot | ARCH-006 |
 
 ## Features
 
@@ -48,7 +48,7 @@ _None._
 | WI-013 | FEAT-002 | Initialise git and record the baseline | — | Done | 2026-11-30 | 2026-11-30 |
 | WI-014 | FEAT-002 | Project skeleton, dependencies and architecture v1 | WI-013; ADR-001, ADR-002, ADR-003, ADR-004 accepted | Done | 2026-11-30 | 2026-11-30 |
 | WI-015 | FEAT-002 | Design tokens, typography and themes | WI-014; ADR-007 accepted | Done | 2026-11-30 | 2026-11-30 |
-| WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Ready | — | — |
+| WI-016 | FEAT-002 | Accent engine: colour from artwork, brass fallback, data tone | WI-015 | Done | 2026-11-30 | 2026-11-30 |
 | WI-017 | FEAT-002 | Component kit 1: controls (buttons, chips, rows, switches, fields) | WI-015 | Ready | — | — |
 | WI-018 | FEAT-002 | Component kit 2: music components and component gallery | WI-016, WI-017 | Ready | — | — |
 | WI-019 | FEAT-002 | Spike: reading the music library on Android and iOS | WI-014; ADR-005 accepted | Ready | — | — |

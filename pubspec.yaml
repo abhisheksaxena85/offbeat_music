@@ -43,6 +43,9 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  # Accent from artwork (ADR-007). The Flutter SDK pins this package
+  # (0.13.0 in Flutter 3.47.2), so the constraint must accept that version.
+  material_color_utilities: ^0.13.0
 
 dev_dependencies:
   flutter_test:

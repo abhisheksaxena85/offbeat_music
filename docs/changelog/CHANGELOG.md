@@ -4,6 +4,9 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-11-30 — WI-016: Accent engine: colour from artwork, brass fallback, data tone
+- `lib/design/accent/`: `AccentEngine` turns artwork bytes into an `AccentPalette` (accent dark at HCT tone 80, accent light at 40, glow at 14, data tone, on-accent ink) with `material_color_utilities` (quantise → score → seed → HCT tones). Artwork is decoded scaled to ≤ 112 px on the engine's threads, the extraction runs in a background isolate, and results are cached per album. Grey, missing or broken artwork gives Brass (`#F2C14E` / `#7A5A00`). The data tone is a port of `design/gen/datatone.js` and matches all twelve §2.5 values exactly. `AnimatedAccent` cross-fades a theme to a new palette in 600 ms (120 ms with reduce motion); not wired into the app yet (WI-025, WI-036). A 3000 × 3000 artwork is processed in about 75 ms with the UI isolate never blocked for more than 5 ms. Added `material_color_utilities` 0.13.0 (the SDK's pin). 81 new tests. ARCHITECTURE.md v1.3 (snapshot `ARCH-005`).
+
 ### 2026-11-30 — Decisions: four open items from WI-014 / WI-015 (no WI)
 - Desktop plugin registrants: committed once (`6167f7f`, "Chore: commit regenerated desktop plugin registrants"); from now on they are committed whenever `pub get` changes them. ARCHITECTURE.md v1.2 (snapshot `ARCH-004`).
 - Dock translucency stays 78 % as in `design-direction.md`; the design generator is not changed.
