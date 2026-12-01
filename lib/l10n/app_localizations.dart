@@ -225,6 +225,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What\'s playing, with controls'**
   String get playbackChannelDescription;
+
+  /// S-01 Launch: the app's name under the mark, also its accessible name while the app starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat'**
+  String get launchLabel;
+
+  /// S-02 Welcome: headline (display-xl).
+  ///
+  /// In en, this message translates to:
+  /// **'Just press play.'**
+  String get welcomeTitle;
+
+  /// S-02 Welcome: the line under the headline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat keeps the screen quiet so the music does the talking. The colours come from whatever you put on.'**
+  String get welcomeBody;
+
+  /// S-02 Welcome: primary button; opens the mode question (S-06).
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeGetStarted;
+
+  /// S-06 Choose your mode: headline (display-xl). The two mode names in the order of the answers below.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple or Studio?'**
+  String get chooseModeTitle;
+
+  /// S-06: the line under the headline; says the choice is not final.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a mode to start. You can switch any time in Settings.'**
+  String get chooseModeBody;
+
+  /// S-06: the sentence under the Simple answer; also its accessibility hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Play, search and your library. Nothing else in the way.'**
+  String get chooseModeSimpleSentence;
+
+  /// S-06: the sentence under the Studio answer; also its accessibility hint.
+  ///
+  /// In en, this message translates to:
+  /// **'All of Simple, plus an equalizer, stats and more tools.'**
+  String get chooseModeStudioSentence;
+
+  /// S-03 Music access: heading (display-l).
+  ///
+  /// In en, this message translates to:
+  /// **'Let Offbeat find your music'**
+  String get musicAccessTitle;
+
+  /// S-03: why access is needed.
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat reads the songs stored on this phone so you can play them here. Nothing leaves your phone.'**
+  String get musicAccessBody;
+
+  /// S-03: first point of the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, albums and playlists appear in your Library'**
+  String get musicAccessPointLibrary;
+
+  /// S-03: second point of the list.
+  ///
+  /// In en, this message translates to:
+  /// **'New files are picked up when you add them'**
+  String get musicAccessPointNewFiles;
+
+  /// S-03: third point of the list.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change this in Settings at any time'**
+  String get musicAccessPointSettings;
+
+  /// S-03: primary button; shows the system permission dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access'**
+  String get musicAccessAllow;
+
+  /// S-03: link; finishes first run without access and opens Home with an empty library.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get musicAccessNotNow;
+
+  /// S-03 after access was refused (not on the artboards; approved by the owner 2026-12-01): heading.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to your music'**
+  String get musicAccessDeniedTitle;
+
+  /// S-03 after access was refused: what happened and how to fix it. 'Music and audio' is Android's name for the permission.
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat can\'t read the songs on this phone. Open settings, choose Permissions, and allow Music and audio.'**
+  String get musicAccessDeniedBody;
+
+  /// S-03 after access was refused: primary button; opens the app's page in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get musicAccessOpenSettings;
+
+  /// S-03 scan card: title (title style).
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your music'**
+  String get musicAccessScanTitle;
+
+  /// S-03 scan card: accessible name of the progress bar (its value is the percentage).
+  ///
+  /// In en, this message translates to:
+  /// **'Scan progress'**
+  String get musicAccessScanProgress;
+
+  /// S-03 scan card while scanning: how much was found so far.
+  ///
+  /// In en, this message translates to:
+  /// **'{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}} so far'**
+  String musicAccessScanCountSoFar(int songs, int albums);
+
+  /// S-03 scan card when the scan is done: how much was found.
+  ///
+  /// In en, this message translates to:
+  /// **'{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}}'**
+  String musicAccessScanCount(int songs, int albums);
+
+  /// S-03 scan card: primary button; opens Home while the scan goes on.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get musicAccessContinue;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,8 @@ import 'package:offbeat_music/design/components/controls/controls.dart';
 import 'package:offbeat_music/design/components/music/music.dart';
 import 'package:offbeat_music/design/tokens/colors.dart';
 
+import '../../app/startup/fake_startup.dart';
+
 import 'controls/harness.dart';
 
 /// The components each section must show.
@@ -196,8 +198,13 @@ void main() {
   testWidgets('the debug route opens the gallery (tests run in debug mode)', (
     tester,
   ) async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+    // Started on fakes (WI-026): OffbeatApp starts the app.
+    final app = FakeStartup();
+    final container = ProviderContainer(overrides: app.overrides);
+    addTearDown(() async {
+      container.dispose();
+      await app.dispose();
+    });
     final GoRouter router = container.read(routerProvider);
     await tester.pumpWidget(
       UncontrolledProviderScope(

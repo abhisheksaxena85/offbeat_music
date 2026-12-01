@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WI-026: Android 12+ splash screen (S-01 Launch): the dark bg and the
+         mark as the splash icon; the system keeps it until Flutter draws
+         its first frame (S-01). -->
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/offbeat_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/offbeat_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@color/offbeat_bg</item>
+    </style>
+</resources>

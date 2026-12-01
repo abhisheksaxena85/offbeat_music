@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WI-026: the dark theme's bg (design-direction.md §2.1), behind the
+         native splash and the Flutter view until S-01 Launch draws. -->
+    <color name="offbeat_bg">#131110</color>
+</resources>

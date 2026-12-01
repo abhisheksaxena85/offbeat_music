@@ -5,12 +5,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../design/icons/icon_licences.dart';
 import '../design/theme/font_licences.dart';
 import '../design/theme/offbeat_theme.dart';
-import '../design/theme/theme_mode.dart';
+import '../features/settings/data/settings_providers.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import 'startup/app_startup.dart';
 
 /// Root widget: wires the router, the Lamplight themes and localisation into
-/// [MaterialApp.router].
+/// [MaterialApp.router], and starts the app ([appServicesProvider]; S-01
+/// Launch shows meanwhile).
+///
+/// The theme is the stored one (`themeModeSettingProvider`, WI-021) once the
+/// settings store is loaded, dark before that (as the native splash).
 class OffbeatApp extends ConsumerWidget {
   const OffbeatApp({super.key});
 
@@ -20,11 +25,14 @@ class OffbeatApp extends ConsumerWidget {
     // first build.
     registerFontLicences();
     registerIconLicences();
+    final started = ref.watch(
+      appServicesProvider.select((services) => services.hasValue),
+    );
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       theme: OffbeatTheme.light,
       darkTheme: OffbeatTheme.dark,
-      themeMode: ref.watch(themeModeControllerProvider),
+      themeMode: started ? ref.watch(themeModeSettingProvider) : ThemeMode.dark,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: const [
         AppLocalizations.delegate,

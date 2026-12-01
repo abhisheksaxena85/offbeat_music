@@ -272,6 +272,11 @@ abstract interface class MusicSource {
   /// the answer (the current access when it cannot ask).
   Future<MusicAccess> requestAccess();
 
+  /// Opens the app's page in the phone's settings, where access can be
+  /// given after it was refused (S-03, WI-026). True when it opened; the
+  /// answer comes later, from [checkAccess] when the app is back.
+  Future<bool> openSettings();
+
   /// Reads the library.
   ///
   /// Delivers every music item for which [ScanBaseline.needsRead] of

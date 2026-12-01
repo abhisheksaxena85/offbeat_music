@@ -106,6 +106,17 @@ class FakeMusicSource implements MusicSource {
     return access;
   }
 
+  /// How often [openSettings] was called; it opens nothing and answers
+  /// [settingsOpen].
+  int openSettingsCount = 0;
+  bool settingsOpen = true;
+
+  @override
+  Future<bool> openSettings() async {
+    openSettingsCount++;
+    return settingsOpen;
+  }
+
   @override
   Future<MusicAccess> requestAccess() async {
     requestCount++;

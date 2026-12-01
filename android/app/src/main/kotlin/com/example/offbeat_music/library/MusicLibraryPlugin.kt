@@ -7,11 +7,14 @@ package com.example.offbeat_music.library
 // Read only: nothing here writes audio files (ADR-005).
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
@@ -66,6 +69,7 @@ class MusicLibraryPlugin :
         when (call.method) {
             "checkAccess" -> result.success(accessName())
             "requestAccess" -> requestAccess(result)
+            "openSettings" -> openSettings(result)
             "listItems" -> {
                 val maxSdk = call.argument<Int>("maxSdk")
                 onWorker(result) { it.listItems(maxSdk) }
@@ -133,6 +137,27 @@ class MusicLibraryPlugin :
         if (dialogShowing) return
         dialogShowing = true
         activity.requestPermissions(arrayOf(audioPermission), PERMISSION_REQUEST)
+    }
+
+    // WI-026: S-03's denied state. Opens the app's page in the phone's
+    // settings (Permissions → Music and audio); answers true when it opened.
+    private fun openSettings(result: MethodChannel.Result) {
+        val ctx = activityBinding?.activity ?: context
+        if (ctx == null) {
+            result.success(false)
+            return
+        }
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            android.net.Uri.fromParts("package", ctx.packageName, null),
+        )
+        if (activityBinding == null) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            ctx.startActivity(intent)
+            result.success(true)
+        } catch (e: ActivityNotFoundException) {
+            result.success(false)
+        }
     }
 
     override fun onRequestPermissionsResult(

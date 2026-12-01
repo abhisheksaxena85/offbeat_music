@@ -86,4 +86,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playbackChannelDescription => 'What\'s playing, with controls';
+
+  @override
+  String get launchLabel => 'Offbeat';
+
+  @override
+  String get welcomeTitle => 'Just press play.';
+
+  @override
+  String get welcomeBody =>
+      'Offbeat keeps the screen quiet so the music does the talking. The colours come from whatever you put on.';
+
+  @override
+  String get welcomeGetStarted => 'Get started';
+
+  @override
+  String get chooseModeTitle => 'Simple or Studio?';
+
+  @override
+  String get chooseModeBody =>
+      'Choose a mode to start. You can switch any time in Settings.';
+
+  @override
+  String get chooseModeSimpleSentence =>
+      'Play, search and your library. Nothing else in the way.';
+
+  @override
+  String get chooseModeStudioSentence =>
+      'All of Simple, plus an equalizer, stats and more tools.';
+
+  @override
+  String get musicAccessTitle => 'Let Offbeat find your music';
+
+  @override
+  String get musicAccessBody =>
+      'Offbeat reads the songs stored on this phone so you can play them here. Nothing leaves your phone.';
+
+  @override
+  String get musicAccessPointLibrary =>
+      'Songs, albums and playlists appear in your Library';
+
+  @override
+  String get musicAccessPointNewFiles =>
+      'New files are picked up when you add them';
+
+  @override
+  String get musicAccessPointSettings =>
+      'You can change this in Settings at any time';
+
+  @override
+  String get musicAccessAllow => 'Allow access';
+
+  @override
+  String get musicAccessNotNow => 'Not now';
+
+  @override
+  String get musicAccessDeniedTitle => 'No access to your music';
+
+  @override
+  String get musicAccessDeniedBody =>
+      'Offbeat can\'t read the songs on this phone. Open settings, choose Permissions, and allow Music and audio.';
+
+  @override
+  String get musicAccessOpenSettings => 'Open settings';
+
+  @override
+  String get musicAccessScanTitle => 'Finding your music';
+
+  @override
+  String get musicAccessScanProgress => 'Scan progress';
+
+  @override
+  String musicAccessScanCountSoFar(int songs, int albums) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+    final intl.NumberFormat albumsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String albumsString = albumsNumberFormat.format(albums);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albumsString albums',
+      one: '1 album',
+    );
+    return '$_temp0 in $_temp1 so far';
+  }
+
+  @override
+  String musicAccessScanCount(int songs, int albums) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+    final intl.NumberFormat albumsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String albumsString = albumsNumberFormat.format(albums);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albumsString albums',
+      one: '1 album',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
+  String get musicAccessContinue => 'Continue';
 }

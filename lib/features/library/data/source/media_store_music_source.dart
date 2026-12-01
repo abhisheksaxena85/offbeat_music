@@ -17,6 +17,7 @@ import 'music_source.dart';
 /// |---|---|---|
 /// | `checkAccess` | — | `'granted'` or `'denied'` |
 /// | `requestAccess` | — | the same, after the system dialog (if shown) |
+/// | `openSettings` | — | `true` when the app's page in the phone's settings opened (WI-026) |
 /// | `listItems` | `maxSdk`? | every music item, cheap columns only: `ids`, `dateModified` (seconds) as `Int64List`; `volumes` (names) and `volumeIndex` (`Int32List`, per item) on API 29+; `generations` (`Int64List`, `GENERATION_MODIFIED`) and `marks` (volume → `{version, generation}`, read before the listing) on API 30+ |
 /// | `readItems` | `ids` (`Int64List`), `maxSdk`? | one map per item still present (keys in [trackFromMediaStore]) |
 /// | `readFiles` | `ids` (`Int64List`); `genre` and `year` (`Int64List`, the ids whose genre / year tag is wanted); `artworkGroups` (`Int64List`, per id: a group, here the album id, or -1 for no picture; once a file of a group gave a picture, the group's other files are not asked); `sizes` (`Int32List`, longest edges) | the per-file pass with `MediaMetadataRetriever`: one map per id that gave something, `{id, genre?, year?, artwork?}` (`year`: the year tag, else the date tag, as text), `artwork` one encoded image (`Uint8List`) per size, in order |
@@ -65,6 +66,15 @@ class MediaStoreMusicSource implements MusicSource {
 
   @override
   Future<MusicAccess> requestAccess() => _access('requestAccess');
+
+  @override
+  Future<bool> openSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openSettings') ?? false;
+    } on PlatformException catch (e) {
+      throw MusicSourceException('Could not open the settings', e);
+    }
+  }
 
   Future<MusicAccess> _access(String method) async {
     final answer = await _invoke<String>(method);

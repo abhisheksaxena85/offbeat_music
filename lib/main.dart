@@ -1,42 +1,34 @@
-import 'dart:ui';
+import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
-import 'features/player/data/audio_providers.dart';
-import 'features/player/data/audio_startup.dart';
-import 'features/player/data/settings_interruption_preferences.dart';
-import 'features/settings/data/shared_preferences_settings_repository.dart';
-import 'l10n/app_localizations.dart';
+import 'app/startup/app_startup.dart';
 
-Future<void> main() async {
+void main() {
+  // Timed from here: the time to S-01 (first frame) and to ready (WI-026).
+  final timeline = StartupTimeline();
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Background audio (WI-024): started before the first frame so the
-  // notification, lock screen and headset buttons reach the same handler as
-  // the screens. The settings store is read here for "Resume after a call"
-  // and "Pause when headphones disconnect"; the app's settings providers are
-  // overridden with the loaded store in WI-026.
-  final settings = await SharedPreferencesSettingsRepository.load();
-  final strings = lookupAppLocalizations(
-    basicLocaleListResolution(
-      PlatformDispatcher.instance.locales,
-      AppLocalizations.supportedLocales,
-    ),
-  );
-  final audioHandler = await startOffbeatAudio(
-    preferences: SettingsInterruptionPreferences(settings),
-    config: offbeatAudioServiceConfig(
-      channelName: strings.playbackChannelName,
-      channelDescription: strings.playbackChannelDescription,
-    ),
-  );
-
+  // Nothing is awaited before the first frame: S-01 Launch shows at once
+  // while OffbeatApp starts the app (app/startup/app_startup.dart): the
+  // database, the settings store and the background audio service (WI-024;
+  // the notification, lock screen and headset buttons reach the same
+  // handler as the screens), then the last session (paused), the play
+  // history and a rescan when access is already granted.
   runApp(
     ProviderScope(
-      overrides: [audioHandlerProvider.overrideWithValue(audioHandler)],
+      overrides: [
+        startupTimelineProvider.overrideWithValue(timeline),
+        ...startedServiceOverrides,
+      ],
       child: const OffbeatApp(),
+    ),
+  );
+  unawaited(
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+      (_) => timeline.mark(StartupTimeline.firstFrame),
     ),
   );
 }

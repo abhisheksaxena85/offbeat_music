@@ -10,8 +10,11 @@ part of 'router.dart';
 // ignore_for_file: type=lint, type=warning
 /// The app's single [GoRouter].
 ///
-/// WI-014 skeleton: three placeholder routes and an error page. The shells,
-/// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+/// First run (WI-026): `/start` is S-01 Launch, which replaces itself with
+/// Welcome (or, after first run, the chosen mode's Home) once the app has
+/// started. Welcome fades in, then S-06 Choose your mode and S-03 Music
+/// access. The Homes are placeholders until WI-028 / WI-029; the shells and
+/// mode redirects (ADR-003) arrive in WI-027 to WI-029.
 ///
 /// Debug builds also have the component gallery at [GalleryPage.location]
 /// (WI-018); release and profile builds leave the route, and the gallery
@@ -22,8 +25,11 @@ final routerProvider = RouterProvider._();
 
 /// The app's single [GoRouter].
 ///
-/// WI-014 skeleton: three placeholder routes and an error page. The shells,
-/// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+/// First run (WI-026): `/start` is S-01 Launch, which replaces itself with
+/// Welcome (or, after first run, the chosen mode's Home) once the app has
+/// started. Welcome fades in, then S-06 Choose your mode and S-03 Music
+/// access. The Homes are placeholders until WI-028 / WI-029; the shells and
+/// mode redirects (ADR-003) arrive in WI-027 to WI-029.
 ///
 /// Debug builds also have the component gallery at [GalleryPage.location]
 /// (WI-018); release and profile builds leave the route, and the gallery
@@ -34,8 +40,11 @@ final class RouterProvider
     with $Provider<GoRouter> {
   /// The app's single [GoRouter].
   ///
-  /// WI-014 skeleton: three placeholder routes and an error page. The shells,
-  /// first-run and mode redirects (ADR-003) arrive in WI-026 to WI-029.
+  /// First run (WI-026): `/start` is S-01 Launch, which replaces itself with
+  /// Welcome (or, after first run, the chosen mode's Home) once the app has
+  /// started. Welcome fades in, then S-06 Choose your mode and S-03 Music
+  /// access. The Homes are placeholders until WI-028 / WI-029; the shells and
+  /// mode redirects (ADR-003) arrive in WI-027 to WI-029.
   ///
   /// Debug builds also have the component gallery at [GalleryPage.location]
   /// (WI-018); release and profile builds leave the route, and the gallery
@@ -73,4 +82,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'845d24614415861edf997fe43987d0f06f4ef926';
+String _$routerHash() => r'7fc10c915f20fdb3c9fabac9ff2a730ce779b4c0';

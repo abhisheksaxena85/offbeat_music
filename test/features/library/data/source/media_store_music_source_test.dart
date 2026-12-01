@@ -28,6 +28,9 @@ class FakeMediaStorePlatform {
   String access = 'granted';
   String? answerOnRequest;
 
+  /// What `openSettings` answers (WI-026).
+  bool settingsOpen = true;
+
   /// Rows by `_ID`, as `readItems` returns them.
   final Map<int, Map<String, Object?>> rows = {};
   final Map<int, int> generationOf = {};
@@ -72,6 +75,9 @@ class FakeMediaStorePlatform {
       case 'requestAccess':
         access = answerOnRequest ?? access;
         return access;
+      case 'openSettings':
+        if (failWith != null) throw PlatformException(code: failWith!);
+        return settingsOpen;
       case 'listItems':
         if (failWith != null) throw PlatformException(code: failWith!);
         final ids = rows.keys.toList()..sort();
@@ -213,6 +219,24 @@ void main() {
   ];
 
   group('access', () {
+    test(
+      'openSettings asks the plugin and passes its answer on (WI-026)',
+      () async {
+        expect(await source.openSettings(), isTrue);
+        platform.settingsOpen = false;
+        expect(await source.openSettings(), isFalse);
+        expect(platform.calls.map((c) => c.method), [
+          'openSettings',
+          'openSettings',
+        ]);
+        platform.failWith = 'noActivity';
+        await expectLater(
+          source.openSettings(),
+          throwsA(isA<MusicSourceException>()),
+        );
+      },
+    );
+
     test('maps the plugin answers', () async {
       expect(await source.checkAccess(), MusicAccess.granted);
       platform.access = 'denied';

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-026: the S-01 Launch mark for the native splash, at the size S-01
+     draws it (140 x 92 dp, so the hand-over to Flutter keeps its size):
+     the record (a brass circle of 92 at x 48) behind the sleeve (a 92 x 92
+     square with 12 corners, text-1). Centred in 288 dp, the size of an
+     Android 12+ splash icon without a background; its farthest point is
+     79 dp from the centre, inside the 96 dp the system keeps. The Flutter
+     side is OffbeatMark (lib/app/first_run/launch_page.dart). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <group
+        android:translateX="74"
+        android:translateY="98">
+        <path
+            android:fillColor="#FFF2C14E"
+            android:pathData="M48,46 A46,46 0 1 0 140,46 A46,46 0 1 0 48,46 Z" />
+        <path
+            android:fillColor="#FFF4EEE6"
+            android:pathData="M12,0 H80 A12,12 0 0 1 92,12 V80 A12,12 0 0 1 80,92 H12 A12,12 0 0 1 0,80 V12 A12,12 0 0 1 12,0 Z" />
+    </group>
+</vector>

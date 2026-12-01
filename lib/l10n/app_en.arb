@@ -125,5 +125,105 @@
   "playbackChannelDescription": "What's playing, with controls",
   "@playbackChannelDescription": {
     "description": "Description of the playback notification channel in the phone's notification settings."
+  },
+  "launchLabel": "Offbeat",
+  "@launchLabel": {
+    "description": "S-01 Launch: the app's name under the mark, also its accessible name while the app starts."
+  },
+  "welcomeTitle": "Just press play.",
+  "@welcomeTitle": {
+    "description": "S-02 Welcome: headline (display-xl)."
+  },
+  "welcomeBody": "Offbeat keeps the screen quiet so the music does the talking. The colours come from whatever you put on.",
+  "@welcomeBody": {
+    "description": "S-02 Welcome: the line under the headline."
+  },
+  "welcomeGetStarted": "Get started",
+  "@welcomeGetStarted": {
+    "description": "S-02 Welcome: primary button; opens the mode question (S-06)."
+  },
+  "chooseModeTitle": "Simple or Studio?",
+  "@chooseModeTitle": {
+    "description": "S-06 Choose your mode: headline (display-xl). The two mode names in the order of the answers below."
+  },
+  "chooseModeBody": "Choose a mode to start. You can switch any time in Settings.",
+  "@chooseModeBody": {
+    "description": "S-06: the line under the headline; says the choice is not final."
+  },
+  "chooseModeSimpleSentence": "Play, search and your library. Nothing else in the way.",
+  "@chooseModeSimpleSentence": {
+    "description": "S-06: the sentence under the Simple answer; also its accessibility hint."
+  },
+  "chooseModeStudioSentence": "All of Simple, plus an equalizer, stats and more tools.",
+  "@chooseModeStudioSentence": {
+    "description": "S-06: the sentence under the Studio answer; also its accessibility hint."
+  },
+  "musicAccessTitle": "Let Offbeat find your music",
+  "@musicAccessTitle": {
+    "description": "S-03 Music access: heading (display-l)."
+  },
+  "musicAccessBody": "Offbeat reads the songs stored on this phone so you can play them here. Nothing leaves your phone.",
+  "@musicAccessBody": {
+    "description": "S-03: why access is needed."
+  },
+  "musicAccessPointLibrary": "Songs, albums and playlists appear in your Library",
+  "@musicAccessPointLibrary": {
+    "description": "S-03: first point of the list."
+  },
+  "musicAccessPointNewFiles": "New files are picked up when you add them",
+  "@musicAccessPointNewFiles": {
+    "description": "S-03: second point of the list."
+  },
+  "musicAccessPointSettings": "You can change this in Settings at any time",
+  "@musicAccessPointSettings": {
+    "description": "S-03: third point of the list."
+  },
+  "musicAccessAllow": "Allow access",
+  "@musicAccessAllow": {
+    "description": "S-03: primary button; shows the system permission dialog."
+  },
+  "musicAccessNotNow": "Not now",
+  "@musicAccessNotNow": {
+    "description": "S-03: link; finishes first run without access and opens Home with an empty library."
+  },
+  "musicAccessDeniedTitle": "No access to your music",
+  "@musicAccessDeniedTitle": {
+    "description": "S-03 after access was refused (not on the artboards; approved by the owner 2026-12-01): heading."
+  },
+  "musicAccessDeniedBody": "Offbeat can't read the songs on this phone. Open settings, choose Permissions, and allow Music and audio.",
+  "@musicAccessDeniedBody": {
+    "description": "S-03 after access was refused: what happened and how to fix it. 'Music and audio' is Android's name for the permission."
+  },
+  "musicAccessOpenSettings": "Open settings",
+  "@musicAccessOpenSettings": {
+    "description": "S-03 after access was refused: primary button; opens the app's page in the phone's settings."
+  },
+  "musicAccessScanTitle": "Finding your music",
+  "@musicAccessScanTitle": {
+    "description": "S-03 scan card: title (title style)."
+  },
+  "musicAccessScanProgress": "Scan progress",
+  "@musicAccessScanProgress": {
+    "description": "S-03 scan card: accessible name of the progress bar (its value is the percentage)."
+  },
+  "musicAccessScanCountSoFar": "{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}} so far",
+  "@musicAccessScanCountSoFar": {
+    "description": "S-03 scan card while scanning: how much was found so far.",
+    "placeholders": {
+      "songs": {"type": "int", "format": "decimalPattern"},
+      "albums": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "musicAccessScanCount": "{songs, plural, =1{1 song} other{{songs} songs}} in {albums, plural, =1{1 album} other{{albums} albums}}",
+  "@musicAccessScanCount": {
+    "description": "S-03 scan card when the scan is done: how much was found.",
+    "placeholders": {
+      "songs": {"type": "int", "format": "decimalPattern"},
+      "albums": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "musicAccessContinue": "Continue",
+  "@musicAccessContinue": {
+    "description": "S-03 scan card: primary button; opens Home while the scan goes on."
   }
 }

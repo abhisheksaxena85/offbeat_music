@@ -1,5 +1,8 @@
 // AC4: dark and light themes switch at run time through the theme provider;
 // default is dark. Also the ColorScheme mapping and the font licence.
+// Since WI-026 the app shows the stored theme (themeModeSettingProvider,
+// WI-021); the in-memory controller is retired. The app is started on fakes
+// (test/app/startup/fake_startup.dart).
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,35 +10,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/app.dart';
 import 'package:offbeat_music/design/theme/font_licences.dart';
 import 'package:offbeat_music/design/theme/offbeat_theme.dart';
-import 'package:offbeat_music/design/theme/theme_mode.dart';
 import 'package:offbeat_music/design/tokens/colors.dart';
 import 'package:offbeat_music/design/tokens/typography.dart';
+import 'package:offbeat_music/features/settings/data/settings_providers.dart';
+
+import '../app/startup/fake_startup.dart';
 
 void main() {
-  group('theme mode provider', () {
-    test('defaults to dark', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      expect(container.read(themeModeControllerProvider), ThemeMode.dark);
-    });
-
-    test('set() changes the mode', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      final notifier = container.read(themeModeControllerProvider.notifier);
-      for (final mode in [ThemeMode.light, ThemeMode.system, ThemeMode.dark]) {
-        notifier.set(mode);
-        expect(container.read(themeModeControllerProvider), mode);
-      }
-    });
-  });
-
   group('the app', () {
     late ProviderContainer container;
 
     Future<void> pumpApp(WidgetTester tester) async {
-      container = ProviderContainer();
-      addTearDown(container.dispose);
+      final app = FakeStartup();
+      container = ProviderContainer(overrides: app.overrides);
+      addTearDown(() async {
+        container.dispose();
+        await app.dispose();
+      });
       await tester.pumpWidget(
         UncontrolledProviderScope(
           container: container,
@@ -49,7 +40,7 @@ void main() {
         Theme.of(tester.element(find.byType(Scaffold)));
 
     Future<void> setMode(WidgetTester tester, ThemeMode mode) async {
-      container.read(themeModeControllerProvider.notifier).set(mode);
+      await container.read(themeModeSettingProvider.notifier).set(mode);
       await tester.pumpAndSettle();
     }
 
