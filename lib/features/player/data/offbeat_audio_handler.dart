@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 
+import '../../history/domain/play_source.dart';
 import '../domain/audio_focus.dart';
 import '../domain/playback_engine.dart';
 import '../domain/source_availability.dart';
@@ -18,8 +19,9 @@ import 'playback_failure.dart';
 /// repeat, shuffle), [queue] and [mediaItem] (the current item); items that
 /// could not be played are reported on [failures].
 ///
-/// - Queue: [setQueue] (with a start item and position, and a play order
-///   to restore), [updateQueue]. Edits without a break in playback
+/// - Queue: [setQueue] (with a start item and position, a play order to
+///   restore and where the queue was started from, [queueSource]),
+///   [updateQueue]. Edits without a break in playback
 ///   (WI-025): [playNext], [addToQueue], [moveUpNext], [removeQueueItemAt],
 ///   [clearUpNext]; with shuffle on they keep the shuffled order and place
 ///   added items in it (play next: right after the current item; add: at
@@ -169,6 +171,16 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// previous queue's order.
   List<int> get playOrder => _engine.playOrder;
 
+  /// Where the queue was started from (WI-055): an album, an artist, a
+  /// playlist, Liked songs or other. Every new queue sets it ([setQueue];
+  /// [PlaySource.other] for [updateQueue] and for [playNext] / [addToQueue]
+  /// into an empty queue); edits (play next, add, move, remove, Clear),
+  /// shuffle, repeat and stall rebuilds keep it. It changes before the new
+  /// [queue] is published, so a reader of [queue] or [mediaItem] sees the
+  /// new queue's source.
+  PlaySource get queueSource => _queueSource;
+  PlaySource _queueSource = PlaySource.other;
+
   /// Replaces the queue with [items] and stops at [startIndex], at
   /// [startPosition], paused. With shuffle on, the play order starts there.
   ///
@@ -183,6 +195,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// last session (WI-025); it is ignored with shuffle off or when it is not
   /// such a list.
   ///
+  /// [source] becomes [queueSource] (WI-055).
+  ///
   /// Throws (and keeps the current queue) an [ArgumentError] when an item
   /// has no playable URI (see [OffbeatMediaItems.sourceOf]) and a
   /// [RangeError] when [startIndex] is outside [items] (an empty queue takes
@@ -192,6 +206,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     int startIndex = 0,
     Duration startPosition = Duration.zero,
     List<int>? playOrder,
+    PlaySource source = PlaySource.other,
   }) async {
     final sources = [
       for (final item in items) OffbeatMediaItems.sourceOf(item),
@@ -210,6 +225,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
         startIndex: startIndex,
         startPosition: startPosition,
         playOrder: playOrder,
+        source: source,
       ),
     );
   }
@@ -223,6 +239,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     int startIndex = 0,
     Duration startPosition = Duration.zero,
     List<int>? playOrder,
+    required PlaySource source,
   }) async {
     final kept = [
       for (var i = 0; i < items.length; i++)
@@ -243,6 +260,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     _queueVersion++;
     _stopStallWatch();
     _reportedByEngine.clear();
+    _queueSource = source;
     queue.add(List.unmodifiable([for (final i in kept) items[i]]));
     _clearFailures();
     final pendingSeeks = _detachPendingSeeks();
@@ -314,7 +332,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       final openable = await _openable(sources);
       if (queue.value.isEmpty) {
         _queueVersion++;
-        await _replaceQueue(items, sources, openable);
+        await _replaceQueue(items, sources, openable, source: PlaySource.other);
         return;
       }
       final kept = [

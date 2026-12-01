@@ -7,7 +7,10 @@
 //   3. dart run drift_dev schema dump lib/core/database/app_database.dart test/core/database/schemas/
 //   4. dart run drift_dev schema generate test/core/database/schemas/ test/core/database/generated/
 // The tests below then cover the new version: a fresh install, and an
-// upgrade from every older version.
+// upgrade from every older version. The data tests of each step migrate to
+// the current version (the app always does) and validate against it: the
+// verifier ignores tables a later version adds, not columns (WI-055).
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +29,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -72,7 +75,7 @@ void main() {
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     final tracks = await db.select(db.tracks).get();
     expect(tracks.map((t) => (t.id, t.title)), [('ms:7', 'Low Tide')]);
@@ -92,7 +95,7 @@ void main() {
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 3);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     expect((await db.select(db.likes).get()).map((l) => l.trackId), ['ms:7']);
     final marks = await db.select(db.libraryScanMarks).get();
@@ -113,7 +116,7 @@ void main() {
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 4);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     expect((await db.select(db.playlists).get()).map((p) => p.name), [
       'Night drive',
@@ -121,6 +124,96 @@ void main() {
     expect(await db.select(db.savedQueues).get(), isEmpty);
     expect(await db.select(db.savedQueueEntries).get(), isEmpty);
     expect(await db.select(db.playbackSessions).get(), isEmpty);
+  });
+
+  test('upgrade from v4 keeps plays and the session, with no source '
+      '(WI-055)', () async {
+    final schema = await verifier.schemaAt(4);
+    for (final sql in [
+      "INSERT INTO play_events (id, track_id, played_at, listened_ms) VALUES "
+          "(1, 'ms:7', '2026-11-30T20:00:00.000Z', 31000), "
+          "(2, 'ms:8', '2026-12-01T08:15:00.000Z', 95000)",
+      'INSERT INTO playback_sessions (id, track_ids_json, play_order_json, '
+          'current_index, position_ms, shuffle, repeat, saved_at) VALUES '
+          "(0, '[\"ms:7\",\"ms:8\"]', '[1,0]', 1, 83000, 1, 'all', "
+          "'2026-12-01T08:16:00.000Z')",
+      "INSERT INTO saved_queues (id, name, created_at) VALUES "
+          "(1, 'Sunday', '2026-11-29T10:00:00.000Z')",
+      "INSERT INTO saved_queue_entries (queue_id, position, track_id) VALUES "
+          "(1, 0, 'ms:8')",
+    ]) {
+      schema.rawDatabase.execute(sql);
+    }
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, 5);
+
+    final plays = await (db.select(
+      db.playEvents,
+    )..orderBy([(e) => OrderingTerm.asc(e.id)])).get();
+    expect(
+      plays.map(
+        (e) => (e.id, e.trackId, e.listenedMs, e.sourceKind, e.sourceId),
+      ),
+      [(1, 'ms:7', 31000, null, null), (2, 'ms:8', 95000, null, null)],
+    );
+    expect(plays.first.playedAt, DateTime.utc(2026, 11, 30, 20));
+    final session = await db.select(db.playbackSessions).getSingle();
+    expect(
+      (
+        session.trackIdsJson,
+        session.playOrderJson,
+        session.currentIndex,
+        session.positionMs,
+        session.shuffle,
+        session.repeat,
+        session.sourceKind,
+        session.sourceId,
+      ),
+      ('["ms:7","ms:8"]', '[1,0]', 1, 83000, true, 'all', null, null),
+    );
+    expect(
+      (await db.select(db.savedQueueEntries).get()).single.trackId,
+      'ms:8',
+    );
+
+    // New rows take a source.
+    await db
+        .into(db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: 'ms:7',
+            playedAt: DateTime.utc(2026, 12, 1, 9),
+            listenedMs: 30000,
+            sourceKind: const Value('playlist'),
+            sourceId: const Value('3'),
+          ),
+        );
+    final newest = await (db.select(
+      db.playEvents,
+    )..where((e) => e.id.equals(3))).getSingle();
+    expect((newest.sourceKind, newest.sourceId), ('playlist', '3'));
+  });
+
+  test('a fresh v5 database stores a play with its source and a session '
+      'with its source (WI-055)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.customStatement(
+      'INSERT INTO play_events (track_id, played_at, listened_ms, '
+      "source_kind, source_id) VALUES ('ms:7', '2026-12-01T08:00:00.000Z', "
+      "30000, 'album', 'ms:104')",
+    );
+    await db.customStatement(
+      'INSERT INTO playback_sessions (id, track_ids_json, position_ms, '
+      "shuffle, repeat, saved_at, source_kind) VALUES (0, '[]', 0, 0, 'off', "
+      "'2026-12-01T08:00:00.000Z', 'liked')",
+    );
+    final play = await db.select(db.playEvents).getSingle();
+    expect((play.sourceKind, play.sourceId), ('album', 'ms:104'));
+    final session = await db.select(db.playbackSessions).getSingle();
+    expect((session.sourceKind, session.sourceId), ('liked', null));
   });
 
   test('the session table holds one row only (id 0)', () async {

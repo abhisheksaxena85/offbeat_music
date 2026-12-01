@@ -62,6 +62,12 @@ class PlaybackSessions extends Table {
   TextColumn get repeat => text()();
   DateTimeColumn get savedAt => dateTime()();
 
+  /// Where the queue was started from, as `play_events` stores it (WI-055,
+  /// schema v5); both null for anything else and for sessions saved before
+  /// v5.
+  TextColumn get sourceKind => text().nullable()();
+  TextColumn get sourceId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 
+import '../../history/domain/play_source.dart';
 import '../../library/domain/media_id.dart';
 import '../domain/playback_progress.dart';
 import '../domain/playback_session.dart';
@@ -15,8 +16,9 @@ import 'queue_controls.dart';
 /// (WI-025), so a relaunch after the app was killed finds the queue, the
 /// current track and about where it was.
 ///
-/// - A new queue, an edit, or a change of shuffle, repeat or the shuffled
-///   order: the whole session is written.
+/// - A new queue, an edit, or a change of shuffle, repeat, the shuffled
+///   order or where the queue was started from (WI-055): the whole session
+///   is written.
 /// - Another current track: its index and position are written.
 /// - Paused, stopped or sought while not playing: the position is written.
 /// - While playing: the position is written every [saveEvery], so a kill
@@ -94,6 +96,7 @@ final class PlaybackSessionKeeper {
       shuffle ? List.of(_handler.playOrder) : null,
       shuffle,
       repeatModeOf(state.repeatMode),
+      _handler.queueSource,
     );
     final index = state.queueIndex;
     final position = _positionNow();
@@ -108,6 +111,7 @@ final class PlaybackSessionKeeper {
         position: position,
         shuffle: shuffle,
         repeat: shape.repeat!,
+        source: shape.source,
         savedAt: _clock.now(),
       );
       _write(() => _sessions.save(session), onError: () => _saved = null);
@@ -168,20 +172,22 @@ final class PlaybackSessionKeeper {
 
 /// What a full write stores besides the place in it.
 final class _Shape {
-  const _Shape(this.ids, this.order, this.shuffle, this.repeat);
+  const _Shape(this.ids, this.order, this.shuffle, this.repeat, this.source);
 
-  static const empty = _Shape([], null, false, null);
+  static const empty = _Shape([], null, false, null, PlaySource.other);
 
   final List<String> ids;
   final List<int>? order;
   final bool shuffle;
   final RepeatMode? repeat;
+  final PlaySource source;
 
   @override
   bool operator ==(Object other) =>
       other is _Shape &&
       other.shuffle == shuffle &&
       other.repeat == repeat &&
+      other.source == source &&
       listEquals(other.ids, ids) &&
       listEquals(other.order, order);
 
@@ -189,13 +195,15 @@ final class _Shape {
   int get hashCode => Object.hash(
     shuffle,
     repeat,
+    source,
     Object.hashAll(ids),
     order == null ? null : Object.hashAll(order!),
   );
 }
 
 /// Restores the stored [PlaybackSession] at launch (WI-025): the same
-/// queue, current track and position, shuffle order and repeat, paused.
+/// queue, current track and position, shuffle order, repeat and source
+/// (WI-055), paused.
 final class PlaybackSessionRestorer {
   PlaybackSessionRestorer(this._handler, this._sessions, this._controls);
 
@@ -252,6 +260,7 @@ final class PlaybackSessionRestorer {
       startIndex: start,
       startPosition: position,
       playOrder: session.shuffle ? [for (final i in order) ?newIndex[i]] : null,
+      source: session.source,
     );
     return _handler.queue.value.isNotEmpty;
   }

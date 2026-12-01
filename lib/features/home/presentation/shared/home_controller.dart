@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../history/domain/play_source.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/domain/track.dart';
 import '../../../player/data/queue_providers.dart';
@@ -49,6 +50,9 @@ class HomeController extends _$HomeController {
   Future<HomeContent> build() async {
     // Every list is watched before the first await (a list that changes
     // rebuilds Home); a failing list fails Home with its own error.
+    final sources = ref.watch(
+      recentSourcesProvider(limit: HomeLimits.jumpBackIn).future,
+    );
     final albums = ref.watch(
       recentlyPlayedAlbumsProvider(limit: HomeLimits.jumpBackIn).future,
     );
@@ -60,25 +64,34 @@ class HomeController extends _$HomeController {
       recentlyPlayedProvider(limit: HomeLimits.recentlyPlayed).future,
     );
     // Handles every list's error and rethrows the first one as it is.
-    await Future.wait([albums, liked, added, played]);
+    await Future.wait([sources, albums, liked, added, played]);
     return HomeContent(
-      jumpBackIn: jumpBackInTiles(await albums, await liked),
+      jumpBackIn: jumpBackInTiles(
+        await albums,
+        await liked,
+        sources: await sources,
+      ),
       recentlyAdded: await added,
       recentlyPlayed: await played,
     );
   }
 
   /// Plays "Recently played" from [track] (a tapped row): the list as Home
-  /// shows it becomes the queue. A track no longer in the list (it moved
-  /// since the row was drawn) plays on its own.
+  /// shows it becomes the queue, started from [PlaySource.other] (a list of
+  /// songs, WI-055). A track no longer in the list (it moved since the row
+  /// was drawn) plays on its own.
   Future<void> playRecentlyPlayed(Track track) async {
     final shown = state.value?.recentlyPlayed ?? const <Track>[];
     final index = shown.indexWhere((t) => t.id == track.id);
     final controls = ref.read(queueControlsProvider);
     if (index < 0) {
-      await controls.playTracks([track]);
+      await controls.playTracks([track], source: PlaySource.other);
     } else {
-      await controls.playTracks(shown, startIndex: index);
+      await controls.playTracks(
+        shown,
+        startIndex: index,
+        source: PlaySource.other,
+      );
     }
   }
 }

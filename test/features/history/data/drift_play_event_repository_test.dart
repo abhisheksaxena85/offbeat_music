@@ -1,9 +1,11 @@
 // Play history CRUD (AC1) on an in-memory database.
+import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/features/history/data/drift_play_event_repository.dart';
 import 'package:offbeat_music/features/history/domain/play_event.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 
 void main() {
@@ -89,5 +91,84 @@ void main() {
     expect(await repository.delete(played.id), isTrue);
     expect(await repository.byId(played.id), isNull);
     expect(await repository.delete(played.id), isFalse);
+  });
+
+  group('where the play started (WI-055)', () {
+    test('a play is recorded with its source and read back with it', () async {
+      final sources = [
+        AlbumPlaySource(MediaId.mediaStore(104)),
+        ArtistPlaySource(MediaId.mediaStore(12)),
+        const PlaylistPlaySource(3),
+        PlaySource.liked,
+        PlaySource.other,
+      ];
+      final played = [
+        for (final source in sources)
+          await repository.record(
+            trackId: MediaId.mediaStore(101),
+            playedAt: morning,
+            listened: const Duration(seconds: 30),
+            source: source,
+          ),
+      ];
+      expect([for (final p in played) p.source], sources);
+      expect([
+        for (final p in played) (await repository.byId(p.id))!.source,
+      ], sources);
+
+      final rows = await (db.select(
+        db.playEvents,
+      )..orderBy([(e) => OrderingTerm.asc(e.id)])).get();
+      expect(
+        [for (final r in rows) (r.sourceKind, r.sourceId)],
+        [
+          ('album', 'ms:104'),
+          ('artist', 'ms:12'),
+          ('playlist', '3'),
+          ('liked', null),
+          (null, null),
+        ],
+      );
+    });
+
+    test('no source given: other; update keeps or changes it', () async {
+      final played = await repository.record(
+        trackId: MediaId.mediaStore(101),
+        playedAt: morning,
+        listened: const Duration(seconds: 30),
+      );
+      expect(played.source, PlaySource.other);
+
+      final sourced = await repository.record(
+        trackId: MediaId.mediaStore(102),
+        playedAt: evening,
+        listened: const Duration(seconds: 30),
+        source: const PlaylistPlaySource(3),
+      );
+      final longer = PlayEvent(
+        id: sourced.id,
+        trackId: sourced.trackId,
+        playedAt: sourced.playedAt,
+        listened: const Duration(minutes: 2),
+        source: sourced.source,
+      );
+      expect(await repository.update(longer), isTrue);
+      expect(await repository.byId(sourced.id), longer);
+    });
+
+    test('a row with no source (recorded before v5) or one this version '
+        'cannot read is other', () async {
+      await db.customStatement(
+        'INSERT INTO play_events (id, track_id, played_at, listened_ms, '
+        "source_kind, source_id) VALUES (1, 'ms:101', "
+        "'2026-11-30T08:00:00.000Z', 30000, NULL, NULL), (2, 'ms:101', "
+        "'2026-11-30T09:00:00.000Z', 30000, 'radio', 'x'), (3, 'ms:101', "
+        "'2026-11-30T10:00:00.000Z', 30000, 'playlist', 'not a number')",
+      );
+      expect(
+        [for (final p in await repository.all()) (p.id, p.source)],
+        [(3, PlaySource.other), (2, PlaySource.other), (1, PlaySource.other)],
+      );
+    });
   });
 }

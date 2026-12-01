@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 
+import '../../history/domain/play_source.dart';
 import '../../library/domain/media_id.dart';
 import '../../library/domain/track.dart';
 import '../domain/saved_queue.dart';
@@ -32,9 +33,21 @@ final class QueueControls {
   final SavedQueueRepository _savedQueues;
 
   /// Replaces the queue with [tracks] and plays from the one at
-  /// [startIndex].
-  Future<void> playTracks(List<Track> tracks, {int startIndex = 0}) async {
-    await _handler.setQueue(await itemsFor(tracks), startIndex: startIndex);
+  /// [startIndex]. [source] is where the queue was started from (WI-055):
+  /// each play in it is recorded with it, and Home's "Jump back in" lists
+  /// albums, playlists and Liked songs by it. Screens pass the album,
+  /// artist or playlist (or [PlaySource.liked]) whose songs they play, and
+  /// [PlaySource.other] for any other list.
+  Future<void> playTracks(
+    List<Track> tracks, {
+    int startIndex = 0,
+    PlaySource source = PlaySource.other,
+  }) async {
+    await _handler.setQueue(
+      await itemsFor(tracks),
+      startIndex: startIndex,
+      source: source,
+    );
     if (_handler.queue.value.isNotEmpty) await _handler.play();
   }
 
@@ -75,12 +88,16 @@ final class QueueControls {
   }
 
   /// Replaces the queue with the saved queue [id] and plays it from its
-  /// first track. Tracks no longer in the library are left out. Returns
+  /// first track, as [PlaySource.other] (a saved queue is none of the
+  /// sources Home lists). Tracks no longer in the library are left out.
+  /// Returns
   /// false (and leaves the queue alone) when none of its tracks is left.
   Future<bool> playSavedQueue(int id) async {
     final tracks = await tracksFor(await _savedQueues.trackIds(id));
     if (tracks.isEmpty) return false;
-    await playTracks([for (final (_, track) in tracks) track]);
+    await playTracks([
+      for (final (_, track) in tracks) track,
+    ], source: PlaySource.other);
     return true;
   }
 

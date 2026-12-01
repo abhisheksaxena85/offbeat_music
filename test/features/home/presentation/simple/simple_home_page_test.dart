@@ -5,11 +5,13 @@
 // songs" route; a track row plays; Settings and "more" open their routes.
 // AC2: an empty library shows the S-72 block. Layout at 360 × 640 and
 // 430 × 932, text × 1 and × 2.
+import 'package:drift/drift.dart' hide Column, isNull;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
+import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/design/components/music/list_row.dart';
 import 'package:offbeat_music/design/components/music/tile.dart';
 import 'package:offbeat_music/design/theme/offbeat_theme.dart';
@@ -41,11 +43,14 @@ void main() {
     bool seeded = true,
     String? theme,
     DateTime? at,
+    Future<void> Function(AppDatabase db)? prepare,
   }) async {
     final db = seeded
-        ? await tester.runAsync(
-            () => openSeededLibrary(closeStreamsSynchronously: true),
-          )
+        ? await tester.runAsync(() async {
+            final db = await openSeededLibrary(closeStreamsSynchronously: true);
+            await prepare?.call(db);
+            return db;
+          })
         : null;
     app = FakeStartup(
       storedSettings: simple(theme: theme),
@@ -141,6 +146,37 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(location(), '$home/playlist/liked');
+    });
+
+    testWidgets('a playlist a play was started from: its tile opens the '
+        'playlist (WI-055)', (tester) async {
+      late int monday;
+      await launchHome(
+        tester,
+        prepare: (db) async {
+          monday = (await (db.select(
+            db.playlists,
+          )..where((p) => p.name.equals('Monday, gently'))).getSingle()).id;
+          await db
+              .into(db.playEvents)
+              .insert(
+                PlayEventsCompanion.insert(
+                  trackId: seedTrackId(0, 0).value,
+                  playedAt: seedPlaysStart.add(const Duration(minutes: 900)),
+                  listenedMs: 60000,
+                  sourceKind: const Value('playlist'),
+                  sourceId: Value('$monday'),
+                ),
+              );
+        },
+      );
+
+      final tile = find.widgetWithText(OffbeatTile, 'Monday, gently');
+      expect(tile, findsOneWidget);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(location(), '$home/playlist/$monday');
     });
 
     testWidgets('a card on the shelf opens its album', (tester) async {

@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-055: Record where each play started
+- Each counted play now records where its queue was started from: an album, an artist, a playlist, Liked songs, or other (a list of songs, a search result, "Recently played", a saved queue). Database schema v5 adds a nullable source to `play_events` and to the saved session; plays from before keep none, which reads as other. Migration tested with v4 data.
+- The queue keeps its source while it plays: shuffle, repeat, play next, add to queue and the Up Next edits keep it, a new queue replaces it, and it survives a kill and relaunch with the rest of the session.
+- Home's "Jump back in" (both modes) now shows the playlists, albums and Liked songs people started, one tile each at its latest play; plays with no source (all history so far) still count toward their track's album and Liked songs as before. A deleted playlist leaves it. A playlist tile opens the playlist.
+- Search's top-result play button plays an album or an artist as that source; song rows, the Library's Songs list and Home's "Recently played" play as other. The album, artist, playlist and Liked songs screens (WI-034, WI-035) will pass theirs.
+- 46 new tests (1871 in total). ARCHITECTURE.md v1.33 (snapshot `ARCH-035`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — WI-033: Library and empty library
 - The Library is built in both modes (artboards A/B-S13-Library). Type chips show playlists, albums, artists or songs; Studio adds Folders (opens the folder browser, still a placeholder). The Downloads chips are left out (ADR-008).
 - Pins: a long-press on a playlist, album or artist pins it to the top of the Library, or unpins it; the row's "More options" does the same from a small sheet, and screen readers get Pin / Unpin as an action. "Liked songs" leads the Playlists list while it is not pinned, so it can always be reached.

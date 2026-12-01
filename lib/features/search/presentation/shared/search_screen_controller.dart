@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../history/domain/play_source.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/domain/album.dart';
 import '../../../library/domain/genre.dart';
@@ -319,31 +320,43 @@ class SearchScreenController extends _$SearchScreenController {
     return show(state.text);
   }
 
-  /// A song row: plays [songs] (as shown) from [track]; a track no longer
-  /// among them plays on its own.
+  /// A song row: plays [songs] (as shown) from [track], started from
+  /// [PlaySource.other] (WI-055); a track no longer among them plays on its
+  /// own.
   Future<void> playSongs(List<Track> songs, Track track) async {
     final index = songs.indexWhere((t) => t.id == track.id);
     final controls = ref.read(queueControlsProvider);
     if (index < 0) {
-      await controls.playTracks([track]);
+      await controls.playTracks([track], source: PlaySource.other);
     } else {
-      await controls.playTracks(songs, startIndex: index);
+      await controls.playTracks(
+        songs,
+        startIndex: index,
+        source: PlaySource.other,
+      );
     }
   }
 
   /// The top result's play button: the song; the album's tracks in order;
   /// every track of the artist by album. Nothing for a playlist
-  /// ([canPlay]).
+  /// ([canPlay]). The queue's source (WI-055) is the album or the artist;
+  /// a song is [PlaySource.other].
   Future<void> playTop(SearchHit hit) async {
     final queries = ref.read(collectionQueriesProvider);
-    final tracks = switch (hit) {
-      SongHit(:final track) => [track],
-      AlbumHit(:final album) => await queries.albumTracks(album.id).first,
-      ArtistHit(:final artist) => await queries.artistTracks(artist.id).first,
-      PlaylistHit() => const <Track>[],
+    final (tracks, source) = switch (hit) {
+      SongHit(:final track) => ([track], PlaySource.other),
+      AlbumHit(:final album) => (
+        await queries.albumTracks(album.id).first,
+        AlbumPlaySource(album.id),
+      ),
+      ArtistHit(:final artist) => (
+        await queries.artistTracks(artist.id).first,
+        ArtistPlaySource(artist.id),
+      ),
+      PlaylistHit() => (const <Track>[], PlaySource.other),
     };
     if (tracks.isEmpty || !ref.mounted) return;
-    await ref.read(queueControlsProvider).playTracks(tracks);
+    await ref.read(queueControlsProvider).playTracks(tracks, source: source);
   }
 
   void _startedWaiting(String text) {

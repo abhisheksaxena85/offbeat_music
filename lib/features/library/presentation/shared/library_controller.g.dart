@@ -95,7 +95,7 @@ final class LibraryControllerProvider
   }
 }
 
-String _$libraryControllerHash() => r'612e0b8e428a55fa6aeb496be5c1a3e9f8849afa';
+String _$libraryControllerHash() => r'1a6d88a4e6596161065ed95fe44da104abebd798';
 
 /// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
 /// the app runs, so the Library shows the same list, order and layout when

@@ -25,6 +25,7 @@ import '../../../library/data/library_providers.dart';
 import '../../../library/domain/album.dart';
 import '../../../library/domain/library_listings.dart';
 import '../../../library/domain/media_id.dart';
+import '../../../library/domain/playlist_summary.dart';
 import '../../../library/domain/track.dart';
 import '../../../player/data/playback_providers.dart';
 import '../../../settings/domain/settings_values.dart';
@@ -44,8 +45,9 @@ import '../shared/home_tiles.dart';
 /// block under the greeting instead, as Simple's Home does.
 ///
 /// Opens, below `/x/home`: History (S-26), Settings, a mood's genres (S-23,
-/// [ShellScreens.moodGenreId]), an album (S-20), "Liked songs" and a mix
-/// (S-21, [ShellScreens.likedSongsId], [ShellScreens.dailyMixPlaylistId]),
+/// [ShellScreens.moodGenreId]), an album (S-20), a playlist, "Liked songs"
+/// and a mix (S-21, [ShellScreens.likedSongsId],
+/// [ShellScreens.dailyMixPlaylistId]),
 /// Listening stats (S-62) and Track options (S-34); "See all" next to "New
 /// for you" goes to the Library tab. A track row plays the list from that
 /// track.
@@ -94,6 +96,9 @@ class StudioHomePage extends ConsumerWidget {
           open(under(ShellScreens.album, {'albumId': album.id.value})),
       onOpenLikedSongs: () => open(
         under(ShellScreens.playlist, {'playlistId': ShellScreens.likedSongsId}),
+      ),
+      onOpenPlaylist: (playlist) => open(
+        under(ShellScreens.playlist, {'playlistId': '${playlist.playlist.id}'}),
       ),
       onOpenMix: (mix) => open(
         under(ShellScreens.playlist, {
@@ -147,6 +152,7 @@ class StudioHomeView extends StatelessWidget {
     this.playing = false,
     this.likedSongsArtwork = const SampleSleeve('liked'),
     this.mixCoverOf = defaultMixCover,
+    this.onOpenPlaylist,
   });
 
   final HomeGreeting greeting;
@@ -185,6 +191,9 @@ class StudioHomeView extends StatelessWidget {
   final ValueChanged<HomeMood> onMood;
   final ValueChanged<Album> onOpenAlbum;
   final VoidCallback onOpenLikedSongs;
+
+  /// A playlist tile (WI-055); null leaves playlist tiles without an action.
+  final ValueChanged<PlaylistSummary>? onOpenPlaylist;
   final ValueChanged<DailyMix> onOpenMix;
   final VoidCallback onSeeAllNew;
   final VoidCallback onStats;
@@ -393,6 +402,7 @@ class StudioHomeView extends StatelessWidget {
             likedSongsArtwork: likedSongsArtwork,
             onOpenAlbum: onOpenAlbum,
             onOpenLikedSongs: onOpenLikedSongs,
+            onOpenPlaylist: onOpenPlaylist,
           ),
         if (mixes.isNotEmpty)
           OffbeatShelf(

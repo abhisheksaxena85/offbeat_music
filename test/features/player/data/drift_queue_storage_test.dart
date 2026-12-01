@@ -1,8 +1,10 @@
 // WI-025 storage (schema v4): the last playback session and saved queues,
-// on an in-memory database with fictional track ids.
+// on an in-memory database with fictional track ids. WI-055 (schema v5):
+// the session keeps where its queue was started from.
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/player/data/drift_playback_session_repository.dart';
 import 'package:offbeat_music/features/player/data/drift_saved_queue_repository.dart';
@@ -28,6 +30,7 @@ void main() {
       position: const Duration(minutes: 1, seconds: 7, milliseconds: 250),
       shuffle: true,
       repeat: RepeatMode.all,
+      source: const PlaylistPlaySource(7),
       savedAt: DateTime.utc(2026, 12, 1, 9, 30, 0, 125),
     );
 
@@ -71,6 +74,36 @@ void main() {
           savedAt: at,
         ),
       );
+    });
+
+    test('every source comes back as it was saved (WI-055)', () async {
+      for (final source in [
+        AlbumPlaySource(id(104)),
+        ArtistPlaySource(id(12)),
+        const PlaylistPlaySource(0),
+        PlaySource.liked,
+        PlaySource.other,
+      ]) {
+        final saved = PlaybackSession(
+          trackIds: [id(1)],
+          source: source,
+          savedAt: DateTime.utc(2026, 12, 1),
+        );
+        await sessions.save(saved);
+        expect((await sessions.load())?.source, source);
+      }
+      final row = await db.select(db.playbackSessions).getSingle();
+      expect((row.sourceKind, row.sourceId), (null, null), reason: 'other');
+    });
+
+    test('a source this version cannot read is other (WI-055)', () async {
+      await sessions.save(session);
+      await db.customStatement(
+        "UPDATE playback_sessions SET source_kind = 'radio', source_id = 'x'",
+      );
+      final read = (await sessions.load())!;
+      expect(read.source, PlaySource.other);
+      expect(read.trackIds, session.trackIds, reason: 'the rest still read');
     });
 
     test('a session with nothing current and queue order', () async {

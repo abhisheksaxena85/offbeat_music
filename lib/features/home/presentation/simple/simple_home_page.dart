@@ -20,6 +20,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/domain/album.dart';
 import '../../../library/domain/media_id.dart';
+import '../../../library/domain/playlist_summary.dart';
 import '../../../library/domain/track.dart';
 import '../../../player/data/playback_providers.dart';
 import '../../../settings/domain/settings_values.dart';
@@ -33,9 +34,9 @@ import '../shared/home_tiles.dart';
 /// played" tracks, from [homeControllerProvider]. An empty library shows
 /// the S-72 block under the greeting instead.
 ///
-/// Tiles and cards open the album (S-20) or "Liked songs" (S-21,
-/// [ShellScreens.likedSongsId]); a track row plays the list from that track;
-/// its "more" button opens Track options (S-34).
+/// Tiles and cards open the album (S-20), the playlist or "Liked songs"
+/// (S-21, [ShellScreens.likedSongsId]); a track row plays the list from that
+/// track; its "more" button opens Track options (S-34).
 class SimpleHomePage extends ConsumerWidget {
   const SimpleHomePage({super.key});
 
@@ -72,6 +73,11 @@ class SimpleHomePage extends ConsumerWidget {
       onOpenLikedSongs: () => open(
         ShellScreens.playlist.locationUnder(SimpleHomePage.location, {
           'playlistId': ShellScreens.likedSongsId,
+        }),
+      ),
+      onOpenPlaylist: (playlist) => open(
+        ShellScreens.playlist.locationUnder(SimpleHomePage.location, {
+          'playlistId': '${playlist.playlist.id}',
         }),
       ),
       onPlayTrack: (track) =>
@@ -112,6 +118,7 @@ class SimpleHomeView extends StatelessWidget {
     this.currentTrackId,
     this.playing = false,
     this.likedSongsArtwork = const SampleSleeve('liked'),
+    this.onOpenPlaylist,
   });
 
   final HomeGreeting greeting;
@@ -134,6 +141,9 @@ class SimpleHomeView extends StatelessWidget {
   final VoidCallback onSettings;
   final ValueChanged<Album> onOpenAlbum;
   final VoidCallback onOpenLikedSongs;
+
+  /// A playlist tile (WI-055); null leaves playlist tiles without an action.
+  final ValueChanged<PlaylistSummary>? onOpenPlaylist;
   final ValueChanged<Track> onPlayTrack;
   final ValueChanged<Track> onTrackOptions;
 
@@ -248,6 +258,7 @@ class SimpleHomeView extends StatelessWidget {
             likedSongsArtwork: likedSongsArtwork,
             onOpenAlbum: onOpenAlbum,
             onOpenLikedSongs: onOpenLikedSongs,
+            onOpenPlaylist: onOpenPlaylist,
           ),
         OffbeatShelf(
           title: l10n.homeRecentlyAdded,

@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../history/domain/play_source.dart';
 import '../../../player/data/queue_providers.dart';
 import '../../../playlists/data/like_providers.dart';
 import '../../../settings/domain/settings_values.dart';
@@ -170,16 +171,21 @@ class LibraryController extends _$LibraryController {
     LibraryLayout.grid => LibraryLayout.list,
   });
 
-  /// Plays [songs] (the Songs list as shown) from [track] (a tapped row).
-  /// A track no longer in the list (it moved since the row was drawn)
-  /// plays on its own.
+  /// Plays [songs] (the Songs list as shown) from [track] (a tapped row),
+  /// started from [PlaySource.other] (the Songs list is not an album, an
+  /// artist or a playlist, WI-055). A track no longer in the list (it
+  /// moved since the row was drawn) plays on its own.
   Future<void> playSongs(List<Track> songs, Track track) async {
     final index = songs.indexWhere((t) => t.id == track.id);
     final controls = ref.read(queueControlsProvider);
     if (index < 0) {
-      await controls.playTracks([track]);
+      await controls.playTracks([track], source: PlaySource.other);
     } else {
-      await controls.playTracks(songs, startIndex: index);
+      await controls.playTracks(
+        songs,
+        startIndex: index,
+        source: PlaySource.other,
+      );
     }
   }
 

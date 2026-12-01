@@ -5,6 +5,7 @@ import 'package:audio_service/audio_service.dart';
 import '../../history/domain/play_count_rule.dart';
 import '../../history/domain/play_event.dart';
 import '../../history/domain/play_event_repository.dart';
+import '../../history/domain/play_source.dart';
 import '../../library/domain/media_id.dart';
 import '../domain/playback_progress.dart';
 import 'offbeat_audio_handler.dart';
@@ -19,9 +20,10 @@ import 'playback_providers.dart';
 ///   item's length (30 s or half the track, whichever comes first). Time
 ///   heard is time spent playing (and ready) at the playback speed: pauses,
 ///   buffering and seeks forward do not count.
-/// - A counted play is recorded once, with the time the play started; when
-///   the play ends its heard time is written to that event (for listening
-///   minutes, S-62).
+/// - A counted play is recorded once, with the time the play started and
+///   where its queue was started from ([OffbeatAudioHandler.queueSource]
+///   when the play started, WI-055); when the play ends its heard time is
+///   written to that event (for listening minutes, S-62).
 /// - Items whose id is not a library id (`MediaId`) are not recorded.
 ///
 /// Writes run one at a time; a failed record is tried again on the next
@@ -109,6 +111,7 @@ final class PlayHistoryRecorder {
               trackId: MediaId.tryParse(item.id),
               length: item.duration,
               startedAt: now,
+              source: _handler.queueSource,
             );
     }
     _last = state;
@@ -167,6 +170,7 @@ final class PlayHistoryRecorder {
           trackId: trackId,
           playedAt: play.startedAt,
           listened: listened,
+          source: play.source,
         );
         play
           ..event = event
@@ -197,6 +201,7 @@ final class PlayHistoryRecorder {
             trackId: event.trackId,
             playedAt: event.playedAt,
             listened: listened,
+            source: event.source,
           ),
         );
       } on Object {
@@ -218,6 +223,7 @@ final class _Play {
     required this.trackId,
     required this.length,
     required this.startedAt,
+    required this.source,
   }) : lastTick = startedAt;
 
   /// Queue index and item id.
@@ -225,6 +231,9 @@ final class _Play {
   final MediaId? trackId;
   final Duration? length;
   final DateTime startedAt;
+
+  /// The queue's source when the play started.
+  final PlaySource source;
 
   Duration listened = Duration.zero;
   DateTime lastTick;

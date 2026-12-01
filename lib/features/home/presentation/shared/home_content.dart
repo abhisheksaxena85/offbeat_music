@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../library/domain/album.dart';
 import '../../../library/domain/library_listings.dart';
+import '../../../library/domain/playlist_summary.dart';
 import '../../../library/domain/track.dart';
 
 /// The greeting at the top of Home (S-10), by the phone's local time:
@@ -38,12 +39,12 @@ enum HomeGreeting {
 }
 
 /// One tile of "Jump back in" (S-10): something played recently, most
-/// recent first.
+/// recent first: an album, an app playlist or "Liked songs".
 ///
-/// A play does not record where it was started from, so tiles are albums
-/// (each play counts toward its track's album) and "Liked songs" (when a
-/// liked track was played). App playlists join once plays record their
-/// source (owner decision 2026-12-01, WI-030; BACKLOG `Proposed`).
+/// Plays record where their queue was started from (WI-055), and a tile is
+/// that source. Plays with no source ("other", and history from before
+/// WI-055) follow WI-030's rule: each counts toward its track's album, and
+/// toward "Liked songs" when the track is liked.
 sealed class HomeTile {
   const HomeTile(this.lastPlayed);
 
@@ -68,6 +69,25 @@ final class HomeAlbumTile extends HomeTile {
 
   @override
   String toString() => 'HomeAlbumTile($album, $lastPlayed)';
+}
+
+/// An app playlist in "Jump back in" (WI-055); opens the playlist (S-21).
+final class HomePlaylistTile extends HomeTile {
+  const HomePlaylistTile(this.playlist, super.lastPlayed);
+
+  final PlaylistSummary playlist;
+
+  @override
+  bool operator ==(Object other) =>
+      other is HomePlaylistTile &&
+      other.playlist == playlist &&
+      other.lastPlayed == lastPlayed;
+
+  @override
+  int get hashCode => Object.hash(playlist, lastPlayed);
+
+  @override
+  String toString() => 'HomePlaylistTile($playlist, $lastPlayed)';
 }
 
 /// "Liked songs" in "Jump back in"; opens the Liked songs playlist (S-21).
@@ -98,28 +118,71 @@ abstract final class HomeLimits {
   static const int recentlyPlayed = 5;
 }
 
-/// "Jump back in": [albums] and, when a liked track was played
-/// ([likedSongsLastPlayed] not null), "Liked songs", most recently played
-/// first, at most [limit]. On the same time the album comes first: the
-/// play that put both there was of one of its tracks.
+/// "Jump back in", most recently played first, at most [limit]:
+///
+/// - [sources] (WI-055): the albums, app playlists and "Liked songs" plays
+///   were started from; artists are left out (Home has no artist tile);
+/// - WI-030's rule for plays with no source: [albums] (each play toward its
+///   track's album) and "Liked songs" when a liked track was played
+///   ([likedSongsLastPlayed] not null).
+///
+/// Each album, playlist and "Liked songs" is one tile, at its newest play
+/// from either side. On the same time an album comes before a playlist,
+/// and both before "Liked songs" (with no source, the play that put an
+/// album and "Liked songs" there was of one of the album's tracks); tiles
+/// of one kind keep the order they were given in, [sources] first.
 List<HomeTile> jumpBackInTiles(
   List<PlayedAlbum> albums,
   DateTime? likedSongsLastPlayed, {
+  List<RecentSource> sources = const [],
   int limit = HomeLimits.jumpBackIn,
 }) {
-  final tiles = <HomeTile>[
-    for (final played in albums) HomeAlbumTile(played.album, played.lastPlayed),
-  ];
-  if (likedSongsLastPlayed != null) {
-    final at = tiles.indexWhere(
-      (tile) => tile.lastPlayed.isBefore(likedSongsLastPlayed),
-    );
-    tiles.insert(
-      at < 0 ? tiles.length : at,
-      HomeLikedSongsTile(likedSongsLastPlayed),
-    );
+  // One tile per album, playlist and "Liked songs": its newest play wins,
+  // and on a tie the one given first.
+  final tiles = <Object, HomeTile>{};
+  void add(Object key, HomeTile tile) {
+    final known = tiles[key];
+    if (known == null || tile.lastPlayed.isAfter(known.lastPlayed)) {
+      tiles.remove(key);
+      tiles[key] = tile;
+    }
   }
-  return tiles.take(limit).toList(growable: false);
+
+  for (final source in sources) {
+    switch (source) {
+      case RecentAlbumSource(:final album, :final lastPlayed):
+        add(album.id, HomeAlbumTile(album, lastPlayed));
+      case RecentPlaylistSource(:final playlist, :final lastPlayed):
+        add((
+          'playlist',
+          playlist.playlist.id,
+        ), HomePlaylistTile(playlist, lastPlayed));
+      case RecentLikedSongsSource(:final lastPlayed):
+        add(#likedSongs, HomeLikedSongsTile(lastPlayed));
+      case RecentArtistSource():
+        break;
+    }
+  }
+  for (final played in albums) {
+    add(played.album.id, HomeAlbumTile(played.album, played.lastPlayed));
+  }
+  if (likedSongsLastPlayed != null) {
+    add(#likedSongs, HomeLikedSongsTile(likedSongsLastPlayed));
+  }
+
+  int rank(HomeTile tile) => switch (tile) {
+    HomeAlbumTile() => 0,
+    HomePlaylistTile() => 1,
+    HomeLikedSongsTile() => 2,
+  };
+  final ordered = [...tiles.values.indexed]
+    ..sort((a, b) {
+      final byTime = b.$2.lastPlayed.compareTo(a.$2.lastPlayed);
+      if (byTime != 0) return byTime;
+      final byKind = rank(a.$2) - rank(b.$2);
+      return byKind != 0 ? byKind : a.$1 - b.$1;
+    });
+  return ordered.take(limit).map((entry) => entry.$2).toList(growable: false);
 }
 
 /// Everything Home lists (S-10), shared by Simple and Studio.

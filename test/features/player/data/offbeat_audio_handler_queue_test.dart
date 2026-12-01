@@ -5,6 +5,8 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
+import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
 import 'package:offbeat_music/features/player/data/playback_failure.dart';
@@ -449,6 +451,64 @@ void main() {
         playOrder: const [0, 0, 1],
       );
       expect(handler.playOrder.first, 1, reason: 'a new shuffle from start');
+    });
+  });
+
+  group('where the queue was started from (WI-055)', () {
+    const playlist = PlaylistPlaySource(4);
+    final album = AlbumPlaySource(MediaId.mediaStore(104));
+
+    test('a new queue sets it, published before the queue', () async {
+      expect(handler.queueSource, PlaySource.other, reason: 'at start');
+      final seen = <PlaySource>[];
+      final subscription = handler.queue.listen(
+        (_) => seen.add(handler.queueSource),
+      );
+      addTearDown(subscription.cancel);
+
+      await handler.setQueue(songs([1, 2]), source: playlist);
+      expect(handler.queueSource, playlist);
+      await handler.setQueue(songs([3]), source: album);
+      expect(handler.queueSource, album);
+      await handler.setQueue(songs([4]));
+      expect(handler.queueSource, PlaySource.other, reason: 'the default');
+      await pumpEventQueue();
+      expect(seen, [PlaySource.other, playlist, album, PlaySource.other]);
+    });
+
+    test('edits, shuffle and repeat keep it', () async {
+      await handler.setQueue(songs([1, 2, 3, 4]), source: playlist);
+      await handler.play();
+      await handler.playNext(songs([5]));
+      await handler.addToQueue(songs([6]));
+      await handler.setShuffleMode(AudioServiceShuffleMode.all);
+      await handler.setRepeatMode(AudioServiceRepeatMode.all);
+      await handler.moveUpNext(0, 1);
+      await handler.removeQueueItemAt(handler.queue.value.length - 1);
+      await handler.skipToNext();
+      await handler.clearUpNext();
+      await handler.setShuffleMode(AudioServiceShuffleMode.none);
+      expect(handler.queueSource, playlist);
+    });
+
+    test('updateQueue (the media session) and play next into an empty '
+        'queue start a queue from other', () async {
+      await handler.setQueue(songs([1]), source: playlist);
+      await handler.updateQueue(songs([2]));
+      expect(handler.queueSource, PlaySource.other);
+
+      await handler.setQueue(const [], source: album);
+      expect(handler.queueSource, album);
+      await handler.playNext(songs([3]));
+      expect(queue(), [3]);
+      expect(handler.queueSource, PlaySource.other);
+    });
+
+    test('a queue with no playable item keeps the source given', () async {
+      availability.missing = {uriOf(1)};
+      await handler.setQueue(songs([1]), source: playlist);
+      expect(handler.queue.value, isEmpty);
+      expect(handler.queueSource, playlist);
     });
   });
 }

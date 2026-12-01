@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/core/database/database_provider.dart';
 import 'package:offbeat_music/features/history/data/history_providers.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
 import 'package:offbeat_music/features/library/data/library_providers.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
@@ -213,6 +214,71 @@ void main() {
       expect(second.queue(), isEmpty);
     });
 
+    test('the queue keeps where it was started from (WI-055 AC3)', () async {
+      const source = PlaylistPlaySource(3);
+      final first = AppRun(file, clock);
+      await first.start();
+      await first.container
+          .read(queueControlsProvider)
+          .playTracks(library, startIndex: 1, source: source);
+      await first.handler.setShuffleMode(AudioServiceShuffleMode.all);
+      await first.handler.skipToNext();
+      await first.handler.pause();
+      await settleWrites();
+      await first.kill();
+
+      final second = AppRun(file, clock);
+      expect(await second.start(), isTrue);
+      expect(second.handler.queueSource, source);
+      expect(second.queue(), [for (final t in library) t.id.value]);
+
+      // Edits after the restore keep it; a new queue replaces it, and that
+      // is what the next launch finds.
+      final controls = second.container.read(queueControlsProvider);
+      await controls.addToQueue([library[0]]);
+      expect(second.handler.queueSource, source);
+      final album = AlbumPlaySource(library[2].albumId);
+      await controls.playTracks([library[2]], source: album);
+      await settleWrites();
+      await second.kill();
+
+      final third = AppRun(file, clock);
+      addTearDown(third.kill);
+      expect(await third.start(), isTrue);
+      expect(third.handler.queueSource, album);
+      expect(third.queue(), [library[2].id.value]);
+    });
+
+    test('a play after the relaunch is recorded with the restored source '
+        '(WI-055)', () async {
+      final first = AppRun(file, clock);
+      await first.start();
+      await first.container
+          .read(queueControlsProvider)
+          .playTracks(library, source: PlaySource.liked);
+      await first.handler.pause();
+      await settleWrites();
+      await first.kill();
+
+      final second = AppRun(file, clock);
+      addTearDown(second.kill);
+      await second.start();
+      second.container.read(playHistoryRecordingProvider);
+      await second.handler.play();
+      await settleWrites();
+      second.engine.position += const Duration(seconds: 31);
+      clock.elapse(const Duration(seconds: 31));
+      await settleWrites();
+
+      final plays = await second.container
+          .read(playEventRepositoryProvider)
+          .all();
+      expect(
+        [for (final p in plays) (p.trackId, p.source)],
+        [(library[0].id, PlaySource.liked)],
+      );
+    });
+
     test('no track of the session left: nothing restored', () async {
       final first = AppRun(file, clock);
       await first.start();
@@ -360,6 +426,23 @@ void main() {
         expect(sessions.calls, ['save', 'clear']);
       },
     );
+
+    test('the same tracks from another source: the session is written '
+        '(WI-055)', () async {
+      await handler.setQueue([item(1), item(2)]);
+      await settle();
+      sessions.calls.clear();
+
+      await handler.setQueue([item(1), item(2)], source: PlaySource.liked);
+      await settle();
+      expect(sessions.calls, ['save']);
+      expect(sessions.saved?.source, PlaySource.liked);
+
+      await handler.setShuffleMode(AudioServiceShuffleMode.all);
+      await handler.addToQueue([item(3)]);
+      await settle();
+      expect(sessions.saved?.source, PlaySource.liked, reason: 'kept');
+    });
 
     test('a failed write is tried again with the next change', () async {
       sessions.failNext = true;

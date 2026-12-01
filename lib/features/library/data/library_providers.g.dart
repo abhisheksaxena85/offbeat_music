@@ -1087,12 +1087,105 @@ final class RecentlyPlayedFamily extends $Family
   String toString() => r'recentlyPlayedProvider';
 }
 
-/// Home "Jump back in" (S-10, WI-030): the albums played last.
+/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+/// Liked songs plays were started from last.
+
+@ProviderFor(recentSources)
+final recentSourcesProvider = RecentSourcesFamily._();
+
+/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+/// Liked songs plays were started from last.
+
+final class RecentSourcesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<RecentSource>>,
+          List<RecentSource>,
+          Stream<List<RecentSource>>
+        >
+    with
+        $FutureModifier<List<RecentSource>>,
+        $StreamProvider<List<RecentSource>> {
+  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+  /// Liked songs plays were started from last.
+  RecentSourcesProvider._({
+    required RecentSourcesFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'recentSourcesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recentSourcesHash();
+
+  @override
+  String toString() {
+    return r'recentSourcesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<RecentSource>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<RecentSource>> create(Ref ref) {
+    final argument = this.argument as int;
+    return recentSources(ref, limit: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecentSourcesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recentSourcesHash() => r'51ba19a255a04d7e674568e53d860a4484b685e4';
+
+/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+/// Liked songs plays were started from last.
+
+final class RecentSourcesFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<RecentSource>>, int> {
+  RecentSourcesFamily._()
+    : super(
+        retry: null,
+        name: r'recentSourcesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+  /// Liked songs plays were started from last.
+
+  RecentSourcesProvider call({int limit = 10}) =>
+      RecentSourcesProvider._(argument: limit, from: this);
+
+  @override
+  String toString() => r'recentSourcesProvider';
+}
+
+/// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+/// with no source (WI-055).
 
 @ProviderFor(recentlyPlayedAlbums)
 final recentlyPlayedAlbumsProvider = RecentlyPlayedAlbumsFamily._();
 
-/// Home "Jump back in" (S-10, WI-030): the albums played last.
+/// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+/// with no source (WI-055).
 
 final class RecentlyPlayedAlbumsProvider
     extends
@@ -1104,7 +1197,8 @@ final class RecentlyPlayedAlbumsProvider
     with
         $FutureModifier<List<PlayedAlbum>>,
         $StreamProvider<List<PlayedAlbum>> {
-  /// Home "Jump back in" (S-10, WI-030): the albums played last.
+  /// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+  /// with no source (WI-055).
   RecentlyPlayedAlbumsProvider._({
     required RecentlyPlayedAlbumsFamily super.from,
     required int super.argument,
@@ -1152,7 +1246,8 @@ final class RecentlyPlayedAlbumsProvider
 String _$recentlyPlayedAlbumsHash() =>
     r'749b72175ba5d7b80d9d9348c6d8c5b6fa7e2cf6';
 
-/// Home "Jump back in" (S-10, WI-030): the albums played last.
+/// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+/// with no source (WI-055).
 
 final class RecentlyPlayedAlbumsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<PlayedAlbum>>, int> {
@@ -1165,7 +1260,8 @@ final class RecentlyPlayedAlbumsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Home "Jump back in" (S-10, WI-030): the albums played last.
+  /// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+  /// with no source (WI-055).
 
   RecentlyPlayedAlbumsProvider call({int limit = 10}) =>
       RecentlyPlayedAlbumsProvider._(argument: limit, from: this);
@@ -1174,18 +1270,21 @@ final class RecentlyPlayedAlbumsFamily extends $Family
   String toString() => r'recentlyPlayedAlbumsProvider';
 }
 
-/// Home "Jump back in" (S-10, WI-030): when a liked song was last played.
+/// Home "Jump back in" (S-10, WI-030): when a liked song was last played,
+/// by plays with no source (WI-055).
 
 @ProviderFor(likedSongsLastPlayed)
 final likedSongsLastPlayedProvider = LikedSongsLastPlayedProvider._();
 
-/// Home "Jump back in" (S-10, WI-030): when a liked song was last played.
+/// Home "Jump back in" (S-10, WI-030): when a liked song was last played,
+/// by plays with no source (WI-055).
 
 final class LikedSongsLastPlayedProvider
     extends
         $FunctionalProvider<AsyncValue<DateTime?>, DateTime?, Stream<DateTime?>>
     with $FutureModifier<DateTime?>, $StreamProvider<DateTime?> {
-  /// Home "Jump back in" (S-10, WI-030): when a liked song was last played.
+  /// Home "Jump back in" (S-10, WI-030): when a liked song was last played,
+  /// by plays with no source (WI-055).
   LikedSongsLastPlayedProvider._()
     : super(
         from: null,

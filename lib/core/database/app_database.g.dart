@@ -6083,8 +6083,37 @@ class $PlayEventsTable extends PlayEvents
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceKindMeta = const VerificationMeta(
+    'sourceKind',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, trackId, playedAt, listenedMs];
+  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
+    'source_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    trackId,
+    playedAt,
+    listenedMs,
+    sourceKind,
+    sourceId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6124,6 +6153,18 @@ class $PlayEventsTable extends PlayEvents
     } else if (isInserting) {
       context.missing(_listenedMsMeta);
     }
+    if (data.containsKey('source_kind')) {
+      context.handle(
+        _sourceKindMeta,
+        sourceKind.isAcceptableOrUnknown(data['source_kind']!, _sourceKindMeta),
+      );
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
     return context;
   }
 
@@ -6149,6 +6190,14 @@ class $PlayEventsTable extends PlayEvents
         DriftSqlType.int,
         data['${effectivePrefix}listened_ms'],
       )!,
+      sourceKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_kind'],
+      ),
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      ),
     );
   }
 
@@ -6165,11 +6214,22 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
 
   /// `PlayEvent.listened` in milliseconds.
   final int listenedMs;
+
+  /// Where the play's queue was started from (`PlaySource`, WI-055, schema
+  /// v5): `album`, `artist`, `playlist` or `liked`; null for anything else
+  /// and for plays recorded before v5.
+  final String? sourceKind;
+
+  /// The source's id: `MediaId.value` of an album or artist, a playlist id;
+  /// null for Liked songs and for no source.
+  final String? sourceId;
   const PlayEventRow({
     required this.id,
     required this.trackId,
     required this.playedAt,
     required this.listenedMs,
+    this.sourceKind,
+    this.sourceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6178,6 +6238,12 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
     map['track_id'] = Variable<String>(trackId);
     map['played_at'] = Variable<DateTime>(playedAt);
     map['listened_ms'] = Variable<int>(listenedMs);
+    if (!nullToAbsent || sourceKind != null) {
+      map['source_kind'] = Variable<String>(sourceKind);
+    }
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<String>(sourceId);
+    }
     return map;
   }
 
@@ -6187,6 +6253,12 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       trackId: Value(trackId),
       playedAt: Value(playedAt),
       listenedMs: Value(listenedMs),
+      sourceKind: sourceKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceKind),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
     );
   }
 
@@ -6200,6 +6272,8 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       trackId: serializer.fromJson<String>(json['trackId']),
       playedAt: serializer.fromJson<DateTime>(json['playedAt']),
       listenedMs: serializer.fromJson<int>(json['listenedMs']),
+      sourceKind: serializer.fromJson<String?>(json['sourceKind']),
+      sourceId: serializer.fromJson<String?>(json['sourceId']),
     );
   }
   @override
@@ -6210,6 +6284,8 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       'trackId': serializer.toJson<String>(trackId),
       'playedAt': serializer.toJson<DateTime>(playedAt),
       'listenedMs': serializer.toJson<int>(listenedMs),
+      'sourceKind': serializer.toJson<String?>(sourceKind),
+      'sourceId': serializer.toJson<String?>(sourceId),
     };
   }
 
@@ -6218,11 +6294,15 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
     String? trackId,
     DateTime? playedAt,
     int? listenedMs,
+    Value<String?> sourceKind = const Value.absent(),
+    Value<String?> sourceId = const Value.absent(),
   }) => PlayEventRow(
     id: id ?? this.id,
     trackId: trackId ?? this.trackId,
     playedAt: playedAt ?? this.playedAt,
     listenedMs: listenedMs ?? this.listenedMs,
+    sourceKind: sourceKind.present ? sourceKind.value : this.sourceKind,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
   );
   PlayEventRow copyWithCompanion(PlayEventsCompanion data) {
     return PlayEventRow(
@@ -6232,6 +6312,10 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
       listenedMs: data.listenedMs.present
           ? data.listenedMs.value
           : this.listenedMs,
+      sourceKind: data.sourceKind.present
+          ? data.sourceKind.value
+          : this.sourceKind,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
     );
   }
 
@@ -6241,13 +6325,16 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
           ..write('id: $id, ')
           ..write('trackId: $trackId, ')
           ..write('playedAt: $playedAt, ')
-          ..write('listenedMs: $listenedMs')
+          ..write('listenedMs: $listenedMs, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('sourceId: $sourceId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, trackId, playedAt, listenedMs);
+  int get hashCode =>
+      Object.hash(id, trackId, playedAt, listenedMs, sourceKind, sourceId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -6255,7 +6342,9 @@ class PlayEventRow extends DataClass implements Insertable<PlayEventRow> {
           other.id == this.id &&
           other.trackId == this.trackId &&
           other.playedAt == this.playedAt &&
-          other.listenedMs == this.listenedMs);
+          other.listenedMs == this.listenedMs &&
+          other.sourceKind == this.sourceKind &&
+          other.sourceId == this.sourceId);
 }
 
 class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
@@ -6263,17 +6352,23 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
   final Value<String> trackId;
   final Value<DateTime> playedAt;
   final Value<int> listenedMs;
+  final Value<String?> sourceKind;
+  final Value<String?> sourceId;
   const PlayEventsCompanion({
     this.id = const Value.absent(),
     this.trackId = const Value.absent(),
     this.playedAt = const Value.absent(),
     this.listenedMs = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.sourceId = const Value.absent(),
   });
   PlayEventsCompanion.insert({
     this.id = const Value.absent(),
     required String trackId,
     required DateTime playedAt,
     required int listenedMs,
+    this.sourceKind = const Value.absent(),
+    this.sourceId = const Value.absent(),
   }) : trackId = Value(trackId),
        playedAt = Value(playedAt),
        listenedMs = Value(listenedMs);
@@ -6282,12 +6377,16 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
     Expression<String>? trackId,
     Expression<DateTime>? playedAt,
     Expression<int>? listenedMs,
+    Expression<String>? sourceKind,
+    Expression<String>? sourceId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (trackId != null) 'track_id': trackId,
       if (playedAt != null) 'played_at': playedAt,
       if (listenedMs != null) 'listened_ms': listenedMs,
+      if (sourceKind != null) 'source_kind': sourceKind,
+      if (sourceId != null) 'source_id': sourceId,
     });
   }
 
@@ -6296,12 +6395,16 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
     Value<String>? trackId,
     Value<DateTime>? playedAt,
     Value<int>? listenedMs,
+    Value<String?>? sourceKind,
+    Value<String?>? sourceId,
   }) {
     return PlayEventsCompanion(
       id: id ?? this.id,
       trackId: trackId ?? this.trackId,
       playedAt: playedAt ?? this.playedAt,
       listenedMs: listenedMs ?? this.listenedMs,
+      sourceKind: sourceKind ?? this.sourceKind,
+      sourceId: sourceId ?? this.sourceId,
     );
   }
 
@@ -6320,6 +6423,12 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
     if (listenedMs.present) {
       map['listened_ms'] = Variable<int>(listenedMs.value);
     }
+    if (sourceKind.present) {
+      map['source_kind'] = Variable<String>(sourceKind.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
     return map;
   }
 
@@ -6329,7 +6438,9 @@ class PlayEventsCompanion extends UpdateCompanion<PlayEventRow> {
           ..write('id: $id, ')
           ..write('trackId: $trackId, ')
           ..write('playedAt: $playedAt, ')
-          ..write('listenedMs: $listenedMs')
+          ..write('listenedMs: $listenedMs, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('sourceId: $sourceId')
           ..write(')'))
         .toString();
   }
@@ -7265,6 +7376,28 @@ class $PlaybackSessionsTable extends PlaybackSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceKindMeta = const VerificationMeta(
+    'sourceKind',
+  );
+  @override
+  late final GeneratedColumn<String> sourceKind = GeneratedColumn<String>(
+    'source_kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceIdMeta = const VerificationMeta(
+    'sourceId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceId = GeneratedColumn<String>(
+    'source_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -7275,6 +7408,8 @@ class $PlaybackSessionsTable extends PlaybackSessions
     shuffle,
     repeat,
     savedAt,
+    sourceKind,
+    sourceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -7352,6 +7487,18 @@ class $PlaybackSessionsTable extends PlaybackSessions
     } else if (isInserting) {
       context.missing(_savedAtMeta);
     }
+    if (data.containsKey('source_kind')) {
+      context.handle(
+        _sourceKindMeta,
+        sourceKind.isAcceptableOrUnknown(data['source_kind']!, _sourceKindMeta),
+      );
+    }
+    if (data.containsKey('source_id')) {
+      context.handle(
+        _sourceIdMeta,
+        sourceId.isAcceptableOrUnknown(data['source_id']!, _sourceIdMeta),
+      );
+    }
     return context;
   }
 
@@ -7393,6 +7540,14 @@ class $PlaybackSessionsTable extends PlaybackSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}saved_at'],
       )!,
+      sourceKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_kind'],
+      ),
+      sourceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_id'],
+      ),
     );
   }
 
@@ -7421,6 +7576,12 @@ class PlaybackSessionRow extends DataClass
   /// `RepeatMode.name`: `off`, `all` or `one`.
   final String repeat;
   final DateTime savedAt;
+
+  /// Where the queue was started from, as `play_events` stores it (WI-055,
+  /// schema v5); both null for anything else and for sessions saved before
+  /// v5.
+  final String? sourceKind;
+  final String? sourceId;
   const PlaybackSessionRow({
     required this.id,
     required this.trackIdsJson,
@@ -7430,6 +7591,8 @@ class PlaybackSessionRow extends DataClass
     required this.shuffle,
     required this.repeat,
     required this.savedAt,
+    this.sourceKind,
+    this.sourceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -7446,6 +7609,12 @@ class PlaybackSessionRow extends DataClass
     map['shuffle'] = Variable<bool>(shuffle);
     map['repeat'] = Variable<String>(repeat);
     map['saved_at'] = Variable<DateTime>(savedAt);
+    if (!nullToAbsent || sourceKind != null) {
+      map['source_kind'] = Variable<String>(sourceKind);
+    }
+    if (!nullToAbsent || sourceId != null) {
+      map['source_id'] = Variable<String>(sourceId);
+    }
     return map;
   }
 
@@ -7463,6 +7632,12 @@ class PlaybackSessionRow extends DataClass
       shuffle: Value(shuffle),
       repeat: Value(repeat),
       savedAt: Value(savedAt),
+      sourceKind: sourceKind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceKind),
+      sourceId: sourceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceId),
     );
   }
 
@@ -7480,6 +7655,8 @@ class PlaybackSessionRow extends DataClass
       shuffle: serializer.fromJson<bool>(json['shuffle']),
       repeat: serializer.fromJson<String>(json['repeat']),
       savedAt: serializer.fromJson<DateTime>(json['savedAt']),
+      sourceKind: serializer.fromJson<String?>(json['sourceKind']),
+      sourceId: serializer.fromJson<String?>(json['sourceId']),
     );
   }
   @override
@@ -7494,6 +7671,8 @@ class PlaybackSessionRow extends DataClass
       'shuffle': serializer.toJson<bool>(shuffle),
       'repeat': serializer.toJson<String>(repeat),
       'savedAt': serializer.toJson<DateTime>(savedAt),
+      'sourceKind': serializer.toJson<String?>(sourceKind),
+      'sourceId': serializer.toJson<String?>(sourceId),
     };
   }
 
@@ -7506,6 +7685,8 @@ class PlaybackSessionRow extends DataClass
     bool? shuffle,
     String? repeat,
     DateTime? savedAt,
+    Value<String?> sourceKind = const Value.absent(),
+    Value<String?> sourceId = const Value.absent(),
   }) => PlaybackSessionRow(
     id: id ?? this.id,
     trackIdsJson: trackIdsJson ?? this.trackIdsJson,
@@ -7517,6 +7698,8 @@ class PlaybackSessionRow extends DataClass
     shuffle: shuffle ?? this.shuffle,
     repeat: repeat ?? this.repeat,
     savedAt: savedAt ?? this.savedAt,
+    sourceKind: sourceKind.present ? sourceKind.value : this.sourceKind,
+    sourceId: sourceId.present ? sourceId.value : this.sourceId,
   );
   PlaybackSessionRow copyWithCompanion(PlaybackSessionsCompanion data) {
     return PlaybackSessionRow(
@@ -7536,6 +7719,10 @@ class PlaybackSessionRow extends DataClass
       shuffle: data.shuffle.present ? data.shuffle.value : this.shuffle,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
       savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+      sourceKind: data.sourceKind.present
+          ? data.sourceKind.value
+          : this.sourceKind,
+      sourceId: data.sourceId.present ? data.sourceId.value : this.sourceId,
     );
   }
 
@@ -7549,7 +7736,9 @@ class PlaybackSessionRow extends DataClass
           ..write('positionMs: $positionMs, ')
           ..write('shuffle: $shuffle, ')
           ..write('repeat: $repeat, ')
-          ..write('savedAt: $savedAt')
+          ..write('savedAt: $savedAt, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('sourceId: $sourceId')
           ..write(')'))
         .toString();
   }
@@ -7564,6 +7753,8 @@ class PlaybackSessionRow extends DataClass
     shuffle,
     repeat,
     savedAt,
+    sourceKind,
+    sourceId,
   );
   @override
   bool operator ==(Object other) =>
@@ -7576,7 +7767,9 @@ class PlaybackSessionRow extends DataClass
           other.positionMs == this.positionMs &&
           other.shuffle == this.shuffle &&
           other.repeat == this.repeat &&
-          other.savedAt == this.savedAt);
+          other.savedAt == this.savedAt &&
+          other.sourceKind == this.sourceKind &&
+          other.sourceId == this.sourceId);
 }
 
 class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
@@ -7588,6 +7781,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
   final Value<bool> shuffle;
   final Value<String> repeat;
   final Value<DateTime> savedAt;
+  final Value<String?> sourceKind;
+  final Value<String?> sourceId;
   const PlaybackSessionsCompanion({
     this.id = const Value.absent(),
     this.trackIdsJson = const Value.absent(),
@@ -7597,6 +7792,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
     this.shuffle = const Value.absent(),
     this.repeat = const Value.absent(),
     this.savedAt = const Value.absent(),
+    this.sourceKind = const Value.absent(),
+    this.sourceId = const Value.absent(),
   });
   PlaybackSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -7607,6 +7804,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
     required bool shuffle,
     required String repeat,
     required DateTime savedAt,
+    this.sourceKind = const Value.absent(),
+    this.sourceId = const Value.absent(),
   }) : trackIdsJson = Value(trackIdsJson),
        positionMs = Value(positionMs),
        shuffle = Value(shuffle),
@@ -7621,6 +7820,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
     Expression<bool>? shuffle,
     Expression<String>? repeat,
     Expression<DateTime>? savedAt,
+    Expression<String>? sourceKind,
+    Expression<String>? sourceId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -7631,6 +7832,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
       if (shuffle != null) 'shuffle': shuffle,
       if (repeat != null) 'repeat': repeat,
       if (savedAt != null) 'saved_at': savedAt,
+      if (sourceKind != null) 'source_kind': sourceKind,
+      if (sourceId != null) 'source_id': sourceId,
     });
   }
 
@@ -7643,6 +7846,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
     Value<bool>? shuffle,
     Value<String>? repeat,
     Value<DateTime>? savedAt,
+    Value<String?>? sourceKind,
+    Value<String?>? sourceId,
   }) {
     return PlaybackSessionsCompanion(
       id: id ?? this.id,
@@ -7653,6 +7858,8 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
       shuffle: shuffle ?? this.shuffle,
       repeat: repeat ?? this.repeat,
       savedAt: savedAt ?? this.savedAt,
+      sourceKind: sourceKind ?? this.sourceKind,
+      sourceId: sourceId ?? this.sourceId,
     );
   }
 
@@ -7683,6 +7890,12 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
     if (savedAt.present) {
       map['saved_at'] = Variable<DateTime>(savedAt.value);
     }
+    if (sourceKind.present) {
+      map['source_kind'] = Variable<String>(sourceKind.value);
+    }
+    if (sourceId.present) {
+      map['source_id'] = Variable<String>(sourceId.value);
+    }
     return map;
   }
 
@@ -7696,7 +7909,9 @@ class PlaybackSessionsCompanion extends UpdateCompanion<PlaybackSessionRow> {
           ..write('positionMs: $positionMs, ')
           ..write('shuffle: $shuffle, ')
           ..write('repeat: $repeat, ')
-          ..write('savedAt: $savedAt')
+          ..write('savedAt: $savedAt, ')
+          ..write('sourceKind: $sourceKind, ')
+          ..write('sourceId: $sourceId')
           ..write(')'))
         .toString();
   }
@@ -11695,12 +11910,16 @@ typedef $$PlayEventsTableCreateCompanionBuilder = PlayEventsCompanion Function({
   required String trackId,
   required DateTime playedAt,
   required int listenedMs,
+  Value<String?> sourceKind,
+  Value<String?> sourceId,
 });
 typedef $$PlayEventsTableUpdateCompanionBuilder = PlayEventsCompanion Function({
   Value<int> id,
   Value<String> trackId,
   Value<DateTime> playedAt,
   Value<int> listenedMs,
+  Value<String?> sourceKind,
+  Value<String?> sourceId,
 });
 
 class $$PlayEventsTableFilterComposer
@@ -11729,6 +11948,16 @@ class $$PlayEventsTableFilterComposer
 
   ColumnFilters<int> get listenedMs => $composableBuilder(
     column: $table.listenedMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -11761,6 +11990,16 @@ class $$PlayEventsTableOrderingComposer
     column: $table.listenedMs,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlayEventsTableAnnotationComposer
@@ -11785,6 +12024,14 @@ class $$PlayEventsTableAnnotationComposer
     column: $table.listenedMs,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
 }
 
 class $$PlayEventsTableTableManager
@@ -11822,11 +12069,15 @@ class $$PlayEventsTableTableManager
                 Value<String> trackId = const Value.absent(),
                 Value<DateTime> playedAt = const Value.absent(),
                 Value<int> listenedMs = const Value.absent(),
+                Value<String?> sourceKind = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
               }) => PlayEventsCompanion(
                 id: id,
                 trackId: trackId,
                 playedAt: playedAt,
                 listenedMs: listenedMs,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
               ),
           createCompanionCallback:
               ({
@@ -11834,11 +12085,15 @@ class $$PlayEventsTableTableManager
                 required String trackId,
                 required DateTime playedAt,
                 required int listenedMs,
+                Value<String?> sourceKind = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
               }) => PlayEventsCompanion.insert(
                 id: id,
                 trackId: trackId,
                 playedAt: playedAt,
                 listenedMs: listenedMs,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -12626,6 +12881,8 @@ typedef $$PlaybackSessionsTableCreateCompanionBuilder =
       required bool shuffle,
       required String repeat,
       required DateTime savedAt,
+      Value<String?> sourceKind,
+      Value<String?> sourceId,
     });
 typedef $$PlaybackSessionsTableUpdateCompanionBuilder =
     PlaybackSessionsCompanion Function({
@@ -12637,6 +12894,8 @@ typedef $$PlaybackSessionsTableUpdateCompanionBuilder =
       Value<bool> shuffle,
       Value<String> repeat,
       Value<DateTime> savedAt,
+      Value<String?> sourceKind,
+      Value<String?> sourceId,
     });
 
 class $$PlaybackSessionsTableFilterComposer
@@ -12685,6 +12944,16 @@ class $$PlaybackSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get savedAt => $composableBuilder(
     column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -12737,6 +13006,16 @@ class $$PlaybackSessionsTableOrderingComposer
     column: $table.savedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceId => $composableBuilder(
+    column: $table.sourceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PlaybackSessionsTableAnnotationComposer
@@ -12779,6 +13058,14 @@ class $$PlaybackSessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get savedAt =>
       $composableBuilder(column: $table.savedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceKind => $composableBuilder(
+    column: $table.sourceKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceId =>
+      $composableBuilder(column: $table.sourceId, builder: (column) => column);
 }
 
 class $$PlaybackSessionsTableTableManager
@@ -12826,6 +13113,8 @@ class $$PlaybackSessionsTableTableManager
                 Value<bool> shuffle = const Value.absent(),
                 Value<String> repeat = const Value.absent(),
                 Value<DateTime> savedAt = const Value.absent(),
+                Value<String?> sourceKind = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
               }) => PlaybackSessionsCompanion(
                 id: id,
                 trackIdsJson: trackIdsJson,
@@ -12835,6 +13124,8 @@ class $$PlaybackSessionsTableTableManager
                 shuffle: shuffle,
                 repeat: repeat,
                 savedAt: savedAt,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
               ),
           createCompanionCallback:
               ({
@@ -12846,6 +13137,8 @@ class $$PlaybackSessionsTableTableManager
                 required bool shuffle,
                 required String repeat,
                 required DateTime savedAt,
+                Value<String?> sourceKind = const Value.absent(),
+                Value<String?> sourceId = const Value.absent(),
               }) => PlaybackSessionsCompanion.insert(
                 id: id,
                 trackIdsJson: trackIdsJson,
@@ -12855,6 +13148,8 @@ class $$PlaybackSessionsTableTableManager
                 shuffle: shuffle,
                 repeat: repeat,
                 savedAt: savedAt,
+                sourceKind: sourceKind,
+                sourceId: sourceId,
               ),
           withReferenceMapper: (p0) => p0
               .map(

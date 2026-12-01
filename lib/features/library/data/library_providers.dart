@@ -140,12 +140,20 @@ Stream<List<Album>> recentlyAddedAlbums(Ref ref, {int limit = 10}) =>
 Stream<List<Track>> recentlyPlayed(Ref ref, {int limit = 20}) =>
     ref.watch(libraryListingsProvider).recentlyPlayed(limit: limit);
 
-/// Home "Jump back in" (S-10, WI-030): the albums played last.
+/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+/// Liked songs plays were started from last.
+@riverpod
+Stream<List<RecentSource>> recentSources(Ref ref, {int limit = 10}) =>
+    ref.watch(libraryListingsProvider).recentSources(limit: limit);
+
+/// Home "Jump back in" (S-10, WI-030): the albums played last, by plays
+/// with no source (WI-055).
 @riverpod
 Stream<List<PlayedAlbum>> recentlyPlayedAlbums(Ref ref, {int limit = 10}) =>
     ref.watch(libraryListingsProvider).recentlyPlayedAlbums(limit: limit);
 
-/// Home "Jump back in" (S-10, WI-030): when a liked song was last played.
+/// Home "Jump back in" (S-10, WI-030): when a liked song was last played,
+/// by plays with no source (WI-055).
 @riverpod
 Stream<DateTime?> likedSongsLastPlayed(Ref ref) =>
     ref.watch(libraryListingsProvider).likedSongsLastPlayed();

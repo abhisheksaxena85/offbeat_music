@@ -6,6 +6,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/features/history/domain/play_event.dart';
 import 'package:offbeat_music/features/history/domain/play_event_repository.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
@@ -248,6 +249,72 @@ void main() {
       expect(history.updated.single.listened, s * 50);
     });
   });
+
+  group('where the play started (WI-055)', () {
+    const playlist = PlaylistPlaySource(4);
+    final album = AlbumPlaySource(MediaId.mediaStore(104));
+
+    test('a counted play is recorded with its queue\'s source, and the heard '
+        'time update keeps it', () async {
+      await handler.setQueue([item(1), item(2)], source: playlist);
+      await handler.play();
+      await settle();
+      await advance(s * 45);
+      expect(history.recorded.single.source, playlist);
+
+      await handler.skipToNext();
+      await settle();
+      expect(history.updated.single.source, playlist);
+    });
+
+    test('the same rule counts: not at 29 s', () async {
+      await handler.setQueue([item(1)], source: album);
+      await handler.play();
+      await settle();
+      await advance(s * 29);
+      expect(history.recorded, isEmpty);
+      await advance(s);
+      expect(history.recorded.single.source, album);
+    });
+
+    test('no source given: other', () async {
+      await playing([item(1)]);
+      await advance(s * 30);
+      expect(history.recorded.single.source, PlaySource.other);
+    });
+
+    test('play next, add to queue and shuffle keep the source; the tracks '
+        'they add play with it', () async {
+      await handler.setQueue([item(1)], source: playlist);
+      await handler.play();
+      await settle();
+      await handler.playNext([item(2)]);
+      await handler.addToQueue([item(3)]);
+      await handler.setShuffleMode(AudioServiceShuffleMode.all);
+      await settle();
+      expect(handler.queueSource, playlist);
+
+      await handler.skipToNext();
+      await settle();
+      await advance(s * 30);
+      expect(history.recorded.single.source, playlist);
+    });
+
+    test('a new queue plays with its own source; the play under way when it '
+        'came keeps the old one', () async {
+      await handler.setQueue([item(1)], source: playlist);
+      await handler.play();
+      await settle();
+      await advance(s * 45);
+
+      await handler.setQueue([item(2)], source: album);
+      await handler.play();
+      await settle();
+      await advance(s * 30);
+      expect([for (final e in history.recorded) e.source], [playlist, album]);
+      expect(history.updated.single.source, playlist);
+    });
+  });
 }
 
 /// A [PlayEventRepository] that records what the recorder writes.
@@ -261,6 +328,7 @@ final class RecordingHistory implements PlayEventRepository {
     required MediaId trackId,
     required DateTime playedAt,
     required Duration listened,
+    PlaySource source = PlaySource.other,
   }) async {
     if (failNext) {
       failNext = false;
@@ -271,6 +339,7 @@ final class RecordingHistory implements PlayEventRepository {
       trackId: trackId,
       playedAt: playedAt,
       listened: listened,
+      source: source,
     );
     recorded.add(event);
     return event;

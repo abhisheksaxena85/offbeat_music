@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show listEquals;
 
+import '../../history/domain/play_source.dart';
 import '../../library/domain/media_id.dart';
 import 'repeat_mode.dart';
 
@@ -13,6 +14,7 @@ final class PlaybackSession {
     this.position = Duration.zero,
     this.shuffle = false,
     this.repeat = RepeatMode.off,
+    this.source = PlaySource.other,
     required this.savedAt,
   }) : trackIds = List.unmodifiable(trackIds),
        playOrder = playOrder == null ? null : List.unmodifiable(playOrder);
@@ -32,6 +34,9 @@ final class PlaybackSession {
   final bool shuffle;
   final RepeatMode repeat;
 
+  /// Where the queue was started from (WI-055); restored with it.
+  final PlaySource source;
+
   /// When the session was last written (UTC).
   final DateTime savedAt;
 
@@ -46,6 +51,7 @@ final class PlaybackSession {
     position: position ?? this.position,
     shuffle: shuffle,
     repeat: repeat,
+    source: source,
     savedAt: savedAt ?? this.savedAt,
   );
 
@@ -58,6 +64,7 @@ final class PlaybackSession {
       other.position == position &&
       other.shuffle == shuffle &&
       other.repeat == repeat &&
+      other.source == source &&
       other.savedAt == savedAt;
 
   @override
@@ -68,13 +75,14 @@ final class PlaybackSession {
     position,
     shuffle,
     repeat,
+    source,
     savedAt,
   );
 
   @override
   String toString() =>
       'PlaybackSession(${trackIds.length} tracks, current: $currentIndex at '
-      '$position, shuffle: $shuffle, repeat: ${repeat.name})';
+      '$position, shuffle: $shuffle, repeat: ${repeat.name}, $source)';
 }
 
 /// Keeps the one [PlaybackSession] (ADR-004: drift, `playback_sessions`).

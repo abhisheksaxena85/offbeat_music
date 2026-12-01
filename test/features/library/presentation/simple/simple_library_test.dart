@@ -9,6 +9,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/design/components/controls/controls.dart';
 import 'package:offbeat_music/design/components/music/music.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
 import 'package:offbeat_music/features/library/domain/pin.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_parts.dart';
@@ -127,8 +128,11 @@ void main() {
       expect(rows, isNotEmpty);
       expect(rows.first.trailing, OffbeatTrackTrailing.more);
       final second = rows[1].title;
+      // WI-055: whatever came before, the Songs list starts from other.
+      await s.app.handler.setQueue(const [], source: PlaySource.liked);
       await tester.tap(find.text(second));
       await s.settlePlayback();
+      expect(s.app.handler.queueSource, PlaySource.other);
       expect(s.app.handler.queue.value, hasLength(240));
       expect(s.app.handler.playbackState.value.queueIndex, 1);
       expect(s.app.handler.mediaItem.value?.title, second);

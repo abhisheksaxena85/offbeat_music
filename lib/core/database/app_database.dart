@@ -60,8 +60,10 @@ class AppDatabase extends _$AppDatabase {
 
   // v1: WI-020. v2: WI-022, `library_scan_marks`. v3: WI-023, `pins`.
   // v4: WI-025, `saved_queues`, `saved_queue_entries`, `playback_sessions`.
+  // v5: WI-055, `source_kind` / `source_id` on `play_events` and
+  // `playback_sessions` (where the queue was started from).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -73,6 +75,20 @@ class AppDatabase extends _$AppDatabase {
         await migrator.createTable(savedQueues);
         await migrator.createTable(savedQueueEntries);
         await migrator.createTable(playbackSessions);
+      }
+      if (from < 5) {
+        await migrator.addColumn(playEvents, playEvents.sourceKind);
+        await migrator.addColumn(playEvents, playEvents.sourceId);
+        // From v3 or older, the v4 step has just created
+        // `playback_sessions` from the current definition, with these
+        // columns.
+        if (from == 4) {
+          await migrator.addColumn(
+            playbackSessions,
+            playbackSessions.sourceKind,
+          );
+          await migrator.addColumn(playbackSessions, playbackSessions.sourceId);
+        }
       }
     },
     beforeOpen: (details) async {

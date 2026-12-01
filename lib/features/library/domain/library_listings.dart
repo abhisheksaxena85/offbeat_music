@@ -43,15 +43,27 @@ abstract interface class LibraryListings {
   /// WI-030).
   Stream<List<Track>> recentlyPlayed({int limit});
 
+  /// What was started last (WI-055): the albums, artists, app playlists
+  /// and Liked songs that plays recorded as their source, the most recently
+  /// played first, each once, with its newest play; at most [limit].
+  /// Deleted playlists and albums or artists no longer in the library are
+  /// left out (and do not count toward [limit]). Plays with no source
+  /// ("other", and every play recorded before sources existed) are not
+  /// listed: [recentlyPlayedAlbums] and [likedSongsLastPlayed] cover them.
+  Stream<List<RecentSource>> recentSources({int limit});
+
   /// The [limit] albums one of whose tracks was played last, the most
   /// recently played first, with that time; albums never played are left
-  /// out (S-10 "Jump back in", WI-030). A play does not record where it was
-  /// started from, so each play counts toward its track's album.
+  /// out (S-10 "Jump back in", WI-030). Only plays that record no source
+  /// count (WI-055: "other", and history from before sources existed), each
+  /// toward its track's album; plays started from a source are listed by
+  /// [recentSources].
   Stream<List<PlayedAlbum>> recentlyPlayedAlbums({int limit});
 
   /// When a track that is liked and still in the library was last played,
   /// or null when none has been ("Liked songs" in S-10's "Jump back in",
-  /// WI-030). Plays from before the like count too.
+  /// WI-030). Plays from before the like count too; as in
+  /// [recentlyPlayedAlbums], only plays that record no source (WI-055).
   Stream<DateTime?> likedSongsLastPlayed();
 
   /// Every track with the number of its plays before [before], ordered by
@@ -108,6 +120,84 @@ final class TrackPlays {
 
   @override
   String toString() => 'TrackPlays($track, $plays)';
+}
+
+/// Something plays were started from, and when the newest of them started
+/// ([LibraryListings.recentSources], WI-055).
+sealed class RecentSource {
+  const RecentSource(this.lastPlayed);
+
+  /// The newest play started from it.
+  final DateTime lastPlayed;
+}
+
+final class RecentAlbumSource extends RecentSource {
+  const RecentAlbumSource(this.album, super.lastPlayed);
+
+  final Album album;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecentAlbumSource &&
+      other.album == album &&
+      other.lastPlayed == lastPlayed;
+
+  @override
+  int get hashCode => Object.hash(album, lastPlayed);
+
+  @override
+  String toString() => 'RecentAlbumSource($album, $lastPlayed)';
+}
+
+final class RecentArtistSource extends RecentSource {
+  const RecentArtistSource(this.artist, super.lastPlayed);
+
+  final Artist artist;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecentArtistSource &&
+      other.artist == artist &&
+      other.lastPlayed == lastPlayed;
+
+  @override
+  int get hashCode => Object.hash(artist, lastPlayed);
+
+  @override
+  String toString() => 'RecentArtistSource($artist, $lastPlayed)';
+}
+
+/// An app playlist.
+final class RecentPlaylistSource extends RecentSource {
+  const RecentPlaylistSource(this.playlist, super.lastPlayed);
+
+  final PlaylistSummary playlist;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecentPlaylistSource &&
+      other.playlist == playlist &&
+      other.lastPlayed == lastPlayed;
+
+  @override
+  int get hashCode => Object.hash(playlist, lastPlayed);
+
+  @override
+  String toString() => 'RecentPlaylistSource($playlist, $lastPlayed)';
+}
+
+final class RecentLikedSongsSource extends RecentSource {
+  const RecentLikedSongsSource(super.lastPlayed);
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecentLikedSongsSource && other.lastPlayed == lastPlayed;
+
+  @override
+  int get hashCode => lastPlayed.hashCode;
+
+  @override
+  String toString() => 'RecentLikedSongsSource($lastPlayed)';
 }
 
 /// An album and when one of its tracks was last played

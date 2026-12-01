@@ -15,4 +15,13 @@ class PlayEvents extends Table {
 
   /// `PlayEvent.listened` in milliseconds.
   IntColumn get listenedMs => integer()();
+
+  /// Where the play's queue was started from (`PlaySource`, WI-055, schema
+  /// v5): `album`, `artist`, `playlist` or `liked`; null for anything else
+  /// and for plays recorded before v5.
+  TextColumn get sourceKind => text().nullable()();
+
+  /// The source's id: `MediaId.value` of an album or artist, a playlist id;
+  /// null for Liked songs and for no source.
+  TextColumn get sourceId => text().nullable()();
 }

@@ -108,6 +108,13 @@ String _$searchSuggesterHash() => r'934b5fd4683a1650c895a8859f2d33488c007b56';
 /// - A search is recorded in "Recent searches" when the person submits it
 ///   ([submit]), opens one of its results ([rememberSearch]) or picks a
 ///   recent search ([searchRecent]); not on every keystroke.
+/// - A browse tile shows its genre's music ([browseGenre]): the field
+///   shows the genre's name, and changing the words searches as usual.
+/// - Studio's filter chips ([setFilter]) narrow the results to one group
+///   ([filterResults]); the chip stays while typing.
+/// - Playing: a song row plays the songs as shown from that song
+///   ([playSongs]); the top result's button plays the song, the album or
+///   the artist ([playTop]).
 
 @ProviderFor(SearchScreenController)
 final searchScreenControllerProvider = SearchScreenControllerProvider._();
@@ -123,6 +130,13 @@ final searchScreenControllerProvider = SearchScreenControllerProvider._();
 /// - A search is recorded in "Recent searches" when the person submits it
 ///   ([submit]), opens one of its results ([rememberSearch]) or picks a
 ///   recent search ([searchRecent]); not on every keystroke.
+/// - A browse tile shows its genre's music ([browseGenre]): the field
+///   shows the genre's name, and changing the words searches as usual.
+/// - Studio's filter chips ([setFilter]) narrow the results to one group
+///   ([filterResults]); the chip stays while typing.
+/// - Playing: a song row plays the songs as shown from that song
+///   ([playSongs]); the top result's button plays the song, the album or
+///   the artist ([playTop]).
 final class SearchScreenControllerProvider
     extends $NotifierProvider<SearchScreenController, SearchState> {
   /// Typing, clearing and recent searches on the Search screen.
@@ -136,6 +150,13 @@ final class SearchScreenControllerProvider
   /// - A search is recorded in "Recent searches" when the person submits it
   ///   ([submit]), opens one of its results ([rememberSearch]) or picks a
   ///   recent search ([searchRecent]); not on every keystroke.
+  /// - A browse tile shows its genre's music ([browseGenre]): the field
+  ///   shows the genre's name, and changing the words searches as usual.
+  /// - Studio's filter chips ([setFilter]) narrow the results to one group
+  ///   ([filterResults]); the chip stays while typing.
+  /// - Playing: a song row plays the songs as shown from that song
+  ///   ([playSongs]); the top result's button plays the song, the album or
+  ///   the artist ([playTop]).
   SearchScreenControllerProvider._()
     : super(
         from: null,
@@ -164,7 +185,7 @@ final class SearchScreenControllerProvider
 }
 
 String _$searchScreenControllerHash() =>
-    r'697b0667b2ccc09f0b83bfe59c758e1b51dcfced';
+    r'aa1893ae4e5c1a32af79cfaf9b200ca52fff5b05';
 
 /// Typing, clearing and recent searches on the Search screen.
 ///
@@ -177,6 +198,13 @@ String _$searchScreenControllerHash() =>
 /// - A search is recorded in "Recent searches" when the person submits it
 ///   ([submit]), opens one of its results ([rememberSearch]) or picks a
 ///   recent search ([searchRecent]); not on every keystroke.
+/// - A browse tile shows its genre's music ([browseGenre]): the field
+///   shows the genre's name, and changing the words searches as usual.
+/// - Studio's filter chips ([setFilter]) narrow the results to one group
+///   ([filterResults]); the chip stays while typing.
+/// - Playing: a song row plays the songs as shown from that song
+///   ([playSongs]); the top result's button plays the song, the album or
+///   the artist ([playTop]).
 
 abstract class _$SearchScreenController extends $Notifier<SearchState> {
   SearchState build();

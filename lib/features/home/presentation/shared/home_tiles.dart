@@ -5,6 +5,7 @@ import '../../../../design/tokens/spacing.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../library/domain/album.dart';
 import '../../../library/domain/media_id.dart';
+import '../../../library/domain/playlist_summary.dart';
 import 'home_content.dart';
 
 /// An album's sleeve for Home: small for tiles and rows, large for cards.
@@ -22,6 +23,7 @@ class HomeTileGrid extends StatelessWidget {
     required this.likedSongsArtwork,
     required this.onOpenAlbum,
     required this.onOpenLikedSongs,
+    this.onOpenPlaylist,
   });
 
   final List<HomeTile> tiles;
@@ -31,6 +33,10 @@ class HomeTileGrid extends StatelessWidget {
   final ImageProvider likedSongsArtwork;
   final ValueChanged<Album> onOpenAlbum;
   final VoidCallback onOpenLikedSongs;
+
+  /// Opens an app playlist's tile (WI-055); null leaves it without an
+  /// action (S-06's previews show no playlist).
+  final ValueChanged<PlaylistSummary>? onOpenPlaylist;
 
   static const int columns = 2;
   static const double gap = OffbeatSpacing.s8;
@@ -43,6 +49,13 @@ class HomeTileGrid extends StatelessWidget {
         label: album.title,
         artwork: artworkOf(album.id),
         onTap: () => onOpenAlbum(album),
+      ),
+      // No cover yet, as the Library's playlist rows (WI-033): the tile's
+      // placeholder.
+      HomePlaylistTile(:final playlist) => OffbeatTile(
+        label: playlist.playlist.name,
+        artwork: null,
+        onTap: onOpenPlaylist == null ? null : () => onOpenPlaylist!(playlist),
       ),
       HomeLikedSongsTile() => OffbeatTile(
         label: l10n.likedSongs,

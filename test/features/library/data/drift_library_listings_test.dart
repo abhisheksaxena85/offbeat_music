@@ -455,6 +455,136 @@ void main() {
     });
   });
 
+  group('recent sources (WI-055)', () {
+    Future<void> playFrom(
+      MediaId track,
+      int minutes,
+      String? kind, [
+      String? id,
+    ]) => db
+        .into(db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: track.value,
+            playedAt: seedPlaysStart.add(Duration(minutes: minutes)),
+            listenedMs: 60000,
+            sourceKind: Value(kind),
+            sourceId: Value(id),
+          ),
+        );
+    DateTime at(int minutes) => seedPlaysStart.add(Duration(minutes: minutes));
+    Future<int> playlistId(String name) async => (await (db.select(
+      db.playlists,
+    )..where((p) => p.name.equals(name))).getSingle()).id;
+    List<(String, DateTime)> keys(List<RecentSource> sources) => [
+      for (final s in sources)
+        switch (s) {
+          RecentAlbumSource(:final album) => (
+            'album ${album.id.value}',
+            s.lastPlayed,
+          ),
+          RecentArtistSource(:final artist) => (
+            'artist ${artist.id.value}',
+            s.lastPlayed,
+          ),
+          RecentPlaylistSource(:final playlist) => (
+            'playlist ${playlist.playlist.name}',
+            s.lastPlayed,
+          ),
+          RecentLikedSongsSource() => ('liked', s.lastPlayed),
+        },
+    ];
+
+    test('old history (no source) lists nothing', () async {
+      expect(await listings.recentSources().first, isEmpty);
+    });
+
+    test('each source once, at its newest play, newest first; plays with '
+        'no source left out', () async {
+      final monday = await playlistId('Monday, gently');
+      final artist = seedTrack(7, 0).artistId;
+      await playFrom(seedTrackId(5, 0), 600, 'album', seedAlbumId(5).value);
+      await playFrom(seedTrackId(5, 1), 610, 'album', seedAlbumId(5).value);
+      await playFrom(seedTrackId(7, 0), 620, 'artist', artist.value);
+      await playFrom(seedTrackId(9, 1), 650, 'liked');
+      await playFrom(seedTrackId(0, 0), 690, 'playlist', '$monday');
+      await playFrom(seedTrackId(0, 1), 700, 'playlist', '$monday');
+      await playFrom(seedTrackId(1, 0), 900, null);
+
+      final sources = await listings.recentSources().first;
+      expect(keys(sources), [
+        ('playlist Monday, gently', at(700)),
+        ('liked', at(650)),
+        ('artist ${artist.value}', at(620)),
+        ('album ${seedAlbumId(5).value}', at(610)),
+      ]);
+      final playlist = sources.first as RecentPlaylistSource;
+      expect(playlist.playlist.trackCount, 4);
+      final album = sources.last as RecentAlbumSource;
+      expect(album.album.title, seedAlbums[5]);
+    });
+
+    test('deleted playlists and albums or artists no longer in the library '
+        'are left out and take no place under the limit', () async {
+      final monday = await playlistId('Monday, gently');
+      final drive = await playlistId('Long drive');
+      await playFrom(seedTrackId(5, 0), 600, 'album', seedAlbumId(5).value);
+      await playFrom(seedTrackId(0, 0), 700, 'playlist', '$monday');
+      await playFrom(seedTrackId(0, 1), 800, 'playlist', '$drive');
+      await playFrom(MediaId.mediaStore(99999), 810, 'album', 'ms:99998');
+      await playFrom(MediaId.mediaStore(99999), 820, 'artist', 'ms:99997');
+      await playFrom(seedTrackId(0, 1), 830, 'playlist', '999');
+      await (db.delete(db.playlists)..where((p) => p.id.equals(drive))).go();
+
+      expect(keys(await listings.recentSources(limit: 2).first), [
+        ('playlist Monday, gently', at(700)),
+        ('album ${seedAlbumId(5).value}', at(600)),
+      ]);
+    });
+
+    test('follows plays and a deleted playlist', () async {
+      final monday = await playlistId('Monday, gently');
+      final emitted = listings.recentSources().take(3).toList();
+      await pumpEventQueue();
+      await playFrom(seedTrackId(0, 0), 700, 'playlist', '$monday');
+      await pumpEventQueue();
+      await (db.delete(db.playlists)..where((p) => p.id.equals(monday))).go();
+
+      expect(
+        [for (final list in await emitted) keys(list)],
+        [
+          <(String, DateTime)>[],
+          [('playlist Monday, gently', at(700))],
+          <(String, DateTime)>[],
+        ],
+      );
+    });
+
+    test('WI-030\'s lists count only plays with no source', () async {
+      final monday = await playlistId('Monday, gently');
+      await playFrom(seedTrackId(20, 3), 900, 'album', seedAlbumId(20).value);
+      await playFrom(seedTrackId(9, 1), 910, 'playlist', '$monday');
+
+      final albums = await listings.recentlyPlayedAlbums().first;
+      expect(albums.first.album.id, seedAlbumId(3), reason: 'as seeded');
+      expect(
+        [for (final a in albums) a.lastPlayed],
+        [at(500), at(400), at(300), at(200), at(10)],
+      );
+      expect(await listings.likedSongsLastPlayed().first, at(100));
+
+      await playFrom(seedTrackId(20, 3), 920, null);
+      expect(
+        (await listings.recentlyPlayedAlbums().first).first.album.id,
+        seedAlbumId(20),
+      );
+    });
+
+    test('a limit below 1 is refused', () {
+      expect(() => listings.recentSources(limit: 0), throwsArgumentError);
+    });
+  });
+
   group('liked songs last played', () {
     test('the last play of a liked track', () async {
       // Of the liked tracks only 0/0 was played (last at minute 100).

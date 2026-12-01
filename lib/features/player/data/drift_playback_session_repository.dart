@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/stored_date_time.dart';
+import '../../history/domain/play_source.dart';
 import '../../library/domain/media_id.dart';
 import '../domain/playback_session.dart';
 import '../domain/repeat_mode.dart';
@@ -40,6 +41,7 @@ class DriftPlaybackSessionRepository implements PlaybackSessionRepository {
         position: Duration(milliseconds: row.positionMs),
         shuffle: row.shuffle,
         repeat: RepeatMode.values.byName(row.repeat),
+        source: PlaySource.fromStored(row.sourceKind, row.sourceId),
         savedAt: row.savedAt,
       );
     } on Object {
@@ -67,6 +69,8 @@ class DriftPlaybackSessionRepository implements PlaybackSessionRepository {
             shuffle: session.shuffle,
             repeat: session.repeat.name,
             savedAt: storedDateTime(session.savedAt),
+            sourceKind: Value(session.source.storedKind),
+            sourceId: Value(session.source.storedId),
           ),
         );
   }

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/design/components/controls/controls.dart';
 import 'package:offbeat_music/design/components/music/music.dart';
+import 'package:offbeat_music/features/history/domain/play_source.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_screen_controller.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
@@ -275,7 +276,39 @@ void main() {
       expect(s.app.handler.queue.value, hasLength(10));
       expect(s.app.handler.queue.value.first.id, seedTrackId(0, 0).value);
       expect(s.app.handler.playbackState.value.playing, isTrue);
+      expect(
+        s.app.handler.queueSource,
+        AlbumPlaySource(seedAlbumId(0)),
+        reason: 'WI-055: started from the album',
+      );
       expect(s.location(), s.results, reason: 'playing stays on Results');
+      await s.stopPlayback();
+    });
+
+    testWidgets('WI-055: an artist top result plays from the artist; a song '
+        'row then starts a queue from other', (tester) async {
+      s = await SearchApp.launch(tester, AppMode.simple);
+      await s.type('mira solanke');
+
+      await tester.tap(find.bySemanticsLabel('Play Mira Solanke'));
+      await s.settlePlayback();
+      expect(
+        s.app.handler.queueSource,
+        ArtistPlaySource(seedTrack(0, 0).artistId),
+      );
+      await s.stopPlayback();
+
+      await s.scrollTo(find.text('Songs'));
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(SearchResultsPage),
+              matching: find.byType(OffbeatListRow),
+            )
+            .at(1),
+      );
+      await s.settlePlayback();
+      expect(s.app.handler.queueSource, PlaySource.other);
       await s.stopPlayback();
     });
 

@@ -5,6 +5,7 @@ import '../../../core/database/stored_date_time.dart';
 import '../../library/domain/media_id.dart';
 import '../domain/play_event.dart';
 import '../domain/play_event_repository.dart';
+import '../domain/play_source.dart';
 
 /// [PlayEventRepository] on the `play_events` table.
 class DriftPlayEventRepository implements PlayEventRepository {
@@ -17,6 +18,7 @@ class DriftPlayEventRepository implements PlayEventRepository {
     required MediaId trackId,
     required DateTime playedAt,
     required Duration listened,
+    PlaySource source = PlaySource.other,
   }) async {
     final stored = storedDateTime(playedAt);
     final listenedMs = listened.inMilliseconds;
@@ -27,6 +29,8 @@ class DriftPlayEventRepository implements PlayEventRepository {
             trackId: trackId.value,
             playedAt: stored,
             listenedMs: listenedMs,
+            sourceKind: Value(source.storedKind),
+            sourceId: Value(source.storedId),
           ),
         );
     return PlayEvent(
@@ -34,6 +38,7 @@ class DriftPlayEventRepository implements PlayEventRepository {
       trackId: trackId,
       playedAt: stored,
       listened: Duration(milliseconds: listenedMs),
+      source: source,
     );
   }
 
@@ -75,6 +80,8 @@ class DriftPlayEventRepository implements PlayEventRepository {
             trackId: Value(event.trackId.value),
             playedAt: Value(storedDateTime(event.playedAt)),
             listenedMs: Value(event.listened.inMilliseconds),
+            sourceKind: Value(event.source.storedKind),
+            sourceId: Value(event.source.storedId),
           ),
         );
     return changed > 0;
@@ -94,4 +101,5 @@ PlayEvent _fromRow(PlayEventRow row) => PlayEvent(
   trackId: MediaId.parse(row.trackId),
   playedAt: row.playedAt,
   listened: Duration(milliseconds: row.listenedMs),
+  source: PlaySource.fromStored(row.sourceKind, row.sourceId),
 );

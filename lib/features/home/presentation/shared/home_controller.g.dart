@@ -127,7 +127,7 @@ final class HomeControllerProvider
   HomeController create() => HomeController();
 }
 
-String _$homeControllerHash() => r'df5a3fe3ff87b358cd1406dec778441bc0b358cf';
+String _$homeControllerHash() => r'febc2b2f6c8bf64f9b31bcb0578e636a051ba89d';
 
 /// Home's lists ([HomeContent]) and what Home does with them.
 

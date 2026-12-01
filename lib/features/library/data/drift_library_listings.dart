@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/stored_date_time.dart';
+import '../../history/domain/play_source.dart';
 import '../../playlists/domain/playlist.dart';
 import '../domain/album.dart';
 import '../domain/artist.dart';
@@ -274,6 +275,87 @@ FROM albums a''',
   }
 
   @override
+  Stream<List<RecentSource>> recentSources({int limit = 10}) {
+    checkLimit(limit);
+    // Sources that no longer exist are left out in SQL, so they do not
+    // take a place under the limit; the items are then read one by one (a
+    // source deleted in between is skipped).
+    final keys = _db.customSelect(
+      '''
+SELECT e.source_kind, e.source_id, MAX(e.played_at) AS last_played
+FROM play_events e
+WHERE (e.source_kind = 'album' AND e.source_id IN (SELECT id FROM albums))
+  OR (e.source_kind = 'artist' AND e.source_id IN (SELECT id FROM artists))
+  OR (e.source_kind = 'playlist'
+    AND e.source_id IN (SELECT CAST(id AS TEXT) FROM playlists))
+  OR (e.source_kind = 'liked' AND e.source_id IS NULL)
+GROUP BY e.source_kind, e.source_id
+ORDER BY last_played DESC, e.source_kind, e.source_id
+LIMIT ?1''',
+      variables: [Variable.withInt(limit)],
+      readsFrom: {
+        _db.playEvents,
+        _db.albums,
+        _db.artists,
+        _db.playlists,
+        _db.playlistEntries,
+      },
+    );
+    return keys.watch().asyncMap((rows) async {
+      final sources = <RecentSource>[];
+      for (final row in rows) {
+        final source = PlaySource.fromStored(
+          row.readNullable<String>('source_kind'),
+          row.readNullable<String>('source_id'),
+        );
+        final item = await _recentSource(
+          source,
+          row.read<DateTime>('last_played'),
+        );
+        if (item != null) sources.add(item);
+      }
+      return sources;
+    });
+  }
+
+  Future<RecentSource?> _recentSource(PlaySource source, DateTime at) async {
+    switch (source) {
+      case AlbumPlaySource(:final albumId):
+        final row = await (_db.select(
+          _db.albums,
+        )..where((a) => a.id.equals(albumId.value))).getSingleOrNull();
+        return row == null ? null : RecentAlbumSource(albumFromRow(row), at);
+      case ArtistPlaySource(:final artistId):
+        final row = await (_db.select(
+          _db.artists,
+        )..where((a) => a.id.equals(artistId.value))).getSingleOrNull();
+        return row == null ? null : RecentArtistSource(artistFromRow(row), at);
+      case PlaylistPlaySource(:final playlistId):
+        final row = await _db
+            .customSelect(
+              'SELECT p.*, (SELECT COUNT(*) FROM playlist_entries e '
+              'WHERE e.playlist_id = p.id) AS entry_count '
+              'FROM playlists p WHERE p.id = ?1',
+              variables: [Variable.withInt(playlistId)],
+            )
+            .getSingleOrNull();
+        return row == null
+            ? null
+            : RecentPlaylistSource(
+                playlistSummaryFromRow(
+                  _db.playlists.map(row.data),
+                  row.read<int>('entry_count'),
+                ),
+                at,
+              );
+      case LikedSongsPlaySource():
+        return RecentLikedSongsSource(at);
+      case OtherPlaySource():
+        return null;
+    }
+  }
+
+  @override
   Stream<List<PlayedAlbum>> recentlyPlayedAlbums({int limit = 10}) {
     checkLimit(limit);
     return _db
@@ -283,6 +365,7 @@ SELECT a.*, MAX(e.played_at) AS last_played
 FROM albums a
   INNER JOIN tracks t ON t.album_id = a.id
   INNER JOIN play_events e ON e.track_id = t.id
+WHERE e.source_kind IS NULL
 GROUP BY a.id
 ORDER BY last_played DESC, a.id
 LIMIT ?1''',
@@ -308,7 +391,8 @@ LIMIT ?1''',
 SELECT MAX(e.played_at) AS last_played
 FROM play_events e
   INNER JOIN likes l ON l.track_id = e.track_id
-  INNER JOIN tracks t ON t.id = e.track_id''',
+  INNER JOIN tracks t ON t.id = e.track_id
+WHERE e.source_kind IS NULL''',
         readsFrom: {_db.playEvents, _db.likes, _db.tracks},
       )
       .watchSingle()
