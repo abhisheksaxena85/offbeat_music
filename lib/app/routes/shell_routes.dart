@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
@@ -21,8 +22,8 @@ typedef ShellBuilder = Widget Function(
 /// tab; screens shown above the shell go on [rootNavigatorKey].
 ///
 /// [home] builds the Home tab's page; the Search tab and Results are
-/// Search's pages (WI-032); every other page is a [RoutePlaceholderPage]
-/// until its screen's work item.
+/// Search's pages (WI-032); the Library tab is the Library (WI-033); every
+/// other page is a [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
   required GlobalKey<NavigatorState> rootNavigatorKey,
@@ -41,6 +42,8 @@ StatefulShellRoute shellRoute(
                   ? home(mode)
                   : tab == ShellTab.search
                   ? SearchPage(mode: mode)
+                  : tab == ShellTab.library
+                  ? LibraryPage(mode: mode)
                   : RoutePlaceholderPage(
                       location: state.uri.path,
                       screen: '${tab.screenId} ${tab.name}',

@@ -447,4 +447,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchFilterLyrics => 'Lyrics';
+
+  @override
+  String get libraryTitle => 'Library';
+
+  @override
+  String get libraryNewPlaylist => 'New playlist';
+
+  @override
+  String get librarySort => 'Sort';
+
+  @override
+  String get libraryShowAsGrid => 'Show as grid';
+
+  @override
+  String get libraryPlaylists => 'Playlists';
+
+  @override
+  String get libraryAlbums => 'Albums';
+
+  @override
+  String get libraryArtists => 'Artists';
+
+  @override
+  String get librarySongs => 'Songs';
+
+  @override
+  String get libraryFolders => 'Folders';
+
+  @override
+  String get libraryPinned => 'Pinned';
+
+  @override
+  String libraryPlaylistSongs(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Playlist, $countString songs',
+      one: 'Playlist, 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySmartPlaylist => 'Smart playlist';
+
+  @override
+  String libraryAlbumBy(String artist) {
+    return 'Album by $artist';
+  }
+
+  @override
+  String libraryArtistSongs(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Artist, $countString songs',
+      one: 'Artist, 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySortTitle => 'Sort by';
+
+  @override
+  String get librarySortRecent => 'Recent';
+
+  @override
+  String get librarySortAlphabetical => 'A to Z';
+
+  @override
+  String get librarySortArtist => 'Artist';
+
+  @override
+  String get librarySortDateAdded => 'Date added';
+
+  @override
+  String get libraryOptions => 'Options';
+
+  @override
+  String get libraryClose => 'Close';
+
+  @override
+  String get libraryPin => 'Pin';
+
+  @override
+  String get libraryUnpin => 'Unpin';
+
+  @override
+  String libraryPinnedAnnouncement(String title) {
+    return 'Pinned $title';
+  }
+
+  @override
+  String libraryUnpinnedAnnouncement(String title) {
+    return 'Unpinned $title';
+  }
+
+  @override
+  String get libraryEmptyNoAccessBody =>
+      'Allow Offbeat to read the songs on this phone, and they show up here.';
+
+  @override
+  String get libraryScanning => 'Scanning this phone…';
 }

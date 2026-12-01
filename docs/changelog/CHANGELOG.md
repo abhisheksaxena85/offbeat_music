@@ -4,6 +4,15 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-033: Library and empty library
+- The Library is built in both modes (artboards A/B-S13-Library). Type chips show playlists, albums, artists or songs; Studio adds Folders (opens the folder browser, still a placeholder). The Downloads chips are left out (ADR-008).
+- Pins: a long-press on a playlist, album or artist pins it to the top of the Library, or unpins it; the row's "More options" does the same from a small sheet, and screen readers get Pin / Unpin as an action. "Liked songs" leads the Playlists list while it is not pinned, so it can always be reached.
+- Studio adds a sort sheet (Recent, A to Z, Artist, Date added; each list keeps its own order) and a grid of sleeves. Simple shows each list in its default order. Choices last while the app runs (keeping them across launches is logged `Proposed`).
+- A tapped song plays the list from there. Lists are built lazily, so a large library stays smooth.
+- An empty library (S-72) shows one action: "Allow access" (Android's question), then "Open settings" after a refusal (the Library checks again when the app comes back), or "Scan this phone" when access is already given. The library fills while the scan runs.
+- Logged `Deferred`: BUG-010 (an album without an artist tag reads "Album by").
+- 81 new tests (1825 in total). Renders of the four artboards and six emulator screenshots in `screenshots/WI-033/`. ARCHITECTURE.md v1.32 (snapshots `ARCH-032` to `ARCH-034`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — Process: bugs are fixed after WI-053 (owner rule)
 - Every bug is now logged as a `Deferred` BUG item (file with steps to reproduce, evidence, suspected cause and options, plus a BACKLOG row) and fixed in a bug-fix phase after WI-053, in the order the owner sets then. A bug that stops the current WI's acceptance criteria being met is the exception: stop and ask the owner. CLAUDE.md §1 ("Bug report") and §5, and BACKLOG's status list, gain `Deferred`. BACKLOG has a new section "Bugs — fixed after WI-053".
 - Opened `Deferred`: BUG-007 (the search benchmark, WI-023 AC3, fails on a loaded machine; moved from "Proposed / parked"), BUG-008 (`OffbeatChip` never wraps its label, so a long "Did you mean" chip scrolls sideways), BUG-009 (search results don't refresh while a scan changes the library). Set `Deferred`: BUG-001 and BUG-006 (BUG-006 now has its own file).

@@ -1,0 +1,206 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../../app/routes/app_routes.dart';
+import '../../../../app/routes/route_table.dart';
+import '../../../../l10n/app_localizations.dart';
+import '../../../player/data/playback_providers.dart';
+import '../../../playlists/data/like_providers.dart';
+import '../../../settings/domain/settings_values.dart';
+import '../../data/library_providers.dart';
+import '../../domain/media_id.dart';
+import '../../domain/pin.dart';
+import '../simple/simple_library_view.dart';
+import '../studio/studio_library_view.dart';
+import 'library_access_controller.dart';
+import 'library_controller.dart';
+import 'library_parts.dart';
+
+// The Library's wiring, once for both modes (ADR-001; WI-033): what it
+// reads, where taps go. Each mode's layout draws it: `simple/` and
+// `studio/`.
+
+/// Where [mode]'s Library tab is; the screens the Library opens go below
+/// it.
+String libraryLocation(AppMode mode) => AppRoutes.tab(mode, ShellTab.library);
+
+/// Library (S-13): the Library tab's page; with no songs and no playlists,
+/// the empty Library (S-72), whose access is checked again when the app
+/// comes back (e.g. from the settings).
+class LibraryPage extends ConsumerStatefulWidget {
+  const LibraryPage({super.key, required this.mode});
+
+  final AppMode mode;
+
+  @override
+  ConsumerState<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends ConsumerState<LibraryPage> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the last build showed the empty Library.
+  bool _showsEmptyLibrary = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        // Only while the empty Library shows (it alone reads access).
+        if (_showsEmptyLibrary) {
+          unawaited(
+            ref.read(libraryAccessControllerProvider.notifier).recheck(),
+          );
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = widget.mode;
+    final choices = ref.watch(libraryControllerProvider);
+    final controller = ref.read(libraryControllerProvider.notifier);
+    final loaded = ref.watch(libraryContentProvider(mode));
+    final files = ref.watch(albumArtworkFilesProvider);
+    final current = ref.watch(currentTrackProvider)?.id;
+    final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
+    final base = libraryLocation(mode);
+    final l10n = AppLocalizations.of(context);
+
+    ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
+        files == null ? null : FileImage(files(albumId, large: large));
+
+    void push(String location) => context.push(location);
+
+    void open(PinTarget target) => push(switch (target) {
+      LikedSongsPin() => ShellScreens.playlist.locationUnder(base, {
+        'playlistId': ShellScreens.likedSongsId,
+      }),
+      PlaylistPin(:final playlistId) => ShellScreens.playlist.locationUnder(
+        base,
+        {'playlistId': '$playlistId'},
+      ),
+      AlbumPin(:final albumId) => ShellScreens.album.locationUnder(base, {
+        'albumId': albumId.value,
+      }),
+      ArtistPin(:final artistId) => ShellScreens.artist.locationUnder(base, {
+        'artistId': artistId.value,
+      }),
+    });
+
+    Future<void> togglePin(LibraryEntry entry) async {
+      final pinned = await controller.togglePin(entry.target);
+      if (!context.mounted) return;
+      announceLibrary(
+        context,
+        pinned
+            ? l10n.libraryPinnedAnnouncement(entry.title)
+            : l10n.libraryUnpinnedAnnouncement(entry.title),
+      );
+    }
+
+    void retry() {
+      // The lists behind the Library too: a failed list stays failed until
+      // it is read again.
+      ref
+        ..invalidate(libraryPlaylistsProvider)
+        ..invalidate(libraryAlbumsProvider)
+        ..invalidate(libraryArtistsProvider)
+        ..invalidate(librarySongsProvider)
+        ..invalidate(recentlyAddedProvider)
+        ..invalidate(pinnedItemsProvider)
+        ..invalidate(likedSongsProvider)
+        ..invalidate(libraryContentProvider(mode));
+    }
+
+    final actions = LibraryActions(
+      onShowList: controller.showList,
+      onOpenFolders: () => push(ShellScreens.folders.locationUnder(base)),
+      onNewPlaylist: () => push(ShellScreens.newPlaylist.locationUnder(base)),
+      onSort: () => showLibrarySheet(
+        context,
+        (sheet) => LibrarySortSheet(
+          list: choices.list,
+          sort: choices.sortOf(choices.list),
+          onSort: (sort) {
+            controller.sortBy(sort);
+            Navigator.of(sheet).pop();
+          },
+        ),
+      ),
+      onToggleLayout: controller.toggleLayout,
+      onOpen: open,
+      onOptions: (entry) => showLibrarySheet(
+        context,
+        (sheet) => LibraryEntrySheet(
+          entry: entry,
+          onClose: () => Navigator.of(sheet).pop(),
+          onTogglePin: () {
+            Navigator.of(sheet).pop();
+            unawaited(togglePin(entry));
+          },
+        ),
+      ),
+      onTogglePin: (entry) => unawaited(togglePin(entry)),
+      onPlaySong: (songs, track) =>
+          unawaited(controller.playSongs(songs, track)),
+      onTrackOptions: (track) => push(
+        ShellScreens.trackOptions.locationUnder(base, {
+          'trackId': track.id.value,
+        }),
+      ),
+      onRetry: retry,
+      onAllowAccess: () =>
+          unawaited(ref.read(libraryAccessControllerProvider.notifier).allow()),
+      onOpenSettings: () => unawaited(
+        ref.read(libraryAccessControllerProvider.notifier).openSettings(),
+      ),
+      onScan: () =>
+          unawaited(ref.read(libraryAccessControllerProvider.notifier).scan()),
+    );
+
+    final content = loaded.value;
+    final failed = loaded.hasError && content == null;
+    final currentId = current == null ? null : MediaId.tryParse(current);
+    // Read only while the Library is empty: a scan it started finishes even
+    // after the Library fills and this stops watching.
+    _showsEmptyLibrary = content != null && content.libraryIsEmpty;
+    final emptyStep = _showsEmptyLibrary
+        ? ref.watch(libraryAccessControllerProvider)
+        : LibraryAccessStep.checking;
+    return switch (mode) {
+      AppMode.simple => SimpleLibraryView(
+        list: choices.list,
+        content: content,
+        failed: failed,
+        artworkOf: artworkOf,
+        actions: actions,
+        currentTrackId: currentId,
+        playing: playing,
+        emptyStep: emptyStep,
+      ),
+      AppMode.studio => StudioLibraryView(
+        list: choices.list,
+        content: content,
+        failed: failed,
+        artworkOf: artworkOf,
+        actions: actions,
+        layout: choices.layout,
+        currentTrackId: currentId,
+        playing: playing,
+        emptyStep: emptyStep,
+      ),
+    };
+  }
+}

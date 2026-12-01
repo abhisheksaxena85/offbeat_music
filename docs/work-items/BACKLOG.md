@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: BUG-005 — WI-016's "UI isolate stays free" timing test fails on a loaded machine, Done 2026-12-01. Next `Ready`: WI-033 — Library and empty library.
+None. Last closed: WI-033 — Library and empty library, Done 2026-12-01. Next `Ready`: WI-034 — Album and artist.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -18,6 +18,7 @@ Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after 
 | BUG-007 | The search benchmark (WI-023 AC3, 50 ms over 10 000 tracks) fails on a loaded machine | `docs/features/FEAT-002-flutter-app/work-items/BUG-007-search-benchmark-under-load.md` |
 | BUG-008 | `OffbeatChip` never wraps or shortens its label, so a long "Did you mean" chip scrolls sideways | `docs/features/FEAT-002-flutter-app/work-items/BUG-008-chip-label-never-wraps.md` |
 | BUG-009 | Search results don't refresh while a scan changes the library | `docs/features/FEAT-002-flutter-app/work-items/BUG-009-search-results-stale-after-scan.md` |
+| BUG-010 | An album whose artist tag is missing reads "Album by" with nothing after it (Library, Search) | `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` |
 
 BUG-005 is not in this list: it was already Done and committed (`2ddf996`, option A) when the rule came in; owner decision 2026-12-01: it stays Done, not reverted.
 
@@ -37,9 +38,9 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 |---|---|
 | FEAT | FEAT-004 |
 | WI | WI-055 |
-| BUG | BUG-010 |
+| BUG | BUG-011 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-032 |
+| ARCH snapshot | ARCH-035 |
 
 ## Open device checks (by work item)
 
@@ -102,7 +103,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-031 | FEAT-002 | Home: Studio, with locally generated mixes | WI-029, WI-030 | Done (Android only, ADR-009; recommended options taken: `router.dart`, `OffbeatCard` + `OffbeatFitText`, three app tests, mix / mood routes) | 2026-12-01 | 2026-12-01 |
 | WI-054 | FEAT-002 | First-run mode previews show a filled Home (S-06 previews get the design's sample content; `SampleSleeve` moves to `lib/design/components/sleeves/`). File: `docs/features/FEAT-002-flutter-app/work-items/WI-054-mode-preview-content.md` | WI-031 (related WI-026) | Done (Android only, ADR-009; owner decision: AC3 narrowed to the sample sleeves) | 2026-12-01 | 2026-12-01 |
 | WI-032 | FEAT-002 | Search, results and no results | WI-030 | Done (Android only, ADR-009; owner decisions 2026-12-01: feature → `lib/app/routes/**` imports only, dock geometry to `lib/design/components/music/`; field opens Results; Simple tiles open genre results; `OffbeatListRow` highlights, browse tile and top-result card, `route_table_test.dart`) | 2026-12-01 | 2026-12-01 |
-| WI-033 | FEAT-002 | Library and empty library | WI-030 | Ready | — | — |
+| WI-033 | FEAT-002 | Library and empty library | WI-030 | Done (Android only, ADR-009; owner decisions 2026-12-01: Liked songs leads Playlists while unpinned, `route_table_test.dart`; one action on S-72; BUG-010 logged) | 2026-12-01 | 2026-12-01 |
 | WI-034 | FEAT-002 | Album and artist | WI-033 | Ready | — | — |
 | WI-035 | FEAT-002 | Playlists: playlist, new/edit, add to playlist | WI-034 | Ready | — | — |
 | WI-036 | FEAT-002 | Now Playing (both modes) | WI-035 | Ready | — | — |
@@ -131,6 +132,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | BUG-007 | FEAT-002 | The search benchmark (`test/features/search/search_benchmark_test.dart`, WI-023 AC3 "search over 10 000 tracks returns in under 50 ms") fails on a loaded machine (`--concurrency=10` loops in BUG-005); passes in normal full runs. Moved from "Proposed / parked". File: `docs/features/FEAT-002-flutter-app/work-items/BUG-007-search-benchmark-under-load.md` | WI-023 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-008 | FEAT-002 | `OffbeatChip` never wraps or shortens its label, so a chip wider than the screen (a long "Did you mean" suggestion at large text) scrolls sideways. Found in WI-032 session 2. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-008-chip-label-never-wraps.md` | WI-032 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-009 | FEAT-002 | Search results don't refresh while a scan changes the library (the controller searches once per query). Found in WI-032. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-009-search-results-stale-after-scan.md` | WI-032 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
+| BUG-010 | FEAT-002 | An album whose artist tag is missing reads "Album by" with nothing after it: the Library's album rows and tiles (WI-033) and Search's album rows and top result (WI-032) put the blank artist into "Album by {artist}"; WI-022 stores a missing artist blank and expects screens to show a placeholder. Found in WI-033 session 3 on the API 37 emulator. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` | WI-033 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-001 | FEAT-001 | Playlist title "Rain on the window" is cut to "Rain on the windo…" by half a pixel on three Studio artboards (`B-S10-Home`, `B-S23-Genre`, `B-S76a-LightHome`), and so in the Studio preview on S-06; the automated truncation check misses overflow under one pixel. Found during WI-010. **Note 2026-12-01 (WI-031, AC3):** the Flutter app reproduces it (132.5 px in card type on a 132 px card) and now avoids it: one-line card titles narrow along the font's width axis by at most 3 % before they ellipsise (`OffbeatFitText`, used by `OffbeatCard`); the design canvas itself is unchanged | — | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 
 ## Proposed / parked requests
@@ -171,3 +173,4 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | 2026-12-01 | Make WI-016's timing test robust under load: `test/design/accent/accent_engine_test.dart`, "UI isolate stays free (AC4) quantising runs in a background isolate" (asserts the longest UI-isolate gap while quantising in an isolate stays under one 60 Hz frame, 16.7 ms) failed in a full `flutter test` run at WI-032's start (emulator closed, `adb devices` empty); the next full run passed (1638). Option: a `BUG-` WI that keeps the proof but tolerates a loaded machine, e.g. assert on the median of several runs, or compare against the same work on the UI isolate (≈ 300 ms) instead of a fixed frame budget | Claude (WI-032) | **Taken into BUG-005 (owner, 2026-12-01).** Earlier note: Owner to decide; logged per the standing rule (no retrying until it passes) |
 | 2026-12-01 | `lib/features/home` still imports `lib/app/`: the Home pages import `app/routes/app_routes.dart` and `app/routes/route_table.dart` (`AppRoutes`, `ShellScreens`, `ShellTab`, to navigate), and the Home views import `app/shells/simple/simple_dock.dart` / `app/shells/studio/studio_dock.dart` (dock geometry for the bottom padding). Option: move the dock geometry constants to `lib/design/components/music/dock_parts.dart` and the two route-aware page wirings into `lib/app` (e.g. beside the shells, built by `modeHome` in `router.dart`), so `features/home` keeps views and controllers only; changes a module boundary, so an ADR first | Claude (WI-054) | **Decided 2026-12-01 (owner), done in WI-032 session 1:** a feature may import the app's navigation API, `lib/app/routes/**` (`AppRoutes`, `ShellScreens`, `ShellTab`), and nothing else from `lib/app/` (ARCHITECTURE §5, v1.27); the dock geometry the Home views read moved to `OffbeatDockGeometry` (`lib/design/components/music/dock_parts.dart`), the shells read it from there; the page wirings stay in `features/home`. No ADR (the module list does not change). WI-030 / WI-031 screenshots re-rendered byte-identical. **Closed 2026-12-01.** Earlier note: Found at WI-054's start: WI-054's AC3 asked for no `lib/features` → `lib/app` import; owner narrowed it to the sample sleeves (2026-12-01) and this stays for later. Owner to decide when |
 | 2026-12-01 | WI-032's search benchmark (`test/features/search/search_benchmark_test.dart`, "AC3: search over 10 000 tracks returns in under 50 ms") fails on a loaded machine: it failed in 5 of the full-suite loops run at `--concurrency=10` beside another test run during BUG-005 (it passes in normal full runs). Same kind of fixed time budget on one run as BUG-005 | Claude (BUG-005) | **Moved to BUG-007 (`Deferred`, owner rule 2026-12-01).** The test is WI-023's (AC3), not WI-032's. Earlier note: Owner to decide: a `BUG-` WI like BUG-005, or leave |
+| 2026-12-01 | Keep the Library's choices across launches: the shown list (type chip), each list's order and Studio's grid / list are kept while the app runs (`libraryControllerProvider`, keep-alive) but not stored, so a relaunch opens on Playlists, most recent first, as a list. Option: three settings in the settings store (`features/settings`: list, order per list, layout) read by `LibraryController.build` and written by its actions | Claude (WI-033) | Owner to decide: a small WI (touches `lib/features/settings` and its tests), or leave as it is |

@@ -765,6 +765,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lyrics'**
   String get searchFilterLyrics;
+
+  /// Heading of the Library (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get libraryTitle;
+
+  /// Icon button on the Library heading that starts a new playlist (S-13 → S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get libraryNewPlaylist;
+
+  /// Studio's icon button on the Library heading that opens the sort sheet (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get librarySort;
+
+  /// Studio's on/off icon button on the Library heading: the list as a grid of sleeves (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Show as grid'**
+  String get libraryShowAsGrid;
+
+  /// Library type chip (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get libraryPlaylists;
+
+  /// Library type chip (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get libraryAlbums;
+
+  /// Library type chip (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get libraryArtists;
+
+  /// Library type chip (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get librarySongs;
+
+  /// Studio's Library chip that opens the folder browser (S-13 → S-24).
+  ///
+  /// In en, this message translates to:
+  /// **'Folders'**
+  String get libraryFolders;
+
+  /// Heading of the row of pinned albums, artists and playlists at the top of the Library (S-13, I-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get libraryPinned;
+
+  /// Under a playlist in the Library: its number of songs (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Playlist, 1 song} other{Playlist, {count} songs}}'**
+  String libraryPlaylistSongs(int count);
+
+  /// Under a smart playlist in the Library, whose songs come from its rules (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Smart playlist'**
+  String get librarySmartPlaylist;
+
+  /// Under an album in the Library (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Album by {artist}'**
+  String libraryAlbumBy(String artist);
+
+  /// Under an artist in the Library: their number of songs (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Artist, 1 song} other{Artist, {count} songs}}'**
+  String libraryArtistSongs(int count);
+
+  /// Title of Studio's Library sort sheet (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get librarySortTitle;
+
+  /// Sort option: most recently played first (playlists: most recently changed), then newest added (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get librarySortRecent;
+
+  /// Sort option: by title or name (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get librarySortAlphabetical;
+
+  /// Sort option: by artist, then album (S-13; albums and songs).
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get librarySortArtist;
+
+  /// Sort option: newest added first (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Date added'**
+  String get librarySortDateAdded;
+
+  /// Screen-reader name of the options sheet of a Library album, artist or playlist (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get libraryOptions;
+
+  /// Icon button that closes a Library sheet (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get libraryClose;
+
+  /// Pins an album, artist or playlist to the top of the Library (S-13, I-10): sheet item and screen-reader action.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get libraryPin;
+
+  /// Removes an album, artist or playlist from the top of the Library (S-13, I-10): sheet item and screen-reader action.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get libraryUnpin;
+
+  /// Read out after a long-press pins an item to the top of the Library (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned {title}'**
+  String libraryPinnedAnnouncement(String title);
+
+  /// Read out after a long-press unpins an item (S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'Unpinned {title}'**
+  String libraryUnpinnedAnnouncement(String title);
+
+  /// The empty Library (S-72) on Android when Offbeat may not read the phone's music yet; the action under it is "Allow access".
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Offbeat to read the songs on this phone, and they show up here.'**
+  String get libraryEmptyNoAccessBody;
+
+  /// The empty Library's scan button while a scan runs (S-72); not tappable.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning this phone…'**
+  String get libraryScanning;
 }
 
 class _AppLocalizationsDelegate

@@ -541,5 +541,128 @@
   "searchFilterLyrics": "Lyrics",
   "@searchFilterLyrics": {
     "description": "Studio's filter chip for the songs found by their lyrics (S-12)."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Heading of the Library (S-13)."
+  },
+  "libraryNewPlaylist": "New playlist",
+  "@libraryNewPlaylist": {
+    "description": "Icon button on the Library heading that starts a new playlist (S-13 → S-63)."
+  },
+  "librarySort": "Sort",
+  "@librarySort": {
+    "description": "Studio's icon button on the Library heading that opens the sort sheet (S-13)."
+  },
+  "libraryShowAsGrid": "Show as grid",
+  "@libraryShowAsGrid": {
+    "description": "Studio's on/off icon button on the Library heading: the list as a grid of sleeves (S-13)."
+  },
+  "libraryPlaylists": "Playlists",
+  "@libraryPlaylists": {
+    "description": "Library type chip (S-13)."
+  },
+  "libraryAlbums": "Albums",
+  "@libraryAlbums": {
+    "description": "Library type chip (S-13)."
+  },
+  "libraryArtists": "Artists",
+  "@libraryArtists": {
+    "description": "Library type chip (S-13)."
+  },
+  "librarySongs": "Songs",
+  "@librarySongs": {
+    "description": "Library type chip (S-13)."
+  },
+  "libraryFolders": "Folders",
+  "@libraryFolders": {
+    "description": "Studio's Library chip that opens the folder browser (S-13 → S-24)."
+  },
+  "libraryPinned": "Pinned",
+  "@libraryPinned": {
+    "description": "Heading of the row of pinned albums, artists and playlists at the top of the Library (S-13, I-10)."
+  },
+  "libraryPlaylistSongs": "{count, plural, =1{Playlist, 1 song} other{Playlist, {count} songs}}",
+  "@libraryPlaylistSongs": {
+    "description": "Under a playlist in the Library: its number of songs (S-13).",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern", "example": "24"}
+    }
+  },
+  "librarySmartPlaylist": "Smart playlist",
+  "@librarySmartPlaylist": {
+    "description": "Under a smart playlist in the Library, whose songs come from its rules (S-13)."
+  },
+  "libraryAlbumBy": "Album by {artist}",
+  "@libraryAlbumBy": {
+    "description": "Under an album in the Library (S-13).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "libraryArtistSongs": "{count, plural, =1{Artist, 1 song} other{Artist, {count} songs}}",
+  "@libraryArtistSongs": {
+    "description": "Under an artist in the Library: their number of songs (S-13).",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern", "example": "12"}
+    }
+  },
+  "librarySortTitle": "Sort by",
+  "@librarySortTitle": {
+    "description": "Title of Studio's Library sort sheet (S-13)."
+  },
+  "librarySortRecent": "Recent",
+  "@librarySortRecent": {
+    "description": "Sort option: most recently played first (playlists: most recently changed), then newest added (S-13)."
+  },
+  "librarySortAlphabetical": "A to Z",
+  "@librarySortAlphabetical": {
+    "description": "Sort option: by title or name (S-13)."
+  },
+  "librarySortArtist": "Artist",
+  "@librarySortArtist": {
+    "description": "Sort option: by artist, then album (S-13; albums and songs)."
+  },
+  "librarySortDateAdded": "Date added",
+  "@librarySortDateAdded": {
+    "description": "Sort option: newest added first (S-13)."
+  },
+  "libraryOptions": "Options",
+  "@libraryOptions": {
+    "description": "Screen-reader name of the options sheet of a Library album, artist or playlist (S-13)."
+  },
+  "libraryClose": "Close",
+  "@libraryClose": {
+    "description": "Icon button that closes a Library sheet (S-13)."
+  },
+  "libraryPin": "Pin",
+  "@libraryPin": {
+    "description": "Pins an album, artist or playlist to the top of the Library (S-13, I-10): sheet item and screen-reader action."
+  },
+  "libraryUnpin": "Unpin",
+  "@libraryUnpin": {
+    "description": "Removes an album, artist or playlist from the top of the Library (S-13, I-10): sheet item and screen-reader action."
+  },
+  "libraryPinnedAnnouncement": "Pinned {title}",
+  "@libraryPinnedAnnouncement": {
+    "description": "Read out after a long-press pins an item to the top of the Library (S-13).",
+    "placeholders": {
+      "title": {"type": "String", "example": "Low Tide Radio"}
+    }
+  },
+  "libraryUnpinnedAnnouncement": "Unpinned {title}",
+  "@libraryUnpinnedAnnouncement": {
+    "description": "Read out after a long-press unpins an item (S-13).",
+    "placeholders": {
+      "title": {"type": "String", "example": "Low Tide Radio"}
+    }
+  },
+  "libraryEmptyNoAccessBody": "Allow Offbeat to read the songs on this phone, and they show up here.",
+  "@libraryEmptyNoAccessBody": {
+    "description": "The empty Library (S-72) on Android when Offbeat may not read the phone's music yet; the action under it is \"Allow access\"."
+  },
+  "libraryScanning": "Scanning this phone…",
+  "@libraryScanning": {
+    "description": "The empty Library's scan button while a scan runs (S-72); not tappable."
   }
 }
