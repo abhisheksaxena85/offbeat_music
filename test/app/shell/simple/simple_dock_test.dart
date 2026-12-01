@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
+import 'package:offbeat_music/app/shells/shared/dock_playback.dart';
 import 'package:offbeat_music/app/shells/simple/simple_dock.dart';
 import 'package:offbeat_music/design/components/controls/pressable.dart';
 import 'package:offbeat_music/design/components/music/disc.dart';

@@ -125,6 +125,11 @@ class NowPlayingPlaceholderPage extends ConsumerWidget {
                               animation: animation,
                               artwork: artwork,
                               thumbnailSize: size,
+                              dockRadius: _SleeveInFlight.dockRadiusOf(
+                                direction == HeroFlightDirection.push
+                                    ? from
+                                    : to,
+                              ),
                             ),
                     child: OffbeatArtwork(image: artwork, size: size),
                   ),
@@ -135,21 +140,39 @@ class NowPlayingPlaceholderPage extends ConsumerWidget {
   }
 }
 
-/// The sleeve between the dock and Now Playing: the round dock sleeve
-/// squaring off to the large sleeve's 10 px corners as it grows (the
-/// flight's rect does the growing). Shows the large sleeve's thumbnail,
-/// already decoded by the time the flight starts.
+/// The sleeve between the dock and Now Playing: the dock's sleeve squaring
+/// off to the large sleeve's 10 px corners as it grows (the flight's rect
+/// does the growing). Simple's dock sleeve is round (the disc); Studio's is
+/// a square sleeve with 6 px corners (WI-029), so the flight starts from
+/// the dock sleeve's own corners ([dockRadius]). Shows the large sleeve's
+/// thumbnail, already decoded by the time the flight starts.
 class _SleeveInFlight extends StatelessWidget {
   const _SleeveInFlight({
     required this.animation,
     required this.artwork,
     required this.thumbnailSize,
+    required this.dockRadius,
   });
+
+  /// The corner radius of the dock's sleeve, the Hero in [dockHero]: a
+  /// square [OffbeatArtwork] sleeve keeps its corners
+  /// ([OffbeatRadii.sleeveFor]); anything else (the disc's turning round
+  /// sleeve) is round (null).
+  static double? dockRadiusOf(BuildContext dockHero) {
+    final widget = dockHero.widget;
+    final child = widget is Hero ? widget.child : null;
+    return child is OffbeatArtwork && child.shape == OffbeatArtworkShape.sleeve
+        ? OffbeatRadii.sleeveFor(child.size)
+        : null;
+  }
 
   /// 0 at the dock, 1 at Now Playing (in both directions).
   final Animation<double> animation;
   final ImageProvider? artwork;
   final double thumbnailSize;
+
+  /// The dock sleeve's corner radius; null for round.
+  final double? dockRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +184,11 @@ class _SleeveInFlight extends StatelessWidget {
           final side = constraints.biggest.shortestSide;
           return ClipRRect(
             borderRadius: BorderRadius.circular(
-              lerpDouble(side / 2, OffbeatRadii.sleeveLarge, animation.value)!,
+              lerpDouble(
+                dockRadius ?? side / 2,
+                OffbeatRadii.sleeveLarge,
+                animation.value,
+              )!,
             ),
             child: child,
           );

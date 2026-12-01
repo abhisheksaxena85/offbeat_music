@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/placeholder_pages.dart';
+import 'package:offbeat_music/app/shells/shared/dock_playback.dart';
 import 'package:offbeat_music/app/shells/simple/simple_dock.dart';
 import 'package:offbeat_music/app/shells/simple/simple_shell.dart';
 import 'package:offbeat_music/design/components/music/disc.dart';
@@ -263,7 +264,26 @@ void main() {
 
       await tester.tap(find.byType(OffbeatDisc));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 180));
+      await tester.pump(const Duration(milliseconds: 1));
+      // Starts round, as the dock's disc (WI-029: the start follows the
+      // dock's sleeve; Studio's is square).
+      final start = tester.getSize(inFlight()).width;
+      final startRadius =
+          (tester
+                      .widget<ClipRRect>(
+                        find
+                            .descendant(
+                              of: inFlight(),
+                              matching: find.byType(ClipRRect),
+                            )
+                            .first,
+                      )
+                      .borderRadius
+                  as BorderRadius)
+              .topLeft
+              .x;
+      expect(startRadius, closeTo(start / 2, 0.5));
+      await tester.pump(const Duration(milliseconds: 179));
       // Mid-flight: bigger than the dock's 40 px, smaller than 310.
       expect(inFlight(), findsOneWidget);
       final mid = tester.getSize(inFlight()).width;

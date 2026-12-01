@@ -394,6 +394,18 @@ abstract class AppLocalizations {
   /// **'Library'**
   String get tabLibrary;
 
+  /// Studio mode's tab bar: the Studio tab (sound tools: equalizer, visualizer and the like). Shown under its icon (artboard B-S31-Dock).
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get tabStudio;
+
+  /// Studio mode's tab bar: the You tab (listening stats, appearance, settings). Shown under its icon (artboard B-S31-Dock).
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get tabYou;
+
   /// Accessible name of the play button (the dock, the player).
   ///
   /// In en, this message translates to:
@@ -405,6 +417,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get controlPause;
+
+  /// Accessible name of the previous-track button (Studio's mini-player, the player).
+  ///
+  /// In en, this message translates to:
+  /// **'Previous track'**
+  String get controlPreviousTrack;
+
+  /// Accessible name of the next-track button (Studio's mini-player, the player).
+  ///
+  /// In en, this message translates to:
+  /// **'Next track'**
+  String get controlNextTrack;
 }
 
 class _AppLocalizationsDelegate

@@ -246,6 +246,14 @@
   "@tabLibrary": {
     "description": "Dock tab: the Library screen. Shown next to the icon when the tab is open; otherwise its accessible name."
   },
+  "tabStudio": "Studio",
+  "@tabStudio": {
+    "description": "Studio mode's tab bar: the Studio tab (sound tools: equalizer, visualizer and the like). Shown under its icon (artboard B-S31-Dock)."
+  },
+  "tabYou": "You",
+  "@tabYou": {
+    "description": "Studio mode's tab bar: the You tab (listening stats, appearance, settings). Shown under its icon (artboard B-S31-Dock)."
+  },
   "controlPlay": "Play",
   "@controlPlay": {
     "description": "Accessible name of the play button (the dock, the player)."
@@ -253,5 +261,13 @@
   "controlPause": "Pause",
   "@controlPause": {
     "description": "Accessible name of the pause button (the dock, the player)."
+  },
+  "controlPreviousTrack": "Previous track",
+  "@controlPreviousTrack": {
+    "description": "Accessible name of the previous-track button (Studio's mini-player, the player)."
+  },
+  "controlNextTrack": "Next track",
+  "@controlNextTrack": {
+    "description": "Accessible name of the next-track button (Studio's mini-player, the player)."
   }
 }

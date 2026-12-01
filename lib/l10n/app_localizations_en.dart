@@ -223,8 +223,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabLibrary => 'Library';
 
   @override
+  String get tabStudio => 'Studio';
+
+  @override
+  String get tabYou => 'You';
+
+  @override
   String get controlPlay => 'Play';
 
   @override
   String get controlPause => 'Pause';
+
+  @override
+  String get controlPreviousTrack => 'Previous track';
+
+  @override
+  String get controlNextTrack => 'Next track';
 }

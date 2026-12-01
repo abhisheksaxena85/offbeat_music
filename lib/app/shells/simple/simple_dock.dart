@@ -4,28 +4,16 @@ import 'package:flutter/services.dart';
 import '../../../design/components/controls/control_colors.dart';
 import '../../../design/components/controls/pressable.dart';
 import '../../../design/components/music/disc.dart';
-import '../../../design/components/music/frosted_surface.dart';
+import '../../../design/components/music/dock_parts.dart';
 import '../../../design/icons/offbeat_icon.dart';
-import '../../../design/icons/offbeat_icons.dart';
-import '../../../design/tokens/elevation.dart';
 import '../../../design/tokens/motion.dart';
 import '../../../design/tokens/spacing.dart';
 import '../../../design/tokens/typography.dart';
 import '../../../features/settings/domain/settings_values.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../routes/route_table.dart';
-
-/// The track the dock's player part shows.
-@immutable
-final class DockTrack {
-  const DockTrack({required this.title, required this.artist, this.artwork});
-
-  final String title;
-  final String artist;
-
-  /// The sleeve; null shows the placeholder disc.
-  final ImageProvider? artwork;
-}
+import '../shared/dock_playback.dart';
+import '../shared/shell_tabs.dart';
 
 /// Simple mode's fused dock (`kit.js` `K.dockA`, artboard `A-S31-Dock`,
 /// signature element 1): one floating, translucent bar with the three tabs
@@ -54,9 +42,10 @@ final class DockTrack {
 /// pause gives a light tap (§6, "Haptics"). With reduce motion nothing moves:
 /// changes are 120 ms fades.
 ///
-/// The bar is `surface-2` at 78 % over a 24 px blur
-/// ([OffbeatFrostedSurface]), solid with reduce transparency; a 1 px `line`
-/// edge, and the soft shadow in the light theme (§4).
+/// The bar is [OffbeatDockSurface]: `surface-2` at 78 % over a 24 px blur,
+/// solid with reduce transparency; a 1 px `line` edge, and the soft shadow
+/// in the light theme (§4). The play / pause button is
+/// [OffbeatPlayPauseButton], shared with Studio's mini-player.
 ///
 /// Only draws: the shell ([SimpleShell]) gives it the playback state and the
 /// callbacks, and places it.
@@ -107,7 +96,7 @@ class SimpleDock extends StatelessWidget {
   static const double barHeight = 64;
 
   /// Width of the bar's edge.
-  static const double edgeWidth = 1;
+  static const double edgeWidth = OffbeatDockSurface.edgeWidth;
 
   /// Gap between the screen's sides and the dock.
   static const double sideMargin = OffbeatSpacing.s16;
@@ -138,14 +127,16 @@ class SimpleDock extends StatelessWidget {
   static const double titlePadding = OffbeatSpacing.s8;
 
   /// Opacity of the accent behind the open tab (`kit.js` `soft`).
-  static const double softAccentOpacityDark = 0.16;
-  static const double softAccentOpacityLight = 0.12;
+  static const double softAccentOpacityDark =
+      OffbeatDockSurface.softAccentOpacityDark;
+  static const double softAccentOpacityLight =
+      OffbeatDockSurface.softAccentOpacityLight;
 
   /// Drawn size of the play / pause button, its icon, and its corner radius
   /// when paused (`kit.js`: 44, 20, 14); round while playing.
-  static const double playButtonSize = 44;
-  static const double playIconSize = 20;
-  static const double pausedButtonRadius = 14;
+  static const double playButtonSize = OffbeatPlayPauseButton.size;
+  static const double playIconSize = OffbeatPlayPauseButton.iconSize;
+  static const double pausedButtonRadius = OffbeatPlayPauseButton.pausedRadius;
 
   /// The play button's target is 48 wide with its 44 px circle centred, so
   /// it takes this much of the gap before it and of the padding after it:
@@ -154,35 +145,14 @@ class SimpleDock extends StatelessWidget {
 
   /// The open tab's background: the accent at [softAccentOpacityDark] or
   /// [softAccentOpacityLight].
-  static Color softAccentOf(BuildContext context) {
-    final colors = ControlColors.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return colors.accent.withValues(
-      alpha: dark ? softAccentOpacityDark : softAccentOpacityLight,
-    );
-  }
-
-  /// How long changes take: [OffbeatMotion.standard], or nothing with reduce
-  /// motion (fades then take [OffbeatMotion.micro]).
-  static Duration _moveDuration(BuildContext context) =>
-      _reduceMotion(context) ? Duration.zero : OffbeatMotion.standard;
-
-  static Duration _fadeDuration(BuildContext context) =>
-      _reduceMotion(context) ? OffbeatMotion.micro : OffbeatMotion.standard;
-
-  static bool _reduceMotion(BuildContext context) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  static Color softAccentOf(BuildContext context) =>
+      OffbeatDockSurface.softAccentOf(context);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final t = ControlColors.of(context).tokens;
     final l10n = AppLocalizations.of(context);
     final track = this.track;
     final queued = track != null;
-    final shape = StadiumBorder(
-      side: BorderSide(color: t.line, width: edgeWidth),
-    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -202,7 +172,7 @@ class SimpleDock extends StatelessWidget {
                 ? gap * 2 + OffbeatDisc.defaultSize + gap - _overhang + tabSize
                 : 0);
         final labelWidths = {
-          for (final tab in tabs) tab: _textWidth(context, _labelOf(l10n, tab)),
+          for (final tab in tabs) tab: _textWidth(context, tab.labelIn(l10n)),
         };
         final showLabel = labelWidths[currentTab]! <= room - fixed;
         final widest = labelWidths.values.reduce((a, b) => a > b ? a : b);
@@ -217,7 +187,7 @@ class SimpleDock extends StatelessWidget {
               if (i > 0) const SizedBox(width: gap),
               _DockTab(
                 tab: tab,
-                label: _labelOf(l10n, tab),
+                label: tab.labelIn(l10n),
                 open: tab == currentTab,
                 showLabel: showLabel,
                 onPressed: () => _selectTab(tab),
@@ -236,7 +206,7 @@ class SimpleDock extends StatelessWidget {
                   children: [
                     _DockTab(
                       tab: currentTab,
-                      label: _labelOf(l10n, currentTab),
+                      label: currentTab.labelIn(l10n),
                       open: true,
                       showLabel: false,
                       onPressed: () => _selectTab(currentTab),
@@ -250,7 +220,7 @@ class SimpleDock extends StatelessWidget {
             children: [
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: _fadeDuration(context),
+                  duration: OffbeatDockMotion.fadeDurationOf(context),
                   switchInCurve: OffbeatMotion.curve,
                   switchOutCurve: OffbeatMotion.curve,
                   layoutBuilder: (current, previous) => Stack(
@@ -271,14 +241,11 @@ class SimpleDock extends StatelessWidget {
                 heroTag: sleeveHeroTag,
               ),
               const SizedBox(width: gap - _overhang),
-              _PlayPauseButton(
+              OffbeatPlayPauseButton(
                 playing: playing,
-                onPressed: onPlayPause == null
-                    ? null
-                    : () {
-                        HapticFeedback.lightImpact();
-                        onPlayPause!();
-                      },
+                onPressed: onPlayPause,
+                playLabel: l10n.controlPlay,
+                pauseLabel: l10n.controlPause,
               ),
             ],
           );
@@ -290,28 +257,17 @@ class SimpleDock extends StatelessWidget {
             container: true,
             explicitChildNodes: true,
             label: l10n.dockLabel,
-            child: CustomPaint(
-              painter: _OutsideShadowPainter(
-                shadows: OffbeatElevation.floatingShadow(theme.brightness),
-              ),
-              foregroundPainter: _EdgePainter(shape),
-              child: ClipPath.shape(
-                shape: shape,
-                child: OffbeatFrostedSurface(
-                  child: Padding(
-                    padding: const EdgeInsets.all(edgeWidth),
-                    child: SizedBox(
-                      width: width,
-                      height: barHeight,
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: padding,
-                          end: endPadding,
-                        ),
-                        child: row,
-                      ),
-                    ),
+            child: OffbeatDockSurface(
+              shape: const StadiumBorder(),
+              child: SizedBox(
+                width: width,
+                height: barHeight,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: padding,
+                    end: endPadding,
                   ),
+                  child: row,
                 ),
               ),
             ),
@@ -326,14 +282,6 @@ class SimpleDock extends StatelessWidget {
     onTabSelected(tab);
   }
 
-  static String _labelOf(AppLocalizations l10n, ShellTab tab) => switch (tab) {
-    ShellTab.home => l10n.tabHome,
-    ShellTab.search => l10n.tabSearch,
-    ShellTab.library => l10n.tabLibrary,
-    // Not in Simple's dock ([tabs]).
-    ShellTab.studio || ShellTab.you => tab.name,
-  };
-
   static double _textWidth(BuildContext context, String text) {
     final painter = TextPainter(
       text: TextSpan(text: text, style: OffbeatType.label),
@@ -346,13 +294,6 @@ class SimpleDock extends StatelessWidget {
     return width;
   }
 }
-
-IconData _iconOf(ShellTab tab) => switch (tab) {
-  ShellTab.home => OffbeatIcons.house,
-  ShellTab.search => OffbeatIcons.search,
-  ShellTab.library => OffbeatIcons.library,
-  ShellTab.studio || ShellTab.you => OffbeatIcons.house,
-};
 
 /// "Now playing" over the new title (`kit.js`: micro in `text-2`, label in
 /// `text-1`, one line each, the title cut with an ellipsis as drawn). A live
@@ -434,7 +375,7 @@ class _DockTab extends StatelessWidget {
             ? (pressed ? ControlColors.pressedFill(soft, content) : soft)
             : (pressed ? colors.pressedSurface : soft.withValues(alpha: 0));
         final icon = OffbeatIcon(
-          _iconOf(tab),
+          tab.icon,
           size: SimpleDock.tabIconSize,
           color: content,
         );
@@ -443,7 +384,7 @@ class _DockTab extends StatelessWidget {
           child: AnimatedContainer(
             duration: pressed
                 ? OffbeatMotion.micro
-                : SimpleDock._fadeDuration(context),
+                : OffbeatDockMotion.fadeDurationOf(context),
             curve: OffbeatMotion.curve,
             height: SimpleDock.tabSize,
             constraints: const BoxConstraints(minWidth: SimpleDock.tabSize),
@@ -491,125 +432,12 @@ class _GrowOrNot extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => SimpleDock._reduceMotion(context)
+  Widget build(BuildContext context) =>
+      OffbeatDockMotion.reduceMotionOf(context)
       ? child
       : AnimatedSize(
           duration: OffbeatMotion.standard,
           curve: OffbeatMotion.curve,
           child: child,
         );
-}
-
-/// The primary play / pause button (`kit.js`: 44 px, the primary fill,
-/// filled 20 px glyph): round while playing, a rounded square when paused,
-/// the shape morphing over `motion-standard` (§6, move 3; the generator's
-/// `border-radius .22s`). With reduce motion the shape changes at once and
-/// the glyph fades in 120 ms. Read as "Pause" / "Play". The target is
-/// 48 × 48.
-class _PlayPauseButton extends StatelessWidget {
-  const _PlayPauseButton({required this.playing, required this.onPressed});
-
-  final bool playing;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = ControlColors.of(context);
-    final l10n = AppLocalizations.of(context);
-    final radius = playing
-        ? SimpleDock.playButtonSize / 2
-        : SimpleDock.pausedButtonRadius;
-    return OffbeatPressable(
-      onPressed: onPressed,
-      semanticLabel: playing ? l10n.controlPause : l10n.controlPlay,
-      excludeChildSemantics: true,
-      builder: (context, states) {
-        final pressed = states.contains(WidgetState.pressed);
-        return Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: FocusRing(
-            visible: states.contains(WidgetState.focused),
-            radius: radius,
-            child: AnimatedContainer(
-              duration: SimpleDock._moveDuration(context),
-              curve: OffbeatMotion.curve,
-              width: SimpleDock.playButtonSize,
-              height: SimpleDock.playButtonSize,
-              alignment: Alignment.center,
-              decoration: ShapeDecoration(
-                color: pressed
-                    ? ControlColors.pressedFill(
-                        colors.primaryFill,
-                        colors.onPrimaryFill,
-                      )
-                    : colors.primaryFill,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(radius),
-                ),
-              ),
-              child: AnimatedSwitcher(
-                duration: OffbeatMotion.micro,
-                child: OffbeatIcon(
-                  playing ? OffbeatIcons.pause : OffbeatIcons.play,
-                  key: ValueKey(playing),
-                  size: SimpleDock.playIconSize,
-                  color: colors.onPrimaryFill,
-                  filled: true,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Paints [shadows] outside the dock only, as CSS `box-shadow` does: under
-/// a translucent bar a full shadow would show through and darken it.
-class _OutsideShadowPainter extends CustomPainter {
-  _OutsideShadowPainter({required this.shadows});
-
-  final List<BoxShadow> shadows;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (shadows.isEmpty) return;
-    final rect = Offset.zero & size;
-    final outline = const StadiumBorder().getOuterPath(rect);
-    final outside = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(rect.inflate(size.longestSide))
-      ..addPath(outline, Offset.zero);
-    canvas
-      ..save()
-      ..clipPath(outside);
-    for (final shadow in shadows) {
-      canvas.drawPath(
-        const StadiumBorder().getOuterPath(
-          rect.shift(shadow.offset).inflate(shadow.spreadRadius),
-        ),
-        shadow.toPaint(),
-      );
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_OutsideShadowPainter old) => old.shadows != shadows;
-}
-
-/// The dock's 1 px edge, drawn over the blurred bar.
-class _EdgePainter extends CustomPainter {
-  _EdgePainter(this.shape);
-
-  final StadiumBorder shape;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      shape.paint(canvas, Offset.zero & size);
-
-  @override
-  bool shouldRepaint(_EdgePainter old) => old.shape != shape;
 }
