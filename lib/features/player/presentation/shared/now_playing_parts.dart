@@ -777,7 +777,8 @@ class NowPlayingRepeatButton extends StatelessWidget {
 /// area ([seek], [NowPlayingMetrics.seekHeight] tall from its band's top),
 /// the transport and [below] (Simple's "Up next" line; Studio's lyric line
 /// and tools), placed with [metrics]. Scrolls when the phone is short or
-/// the text large.
+/// the text large. A swipe up from the bottom of its scroll opens
+/// [onSwipeUp] (Up Next | Lyrics; owner decision 2026-12-02, WI-038).
 class NowPlayingSkeleton extends ConsumerWidget {
   const NowPlayingSkeleton({
     super.key,
@@ -785,6 +786,7 @@ class NowPlayingSkeleton extends ConsumerWidget {
     required this.track,
     required this.seek,
     required this.onClose,
+    this.onSwipeUp,
     this.onOpenSource,
     this.onOpenArtist,
     this.onMoreOptions,
@@ -799,6 +801,9 @@ class NowPlayingSkeleton extends ConsumerWidget {
   /// band's top (a 48 px target reaches above the drawn bar).
   final Widget seek;
   final VoidCallback onClose;
+
+  /// Opens Up Next (with Lyrics as its other tab).
+  final VoidCallback? onSwipeUp;
 
   /// Opens what "Playing from" names (`NowPlayingNavigation.openSource`).
   final VoidCallback? onOpenSource;
@@ -818,9 +823,11 @@ class NowPlayingSkeleton extends ConsumerWidget {
     final sleeve = NowPlayingSleeveRow.sizeFor(metrics.sleeveSize, width);
     return NowPlayingSwipeToClose(
       onClose: onClose,
+      onSwipeUp: onSwipeUp,
       child: SingleChildScrollView(
         // Always takes vertical drags, so a pull down at the top closes the
-        // player even when everything fits.
+        // player (and a push up at the bottom opens Up Next) even when
+        // everything fits.
         physics: const AlwaysScrollableScrollPhysics(
           parent: ClampingScrollPhysics(),
         ),
@@ -886,20 +893,30 @@ class NowPlayingSkeleton extends ConsumerWidget {
 /// flinging down faster than [closeVelocity], closes it; otherwise it goes
 /// back over `motion-standard`. With reduce motion the screen does not
 /// move; the same pull still closes it.
+///
+/// Swipe up ([onSwipeUp]): pushing the screen up past the bottom of its
+/// scroll view by [openDistance], or flinging up faster than
+/// [closeVelocity] from there, opens Up Next (`screen-inventory.md`: "swipe
+/// up: Up Next | Lyrics"). The screen does not move with it. Horizontal
+/// drags (the seek bar, the sleeve row) never reach the scroll view, so
+/// neither swipe takes them.
 class NowPlayingSwipeToClose extends StatefulWidget {
   const NowPlayingSwipeToClose({
     super.key,
     required this.onClose,
     required this.child,
+    this.onSwipeUp,
   });
 
   final VoidCallback onClose;
+  final VoidCallback? onSwipeUp;
 
   /// A vertical scroll view that always takes drags.
   final Widget child;
 
   static const double closeDistance = 96;
   static const double closeVelocity = 700;
+  static const double openDistance = 64;
 
   @override
   State<NowPlayingSwipeToClose> createState() => _NowPlayingSwipeToCloseState();
@@ -910,9 +927,26 @@ class _NowPlayingSwipeToCloseState extends State<NowPlayingSwipeToClose> {
   bool _dragging = false;
   bool _closed = false;
 
+  /// How far the screen was pushed up past the end of its scroll.
+  double _lift = 0;
+
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical || _closed) {
       return false;
+    }
+    if (widget.onSwipeUp != null &&
+        n is OverscrollNotification &&
+        n.dragDetails != null &&
+        n.overscroll > 0 &&
+        n.metrics.extentAfter == 0) {
+      _lift += n.overscroll;
+    } else if (n is ScrollEndNotification && _lift > 0) {
+      final velocity = n.dragDetails?.primaryVelocity ?? 0;
+      final open =
+          _lift >= NowPlayingSwipeToClose.openDistance ||
+          velocity <= -NowPlayingSwipeToClose.closeVelocity;
+      _lift = 0;
+      if (open) widget.onSwipeUp!();
     }
     if (n is OverscrollNotification &&
         n.dragDetails != null &&

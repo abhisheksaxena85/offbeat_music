@@ -63,7 +63,15 @@ void main() {
     setScreen(tester, const Size(390, 844), 1);
     await _open(tester);
 
-    expect(find.text('Add to playlist'), findsOneWidget);
+    // Its title (Track options, under it since WI-038, has a tile of the
+    // same name).
+    expect(
+      find.descendant(
+        of: find.byType(AddToPlaylistSheet),
+        matching: find.text('Add to playlist'),
+      ),
+      findsOneWidget,
+    );
     expect(find.widgetWithText(OffbeatPillButton, 'Done'), findsOneWidget);
     expect(find.text('Find a playlist'), findsOneWidget);
     expect(find.text('New playlist'), findsOneWidget);

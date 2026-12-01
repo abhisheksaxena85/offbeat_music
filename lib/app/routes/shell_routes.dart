@@ -8,7 +8,9 @@ import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/library/presentation/shared/playlist_editor_page.dart';
 import '../../features/library/presentation/shared/playlist_page.dart';
+import '../../features/library/presentation/shared/track_options.dart';
 import '../../features/player/presentation/shared/now_playing_page.dart';
+import '../../features/player/presentation/shared/sleep_timer_sheet.dart';
 import '../../features/player/presentation/shared/up_next_page.dart';
 import '../../features/player/presentation/shared/up_next_parts.dart';
 import '../../features/search/presentation/shared/search_page.dart';
@@ -35,7 +37,8 @@ typedef ShellBuilder = Widget Function(
 /// app playlist, Liked songs or a daily mix), and so are New playlist and
 /// Edit playlist, and Add to playlist (a sheet, WI-035); Now Playing is its
 /// page (WI-036, above the shell); Up Next and Lyrics are one sheet over it
-/// (WI-037), opened on either tab; every other page is a
+/// (WI-037), opened on either tab; Track options and Sleep timer are sheets
+/// (WI-038); every other page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -146,7 +149,21 @@ List<RouteBase> _screenRoutes(
                   screen: screen.label,
                 ),
           // WI-035: Add to playlist is a sheet over the screen below it.
-          pageBuilder: screen == ShellScreens.addToPlaylist
+          pageBuilder: screen == ShellScreens.trackOptions
+              ? (context, state) => TrackOptionsSheetPage(
+                  key: state.pageKey,
+                  mode: mode,
+                  trackId: state.pathParameters['trackId']!,
+                  navigation: _trackOptionsNavigation(
+                    GoRouter.of(context),
+                    mode,
+                    state.uri.path,
+                  ),
+                )
+              : screen == ShellScreens.sleepTimer
+              ? (context, state) =>
+                    SleepTimerSheetPage(key: state.pageKey, mode: mode)
+              : screen == ShellScreens.addToPlaylist
               ? (context, state) => AddToPlaylistSheetPage(
                   key: state.pageKey,
                   trackId: state.pathParameters['trackId']!,
@@ -194,6 +211,50 @@ List<RouteBase> _screenRoutes(
           ),
         ),
   ];
+}
+
+/// Where Track options at [location] (`…/track/<id>`, below a tab or
+/// below Now Playing) goes (WI-038). Add to playlist, Track info and Edit
+/// tags open above it (its children); the sleep timer takes its place; the
+/// album and the artist open below the tab, in place of the sheet, or, from
+/// Now Playing, closing the player (as its own links do).
+TrackOptionsNavigation _trackOptionsNavigation(
+  GoRouter router,
+  AppMode mode,
+  String location,
+) {
+  final base = _baseOf(location, ShellScreens.trackOptions);
+  final fromPlayer = base.endsWith('/${ShellScreens.nowPlaying.path}');
+  final tab = fromPlayer ? _parentOf(base) : base;
+  void openInTab(String target) {
+    if (fromPlayer) {
+      router.go(target);
+    } else {
+      router
+        ..pop()
+        ..push(target);
+    }
+  }
+
+  return TrackOptionsNavigation(
+    close: router.pop,
+    addToPlaylist: () =>
+        router.push(ShellScreens.addToPlaylist.locationUnder(location)),
+    openAlbum: (id) =>
+        openInTab(ShellScreens.album.locationUnder(tab, {'albumId': id.value})),
+    openArtist: (id) => openInTab(
+      ShellScreens.artist.locationUnder(tab, {'artistId': id.value}),
+    ),
+    openSleepTimer: () => router
+      ..pop()
+      ..push(ShellScreens.sleepTimer.locationUnder(base)),
+    openTrackInfo: mode != AppMode.studio
+        ? null
+        : () => router.push(ShellScreens.trackInfo.locationUnder(location)),
+    openTagEditor: mode != AppMode.studio
+        ? null
+        : () => router.push(ShellScreens.tagEditor.locationUnder(location)),
+  );
 }
 
 /// Now Playing's page (WI-028): it fades in over `motion-emphasis` (360 ms,

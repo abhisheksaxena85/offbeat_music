@@ -1079,4 +1079,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nowPlayingToolEqualizer => 'Equalizer';
+
+  @override
+  String get trackOptionsTitle => 'Track options';
+
+  @override
+  String get trackOptionsGone => 'This song is not in your library any more';
+
+  @override
+  String get trackOptionsLike => 'Like';
+
+  @override
+  String get trackOptionsLiked => 'Liked';
+
+  @override
+  String get trackOptionsShare => 'Share';
+
+  @override
+  String trackOptionsShareText(String title, String artist) {
+    return '$title — $artist';
+  }
+
+  @override
+  String get trackOptionsPlayNext => 'Play next';
+
+  @override
+  String trackOptionsPlayingNext(String title) {
+    return '$title plays next';
+  }
+
+  @override
+  String get trackOptionsAddToQueue => 'Add to queue';
+
+  @override
+  String trackOptionsAddedToQueue(String title) {
+    return 'Added $title to the queue';
+  }
+
+  @override
+  String get trackOptionsGoToAlbum => 'Go to album';
+
+  @override
+  String get trackOptionsGoToArtist => 'Go to artist';
+
+  @override
+  String get trackOptionsTrackInfo => 'Track info';
+
+  @override
+  String get trackOptionsEditTags => 'Edit tags';
+
+  @override
+  String get sleepTimerTitle => 'Stop playing in';
+
+  @override
+  String get sleepTimerEndOfTrack => 'When this track ends';
+
+  @override
+  String get sleepTimerOffSummary => 'No timer set';
+
+  @override
+  String get sleepTimerEndSummary => 'Music stops when this track ends';
+
+  @override
+  String sleepTimerCountdownSummary(String time) {
+    return 'Music stops in $time';
+  }
+
+  @override
+  String get sleepTimerTurnOff => 'Turn timer off';
+
+  @override
+  String get sleepTimerCustom => 'Custom';
+
+  @override
+  String get sleepTimerLess => 'Five minutes less';
+
+  @override
+  String get sleepTimerMore => 'Five minutes more';
+
+  @override
+  String get sleepTimerFadeOut => 'Fade out';
+
+  @override
+  String get sleepTimerFadeOutBody =>
+      'Lowers the volume over the last 30 seconds';
+
+  @override
+  String get sleepTimerToolEnd => 'Track end';
+
+  @override
+  String sleepTimerMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String sleepTimerHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sleepTimerHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
 }

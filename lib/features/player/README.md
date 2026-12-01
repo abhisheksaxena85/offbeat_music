@@ -39,6 +39,27 @@ and `now-playing/lyrics` open it on either tab):
 songs, artist, or the track's album — also when the playlist / mix /
 artist is gone) names it, and the page links there.
 
+Swipe up (WI-038, owner decision 2026-12-02): `NowPlayingSwipeToClose`
+also takes a push up past the bottom of Now Playing's scroll
+(`openDistance` 64, or a fling up) and opens the Up Next | Lyrics sheet in
+both modes (`NowPlayingSkeleton.onSwipeUp` = `openUpNext`), so Simple
+reaches it also when the "Up next" line is hidden. Horizontal drags (seek
+bar, sleeve row) never reach the scroll view.
+
+## Sleep timer — S-36 (WI-038)
+
+| File | Holds |
+|---|---|
+| `domain/sleep_timer_state.dart` | `SleepTimerState`: `SleepTimerOff`, `SleepTimerCountdown` (`endsAt`, `length`, `fadeOut`, `remainingAt`), `SleepTimerEndOfTrack` |
+| `data/sleep_timer.dart` | `SleepTimer`, owned by `OffbeatAudioHandler.sleepTimer` (same timer factory and clock as the handler), so it runs on with the app in the background: `start(length, fadeOut:)` (fade-out: volume down over the last `fadeLength` 30 s in `fadeStep`s of 0.5 s, full again after the pause), `stopAtEndOfTrack` (pauses by the track's remaining time, re-timed on every playback state, also with repeat one; at the latest when the player moves on, then back at the new track's start, or when the queue completes), `setFadeOut`, `cancel` (volume back to full). The handler plays at the fade level × the ducked level |
+| `data/sleep_timer_providers.dart` (+ `.g.dart`) | `sleepTimerProvider` (the handler's), `sleepTimerStateProvider`, `sleepTimerRemainingProvider` (time left, every second while watched) |
+| `presentation/shared/sleep_timer_controller.dart` (+ `.g.dart`) | `sleepTimerPresets` (15, 30, 45 min, 1 hour, 90 min, 2 hours), `sleepTimerLengthLabel`, `sleepTimerTimeLeft` (whole minutes rounded up), `sleepTimerSummary`, `sleepTimerToolLabel`, `SleepTimerActions` (`pick`: Studio fades out when its setting is on, Simple never; `endOfTrack`, `turnOff`, Studio's `stepCustom` (±5 min within the settings limits, stored, starts) and `setFadeOut` (stored, applied to the running countdown)) |
+| `presentation/shared/sleep_timer_sheet.dart` | `SleepTimerSheetPage` (the route's modal sheet), `SleepTimerSheet(mode)` (`A-S36` / `B-S36`: one sheet, Studio adds Custom and Fade out; the running choice in the primary fill; stays open, the summary confirms), `SleepTimerChoice`, `SleepTimerCustomRow`, `SleepTimerNote` (Simple's Now Playing: "Music stops in 24 min" under the transport, opens the sheet) |
+
+Time left on Now Playing: Simple shows `SleepTimerNote` under the "Up
+next" line (only while a timer runs); Studio's Timer tool reads the time
+left ("24 min") or "Track end".
+
 Screens never touch the handler: they read the providers and call the
 actions. Shuffle and repeat "on" are not drawn in the accent
 (`design-direction.md` §2.2 does not list them).

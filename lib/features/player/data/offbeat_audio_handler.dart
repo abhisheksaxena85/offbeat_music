@@ -9,6 +9,7 @@ import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
 import 'media_items.dart';
 import 'playback_failure.dart';
+import 'sleep_timer.dart';
 
 /// The app's audio handler (ADR-006, WI-024): the only code that drives the
 /// [PlaybackEngine], and what the UI, the media notification, the lock
@@ -82,7 +83,18 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     required this._preferences,
     this.stallLimit = defaultStallLimit,
     Timer Function(Duration duration, void Function() callback)? timer,
+    DateTime Function()? now,
   }) : _startTimer = timer ?? Timer.new {
+    sleepTimer = SleepTimer(
+      playbackStates: playbackState.stream,
+      playbackState: () => playbackState.value,
+      trackLength: () => _engine.snapshot.duration ?? mediaItem.value?.duration,
+      pause: pause,
+      seek: seek,
+      setVolume: _setSleepVolume,
+      timer: _startTimer,
+      now: now,
+    );
     _subscription = _engine.snapshots.listen(_publish, onError: _onEngineError);
     _focusSubscriptions = [
       focus.interruptions.listen(_onInterruption),
@@ -108,6 +120,22 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// See [defaultStallLimit]; tests pass a fake timer instead of waiting.
   final Duration stallLimit;
   final Timer Function(Duration, void Function()) _startTimer;
+
+  /// The sleep timer (WI-038): it lives with the handler, so it keeps
+  /// running with the app in the background.
+  late final SleepTimer sleepTimer;
+
+  /// The sleep timer's fade-out level and whether another app's sound is
+  /// ducking the music; the engine plays at their product.
+  double _sleepVolume = 1;
+  bool _ducked = false;
+
+  double get _outputVolume => _sleepVolume * (_ducked ? duckedVolume : 1);
+
+  Future<void> _setSleepVolume(double volume) {
+    _sleepVolume = volume.clamp(0, 1).toDouble();
+    return _engine.setVolume(_outputVolume);
+  }
 
   final PlaybackEngine _engine;
   final SourceAvailability _availability;
@@ -684,6 +712,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// Stops listening to the engine and releases it; a seek still waiting
   /// for the engine completes.
   Future<void> dispose() async {
+    await sleepTimer.dispose();
     _stopStallWatch();
     _detachPendingSeeks().complete();
     await _subscription.cancel();
@@ -953,7 +982,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     if (interruption.begin) {
       switch (interruption.kind) {
         case InterruptionKind.duck:
-          unawaited(_engine.setVolume(duckedVolume));
+          _ducked = true;
+          unawaited(_engine.setVolume(_outputVolume));
         case InterruptionKind.pause:
           if (playing) {
             _resumeAfterInterruption = true;
@@ -967,7 +997,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     }
     switch (interruption.kind) {
       case InterruptionKind.duck:
-        unawaited(_engine.setVolume(1));
+        _ducked = false;
+        unawaited(_engine.setVolume(_outputVolume));
       case InterruptionKind.pause:
         final resume = _resumeAfterInterruption && _preferences.resumeAfterCall;
         _resumeAfterInterruption = false;

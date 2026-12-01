@@ -1345,5 +1345,162 @@
   "nowPlayingToolEqualizer": "Equalizer",
   "@nowPlayingToolEqualizer": {
     "description": "Studio's tools row on Now Playing: opens the equalizer (B-S30, S-50)."
+  },
+  "trackOptionsTitle": "Track options",
+  "@trackOptionsTitle": {
+    "description": "Accessible name of the sheet of a song's options (S-34)."
+  },
+  "trackOptionsGone": "This song is not in your library any more",
+  "@trackOptionsGone": {
+    "description": "Track options opened for a song that is no longer in the library (S-34)."
+  },
+  "trackOptionsLike": "Like",
+  "@trackOptionsLike": {
+    "description": "Track options tile: likes the song (S-34)."
+  },
+  "trackOptionsLiked": "Liked",
+  "@trackOptionsLiked": {
+    "description": "Track options tile once the song is liked; tapping it unlikes the song (S-34)."
+  },
+  "trackOptionsShare": "Share",
+  "@trackOptionsShare": {
+    "description": "Track options tile: shares the song's title and artist as text (S-34)."
+  },
+  "trackOptionsShareText": "{title} — {artist}",
+  "@trackOptionsShareText": {
+    "description": "The text shared from Track options: the song's title and artist (S-34).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "trackOptionsPlayNext": "Play next",
+  "@trackOptionsPlayNext": {
+    "description": "Track options item: plays the song after the current one (S-34)."
+  },
+  "trackOptionsPlayingNext": "{title} plays next",
+  "@trackOptionsPlayingNext": {
+    "description": "Read out after Play next in Track options (S-34).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackOptionsAddToQueue": "Add to queue",
+  "@trackOptionsAddToQueue": {
+    "description": "Track options item: adds the song to the end of the queue (S-34)."
+  },
+  "trackOptionsAddedToQueue": "Added {title} to the queue",
+  "@trackOptionsAddedToQueue": {
+    "description": "Read out after Add to queue in Track options (S-34).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "trackOptionsGoToAlbum": "Go to album",
+  "@trackOptionsGoToAlbum": {
+    "description": "Track options item: opens the song's album (S-34)."
+  },
+  "trackOptionsGoToArtist": "Go to artist",
+  "@trackOptionsGoToArtist": {
+    "description": "Track options item: opens the song's artist (S-34)."
+  },
+  "trackOptionsTrackInfo": "Track info",
+  "@trackOptionsTrackInfo": {
+    "description": "Studio Track options item: opens the song's details (S-34, S-54)."
+  },
+  "trackOptionsEditTags": "Edit tags",
+  "@trackOptionsEditTags": {
+    "description": "Studio Track options item: opens the tag editor (S-34, S-53)."
+  },
+  "sleepTimerTitle": "Stop playing in",
+  "@sleepTimerTitle": {
+    "description": "Title of the sleep timer sheet (S-36)."
+  },
+  "sleepTimerEndOfTrack": "When this track ends",
+  "@sleepTimerEndOfTrack": {
+    "description": "Sleep timer choice: stop when the current song ends (S-36)."
+  },
+  "sleepTimerOffSummary": "No timer set",
+  "@sleepTimerOffSummary": {
+    "description": "Sleep timer summary when no timer runs (S-36)."
+  },
+  "sleepTimerEndSummary": "Music stops when this track ends",
+  "@sleepTimerEndSummary": {
+    "description": "Sleep timer summary, and the note on Simple's Now Playing, while it waits for the end of the song (S-36, S-30)."
+  },
+  "sleepTimerCountdownSummary": "Music stops in {time}",
+  "@sleepTimerCountdownSummary": {
+    "description": "Sleep timer summary, and the note on Simple's Now Playing, while it counts down; time is e.g. \"24 min\" or \"1 hr 5 min\" (S-36, S-30).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sleepTimerTurnOff": "Turn timer off",
+  "@sleepTimerTurnOff": {
+    "description": "Sleep timer button that cancels the timer (S-36)."
+  },
+  "sleepTimerCustom": "Custom",
+  "@sleepTimerCustom": {
+    "description": "Studio sleep timer: label of the custom length stepper (B-S36)."
+  },
+  "sleepTimerLess": "Five minutes less",
+  "@sleepTimerLess": {
+    "description": "Accessible name of the custom stepper's minus button (B-S36)."
+  },
+  "sleepTimerMore": "Five minutes more",
+  "@sleepTimerMore": {
+    "description": "Accessible name of the custom stepper's plus button (B-S36)."
+  },
+  "sleepTimerFadeOut": "Fade out",
+  "@sleepTimerFadeOut": {
+    "description": "Studio sleep timer switch (B-S36)."
+  },
+  "sleepTimerFadeOutBody": "Lowers the volume over the last 30 seconds",
+  "@sleepTimerFadeOutBody": {
+    "description": "Under the Fade out switch (B-S36)."
+  },
+  "sleepTimerToolEnd": "Track end",
+  "@sleepTimerToolEnd": {
+    "description": "Studio's Timer tool on Now Playing while the timer waits for the end of the song (B-S30)."
+  },
+  "sleepTimerMinutes": "{minutes} min",
+  "@sleepTimerMinutes": {
+    "description": "A sleep timer length or time left in minutes (S-36).",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@sleepTimerHours": {
+    "description": "A sleep timer length in whole hours (S-36).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerHoursMinutes": "{hours} hr {minutes} min",
+  "@sleepTimerHoursMinutes": {
+    "description": "Time left on the sleep timer over an hour (S-36).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

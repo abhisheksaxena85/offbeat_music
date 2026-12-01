@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-038: Track options and sleep timer
+- Track options (S-34) for every song, both modes: the song with Close; Like (filled heart in the accent once liked), Add to playlist (opens the Add to playlist sheet over it) and Share ("Title — Artist" to Android's share sheet); Play next and Add to queue (the sheet closes, the change is read out); Go to album and Go to artist (below the tab; from Now Playing they close the player); Sleep timer. Studio adds Track info and Edit tags (placeholders until WI-046); Download is hidden (ADR-008).
+- Sleep timer (S-36), both modes: 15, 30, 45 min, 1 hour, 90 min, 2 hours, or "When this track ends"; the running choice is filled and the summary says "Music stops in 24 min"; "Turn timer off". Studio adds a Custom length (5 min steps, remembered) and Fade out (lowers the volume over the last 30 seconds, remembered). The timer lives with the player, so it works with the app in the background or the screen off.
+- Now Playing shows the time left: Simple under the "Up next" line, Studio on its Timer tool.
+- Swipe up on Now Playing opens Up next and Lyrics in both modes, also when nothing plays next; swipe down and the seek bar work as before.
+- 29 strings. 71 new tests (2277 in total). ARCHITECTURE.md v1.43 (snapshot `ARCH-045`). Package added: `share_plus` 13.3.1. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-037: Up Next and lyrics
 - Up Next (S-32) and Lyrics (S-33) are one sheet over Now Playing in both modes, with the tabs "Up next" and "Lyrics" (a selection tick on change), shuffle, repeat and the sleep timer in its header. Simple opens it from the "Up next" line, Studio from its Up next tool and lyric line.
 - Up next: "Now playing" (the song in the accent, with the equalizer bars) and "Next up" in play order. Tap a song to play it; drag it by its grip (or a long press) to a new place, with a tick when picked up, at each song it passes and when dropped; swipe it toward the start to take it out of the queue. Screen readers get Move up, Move down and Remove from queue. Studio adds "Save queue" (by name), "Clear", and the saved queues under them (a tap plays one again; the bin deletes it, with Undo).

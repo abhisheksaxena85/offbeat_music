@@ -11,9 +11,12 @@ import '../../../../design/tokens/radii.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/sleep_timer_providers.dart';
+import '../../domain/sleep_timer_state.dart';
 import '../shared/now_playing_controller.dart';
 import '../shared/now_playing_page.dart';
 import '../shared/now_playing_parts.dart';
+import '../shared/sleep_timer_sheet.dart';
 
 /// Simple's Now Playing (`A-S30-NowPlaying`): the shared skeleton with the
 /// 310 px sleeve and the plain seek bar, and one "Up next" line under the
@@ -31,15 +34,20 @@ class SimpleNowPlayingView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final next = ref.watch(nowPlayingNextProvider);
+    final sleeping = switch (ref.watch(sleepTimerStateProvider).value) {
+      null || SleepTimerOff() => false,
+      _ => true,
+    };
     return NowPlayingSkeleton(
       metrics: NowPlayingMetrics.simple,
       track: track,
       seek: const NowPlayingSeek(),
       onClose: navigation.close,
+      onSwipeUp: navigation.openUpNext,
       onOpenSource: navigation.openSource,
       onOpenArtist: navigation.openArtist,
       onMoreOptions: navigation.moreOptions,
-      below: next == null
+      below: next == null && !sleeping
           ? null
           : Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -48,9 +56,24 @@ class SimpleNowPlayingView extends ConsumerWidget {
                 OffbeatSpacing.screenMargin,
                 OffbeatSpacing.s24,
               ),
-              child: SimpleUpNextLine(
-                next: next,
-                onPressed: navigation.openUpNext,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (next != null)
+                    SimpleUpNextLine(
+                      next: next,
+                      onPressed: navigation.openUpNext,
+                    ),
+                  if (next != null && sleeping)
+                    const SizedBox(height: OffbeatSpacing.s8),
+                  // WI-038: the sleep timer's time left, while one runs.
+                  if (sleeping)
+                    Center(
+                      child: SleepTimerNote(
+                        onPressed: navigation.openSleepTimer,
+                      ),
+                    ),
+                ],
               ),
             ),
     );

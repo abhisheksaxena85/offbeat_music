@@ -1695,6 +1695,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equalizer'**
   String get nowPlayingToolEqualizer;
+
+  /// Accessible name of the sheet of a song's options (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Track options'**
+  String get trackOptionsTitle;
+
+  /// Track options opened for a song that is no longer in the library (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'This song is not in your library any more'**
+  String get trackOptionsGone;
+
+  /// Track options tile: likes the song (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get trackOptionsLike;
+
+  /// Track options tile once the song is liked; tapping it unlikes the song (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get trackOptionsLiked;
+
+  /// Track options tile: shares the song's title and artist as text (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get trackOptionsShare;
+
+  /// The text shared from Track options: the song's title and artist (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} — {artist}'**
+  String trackOptionsShareText(String title, String artist);
+
+  /// Track options item: plays the song after the current one (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get trackOptionsPlayNext;
+
+  /// Read out after Play next in Track options (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'{title} plays next'**
+  String trackOptionsPlayingNext(String title);
+
+  /// Track options item: adds the song to the end of the queue (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get trackOptionsAddToQueue;
+
+  /// Read out after Add to queue in Track options (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Added {title} to the queue'**
+  String trackOptionsAddedToQueue(String title);
+
+  /// Track options item: opens the song's album (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Go to album'**
+  String get trackOptionsGoToAlbum;
+
+  /// Track options item: opens the song's artist (S-34).
+  ///
+  /// In en, this message translates to:
+  /// **'Go to artist'**
+  String get trackOptionsGoToArtist;
+
+  /// Studio Track options item: opens the song's details (S-34, S-54).
+  ///
+  /// In en, this message translates to:
+  /// **'Track info'**
+  String get trackOptionsTrackInfo;
+
+  /// Studio Track options item: opens the tag editor (S-34, S-53).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get trackOptionsEditTags;
+
+  /// Title of the sleep timer sheet (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playing in'**
+  String get sleepTimerTitle;
+
+  /// Sleep timer choice: stop when the current song ends (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'When this track ends'**
+  String get sleepTimerEndOfTrack;
+
+  /// Sleep timer summary when no timer runs (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'No timer set'**
+  String get sleepTimerOffSummary;
+
+  /// Sleep timer summary, and the note on Simple's Now Playing, while it waits for the end of the song (S-36, S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Music stops when this track ends'**
+  String get sleepTimerEndSummary;
+
+  /// Sleep timer summary, and the note on Simple's Now Playing, while it counts down; time is e.g. "24 min" or "1 hr 5 min" (S-36, S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Music stops in {time}'**
+  String sleepTimerCountdownSummary(String time);
+
+  /// Sleep timer button that cancels the timer (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'Turn timer off'**
+  String get sleepTimerTurnOff;
+
+  /// Studio sleep timer: label of the custom length stepper (B-S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get sleepTimerCustom;
+
+  /// Accessible name of the custom stepper's minus button (B-S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes less'**
+  String get sleepTimerLess;
+
+  /// Accessible name of the custom stepper's plus button (B-S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Five minutes more'**
+  String get sleepTimerMore;
+
+  /// Studio sleep timer switch (B-S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Fade out'**
+  String get sleepTimerFadeOut;
+
+  /// Under the Fade out switch (B-S36).
+  ///
+  /// In en, this message translates to:
+  /// **'Lowers the volume over the last 30 seconds'**
+  String get sleepTimerFadeOutBody;
+
+  /// Studio's Timer tool on Now Playing while the timer waits for the end of the song (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Track end'**
+  String get sleepTimerToolEnd;
+
+  /// A sleep timer length or time left in minutes (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String sleepTimerMinutes(int minutes);
+
+  /// A sleep timer length in whole hours (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String sleepTimerHours(int hours);
+
+  /// Time left on the sleep timer over an hour (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String sleepTimerHoursMinutes(int hours, int minutes);
 }
 
 class _AppLocalizationsDelegate

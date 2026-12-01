@@ -11,10 +11,13 @@ import '../../../../design/tokens/radii.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../data/sleep_timer_providers.dart';
 import '../../domain/audio_output.dart';
+import '../../domain/sleep_timer_state.dart';
 import '../shared/now_playing_controller.dart';
 import '../shared/now_playing_page.dart';
 import '../shared/now_playing_parts.dart';
+import '../shared/sleep_timer_controller.dart';
 
 /// Studio's Now Playing (`B-S30-NowPlaying`): the shared skeleton with the
 /// 280 px sleeve; under the title the quality and output chips; the
@@ -34,6 +37,9 @@ class StudioNowPlayingView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final sleepState =
+        ref.watch(sleepTimerStateProvider).value ?? const SleepTimerOff();
+    final sleepLeft = ref.watch(sleepTimerRemainingProvider).value;
     return NowPlayingSkeleton(
       metrics: NowPlayingMetrics.studio,
       track: track,
@@ -48,6 +54,7 @@ class StudioNowPlayingView extends ConsumerWidget {
         ),
       ),
       onClose: navigation.close,
+      onSwipeUp: navigation.openUpNext,
       onOpenSource: navigation.openSource,
       onOpenArtist: navigation.openArtist,
       onMoreOptions: navigation.moreOptions,
@@ -81,9 +88,14 @@ class StudioNowPlayingView extends ConsumerWidget {
                     label: l10n.nowPlayingToolOutput,
                     onPressed: navigation.openOutput,
                   ),
+                  // WI-038: the time left while a sleep timer runs.
                   StudioTool(
                     icon: OffbeatIcons.moon,
-                    label: l10n.nowPlayingToolTimer,
+                    label: sleepTimerToolLabel(sleepState, sleepLeft, l10n),
+                    semanticLabel: sleepState is SleepTimerOff
+                        ? null
+                        : '${l10n.upNextSleepTimer}, '
+                              '${sleepTimerSummary(sleepState, sleepLeft, l10n)}',
                     onPressed: navigation.openSleepTimer,
                   ),
                   StudioTool(
@@ -335,10 +347,14 @@ class StudioTool extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.semanticLabel,
   });
 
   final IconData icon;
   final String label;
+
+  /// Replaces [label] for screen readers (the Timer tool while it runs).
+  final String? semanticLabel;
   final VoidCallback? onPressed;
 
   static const double height = 56;
@@ -350,7 +366,7 @@ class StudioTool extends StatelessWidget {
     return Expanded(
       child: OffbeatPressable(
         onPressed: onPressed,
-        semanticLabel: label,
+        semanticLabel: semanticLabel ?? label,
         excludeChildSemantics: true,
         builder: (context, states) => FocusRing(
           visible: states.contains(WidgetState.focused),

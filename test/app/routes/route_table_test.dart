@@ -18,7 +18,9 @@ import 'package:offbeat_music/features/library/presentation/shared/library_page.
 import 'package:offbeat_music/features/library/presentation/shared/add_to_playlist.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/sleep_timer_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/up_next_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
@@ -90,8 +92,9 @@ void main() {
         // Results (WI-032), Library (WI-033), Album and Artist (WI-034; the
         // test's id 7 is no album or artist, so they show as gone), Playlist
         // (WI-035; no playlist 7 either), New and Edit playlist and Add to
-        // playlist (a sheet; WI-035), Now Playing (WI-036); every other route
-        // is still a placeholder.
+        // playlist (a sheet; WI-035), Now Playing (WI-036), Track options and
+        // Sleep timer (sheets; WI-038); every other route is still a
+        // placeholder.
         final searchTab = AppRoutes.tab(mode, ShellTab.search);
         final libraryTab = AppRoutes.tab(mode, ShellTab.library);
         final page = location == AppRoutes.home(AppMode.simple)
@@ -115,6 +118,10 @@ void main() {
             ? find.byType(PlaylistEditorPage)
             : location.endsWith('/add-to-playlist')
             ? find.byType(AddToPlaylistSheet)
+            : location.endsWith('/track/7')
+            ? find.byType(TrackOptionsSheet)
+            : location.endsWith('/sleep-timer')
+            ? find.byType(SleepTimerSheet)
             : location.endsWith('/now-playing')
             ? find.byType(NowPlayingPage)
             : location.endsWith('/now-playing/up-next') ||
