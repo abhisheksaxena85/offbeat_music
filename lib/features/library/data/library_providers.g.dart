@@ -1214,6 +1214,179 @@ final class LikedSongsLastPlayedProvider
 String _$likedSongsLastPlayedHash() =>
     r'8cfd6415e311ef595648a73c9ed2c02b2dfeddb8';
 
+/// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+/// before [before] (the start of the day).
+
+@ProviderFor(trackPlays)
+final trackPlaysProvider = TrackPlaysFamily._();
+
+/// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+/// before [before] (the start of the day).
+
+final class TrackPlaysProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<TrackPlays>>,
+          List<TrackPlays>,
+          Stream<List<TrackPlays>>
+        >
+    with $FutureModifier<List<TrackPlays>>, $StreamProvider<List<TrackPlays>> {
+  /// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+  /// before [before] (the start of the day).
+  TrackPlaysProvider._({
+    required TrackPlaysFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'trackPlaysProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$trackPlaysHash();
+
+  @override
+  String toString() {
+    return r'trackPlaysProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<TrackPlays>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<TrackPlays>> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return trackPlays(ref, before: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TrackPlaysProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$trackPlaysHash() => r'44849ea4e691de232d3d200674476f41862063cd';
+
+/// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+/// before [before] (the start of the day).
+
+final class TrackPlaysFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<TrackPlays>>, DateTime> {
+  TrackPlaysFamily._()
+    : super(
+        retry: null,
+        name: r'trackPlaysProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+  /// before [before] (the start of the day).
+
+  TrackPlaysProvider call({required DateTime before}) =>
+      TrackPlaysProvider._(argument: before, from: this);
+
+  @override
+  String toString() => r'trackPlaysProvider';
+}
+
+/// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+
+@ProviderFor(listeningSince)
+final listeningSinceProvider = ListeningSinceFamily._();
+
+/// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+
+final class ListeningSinceProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ListeningSummary>,
+          ListeningSummary,
+          Stream<ListeningSummary>
+        >
+    with $FutureModifier<ListeningSummary>, $StreamProvider<ListeningSummary> {
+  /// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+  ListeningSinceProvider._({
+    required ListeningSinceFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'listeningSinceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$listeningSinceHash();
+
+  @override
+  String toString() {
+    return r'listeningSinceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<ListeningSummary> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<ListeningSummary> create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return listeningSince(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ListeningSinceProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$listeningSinceHash() => r'0e8edb78608fdb79e642d53aa213d8a8777bf437';
+
+/// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+
+final class ListeningSinceFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<ListeningSummary>, DateTime> {
+  ListeningSinceFamily._()
+    : super(
+        retry: null,
+        name: r'listeningSinceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+
+  ListeningSinceProvider call(DateTime since) =>
+      ListeningSinceProvider._(argument: since, from: this);
+
+  @override
+  String toString() => r'listeningSinceProvider';
+}
+
 /// The Library's Pinned row (S-13).
 
 @ProviderFor(pinnedItems)

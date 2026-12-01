@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-031: Home: Studio, with locally generated mixes
+- Studio's Home is built (artboards B-S10-Home, B-S76a-LightHome): the greeting with History and Settings, mood chips ("For you" and the moods the library's genres fit: Focus, Energy, Unwind, Commute), four "Jump back in" tiles, "Daily mixes", "New for you" (the albums added last, "See all" → Library), a stats teaser ("6 hr 12 min this week", "Mostly … See your listening stats") and "Recently played" with track lengths and a "History" link. An empty library shows the same "Nothing here yet" block as Simple.
+- Daily mixes are made on the phone: up to 6 mixes of 25 tracks, one per genre with at least 10 tracks (most played genres first), then "Daily mix n" from the rest; weighted by play counts, the same all day (plays count up to midnight), none for a library under 30 tracks. The mood-chip → genre table is in WI-031 §7.
+- Card titles that are a hair too wide now narrow slightly (at most 3 % on the font's width axis) instead of losing their last letter ("Rain on the window" no longer shows as "Rain on the windo…"; BUG-001 regression).
+- Recommended options taken (owner instruction): `router.dart` and three app tests changed for the new Home; `OffbeatCard` uses the new `OffbeatFitText`. Two items logged `Proposed`: S-21 / S-23 must open mixes and moods; mixes on very large libraries. No package added.
+
 ### 2026-12-01 — WI-030: Home: Simple and the shared parts
 - Simple's Home is built (artboards A-S10-Home, A-S76a-LightHome): the greeting by time of day ("Good morning" from 05:00, "Good afternoon" from 12:00, "Good evening" from 17:00; it changes by itself while Home is open) with Settings, "Jump back in" as a 2 × 3 grid of tiles, a "Recently added" shelf of albums and a "Recently played" list, all from the real library and refreshed after scans, counted plays and likes.
 - "Jump back in" shows the albums played last and "Liked songs" when a liked track was played (owner decision: plays do not record where they started, so app playlists wait for that, logged `Proposed`). The shelf shows the newest albums in place of the artboard's "Made for you" (mixes are Studio, WI-031) and the list is "Recently played" (owner decision).

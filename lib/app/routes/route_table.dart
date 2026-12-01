@@ -121,6 +121,12 @@ abstract final class ShellScreens {
   /// so it has no number (owner decision 2026-12-01, WI-030).
   static const String likedSongsId = 'liked';
 
+  /// The `playlistId` of a daily mix ([playlist]): mixes are made on the
+  /// phone each day (Studio Home, WI-031), not stored, so the id is the
+  /// mix's own (`genre:jazz`, `library:1`) behind `mix:`; S-21 finds the mix
+  /// among the day's mixes.
+  static String dailyMixPlaylistId(String mixId) => 'mix:$mixId';
+
   static const playlist = ShellScreen(
     'S-21',
     'Playlist',
@@ -139,6 +145,11 @@ abstract final class ShellScreens {
     studioOnly: true,
   );
   static const artist = ShellScreen('S-22', 'Artist', 'artist/:artistId');
+
+  /// The `genre` of a mood ([genre]): S-23 shows a mood as the genres of
+  /// its group (Studio Home's mood chips, WI-031), `mood:focus` and so on.
+  static String moodGenreId(String mood) => 'mood:$mood';
+
   static const genre = ShellScreen(
     'S-23',
     'Genre',

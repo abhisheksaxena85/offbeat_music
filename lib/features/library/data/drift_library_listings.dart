@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
+import '../../../core/database/stored_date_time.dart';
 import '../../playlists/domain/playlist.dart';
 import '../domain/album.dart';
 import '../domain/artist.dart';
@@ -13,6 +14,7 @@ import 'drift_album_repository.dart';
 import 'drift_artist_repository.dart';
 import 'drift_genre_repository.dart';
 import 'library_query_support.dart';
+import 'track_rows.dart';
 
 /// [LibraryListings] on the library, history and playlist tables.
 ///
@@ -311,6 +313,65 @@ FROM play_events e
       )
       .watchSingle()
       .map((row) => row.readNullable<DateTime>('last_played'));
+
+  @override
+  Stream<List<TrackPlays>> trackPlays({required DateTime before}) => _db
+      .customSelect(
+        '''
+SELECT t.*,
+  o.track_id AS "o.track_id", o.title AS "o.title", o.artist AS "o.artist",
+  o.album AS "o.album", o.year AS "o.year",
+  o.track_number AS "o.track_number", o.artwork_path AS "o.artwork_path",
+  o.updated_at AS "o.updated_at",
+  (SELECT COUNT(*) FROM play_events e
+    WHERE e.track_id = t.id AND e.played_at < ?1) AS plays
+FROM tracks t
+  LEFT JOIN tag_overrides o ON o.track_id = t.id
+ORDER BY t.id''',
+        variables: [Variable<DateTime>(storedDateTime(before))],
+        readsFrom: {_db.tracks, _db.tagOverrides, _db.playEvents},
+      )
+      .watch()
+      .map(
+        (rows) => [
+          for (final row in rows)
+            TrackPlays(
+              readTrack(
+                _db.tracks.map(row.data),
+                row.data['o.track_id'] == null
+                    ? null
+                    : _db.tagOverrides.map(row.data, tablePrefix: 'o'),
+              ),
+              row.read<int>('plays'),
+            ),
+        ],
+      );
+
+  @override
+  Stream<ListeningSummary> listeningSince(DateTime since) => _db
+      .customSelect(
+        '''
+SELECT
+  (SELECT COALESCE(SUM(e.listened_ms), 0) FROM play_events e
+    WHERE e.played_at >= ?1) AS listened_ms,
+  (SELECT COALESCE(o.artist, t.artist) AS name
+    FROM play_events e
+      INNER JOIN tracks t ON t.id = e.track_id
+      LEFT JOIN tag_overrides o ON o.track_id = t.id
+    WHERE e.played_at >= ?1
+    GROUP BY name
+    ORDER BY SUM(e.listened_ms) DESC, name
+    LIMIT 1) AS top_artist''',
+        variables: [Variable<DateTime>(storedDateTime(since))],
+        readsFrom: {_db.playEvents, _db.tracks, _db.tagOverrides},
+      )
+      .watchSingle()
+      .map(
+        (row) => ListeningSummary(
+          Duration(milliseconds: row.read<int>('listened_ms')),
+          row.readNullable<String>('top_artist'),
+        ),
+      );
 }
 
 /// A playlist row as the Library lists it: smart playlists have no entry

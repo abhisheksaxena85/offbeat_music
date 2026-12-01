@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../tokens/motion.dart';
 import '../../tokens/typography.dart';
 import '../controls/control_colors.dart';
+import '../controls/fit_text.dart';
 import '../controls/pressable.dart';
 import 'artwork.dart';
 
@@ -60,6 +61,10 @@ class OffbeatCard extends StatelessWidget {
         : OffbeatArtworkShape.sleeve;
     final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final align = round ? TextAlign.center : TextAlign.start;
+    final titleStyle = OffbeatType.body.copyWith(
+      fontWeight: FontWeight.w600,
+      color: t.text1,
+    );
     return OffbeatPressable(
       onPressed: onTap,
       isLink: true,
@@ -101,16 +106,18 @@ class OffbeatCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: gap),
-              Text(
-                title,
-                textAlign: align,
-                maxLines: round || large ? roundTitleLines : 1,
-                overflow: TextOverflow.ellipsis,
-                style: OffbeatType.body.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: t.text1,
-                ),
-              ),
+              if (round || large)
+                Text(
+                  title,
+                  textAlign: align,
+                  maxLines: roundTitleLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle,
+                )
+              else
+                // One line: narrows a little before it ellipsises, so a
+                // title is never cut by a sliver (WI-031 AC3, BUG-001).
+                OffbeatFitText(title, textAlign: align, style: titleStyle),
               if (subtitle != null) ...[
                 const SizedBox(height: lineGap),
                 Text(

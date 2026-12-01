@@ -150,6 +150,17 @@ Stream<List<PlayedAlbum>> recentlyPlayedAlbums(Ref ref, {int limit = 10}) =>
 Stream<DateTime?> likedSongsLastPlayed(Ref ref) =>
     ref.watch(libraryListingsProvider).likedSongsLastPlayed();
 
+/// Studio Home's daily mixes (S-10, WI-031): every track with its plays
+/// before [before] (the start of the day).
+@riverpod
+Stream<List<TrackPlays>> trackPlays(Ref ref, {required DateTime before}) =>
+    ref.watch(libraryListingsProvider).trackPlays(before: before);
+
+/// Studio Home's stats teaser (S-10, WI-031): listening from [since] on.
+@riverpod
+Stream<ListeningSummary> listeningSince(Ref ref, DateTime since) =>
+    ref.watch(libraryListingsProvider).listeningSince(since);
+
 /// The Library's Pinned row (S-13).
 @riverpod
 Stream<List<PinnedItem>> pinnedItems(Ref ref) =>

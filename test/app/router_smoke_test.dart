@@ -11,6 +11,7 @@ import 'package:offbeat_music/app/first_run/launch_page.dart';
 import 'package:offbeat_music/app/router.dart';
 import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
+import 'package:offbeat_music/features/home/presentation/studio/studio_home_page.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import 'startup/fake_startup.dart';
@@ -64,7 +65,7 @@ void main() {
     expect(router.state.uri.path, location);
   });
 
-  testWidgets('the studio Home is a placeholder', (tester) async {
+  testWidgets('the studio Home is Studio Home (WI-031)', (tester) async {
     await pumpApp(tester, mode: AppMode.studio);
     await tester.pumpAndSettle();
 
@@ -72,7 +73,7 @@ void main() {
     router.go(location);
     await tester.pumpAndSettle();
 
-    expect(find.text(location), findsOneWidget, reason: location);
+    expect(find.byType(StudioHomePage), findsOneWidget);
     expect(router.state.uri.path, location);
   });
 

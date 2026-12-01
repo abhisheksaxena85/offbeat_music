@@ -297,5 +297,115 @@
   "likedSongs": "Liked songs",
   "@likedSongs": {
     "description": "Name of the playlist of liked tracks (Home's Jump back in, the Library, S-21)."
+  },
+  "homeHistory": "History",
+  "@homeHistory": {
+    "description": "Accessible name of the history button at the top of Studio's Home, and the link next to its Recently played heading (S-10)."
+  },
+  "homeMoodForYou": "For you",
+  "@homeMoodForYou": {
+    "description": "The first, selected chip on Studio's Home: Home itself (S-10)."
+  },
+  "homeMoodFocus": "Focus",
+  "@homeMoodFocus": {
+    "description": "Mood chip on Studio's Home: opens the genres for focusing (S-10, S-23)."
+  },
+  "homeMoodEnergy": "Energy",
+  "@homeMoodEnergy": {
+    "description": "Mood chip on Studio's Home: opens the energetic genres (S-10, S-23)."
+  },
+  "homeMoodUnwind": "Unwind",
+  "@homeMoodUnwind": {
+    "description": "Mood chip on Studio's Home: opens the calm genres (S-10, S-23)."
+  },
+  "homeMoodCommute": "Commute",
+  "@homeMoodCommute": {
+    "description": "Mood chip on Studio's Home: opens the genres for the way to work (S-10, S-23)."
+  },
+  "homeDailyMixes": "Daily mixes",
+  "@homeDailyMixes": {
+    "description": "Heading of Studio Home's shelf of mixes made on the phone each day (S-10)."
+  },
+  "homeGenreMix": "{genre} mix",
+  "@homeGenreMix": {
+    "description": "Title of a daily mix of one genre, e.g. \"Jazz mix\" (S-10).",
+    "placeholders": {
+      "genre": {"type": "String", "example": "Jazz"}
+    }
+  },
+  "homeLibraryMix": "Daily mix {number}",
+  "@homeLibraryMix": {
+    "description": "Title of a daily mix of tracks from the whole library, numbered from 1 (S-10).",
+    "placeholders": {
+      "number": {"type": "int", "example": "1"}
+    }
+  },
+  "homeMixArtistsTwo": "{first} and {second}",
+  "@homeMixArtistsTwo": {
+    "description": "Under a daily mix: its two artists (S-10).",
+    "placeholders": {
+      "first": {"type": "String", "example": "Mira Solanke"},
+      "second": {"type": "String", "example": "Juno Varela"}
+    }
+  },
+  "homeMixArtistsMore": "{first}, {second} and more",
+  "@homeMixArtistsMore": {
+    "description": "Under a daily mix: its two main artists when it has more (S-10).",
+    "placeholders": {
+      "first": {"type": "String", "example": "Mira Solanke"},
+      "second": {"type": "String", "example": "Juno Varela"}
+    }
+  },
+  "homeNewForYou": "New for you",
+  "@homeNewForYou": {
+    "description": "Heading of Studio Home's shelf of the albums added last (S-10)."
+  },
+  "homeSeeAll": "See all",
+  "@homeSeeAll": {
+    "description": "Link next to the New for you heading: the Library (S-10)."
+  },
+  "homeSeeAllNewForYou": "See all albums, newest first",
+  "@homeSeeAllNewForYou": {
+    "description": "Accessible name of the See all link next to New for you (S-10)."
+  },
+  "homeListenedHoursMinutes": "{hours} hr {minutes} min",
+  "@homeListenedHoursMinutes": {
+    "description": "A listening time of an hour or more (S-10 stats teaser).",
+    "placeholders": {
+      "hours": {"type": "int", "example": "6"},
+      "minutes": {"type": "int", "example": "12"}
+    }
+  },
+  "homeListenedHours": "{hours} hr",
+  "@homeListenedHours": {
+    "description": "A listening time of whole hours (S-10 stats teaser).",
+    "placeholders": {
+      "hours": {"type": "int", "example": "2"}
+    }
+  },
+  "homeListenedMinutes": "{minutes} min",
+  "@homeListenedMinutes": {
+    "description": "A listening time under an hour (S-10 stats teaser).",
+    "placeholders": {
+      "minutes": {"type": "int", "example": "45"}
+    }
+  },
+  "homeStatsThisWeek": "{duration} this week",
+  "@homeStatsThisWeek": {
+    "description": "Studio Home's stats teaser: how long the user listened since Monday (S-10).",
+    "placeholders": {
+      "duration": {"type": "String", "example": "6 hr 12 min"}
+    }
+  },
+  "homeStatsMostly": "Mostly {artist}. See your listening stats",
+  "@homeStatsMostly": {
+    "description": "Under the stats teaser: the artist listened to most this week (S-10, S-62).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "homeStatsSee": "See your listening stats",
+  "@homeStatsSee": {
+    "description": "Under the stats teaser when nothing was played this week (S-10, S-62)."
   }
 }

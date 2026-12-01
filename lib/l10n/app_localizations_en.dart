@@ -260,4 +260,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get likedSongs => 'Liked songs';
+
+  @override
+  String get homeHistory => 'History';
+
+  @override
+  String get homeMoodForYou => 'For you';
+
+  @override
+  String get homeMoodFocus => 'Focus';
+
+  @override
+  String get homeMoodEnergy => 'Energy';
+
+  @override
+  String get homeMoodUnwind => 'Unwind';
+
+  @override
+  String get homeMoodCommute => 'Commute';
+
+  @override
+  String get homeDailyMixes => 'Daily mixes';
+
+  @override
+  String homeGenreMix(String genre) {
+    return '$genre mix';
+  }
+
+  @override
+  String homeLibraryMix(int number) {
+    return 'Daily mix $number';
+  }
+
+  @override
+  String homeMixArtistsTwo(String first, String second) {
+    return '$first and $second';
+  }
+
+  @override
+  String homeMixArtistsMore(String first, String second) {
+    return '$first, $second and more';
+  }
+
+  @override
+  String get homeNewForYou => 'New for you';
+
+  @override
+  String get homeSeeAll => 'See all';
+
+  @override
+  String get homeSeeAllNewForYou => 'See all albums, newest first';
+
+  @override
+  String homeListenedHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String homeListenedHours(int hours) {
+    return '$hours hr';
+  }
+
+  @override
+  String homeListenedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String homeStatsThisWeek(String duration) {
+    return '$duration this week';
+  }
+
+  @override
+  String homeStatsMostly(String artist) {
+    return 'Mostly $artist. See your listening stats';
+  }
+
+  @override
+  String get homeStatsSee => 'See your listening stats';
 }

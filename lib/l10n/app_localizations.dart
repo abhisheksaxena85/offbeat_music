@@ -471,6 +471,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Liked songs'**
   String get likedSongs;
+
+  /// Accessible name of the history button at the top of Studio's Home, and the link next to its Recently played heading (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get homeHistory;
+
+  /// The first, selected chip on Studio's Home: Home itself (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'For you'**
+  String get homeMoodForYou;
+
+  /// Mood chip on Studio's Home: opens the genres for focusing (S-10, S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get homeMoodFocus;
+
+  /// Mood chip on Studio's Home: opens the energetic genres (S-10, S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get homeMoodEnergy;
+
+  /// Mood chip on Studio's Home: opens the calm genres (S-10, S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Unwind'**
+  String get homeMoodUnwind;
+
+  /// Mood chip on Studio's Home: opens the genres for the way to work (S-10, S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Commute'**
+  String get homeMoodCommute;
+
+  /// Heading of Studio Home's shelf of mixes made on the phone each day (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mixes'**
+  String get homeDailyMixes;
+
+  /// Title of a daily mix of one genre, e.g. "Jazz mix" (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{genre} mix'**
+  String homeGenreMix(String genre);
+
+  /// Title of a daily mix of tracks from the whole library, numbered from 1 (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mix {number}'**
+  String homeLibraryMix(int number);
+
+  /// Under a daily mix: its two artists (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {second}'**
+  String homeMixArtistsTwo(String first, String second);
+
+  /// Under a daily mix: its two main artists when it has more (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{first}, {second} and more'**
+  String homeMixArtistsMore(String first, String second);
+
+  /// Heading of Studio Home's shelf of the albums added last (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'New for you'**
+  String get homeNewForYou;
+
+  /// Link next to the New for you heading: the Library (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get homeSeeAll;
+
+  /// Accessible name of the See all link next to New for you (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'See all albums, newest first'**
+  String get homeSeeAllNewForYou;
+
+  /// A listening time of an hour or more (S-10 stats teaser).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String homeListenedHoursMinutes(int hours, int minutes);
+
+  /// A listening time of whole hours (S-10 stats teaser).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr'**
+  String homeListenedHours(int hours);
+
+  /// A listening time under an hour (S-10 stats teaser).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String homeListenedMinutes(int minutes);
+
+  /// Studio Home's stats teaser: how long the user listened since Monday (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'{duration} this week'**
+  String homeStatsThisWeek(String duration);
+
+  /// Under the stats teaser: the artist listened to most this week (S-10, S-62).
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly {artist}. See your listening stats'**
+  String homeStatsMostly(String artist);
+
+  /// Under the stats teaser when nothing was played this week (S-10, S-62).
+  ///
+  /// In en, this message translates to:
+  /// **'See your listening stats'**
+  String get homeStatsSee;
 }
 
 class _AppLocalizationsDelegate

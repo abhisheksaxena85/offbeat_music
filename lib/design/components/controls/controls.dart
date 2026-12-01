@@ -5,6 +5,7 @@ library;
 export 'buttons.dart';
 export 'chips.dart';
 export 'control_colors.dart';
+export 'fit_text.dart';
 export 'pressable.dart';
 export 'rows.dart';
 export 'sections.dart';

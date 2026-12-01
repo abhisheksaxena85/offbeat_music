@@ -53,6 +53,61 @@ abstract interface class LibraryListings {
   /// or null when none has been ("Liked songs" in S-10's "Jump back in",
   /// WI-030). Plays from before the like count too.
   Stream<DateTime?> likedSongsLastPlayed();
+
+  /// Every track with the number of its plays before [before], ordered by
+  /// id (Studio Home's daily mixes, WI-031: counting only plays before the
+  /// start of the day keeps the day's mixes the same while the user
+  /// listens). Tracks never played have 0.
+  Stream<List<TrackPlays>> trackPlays({required DateTime before});
+
+  /// How long the user listened from [since] on, and to whom most
+  /// (Studio Home's stats teaser, WI-031): the listened time of every
+  /// counted play, also of tracks since removed; the top artist by listened
+  /// time among tracks still in the library (tag override applied; then A
+  /// to Z as stored), or null when there is none.
+  Stream<ListeningSummary> listeningSince(DateTime since);
+}
+
+/// What [LibraryListings.listeningSince] reports.
+final class ListeningSummary {
+  const ListeningSummary(this.listened, this.topArtist);
+
+  static const ListeningSummary none = ListeningSummary(Duration.zero, null);
+
+  final Duration listened;
+  final String? topArtist;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListeningSummary &&
+      other.listened == listened &&
+      other.topArtist == topArtist;
+
+  @override
+  int get hashCode => Object.hash(listened, topArtist);
+
+  @override
+  String toString() => 'ListeningSummary($listened, $topArtist)';
+}
+
+/// A track and how often it was played ([LibraryListings.trackPlays]).
+final class TrackPlays {
+  const TrackPlays(this.track, this.plays);
+
+  final Track track;
+
+  /// Counted plays (`play_events`), 0 or more.
+  final int plays;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TrackPlays && other.track == track && other.plays == plays;
+
+  @override
+  int get hashCode => Object.hash(track, plays);
+
+  @override
+  String toString() => 'TrackPlays($track, $plays)';
 }
 
 /// An album and when one of its tracks was last played

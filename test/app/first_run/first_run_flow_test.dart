@@ -1,6 +1,6 @@
 // WI-026 session 4. AC1: a widget test walks Launch → Welcome → question →
 // mode → Music access (fake source: allow → scan → Continue) → that mode's
-// Home (Simple Home since WI-030; Studio's placeholder), for both modes. Also the scan card (progress,
+// Home (Simple Home since WI-030, Studio Home since WI-031), for both modes. Also the scan card (progress,
 // counts, "Continue" while the scan goes on) and a failed scan. Started on
 // fakes (test/app/startup/fake_startup.dart); fictional tracks only.
 import 'dart:async';
@@ -18,6 +18,7 @@ import 'package:offbeat_music/app/first_run/welcome_page.dart';
 import 'package:offbeat_music/app/router.dart';
 import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
+import 'package:offbeat_music/features/home/presentation/studio/studio_home_page.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
 import 'package:offbeat_music/features/library/data/source/music_source.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
@@ -148,7 +149,9 @@ void main() {
           expect(find.byType(SimpleHomePage), findsOneWidget);
           expect(find.text('Recently added'), findsOneWidget);
         } else {
-          expect(find.text(home), findsOneWidget, reason: 'Home placeholder');
+          // Studio Home (WI-031) with the albums the scan found.
+          expect(find.byType(StudioHomePage), findsOneWidget);
+          expect(find.text('New for you'), findsOneWidget);
         }
         expect(container.read(firstRunCompleteSettingProvider), isTrue);
         expect(router().canPop(), isFalse);

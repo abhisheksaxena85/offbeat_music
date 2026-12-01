@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/features/library/data/drift_library_listings.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
+import 'package:offbeat_music/features/library/domain/library_listings.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/library/domain/playlist_summary.dart';
@@ -483,6 +484,155 @@ void main() {
         seedPlaysStart.add(const Duration(minutes: 100)),
         seedPlaysStart.add(const Duration(minutes: 900)),
         null,
+      ]);
+    });
+  });
+
+  // WI-031: Studio Home's daily mixes count plays up to the start of a day.
+  group('track plays', () {
+    int playsOf(List<TrackPlays> list, MediaId id) =>
+        list.singleWhere((entry) => entry.track.id == id).plays;
+
+    test('every track once, by id, with its plays before the cutoff', () async {
+      final list = await listings
+          .trackPlays(before: seedPlaysStart.add(const Duration(days: 1)))
+          .first;
+
+      expect(list, hasLength(seedTracks.length));
+      final ids = [for (final entry in list) entry.track.id.value];
+      expect(ids, [...ids]..sort());
+      for (final (album, n, count, _) in seedPlays) {
+        expect(playsOf(list, seedTrackId(album, n)), count);
+      }
+      final played = {
+        for (final (album, n, _, _) in seedPlays) seedTrackId(album, n),
+      };
+      expect(
+        list
+            .where((e) => !played.contains(e.track.id))
+            .every((e) => e.plays == 0),
+        isTrue,
+      );
+    });
+
+    test('plays at or after the cutoff are not counted', () async {
+      // 0/0: five plays, at minutes 96 to 100.
+      final list = await listings
+          .trackPlays(before: seedPlaysStart.add(const Duration(minutes: 98)))
+          .first;
+
+      expect(playsOf(list, seedTrackId(0, 0)), 2);
+      expect(playsOf(list, seedTrackId(3, 2)), 0); // minute 500
+    });
+
+    test('tracks come with their tag override', () async {
+      final list = await listings.trackPlays(before: seedPlaysStart).first;
+
+      expect(
+        list.where((e) => e.track.title == seedOverrideTitle),
+        hasLength(1),
+      );
+    });
+
+    test('follows plays before the cutoff and leaves later ones out', () async {
+      final cutoff = seedPlaysStart.add(const Duration(days: 1));
+      final emitted = listings.trackPlays(before: cutoff).take(2).toList();
+      await pumpEventQueue();
+      await play(seedTrackId(1, 1).value, 600);
+      await pumpEventQueue();
+      await play(seedTrackId(1, 1).value, 24 * 60 + 5); // after the cutoff
+
+      final lists = await emitted;
+      expect(playsOf(lists[0], seedTrackId(1, 1)), 0);
+      expect(playsOf(lists[1], seedTrackId(1, 1)), 1);
+      expect(
+        playsOf(
+          await listings.trackPlays(before: cutoff).first,
+          seedTrackId(1, 1),
+        ),
+        1,
+      );
+    });
+  });
+
+  // WI-031: Studio Home's stats teaser.
+  group('listening since', () {
+    /// A play of [trackId] at [minutes] after the seed's plays started,
+    /// [ms] long.
+    Future<void> listen(String trackId, int minutes, int ms) => db
+        .into(db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: trackId,
+            playedAt: seedPlaysStart.add(Duration(minutes: minutes)),
+            listenedMs: ms,
+          ),
+        );
+
+    test('nothing since a time after every play', () async {
+      expect(
+        await listings
+            .listeningSince(seedPlaysStart.add(const Duration(days: 1)))
+            .first,
+        ListeningSummary.none,
+      );
+    });
+
+    test(
+      'the listened time of plays from the time on, and the top artist',
+      () async {
+        // Seeded plays are 60 s each; from minute 300 on: 6/4 at 297–300
+        // (one at 300), 12/9 at 399–400, 3/2 at 500.
+        final summary = await listings
+            .listeningSince(seedPlaysStart.add(const Duration(minutes: 300)))
+            .first;
+
+        expect(summary.listened, const Duration(minutes: 4));
+        // Album 12 is artist 5's (Élan Vital): two of the four plays.
+        expect(summary.topArtist, seedArtists[4]);
+      },
+    );
+
+    test('the top artist is by listened time, with the tag override', () async {
+      final since = seedPlaysStart.add(const Duration(days: 1));
+      // Track 10/9 carries the override (title only): its artist stays.
+      await listen(seedTrackId(0, 1).value, 24 * 60 + 1, 60000);
+      await listen(seedTrackId(0, 1).value, 24 * 60 + 2, 60000);
+      await listen(seedTrackId(3, 1).value, 24 * 60 + 3, 150000);
+
+      final summary = await listings.listeningSince(since).first;
+      expect(summary.listened, const Duration(minutes: 4, seconds: 30));
+      expect(summary.topArtist, seedArtists[1]); // album 3: Juno Varela
+
+      await DriftTrackRepository(db).saveOverride(
+        TagOverride(
+          trackId: seedTrackId(3, 1),
+          artist: 'Juno V.',
+          updatedAt: seedPlaysStart,
+        ),
+      );
+      expect((await listings.listeningSince(since).first).topArtist, 'Juno V.');
+    });
+
+    test('a removed track counts toward the time but has no artist', () async {
+      final since = seedPlaysStart.add(const Duration(days: 1));
+      await listen('ms:99999', 24 * 60 + 1, 600000);
+
+      expect(
+        await listings.listeningSince(since).first,
+        const ListeningSummary(Duration(minutes: 10), null),
+      );
+    });
+
+    test('follows new plays', () async {
+      final since = seedPlaysStart.add(const Duration(days: 1));
+      final emitted = listings.listeningSince(since).take(2).toList();
+      await pumpEventQueue();
+      await listen(seedTrackId(0, 0).value, 24 * 60 + 5, 90000);
+
+      expect(await emitted, [
+        ListeningSummary.none,
+        ListeningSummary(const Duration(seconds: 90), seedArtists[0]),
       ]);
     });
   });
