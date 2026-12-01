@@ -2,6 +2,7 @@
 /// design generator's `kit.js`.
 library;
 
+export 'badge.dart';
 export 'buttons.dart';
 export 'chips.dart';
 export 'control_colors.dart';

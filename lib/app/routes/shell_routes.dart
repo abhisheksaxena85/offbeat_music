@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/library/presentation/shared/album_page.dart';
+import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/domain/settings_values.dart';
@@ -22,8 +24,9 @@ typedef ShellBuilder = Widget Function(
 /// tab; screens shown above the shell go on [rootNavigatorKey].
 ///
 /// [home] builds the Home tab's page; the Search tab and Results are
-/// Search's pages (WI-032); the Library tab is the Library (WI-033); every
-/// other page is a [RoutePlaceholderPage] until its screen's work item.
+/// Search's pages (WI-032); the Library tab is the Library (WI-033); Album
+/// and Artist are their pages (WI-034); every other page is a
+/// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
   required GlobalKey<NavigatorState> rootNavigatorKey,
@@ -64,6 +67,16 @@ StatefulShellRoute shellRoute(
 /// [path] without its last segment: the tab a screen was opened in.
 String _parentOf(String path) => path.substring(0, path.lastIndexOf('/'));
 
+/// [path] without [screen]'s own segments (`album/:albumId`: two): where
+/// the screen was opened, and where the screens it opens go.
+String _baseOf(String path, ShellScreen screen) {
+  var base = path;
+  for (var i = '/'.allMatches(screen.path).length; i >= 0; i--) {
+    base = _parentOf(base);
+  }
+  return base;
+}
+
 List<RouteBase> _screenRoutes(
   AppMode mode,
   List<ShellScreen> screens, {
@@ -78,7 +91,19 @@ List<RouteBase> _screenRoutes(
           parentNavigatorKey: aboveShell || screen.aboveShell
               ? rootNavigatorKey
               : null,
-          builder: (context, state) => screen == ShellScreens.searchResults
+          builder: (context, state) => screen == ShellScreens.album
+              ? AlbumPage(
+                  mode: mode,
+                  albumId: state.pathParameters['albumId']!,
+                  base: _baseOf(state.uri.path, screen),
+                )
+              : screen == ShellScreens.artist
+              ? ArtistPage(
+                  mode: mode,
+                  artistId: state.pathParameters['artistId']!,
+                  base: _baseOf(state.uri.path, screen),
+                )
+              : screen == ShellScreens.searchResults
               ? SearchResultsPage(
                   mode: mode,
                   base: _parentOf(state.uri.path),

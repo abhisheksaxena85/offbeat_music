@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-034: Album and artist
+- Album (S-20) in both modes: the sleeve over a record with the playing track's glow, title, artist link, year, songs and length, Play (in order, shuffle off), Shuffle (from a random song), and the tracklist with the current track in the accent. Studio adds the quality badge from the files' format and bit depth or bitrate, each song's length and "more" (Track options), and "Credits and details" (Track info, a placeholder until WI-046). No download button (ADR-008).
+- Artist (S-22) in both modes: a picture made of the artist's album sleeves (local files carry no photos), albums and songs on the phone, Play, Shuffle, Popular (most played) and the Albums shelf. Studio adds Follow (pins the artist to the Library) and "Fans also like" (artists who share genres in the library). No "About" (ADR-008).
+- Every queue these screens start carries the album or artist as its source (WI-055), so plays are recorded with it.
+- Design kit (owner approvals): `OffbeatRecordSleeve`, `OffbeatArtistCollage`, `OffbeatBadge`, and an optional row height on the list rows.
+- Left out for an owner decision (BACKLOG `Proposed`): the artboards' "More options" on Album and Artist and the album heart.
+
 ### 2026-12-01 — WI-055: Record where each play started
 - Each counted play now records where its queue was started from: an album, an artist, a playlist, Liked songs, or other (a list of songs, a search result, "Recently played", a saved queue). Database schema v5 adds a nullable source to `play_events` and to the saved session; plays from before keep none, which reads as other. Migration tested with v4 data.
 - The queue keeps its source while it plays: shuffle, repeat, play next, add to queue and the Up Next edits keep it, a new queue replaces it, and it survives a kill and relaunch with the rest of the session.

@@ -4,8 +4,8 @@ The library: models and repository interfaces (`domain/`, WI-020, WI-023),
 drift repositories, watched list queries, pins and their providers
 (`data/`, WI-020, WI-023; `LibraryListings.recentSources`, the albums,
 artists, playlists and Liked songs plays were started from, WI-055), the phone's music source and scanner
-(`data/source/`, WI-022, WI-026), and the Library screen (S-13, S-72;
-WI-033). `domain/` and `data/` are described in
+(`data/source/`, WI-022, WI-026), the Library screen (S-13, S-72;
+WI-033), and the Album and Artist screens (S-20, S-22; WI-034). `domain/` and `data/` are described in
 `docs/architecture/ARCHITECTURE.md` §3. One controller for both modes;
 Simple's and Studio's Library differ only as layouts (ADR-001).
 
@@ -17,3 +17,16 @@ Simple's and Studio's Library differ only as layouts (ADR-001).
 | `presentation/simple/simple_library_view.dart` | `SimpleLibraryView` (`A-S13-Library`): display-l heading with New playlist; Playlists, Albums, Artists, Songs (Downloaded left out, ADR-008); Pinned 22 below the chips; 60 px rows; no sort or grid; bottom padding clears the dock (120 px as drawn) |
 | `presentation/studio/studio_library_view.dart` | `StudioLibraryView` (`B-S13-Library`): display-m heading with Sort, Show as grid (on / off) and New playlist (the artboard's Select button comes with S-75, WI-046); the chips with Folders (Downloads left out, ADR-008); Pinned 14 below; 52 px rows, songs with their length; with the grid on, three tiles a row with a sub-line; bottom padding clears Studio's dock (172 px as drawn) |
 | `presentation/shared/library_access_controller.dart` (+ `.g.dart`) | WI-033 session 3, the empty Library on Android (S-72): `LibraryAccessStep` (checking, noAccess, refused, ready, scanning), `LibraryAccessController` / `libraryAccessControllerProvider` (auto-dispose; watched by `LibraryPage` only while the library is empty): `recheck` (on build and when the app resumes; access found again after a refusal starts a scan), `allow` (asks Android; scans, or refused → "Open settings"), `openSettings`, `scan` ("Scan this phone": a full rescan with `libraryScannerProvider`; a scan already running, e.g. start-up's, is not an error; a failure brings the button back). S-03's controller lives in `lib/app/first_run/`, which features do not import, so the Library drives the library feature's own scanner and source. Drawn by `LibraryEmptyBlock` in `library_parts.dart`: one action per step (Allow access, Open settings, Scan this phone; none while checking); the artboards' "Find something to play" is left out (nothing to find in an empty library) |
+| `presentation/shared/collection_player.dart` (+ `.g.dart`) | WI-034. `CollectionPlayer` (`collectionPlayerProvider`): how Album and Artist start queues, always with their source (WI-055): Play = shuffle off, from the first song; Shuffle = shuffle on, from a random song (`shuffleStartRandomProvider`); a tapped song = from it, shuffle as it is |
+| `presentation/shared/album_controller.dart` (+ `.g.dart`) | WI-034. `AlbumContent` (album, tracks in album order, length), `AlbumController(albumId)` (watched album + tracks, null when gone; `play`, `shuffle`, `playTrack` as `AlbumPlaySource`) |
+| `presentation/shared/album_page.dart` | WI-034, the wiring once for both modes: `AlbumPage(mode, albumId, base)` (artist link → `artist/:artistId`, Studio's "more" → Track options, credits → Track info, all below the same tab) |
+| `presentation/shared/album_parts.dart` | What both Albums draw: `AlbumActions`, `AlbumLook`, `CollectionScaffold` (the playing track's glow, top bar, dock room; also the Artist's), `AlbumHeader` (`OffbeatRecordSleeve`, title, `AlbumArtistLink`, details, Play / Shuffle), `AlbumTrackList`, `collectionStatusSlivers` (gone / failed), `albumLengthText`, `albumDetailsText` |
+| `presentation/shared/album_quality.dart` | WI-034. Studio's quality badge: `AudioFormat` (from the MIME type), `AudioQuality.of(tracks)` (one format or none; bit depth or kbps only when every file agrees) |
+| `presentation/simple/simple_album_view.dart` | `SimpleAlbumView` (`A-S20-Album`) |
+| `presentation/studio/studio_album_view.dart` | `StudioAlbumView` (`B-S20-Album`): 48 px rows with length and "more", `OffbeatBadge` quality badge, `AlbumCreditsLink`; no download (ADR-008) |
+| `presentation/shared/artist_controller.dart` (+ `.g.dart`) | WI-034. `ArtistContent` (artist, songs, popular songs, albums), `ArtistController(artistId)` (`play`, `shuffle`, `playPopular` as `ArtistPlaySource`; `toggleFollow` = pin), `SimilarArtist`, `similarArtistsOfProvider` ("Fans also like") |
+| `presentation/shared/similar_artists.dart` | WI-034. `genresOf(tracks)`, `similarArtists(…)`: other artists scored by the artist's songs in the genres they share |
+| `presentation/shared/artist_page.dart` | WI-034, the wiring once for both modes: `ArtistPage(mode, artistId, base)` (album cards → Album, fans → Artist, "more" → Track options; Follow read-out) |
+| `presentation/shared/artist_parts.dart` | What both Artists draw: `ArtistActions`, `ArtistLook`, `ArtistHeader` (`OffbeatArtistCollage` of the newest sleeves, name, counts), `artistPopularSlivers`, `ArtistAlbumsShelf`, `ArtistFansShelf` |
+| `presentation/simple/simple_artist_view.dart` | `SimpleArtistView` (`A-S22-Artist`) |
+| `presentation/studio/studio_artist_view.dart` | `StudioArtistView` (`B-S22-Artist`): Follow / Following, shuffle icon, Fans also like; no About (ADR-008) |

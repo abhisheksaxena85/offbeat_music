@@ -559,4 +559,140 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryScanning => 'Scanning this phone…';
+
+  @override
+  String albumCover(String title) {
+    return 'Album cover: $title';
+  }
+
+  @override
+  String get albumPlay => 'Play';
+
+  @override
+  String get albumShuffle => 'Shuffle';
+
+  @override
+  String albumDetails(String year, int songs, String length) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    return '$year, $_temp0, $length';
+  }
+
+  @override
+  String albumDetailsNoYear(int songs, String length) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    return '$_temp0, $length';
+  }
+
+  @override
+  String albumLengthMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String albumLengthHours(int hours) {
+    return '$hours hr';
+  }
+
+  @override
+  String albumLengthHoursMinutes(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String get albumGoneTitle => 'This album isn\'t here any more';
+
+  @override
+  String get albumGoneBody => 'Its songs are no longer on this phone.';
+
+  @override
+  String albumQualityBitDepth(String format, int bits) {
+    return '$format $bits-bit';
+  }
+
+  @override
+  String albumQualityBitrate(String format, int kbps) {
+    return '$format $kbps kbps';
+  }
+
+  @override
+  String get albumCredits => 'Credits and details';
+
+  @override
+  String artistInLibrary(int albums, int songs) {
+    final intl.NumberFormat albumsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String albumsString = albumsNumberFormat.format(albums);
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      albums,
+      locale: localeName,
+      other: '$albumsString albums',
+      one: '1 album',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    return '$_temp0, $_temp1 in your library';
+  }
+
+  @override
+  String get artistPlay => 'Play';
+
+  @override
+  String get artistShuffle => 'Shuffle';
+
+  @override
+  String get artistFollow => 'Follow';
+
+  @override
+  String get artistFollowing => 'Following';
+
+  @override
+  String artistFollowedAnnouncement(String artist) {
+    return 'Following $artist. Pinned to your Library';
+  }
+
+  @override
+  String artistUnfollowedAnnouncement(String artist) {
+    return 'Stopped following $artist';
+  }
+
+  @override
+  String get artistPopular => 'Popular';
+
+  @override
+  String get artistAlbums => 'Albums';
+
+  @override
+  String get artistFansAlsoLike => 'Fans also like';
+
+  @override
+  String get artistGoneTitle => 'This artist isn\'t here any more';
+
+  @override
+  String get artistGoneBody => 'Their songs are no longer on this phone.';
 }

@@ -31,7 +31,8 @@ enum OffbeatRowDensity {
 
 /// One list row (`kit.js` `K.row`): an optional [lead], a title in body-l
 /// with an optional sub-line, and an optional [trailing] action. At least
-/// [OffbeatRowDensity.rowHeight] tall; grows with large text.
+/// [OffbeatRowDensity.rowHeight] tall (or [minHeight], never under the
+/// 48 px target); grows with large text.
 ///
 /// [current] marks the item that is playing: the title turns to the accent
 /// (`design-direction.md` §2.2, "the current track in a list") and the row
@@ -57,7 +58,11 @@ class OffbeatListRow extends StatelessWidget {
     this.density = OffbeatRowDensity.simple,
     this.horizontalPadding = OffbeatSpacing.screenMargin,
     this.focusNode,
-  });
+    this.minHeight,
+  }) : assert(
+         minHeight == null || minHeight >= OffbeatPressable.minTarget,
+         'a row is at least the 48 px target',
+       );
 
   final String title;
   final String? subtitle;
@@ -80,6 +85,14 @@ class OffbeatListRow extends StatelessWidget {
   final double horizontalPadding;
 
   final FocusNode? focusNode;
+
+  /// Replaces [density]'s row height where an artboard draws another one
+  /// (Studio's Album tracklist: 46, so 48 by the target rule; WI-034).
+  /// At least [OffbeatPressable.minTarget].
+  final double? minHeight;
+
+  /// The row's least height: [minHeight], else [density]'s.
+  double get rowHeight => minHeight ?? density.rowHeight;
 
   /// Gap between [lead] and the text.
   static const double leadGap = OffbeatSpacing.s12;
@@ -156,7 +169,7 @@ class OffbeatListRow extends StatelessWidget {
       duration: OffbeatMotion.micro,
       color: pressed ? colors.pressedSurface : Colors.transparent,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: density.rowHeight),
+        constraints: BoxConstraints(minHeight: rowHeight),
         child: Padding(
           padding: padding,
           child: Row(
@@ -180,7 +193,7 @@ class OffbeatListRow extends StatelessWidget {
       onPressed: onTap,
       selected: current ? true : null,
       focusNode: focusNode,
-      minSize: Size(OffbeatPressable.minTarget, density.rowHeight),
+      minSize: Size(OffbeatPressable.minTarget, rowHeight),
       builder: (context, states) => FocusRing(
         visible: states.contains(WidgetState.focused),
         radius: 0,
@@ -264,6 +277,7 @@ class OffbeatTrackRow extends StatelessWidget {
     this.density = OffbeatRowDensity.simple,
     this.onTap,
     this.onMore,
+    this.minHeight,
   }) : assert(
          lead != OffbeatTrackLead.number || index != null,
          'an index lead needs the track number',
@@ -303,6 +317,9 @@ class OffbeatTrackRow extends StatelessWidget {
 
   /// The "more" button. Null disables it.
   final VoidCallback? onMore;
+
+  /// Replaces [density]'s row height ([OffbeatListRow.minHeight]).
+  final double? minHeight;
 
   /// Width of the number column (`kit.js`: 24).
   static const double indexWidth = 24;
@@ -391,6 +408,7 @@ class OffbeatTrackRow extends StatelessWidget {
       trailing: trailingWidget,
       current: current,
       density: density,
+      minHeight: minHeight,
       onTap: onTap,
     );
   }

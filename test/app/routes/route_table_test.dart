@@ -12,6 +12,8 @@ import 'package:offbeat_music/app/shells/simple/simple_shell.dart';
 import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
 import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
 import 'package:offbeat_music/features/home/presentation/studio/studio_home_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/album_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/artist_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
@@ -64,7 +66,7 @@ void main() {
       shellLocations(router, mode: mode);
 
   testWidgets('every route of both shells resolves to its page (a '
-      'placeholder, a Home, Search or Library)', (tester) async {
+      'placeholder, a Home, Search, Library, Album or Artist)', (tester) async {
     await launch(tester);
     final rootNavigator = router.configuration.navigatorKey.currentState;
 
@@ -79,8 +81,9 @@ void main() {
         expect(router.state.uri.path, location);
         expect(find.byType(RouteErrorPage), findsNothing, reason: location);
         // Both Homes are built (WI-030, WI-031), both modes' Search and
-        // Results (WI-032) and Library (WI-033); every other route is still
-        // a placeholder.
+        // Results (WI-032), Library (WI-033), Album and Artist (WI-034; the
+        // test's id 7 is no album or artist, so they show as gone); every
+        // other route is still a placeholder.
         final searchTab = AppRoutes.tab(mode, ShellTab.search);
         final libraryTab = AppRoutes.tab(mode, ShellTab.library);
         final page = location == AppRoutes.home(AppMode.simple)
@@ -93,6 +96,10 @@ void main() {
             ? find.byType(SearchResultsPage)
             : location == libraryTab
             ? find.byType(LibraryPage)
+            : location.endsWith('/album/7')
+            ? find.byType(AlbumPage)
+            : location.endsWith('/artist/7')
+            ? find.byType(ArtistPage)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

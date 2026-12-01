@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.33 (where each play started: schema v5) · **Last updated:** 2026-12-01 · **Changed by:** WI-055
+**Version:** 1.34 (Album and Artist screens) · **Last updated:** 2026-12-01 · **Changed by:** WI-034
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -94,6 +94,7 @@ lib/
                             WI-032: searchResultsUnder(base, query:, genre:) → results?q= / results?genre=
       shell_routes.dart     shellRoute(mode, …): StatefulShellRoute.indexedStack, one branch per tab, placeholders for every page but Home,
                             the Library tab (LibraryPage, WI-033) and (WI-032) the Search tab (SearchPage) and results below every tab (SearchResultsPage: q / genre, the tab);
+                            WI-034: album/:albumId → AlbumPage, artist/:artistId → ArtistPage below every tab (base = the path less the screen's segments, _baseOf);
                             nowPlayingPage (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) as the dock sleeve flies
       deep_links.dart       DeepLinks: offbeat://now-playing → AppRoutes.nowPlaying(stored mode); before start-up is ready → /start and
                             followed when Launch reaches the Home; first run not finished → /start
@@ -197,6 +198,7 @@ lib/
     components/
       controls/             component kit 1 (kit.js controls), WI-017; controls.dart exports them all
         pressable.dart      OffbeatPressable: ≥ 48 × 48 hit area (the drawn part keeps the artboard size, centred), tap + Enter/Space, semantics, pressed/focused/selected/disabled states; FocusRing
+        badge.dart          WI-034: OffbeatBadge (22 px outlined pill, micro text-2, line border: Studio Album's quality badge)
         control_colors.dart ControlColors.of(context): accent, primary fill (dark: accent; light: Ink + Bone), selected-chip fill (accentFill), pressed and disabled looks
         buttons.dart        OffbeatPillButton (primary / secondary / on sheet; 52 / 48 / 44 drawn), OffbeatIconButton (44 px circle), OffbeatLinkButton
         chips.dart          OffbeatChip (36 px pill in a 48 px target), OffbeatChipRow
@@ -209,7 +211,10 @@ lib/
         top_bar.dart        OffbeatTopBar (back, title, right slot)
       music/                component kit 2 (kit.js music parts), WI-018; music.dart exports them all
         artwork.dart        OffbeatArtwork: sleeve (6 / 10 px corners by size) or artist circle, placeholder, thumbnail decoded at display size (ResizeImage → image cache)
-        list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row; WI-032: subtitleHighlights, text-1 at 600), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none)
+        list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row; WI-032: subtitleHighlights, text-1 at 600), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none);
+                            WI-034: optional minHeight on both (≥ 48; Studio Album's tracklist uses 48)
+        record_sleeve.dart  WI-034: OffbeatRecordSleeve (S-20 header: sleeve over a vinyl record, label in accentFill, the sleeve's 10 / 0 / 24 shadow; Simple 200/184/96, Studio 168/152/78)
+        artist_collage.dart WI-034: OffbeatArtistCollage (artist picture from album sleeves: 4+ → 2 × 2 square cells in a circle, 1–3 → the newest, none → placeholder)
         browse_tile.dart    WI-032: OffbeatBrowseTile (S-11 tile: 48 px sleeve, 64 tall, body-l 600), OffbeatBrowseTileGrid (two columns)
         top_result_card.dart WI-032: OffbeatTopResultCard (S-12: 72 px sleeve or artist circle, display-m name, 48 px play in the primary fill)
         eq_bars.dart        OffbeatEqBars: three bars in the accent, 0.9 s loop; stop when paused, still with reduce motion
@@ -281,6 +286,21 @@ lib/
       presentation/simple/  WI-033: SimpleLibraryView (A-S13: display-l, New playlist, four chips, 60 px rows)
       presentation/studio/  WI-033: StudioLibraryView (B-S13: display-m, Sort, Show as grid, New playlist, Folders chip, 52 px rows with
                             song lengths, grid of tiles)
+      Album and Artist (S-20, S-22), WI-034 (one route, one controller set and two layouts each; files listed in features/library/README.md):
+        shared/             collection_player.dart (+ .g.dart: CollectionPlayer: Play = shuffle off from the first song, Shuffle = shuffle on
+                            from a random one, a tapped song = from it; every queue carries its PlaySource, WI-055); album_controller.dart
+                            (+ .g.dart: AlbumContent, AlbumController(albumId): watched album + tracks, null when gone; play / shuffle /
+                            playTrack as AlbumPlaySource); album_parts.dart (AlbumActions, AlbumLook, CollectionScaffold (the playing track's
+                            glow, top bar, dock room; also the Artist's), AlbumHeader, AlbumArtistLink, AlbumTrackList, collectionStatusSlivers);
+                            album_quality.dart (AudioFormat from the MIME type, AudioQuality.of: Studio's badge); album_page.dart (AlbumPage:
+                            artist link, Studio's track options and credits → Track info); artist_controller.dart (+ .g.dart: ArtistContent,
+                            ArtistController(artistId): songs, 5 popular, albums; play / shuffle / playPopular as ArtistPlaySource;
+                            toggleFollow = pin; similarArtistsOfProvider); similar_artists.dart (artists sharing genres, scored by songs in
+                            them); artist_parts.dart (ArtistHeader with OffbeatArtistCollage, Popular, Albums and Fans also like shelves);
+                            artist_page.dart (ArtistPage)
+        simple/, studio/    SimpleAlbumView (A-S20), StudioAlbumView (B-S20: 48 px rows with length and more, quality badge, Credits and
+                            details; no download, ADR-008); SimpleArtistView (A-S22), StudioArtistView (B-S22: Follow / Following, shuffle icon,
+                            Fans also like; no About, ADR-008)
     home/                   Home (S-10 / S-76), WI-030, WI-031; README; presentation only (reads the library's lists, plays through the player)
       presentation/shared/  home_content.dart (HomeGreeting: morning 05:00, afternoon 12:00, evening 17:00–05:00, nextChangeAfter;
                             HomeTile = HomeAlbumTile | HomePlaylistTile (WI-055) | HomeLikedSongsTile; jumpBackInTiles (recent sources
@@ -466,7 +486,7 @@ spikes/
 | `app` | App widget, router, start-up, first run, (later) shells | Start-up wiring (WI-026, `startup/`); S-01 Launch, S-02 Welcome (WI-026 session 1), S-06 Choose your mode (session 2), S-03 Music access (sessions 3–4): first run complete; route table and both shells as placeholders, `offbeat://now-playing` deep link (WI-027 session 1); redirects for first run and mode (session 2); mode switching service (session 3): WI-027 done. Debug-only component gallery (WI-018); the Home tab of Simple shows Simple Home (WI-030, `modeHome`) |
 | `core` | Cross-cutting utilities | `database/`: drift database (schema v5), tables, FTS5 search index (WI-020, WI-022, WI-023, WI-025, WI-055); `appDatabaseProvider` (WI-023). `core/platform/` is not used: the only platform channel belongs to the library feature (`features/library/data/source/`) |
 | `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes (WI-015; the in-memory theme-mode provider was retired in WI-026 for the stored setting). Accent engine and cross-fade helper (WI-016); `accentPaletteProvider` (WI-025, in `features/player`) feeds it the current artwork; WI-036 adds the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
-| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `player`: the audio engine (WI-024) and the playback layer for screens: state providers, queue edits, saved queues, session restore, play recording (WI-025); `history`: play counts; `playlists`: likes and Liked songs (WI-025); `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); library queries, pins and the search index with providers (WI-023); `search`: ranking, top result, lyric lines, recent searches and providers (WI-023); no presentation yet; `home` (WI-030): the first `presentation/` — the shared Home controller and Simple's layout; WI-031: Studio's layout, daily mixes, mood chips, stats teaser; `library/presentation/` (WI-033): the shared Library controller (chips, order, layout, pins, empty library), the Library page and both layouts, sort and options sheets, the empty Library per access state (S-72) |
+| `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `player`: the audio engine (WI-024) and the playback layer for screens: state providers, queue edits, saved queues, session restore, play recording (WI-025); `history`: play counts; `playlists`: likes and Liked songs (WI-025); `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); library queries, pins and the search index with providers (WI-023); `search`: ranking, top result, lyric lines, recent searches and providers (WI-023); no presentation yet; `home` (WI-030): the first `presentation/` — the shared Home controller and Simple's layout; WI-031: Studio's layout, daily mixes, mood chips, stats teaser; `library/presentation/` (WI-033): the shared Library controller (chips, order, layout, pins, empty library), the Library page and both layouts, sort and options sheets, the empty Library per access state (S-72); WI-034: Album (S-20) and Artist (S-22), shared controllers and both layouts |
 | `l10n` | Strings | `appTitle`, `routeNotFoundTitle`, `routeNotFoundBody`; control defaults (WI-017): `controlBack`, `modeSwitchLabel`, `modeSimple`, `modeStudio`, `modeSwitchTo`; music components (WI-018): `trackNowPlaying`, `trackMoreOptions`, `seekLabel`, `seekValue`, `discOpenPlayer`, the S-72 copy (`emptyLibrary…`) and `errorState…`; notification channel (WI-024): `playbackChannelName`, `playbackChannelDescription`; first run (WI-026): `launchLabel`, `welcomeTitle`, `welcomeBody`, `welcomeGetStarted`, `chooseModeTitle`, `chooseModeBody`, `chooseModeSimpleSentence`, `chooseModeStudioSentence`, `musicAccess…` (title, body, three points, allow, not now, denied title / body, open settings, scan title / progress / counts (plurals, grouped numbers), continue); Home (WI-030): `homeGreetingMorning`, `homeGreetingAfternoon`, `homeGreetingEvening`, `homeSettings`, `homeRecentlyAdded`, `homeRecentlyPlayed`, `likedSongs`; Studio Home (WI-031): `homeHistory`, `homeMood…` ×5, `homeDailyMixes`, `homeGenreMix`, `homeLibraryMix`, `homeMixArtistsTwo`, `homeMixArtistsMore`, `homeNewForYou`, `homeSeeAll`, `homeSeeAllNewForYou`, `homeListened…` ×3, `homeStatsThisWeek`, `homeStatsMostly`, `homeStatsSee` |
 
 ## 5. Conventions
@@ -551,3 +571,4 @@ spikes/
 | 1.31 | 2026-12-01 | `history/ARCH-033-2026-12-01.md` (v1.30, as it was before this change) | WI-033 session 2; ADR-001, ADR-003, ADR-007, ADR-008; owner approval 2026-12-01 (`test/app/routes/route_table_test.dart`) | Simple's and Studio's Library (`library/presentation/simple/`, `studio/`, wiring in `shared/library_page.dart`, parts in `shared/library_parts.dart`); routes: the Library tab of both shells builds `LibraryPage`; the first sheets opened by a screen (sort, item options: `showModalBottomSheet` above the shell with `OffbeatSheet`); long-press pins with a screen-reader action. No package added |
 | 1.32 | 2026-12-01 | `history/ARCH-034-2026-12-01.md` (v1.31, as it was before this change) | WI-033 session 3 (WI-033 closed); ADR-001, ADR-005, ADR-009 | The empty Library (S-72) on Android: `LibraryAccessController` (access checked on build and on resume, asks, opens the settings after a refusal, rescans) driving the library feature's own scanner and source (features do not import S-03's controller in `lib/app/first_run/`); one action per access state. No package added |
 | 1.33 | 2026-12-01 | `history/ARCH-035-2026-12-01.md` (v1.32, as it was before this change) | WI-055; ADR-004, ADR-005; owner decision 2026-12-01 (`lib/features/history/**` added to the files) | Drift schema v5 (`source_kind` / `source_id` on `play_events` and `playback_sessions`, migration tested with v4 data); `PlaySource` in `history/domain/`; the queue's source owned by `OffbeatAudioHandler`, kept with the session and written with each play; `LibraryListings.recentSources`; Home's "Jump back in" shows playlists (`HomePlaylistTile`); convention "Where a play started". No package added |
+| 1.34 | 2026-12-01 | `history/ARCH-036-2026-12-01.md` (v1.33, as it was before this change) | WI-034; ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner approvals 2026-12-01 (`test/app/routes/route_table_test.dart`; design kit: `OffbeatRecordSleeve`, `OffbeatBadge`, list-row `minHeight`, `OffbeatArtistCollage`) | Album (S-20) and Artist (S-22) in both modes in `features/library/presentation/` (shared controllers, parts and page wirings; Simple and Studio layouts); `album/:albumId` and `artist/:artistId` build them below every tab; design kit additions above |

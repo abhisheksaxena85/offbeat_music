@@ -927,6 +927,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scanning this phone…'**
   String get libraryScanning;
+
+  /// Accessible name of the Album screen's large sleeve (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'Album cover: {title}'**
+  String albumCover(String title);
+
+  /// Album screen's primary button: plays the album from its first song, in order (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get albumPlay;
+
+  /// Album screen's second button: plays the album shuffled (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get albumShuffle;
+
+  /// Under the album's title, after the artist: year, number of songs and length (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{year}, {songs, plural, =1{1 song} other{{songs} songs}}, {length}'**
+  String albumDetails(String year, int songs, String length);
+
+  /// Under the album's title when the album has no year: number of songs and length (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{songs, plural, =1{1 song} other{{songs} songs}}, {length}'**
+  String albumDetailsNoYear(int songs, String length);
+
+  /// An album's length under an hour, in whole minutes (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String albumLengthMinutes(int minutes);
+
+  /// An album's length of whole hours (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr'**
+  String albumLengthHours(int hours);
+
+  /// An album's length of an hour or more (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String albumLengthHoursMinutes(int hours, int minutes);
+
+  /// Album screen when its album is no longer in the library (its songs were removed from the phone, S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'This album isn\'t here any more'**
+  String get albumGoneTitle;
+
+  /// Under albumGoneTitle: why the album is gone (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'Its songs are no longer on this phone.'**
+  String get albumGoneBody;
+
+  /// Studio's quality badge on the Album for lossless files: format and bit depth (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{format} {bits}-bit'**
+  String albumQualityBitDepth(String format, int bits);
+
+  /// Studio's quality badge on the Album for lossy files: format and bitrate (S-20).
+  ///
+  /// In en, this message translates to:
+  /// **'{format} {kbps} kbps'**
+  String albumQualityBitrate(String format, int kbps);
+
+  /// Studio's link under the Album's tracklist; opens Track info for the album's first song (S-20, S-54).
+  ///
+  /// In en, this message translates to:
+  /// **'Credits and details'**
+  String get albumCredits;
+
+  /// Under the artist's name: how many of their albums and songs are on the phone (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'{albums, plural, =1{1 album} other{{albums} albums}}, {songs, plural, =1{1 song} other{{songs} songs}} in your library'**
+  String artistInLibrary(int albums, int songs);
+
+  /// Artist screen's primary button: plays every song by the artist, in album order (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get artistPlay;
+
+  /// Artist screen's shuffle button (Simple: a pill; Studio: an icon button read with this name): plays the artist's songs shuffled (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get artistShuffle;
+
+  /// Studio's Artist button while the artist is not followed: pins the artist to the Library (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get artistFollow;
+
+  /// Studio's Artist button while the artist is followed (pinned to the Library); tapping it unfollows (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get artistFollowing;
+
+  /// Read out after Follow on the Artist screen (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Following {artist}. Pinned to your Library'**
+  String artistFollowedAnnouncement(String artist);
+
+  /// Read out after unfollowing on the Artist screen (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped following {artist}'**
+  String artistUnfollowedAnnouncement(String artist);
+
+  /// Heading of the artist's most played songs (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get artistPopular;
+
+  /// Heading of the artist's albums shelf (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get artistAlbums;
+
+  /// Studio's heading of the artists who share genres with this one in the library (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Fans also like'**
+  String get artistFansAlsoLike;
+
+  /// Artist screen when the artist is no longer in the library (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'This artist isn\'t here any more'**
+  String get artistGoneTitle;
+
+  /// Under artistGoneTitle: why the artist is gone (S-22).
+  ///
+  /// In en, this message translates to:
+  /// **'Their songs are no longer on this phone.'**
+  String get artistGoneBody;
 }
 
 class _AppLocalizationsDelegate

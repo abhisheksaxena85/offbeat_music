@@ -359,4 +359,80 @@ void main() {
       expect(texts, ['the ', 'tide', ' is ', 'low', ' tonight']);
     });
   });
+
+  group('row height override (WI-034)', () {
+    testWidgets('a track row with minHeight 48 is 48 tall, its whole row '
+        'one 48 px target, the duration and more button inside', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpControl(
+        tester,
+        Column(
+          children: [
+            OffbeatTrackRow(
+              title: 'Salt in the Wiring',
+              lead: OffbeatTrackLead.number,
+              index: 1,
+              duration: _len,
+              trailing: OffbeatTrackTrailing.both,
+              density: OffbeatRowDensity.studio,
+              minHeight: 48,
+              onTap: () => taps++,
+              onMore: () {},
+            ),
+          ],
+        ),
+        theme: accentTheme(),
+      );
+      final row = find.byType(OffbeatTrackRow);
+      expect(tester.getSize(row).height, 48);
+      expect(
+        tester.widget<OffbeatListRow>(find.byType(OffbeatListRow)).rowHeight,
+        48,
+      );
+      expect(find.text('3:42'), findsOneWidget);
+      expect(tester.getSize(find.byType(OffbeatIconButton)).height, 48);
+      await tester.tap(find.text('Salt in the Wiring'));
+      expect(taps, 1);
+    });
+
+    testWidgets('without it the density\'s height stays', (tester) async {
+      await pumpControl(
+        tester,
+        _row(density: OffbeatRowDensity.studio),
+        theme: accentTheme(),
+      );
+      expect(tester.getSize(find.byType(OffbeatTrackRow)).height, 52);
+    });
+
+    test('never under the 48 px target', () {
+      expect(
+        () => OffbeatListRow(title: 'Too low', minHeight: 46),
+        throwsAssertionError,
+      );
+    });
+
+    testWidgets('grows with large text', (tester) async {
+      await pumpControl(
+        tester,
+        const Column(
+          children: [
+            OffbeatListRow(
+              title: 'Salt in the Wiring',
+              subtitle: 'Mira Solanke',
+              minHeight: 48,
+            ),
+          ],
+        ),
+        theme: accentTheme(),
+        textScale: 2,
+      );
+      expect(
+        tester.getSize(find.byType(OffbeatListRow)).height,
+        greaterThan(48),
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

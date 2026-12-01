@@ -664,5 +664,145 @@
   "libraryScanning": "Scanning this phone…",
   "@libraryScanning": {
     "description": "The empty Library's scan button while a scan runs (S-72); not tappable."
+  },
+  "albumCover": "Album cover: {title}",
+  "@albumCover": {
+    "description": "Accessible name of the Album screen's large sleeve (S-20).",
+    "placeholders": {
+      "title": {"type": "String", "example": "Low Tide Radio"}
+    }
+  },
+  "albumPlay": "Play",
+  "@albumPlay": {
+    "description": "Album screen's primary button: plays the album from its first song, in order (S-20)."
+  },
+  "albumShuffle": "Shuffle",
+  "@albumShuffle": {
+    "description": "Album screen's second button: plays the album shuffled (S-20)."
+  },
+  "albumDetails": "{year}, {songs, plural, =1{1 song} other{{songs} songs}}, {length}",
+  "@albumDetails": {
+    "description": "Under the album's title, after the artist: year, number of songs and length (S-20).",
+    "placeholders": {
+      "year": {"type": "String", "example": "2025"},
+      "songs": {"type": "int", "format": "decimalPattern"},
+      "length": {"type": "String", "example": "31 min"}
+    }
+  },
+  "albumDetailsNoYear": "{songs, plural, =1{1 song} other{{songs} songs}}, {length}",
+  "@albumDetailsNoYear": {
+    "description": "Under the album's title when the album has no year: number of songs and length (S-20).",
+    "placeholders": {
+      "songs": {"type": "int", "format": "decimalPattern"},
+      "length": {"type": "String", "example": "31 min"}
+    }
+  },
+  "albumLengthMinutes": "{minutes} min",
+  "@albumLengthMinutes": {
+    "description": "An album's length under an hour, in whole minutes (S-20).",
+    "placeholders": {
+      "minutes": {"type": "int", "example": "31"}
+    }
+  },
+  "albumLengthHours": "{hours} hr",
+  "@albumLengthHours": {
+    "description": "An album's length of whole hours (S-20).",
+    "placeholders": {
+      "hours": {"type": "int", "example": "2"}
+    }
+  },
+  "albumLengthHoursMinutes": "{hours} hr {minutes} min",
+  "@albumLengthHoursMinutes": {
+    "description": "An album's length of an hour or more (S-20).",
+    "placeholders": {
+      "hours": {"type": "int", "example": "1"},
+      "minutes": {"type": "int", "example": "12"}
+    }
+  },
+  "albumGoneTitle": "This album isn't here any more",
+  "@albumGoneTitle": {
+    "description": "Album screen when its album is no longer in the library (its songs were removed from the phone, S-20)."
+  },
+  "albumGoneBody": "Its songs are no longer on this phone.",
+  "@albumGoneBody": {
+    "description": "Under albumGoneTitle: why the album is gone (S-20)."
+  },
+  "albumQualityBitDepth": "{format} {bits}-bit",
+  "@albumQualityBitDepth": {
+    "description": "Studio's quality badge on the Album for lossless files: format and bit depth (S-20).",
+    "placeholders": {
+      "format": {"type": "String", "example": "FLAC"},
+      "bits": {"type": "int", "example": "24"}
+    }
+  },
+  "albumQualityBitrate": "{format} {kbps} kbps",
+  "@albumQualityBitrate": {
+    "description": "Studio's quality badge on the Album for lossy files: format and bitrate (S-20).",
+    "placeholders": {
+      "format": {"type": "String", "example": "MP3"},
+      "kbps": {"type": "int", "example": "320"}
+    }
+  },
+  "albumCredits": "Credits and details",
+  "@albumCredits": {
+    "description": "Studio's link under the Album's tracklist; opens Track info for the album's first song (S-20, S-54)."
+  },
+  "artistInLibrary": "{albums, plural, =1{1 album} other{{albums} albums}}, {songs, plural, =1{1 song} other{{songs} songs}} in your library",
+  "@artistInLibrary": {
+    "description": "Under the artist's name: how many of their albums and songs are on the phone (S-22).",
+    "placeholders": {
+      "albums": {"type": "int", "format": "decimalPattern"},
+      "songs": {"type": "int", "format": "decimalPattern"}
+    }
+  },
+  "artistPlay": "Play",
+  "@artistPlay": {
+    "description": "Artist screen's primary button: plays every song by the artist, in album order (S-22)."
+  },
+  "artistShuffle": "Shuffle",
+  "@artistShuffle": {
+    "description": "Artist screen's shuffle button (Simple: a pill; Studio: an icon button read with this name): plays the artist's songs shuffled (S-22)."
+  },
+  "artistFollow": "Follow",
+  "@artistFollow": {
+    "description": "Studio's Artist button while the artist is not followed: pins the artist to the Library (S-22)."
+  },
+  "artistFollowing": "Following",
+  "@artistFollowing": {
+    "description": "Studio's Artist button while the artist is followed (pinned to the Library); tapping it unfollows (S-22)."
+  },
+  "artistFollowedAnnouncement": "Following {artist}. Pinned to your Library",
+  "@artistFollowedAnnouncement": {
+    "description": "Read out after Follow on the Artist screen (S-22).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "artistUnfollowedAnnouncement": "Stopped following {artist}",
+  "@artistUnfollowedAnnouncement": {
+    "description": "Read out after unfollowing on the Artist screen (S-22).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "artistPopular": "Popular",
+  "@artistPopular": {
+    "description": "Heading of the artist's most played songs (S-22)."
+  },
+  "artistAlbums": "Albums",
+  "@artistAlbums": {
+    "description": "Heading of the artist's albums shelf (S-22)."
+  },
+  "artistFansAlsoLike": "Fans also like",
+  "@artistFansAlsoLike": {
+    "description": "Studio's heading of the artists who share genres with this one in the library (S-22)."
+  },
+  "artistGoneTitle": "This artist isn't here any more",
+  "@artistGoneTitle": {
+    "description": "Artist screen when the artist is no longer in the library (S-22)."
+  },
+  "artistGoneBody": "Their songs are no longer on this phone.",
+  "@artistGoneBody": {
+    "description": "Under artistGoneTitle: why the artist is gone (S-22)."
   }
 }
