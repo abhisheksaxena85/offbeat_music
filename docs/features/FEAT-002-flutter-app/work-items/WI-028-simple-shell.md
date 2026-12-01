@@ -33,7 +33,7 @@ Simple mode has its dock: three tabs fused with the spinning sleeve, progress ri
 
 | File | New / Modify / Delete |
 |---|---|
-| lib/app/shell/simple/** | New |
+| lib/app/shells/simple/** | New / Modify (path corrected 2026-12-01, owner decision in WI-027: the folder exists since WI-013) |
 | test/app/shell/** | New |
 | This WI file, `docs/work-items/BACKLOG.md`, `docs/changelog/CHANGELOG.md`, `docs/architecture/ARCHITECTURE.md` (+ history snapshot when the structure changes) | Modify |
 | `docs/features/FEAT-002-flutter-app/screenshots/WI-028/*.png` | New |

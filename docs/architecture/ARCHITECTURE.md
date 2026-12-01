@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.17 (first run) · **Last updated:** 2026-12-01 · **Changed by:** WI-026 (ADR-003, ADR-004, ADR-005, ADR-006, ADR-008, ADR-009)
+**Version:** 1.20 (routing) · **Last updated:** 2026-12-01 · **Changed by:** WI-027 (ADR-003, ADR-008, ADR-009)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -69,15 +69,35 @@ lib/
   app/
     app.dart                OffbeatApp: MaterialApp.router + themes + localisation delegates; registers the font and icon licences;
                             starts the app (watches appServicesProvider); themeMode = themeModeSettingProvider once started, dark before
-    router.dart             routerProvider (@Riverpod keepAlive) → GoRouter: /start → LaunchPage, /start/welcome → WelcomePage (fadeInPage:
-                            220 ms fade, 120 ms with reduce motion), /start/mode → ChooseModePage, /s/home and /x/home → modeHome(mode)
-                            (placeholders; S-06's previews render the same widget), /start/access → MusicAccessPage; + /debug/gallery when kDebugMode
+    router.dart             routerProvider (@Riverpod keepAlive) → GoRouter (root navigator key; top-level redirect = AppRedirects):
+                            /start → LaunchPage, /start/welcome → WelcomePage (fadeInPage: 220 ms fade, 120 ms with reduce motion),
+                            /start/mode → ChooseModePage, /start/access → MusicAccessPage (first run, outside both shells);
+                            shellRoute(simple) → SimpleShell, shellRoute(studio) → StudioShell (WI-027); the Home tabs → modeHome(mode)
+                            (placeholder; S-06's previews render the same widget); + /debug/gallery when kDebugMode
     debug/
       gallery_page.dart     GalleryPage (WI-018): every control and music component, dark / light, Low Tide sample accent;
                             ?section=…&theme=… opens a section directly; sample sleeves from first_run/sample_sleeves.dart
     router.g.dart           generated
-    routes.dart             AppRoutes: /start, /start/welcome, /start/mode, /start/access, /s/home, /x/home
-    placeholder_pages.dart  RoutePlaceholderPage (shows its location), RouteErrorPage
+    routes.dart             exports routes/app_routes.dart (kept so existing imports stay; WI-027)
+    routes/                 route table (WI-027; README); later screen WIs replace placeholders here
+      app_routes.dart       AppRoutes: /start, /start/welcome, /start/mode, /start/access, /s/home, /x/home; shell(mode) (/s, /x),
+                            tab(mode, tab), home(mode), nowPlaying(mode) (= <home>/now-playing)
+      route_table.dart      ShellTab (home, search, library; + studio, you in Studio) and ShellScreen / ShellScreens (inventory ID, name,
+                            relative path, studioOnly, aboveShell, children; locationUnder fills and encodes :params). Every screen is
+                            registered below every tab of each shell that has it, so the same screen has the same path in both shells
+                            (/s/library/album/7 ↔ /x/library/album/7); aboveShell screens (Now Playing, sheets, car mode) go on the root
+                            navigator and cover the shell. 16 screens per Simple tab, 33 per Studio tab (51 + 170 locations);
+                            inSimpleSettings (S-51, S-61); ShellScreens.match(segments) (the screens a path names, as the router matches)
+      shell_routes.dart     shellRoute(mode, …): StatefulShellRoute.indexedStack, one branch per tab, placeholders for every page but Home
+      deep_links.dart       DeepLinks: offbeat://now-playing → AppRoutes.nowPlaying(stored mode); before start-up is ready → /start and
+                            followed when Launch reaches the Home; first run not finished → /start
+      redirects.dart        AppRedirects (WI-027 session 2): deep link → /start/... and /debug/... stay → start-up or first run not
+                            finished → /start → other mode's shell → locationInMode(uri, mode) (same tab and screens, query kept; Studio /
+                            You tab → Simple Home; Studio-only screen → Simple Home, or that tab's Settings for S-51 / S-61)
+      mode_switch.dart (+ .g.dart) ModeSwitch / modeSwitchProvider (@Riverpod keepAlive, WI-027 session 3): switchTo(mode) stores the
+                            mode, then goes to locationInMode(current location) (Home when the screen has no equivalent); Settings stays
+                            Settings; never touches the audio handler. The only way to change the mode after first run (S-60, WI-039)
+    placeholder_pages.dart  RoutePlaceholderPage (shows its location and, optionally, the screen's inventory ID and name), RouteErrorPage
     startup/                start-up (WI-026; README)
       app_startup.dart      AppServices (database, settings, audio handler), AppStartupSteps (.device(): openDefault + first query,
                             SharedPreferencesSettingsRepository.load, startOffbeatAudio; settings and audio kept once started
@@ -102,8 +122,8 @@ lib/
                             before its own scan; libraryCountsProvider (songs and distinct album ids in `tracks`, watched: the scan card's line)
       sample_sleeves.dart   SampleSleeve (the design's sample sleeves painted in code, pixel size per use; moved from debug/, which
                             re-exports it)
-    shells/simple/          README — Simple shell, WI-028
-    shells/studio/          README — Studio shell, WI-029
+    shells/simple/          simple_shell.dart: SimpleShell (placeholder: shows the current tab only; tab bar and dock in WI-028)
+    shells/studio/          studio_shell.dart: StudioShell (placeholder: shows the current tab only; tab bar and mini-player in WI-029)
   core/                     README — logging, errors, result types, platform channels
     database/               local database (ADR-004), WI-020
       app_database.dart     AppDatabase (drift): schemaVersion 4 (v2: library_scan_marks, WI-022; v3: pins, WI-023; v4: saved_queues, saved_queue_entries, playback_sessions, WI-025), createAll + migration steps, PRAGMA foreign_keys = ON; openDefault() = app support folder, background isolate
@@ -243,6 +263,10 @@ lib/
 assets/fonts/               Bricolage Grotesque variable TTF + OFL.txt (§2.2)
 test/                       mirrors lib/
   app/router_smoke_test.dart (WI-026: Launch → Welcome, placeholders, error page)
+  app/routes/               route_table_test.dart (WI-027: every route of both shells resolves to its placeholder, on the root navigator
+                            when above the shell; tabs keep their stacks; table covers the inventory), deep_link_test.dart (warm and cold link),
+                            redirects_test.dart (AC1, AC4), mode_switch_test.dart (AC2, AC3), support.dart (launchApp, shellLocations,
+                            allScreens)
   app/startup/              fake_startup.dart (FakeStartup: in-memory database, mock preferences, handler on the fake engine, FakeMusicSource,
                             the same startedServiceOverrides as main.dart; gate and failures per step), app_startup_test.dart (WI-026)
   app/first_run/            launch_welcome_test.dart (WI-026: S-01 / S-02 in the app on fakes, 2 sizes × 2 text scales), choose_mode_test.dart (S-06, AC2), music_access_test.dart (S-03 controller and screen, AC3),
@@ -281,7 +305,8 @@ Android host (WI-022, WI-024):
 android/app/src/main/
   AndroidManifest.xml       READ_MEDIA_AUDIO (API 33+), READ_EXTERNAL_STORAGE (maxSdkVersion 32), requestLegacyExternalStorage (Android 10 sidecar reads);
                             WI-024: WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK; audio_service's AudioService
-                            (foregroundServiceType mediaPlayback, MediaBrowserService) and MediaButtonReceiver
+                            (foregroundServiceType mediaPlayback, MediaBrowserService) and MediaButtonReceiver;
+                            WI-027: VIEW intent filter for offbeat://now-playing on MainActivity (not BROWSABLE)
   res/drawable/ic_stat_offbeat.xml  notification small icon: the S-01 mark in one colour (placeholder until WI-053)
   res/drawable/splash_mark.xml      native splash mark (WI-026): the S-01 mark at 140 × 92 dp in a 288 dp icon
   res/drawable{,-v21}/launch_background.xml  splash before Android 12: bg #131110 + splash_mark, centred
@@ -315,7 +340,7 @@ spikes/
 
 | Module | Responsibility | Status |
 |---|---|---|
-| `app` | App widget, router, start-up, first run, (later) shells | Start-up wiring (WI-026, `startup/`); S-01 Launch, S-02 Welcome (WI-026 session 1), S-06 Choose your mode (session 2), S-03 Music access (sessions 3–4): first run complete; placeholders for the Homes; no mode redirects yet (WI-027). Debug-only component gallery (WI-018) |
+| `app` | App widget, router, start-up, first run, (later) shells | Start-up wiring (WI-026, `startup/`); S-01 Launch, S-02 Welcome (WI-026 session 1), S-06 Choose your mode (session 2), S-03 Music access (sessions 3–4): first run complete; route table and both shells as placeholders, `offbeat://now-playing` deep link (WI-027 session 1); redirects for first run and mode (session 2); mode switching service (session 3): WI-027 done. Debug-only component gallery (WI-018) |
 | `core` | Cross-cutting utilities | `database/`: drift database (schema v4), tables, FTS5 search index (WI-020, WI-022, WI-023, WI-025); `appDatabaseProvider` (WI-023). `core/platform/` is not used: the only platform channel belongs to the library feature (`features/library/data/source/`) |
 | `design` | Tokens, theme, accent, icons, components | Tokens, dark and light themes (WI-015; the in-memory theme-mode provider was retired in WI-026 for the stored setting). Accent engine and cross-fade helper (WI-016); `accentPaletteProvider` (WI-025, in `features/player`) feeds it the current artwork; WI-036 adds the cross-fade on track change. Icons and control components (WI-017); music components (WI-018), shown in the debug gallery |
 | `features/*` | Product features | `library`, `playlists`, `history`, `player`: `domain/` (models, repository interfaces) and `data/` (drift repositories) only, from WI-020; `player`: the audio engine (WI-024) and the playback layer for screens: state providers, queue edits, saved queues, session restore, play recording (WI-025); `history`: play counts; `playlists`: likes and Liked songs (WI-025); `settings`: the settings store and its providers (WI-021); `library/data/source/`: music source, Kotlin plugin, scanner and artwork cache (WI-022); library queries, pins and the search index with providers (WI-023); `search`: ranking, top result, lyric lines, recent searches and providers (WI-023); no presentation yet |
@@ -327,7 +352,7 @@ spikes/
 - **Formatting:** `dart format`.
 - **Code generation:** `dart run build_runner build -d` (Riverpod, drift) and `flutter gen-l10n` (also run by `flutter pub get` / builds). Generated files (`*.g.dart`, `lib/l10n/app_localizations*.dart`) are committed so the repo builds without running the generators.
 - **Providers:** live next to the code that owns them; services are providers and are overridden with fakes in tests (ADR-002). Tests that need the router use a `ProviderContainer` with `UncontrolledProviderScope`.
-- **Routes:** locations are constants in `AppRoutes`; no string literals in navigation calls.
+- **Routes:** locations are constants in `AppRoutes`, and screens inside the shells are `ShellScreens` entries (`locationUnder(base, params)`); no string literals in navigation calls. A new shell screen is added to the route table (`lib/app/routes/route_table.dart`), never as a one-off `GoRoute`.
 - **Strings:** user-facing text comes from `AppLocalizations`.
 - **Features:** logic, models and repositories exist once; only layouts differ by mode; features never import each other's `data/` (ADR-001).
 - **Design tokens:** widgets read colours from `Theme.of(context).extension<OffbeatColors>()!` (or the `ColorScheme`) and type from `OffbeatType` / the text theme; no colour literals or ad-hoc font sizes in features. Token names follow `design-direction.md` (`bg`, `surface1…3`, `text1…3`, `line`, `brass`, `onAccent`, …). Spacing, radius, elevation and motion are constants (`OffbeatSpacing`, `OffbeatRadii`, `OffbeatElevation`, `OffbeatMotion`); they do not change with the theme.
@@ -347,7 +372,8 @@ spikes/
 
 ## 6. Known gaps / open decisions
 
-- Mode-aware redirects and the two shells (ADR-003): WI-027 to WI-029.
+- Routing (ADR-003) is built (WI-027): route table, shells as placeholders, redirects, `ModeSwitch`. The Mode switch control itself is S-60 (WI-039). A location opened before start-up has finished (e.g. a cold start at `/x/library/album/7`) is not kept: Launch decides Welcome or the Home; the shells' tab bar, dock and mini-player: WI-028, WI-029. Sheets (S-34 to S-37, S-63 in Simple) have placeholder routes above the shell; their modal presentation is decided by WI-038 / WI-035.
+- `offbeat://now-playing` (WI-027): works while the app runs (Android pushes the full URI). On a cold start and when a new activity attaches to audio_service's running engine, the link is lost: `AudioServiceActivity`'s cached engine takes only the URI's path as its initial route (empty for this link) and Flutter does not hand a cached engine the intent. Needs `MainActivity.kt` (owner question, WI-027 session 1).
 - Audio engine (ADR-006): built in WI-024 and checked on the API 30 and API 37 emulators (10 minutes screen off, lock screen, notification, calls, gapless joins with 0 underruns). Queues from the library, playback-state providers and restore on launch: built in WI-025 (album artwork looked up for `OffbeatMediaItems.fromTrack`). Start-up reads `playbackSessionProvider` and `playHistoryRecordingProvider` (WI-026). On the API 37 emulator a session comes back paused at its place, also after a kill while playing (5 s back), and keeps its shuffle order (BUG-003: just_audio 0.10.6 reshuffles every playlist it loads; `StartFirstShuffleOrder` keeps the loaded order through that reshuffle, also for BUG-002's rebuild). A file deleted after its queue was set no longer stalls playback (BUG-002: stuck 3.5–3.6 s on the API 37 emulator, then the next playable item plays); a seek that ran into such a stall now completes when the playlist is rebuilt (WI-025). The notification icon is a placeholder (WI-053). Left for a phone (BACKLOG `Proposed`): headphones unplugged, listening at the join.
 - Music source on the device (ADR-005): built in WI-022 (Android; the iOS source is dropped, ADR-009). Providers for the scanner and source and the start-up rescan exist (WI-026); the first scan with permission request is S-03 (WI-026 sessions 3–4). Not yet done: filling `lyrics_cache` (lyrics screens). Checked on API 30 and API 37 emulators (plus the API 24–29 column paths emulated on them), not on a phone: real-device timing and sidecars copied by MTP are left to WI-051. Logged `Proposed`: WAV `LIST INFO` tags (Android reads none), a faster per-file pass. Stored folder paths only take the volume-first form when a track is read again (no migration: no library existed outside dev harnesses). `spikes/library_access/` can now be deleted (a later WI).
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. `accentPaletteProvider` (WI-025, `AccentEngine` as its service, cached per album by `OffbeatMediaItems.artworkOf`) gives the palette of the playing track; the app theme still shows Brass and its fixed glow until the shell wraps its content in `AnimatedAccent`. The "One fixed colour" setting is applied where the theme is built (WI-039), not in the provider. A rescan that replaces an album's artwork keeps the cached palette until the app restarts.
@@ -384,3 +410,6 @@ spikes/
 | 1.15 | 2026-12-01 | `history/ARCH-017-2026-12-01.md` (v1.14, as it was before this change) | WI-026 session 2; ADR-003 | S-06 Choose your mode (`choose_mode_page.dart`: answer cards, Home previews), route `/start/mode` built and `/start/access` added, `modeHome(mode)` shared by the Home routes and the previews; four strings. No package added |
 | 1.16 | 2026-12-01 | `history/ARCH-018-2026-12-01.md` (v1.15, as it was before this change) | WI-026 session 3; ADR-005; owner approvals 2026-12-01 (`openSettings` in the plugin and `MusicSource`; denied-state copy) | S-03 Music access (`music_access_page.dart`, `MusicAccessController`), route `/start/access` built; `MusicSource.openSettings` with the Kotlin `openSettings` method; ten strings. No package added |
 | 1.17 | 2026-12-01 | `history/ARCH-019-2026-12-01.md` (v1.16, as it was before this change) | WI-026 session 4 (WI-026 closed) | S-03's scan card and failed scan, `libraryCountsProvider`; first run complete. No package added |
+| 1.18 | 2026-12-01 | `history/ARCH-020-2026-12-01.md` (v1.17, as it was before this change) | WI-027 session 1; ADR-003, ADR-008; owner decisions 2026-12-01 (paths `lib/app/routes.dart` / `routes/`, `lib/app/shells/`; one `offbeat` intent filter) | Routing: route table (`lib/app/routes/`), two `StatefulShellRoute.indexedStack` shells (`SimpleShell`, `StudioShell` placeholders), every inventory screen as a placeholder route below every tab, `offbeat://now-playing` deep link (`DeepLinks`, manifest intent filter); `routes.dart` now an export. No package added |
+| 1.19 | 2026-12-01 | `history/ARCH-021-2026-12-01.md` (v1.18, as it was before this change) | WI-027 session 2; ADR-003 | Redirects: `redirects.dart` (`AppRedirects`, `locationInMode`), `ShellScreens.match`, `ShellScreen.inSimpleSettings`; the router's redirect is `AppRedirects`. No package added |
+| 1.20 | 2026-12-01 | `history/ARCH-022-2026-12-01.md` (v1.19, as it was before this change) | WI-027 session 3 (WI-027 closed); ADR-003 | Mode switching: `mode_switch.dart` (`ModeSwitch`, `modeSwitchProvider`). No package added |

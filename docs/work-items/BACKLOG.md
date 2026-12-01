@@ -5,9 +5,11 @@
 
 ## Currently in progress
 
-None. Last closed: WI-026 — First run: Launch, Welcome, Choose your mode, Music access, Done 2026-12-01. Next `Ready`: WI-027 — Mode-aware router and mode switching.
+None. Last closed: WI-027 — Mode-aware router and mode switching, Done 2026-12-01. Next `Ready`: WI-028 — Simple mode shell: three tabs and the fused dock.
 
 ## Waiting for the owner
+
+- WI-027 (closed 2026-12-01; the question stays open, row in "Proposed / parked"): `offbeat://now-playing` works while the app runs but is lost on a cold start and when a new activity attaches to audio_service's running engine (API 37 emulator). Fixing it needs `android/app/src/main/kotlin/.../MainActivity.kt` (outside WI-027's files): approve it for WI-027, or move the cold-start part to WI-050 (widgets, which already may change `android/app/src/main/**`). Details in WI-027's execution log.
 
 - ~~WI-024: phone checks for AC2 / AC3 (procedure in the WI's §8, about 20 minutes), or a decision to close WI-024 on the emulator evidence and move the phone checks elsewhere (e.g. WI-051's device pass).~~ **Answered 2026-12-01 (owner): run them on the emulator** (done in session 5; what an emulator cannot do is logged `Proposed` below).
 - ~~WI-024 (session 2): a missing file **after the first item** of a queue makes just_audio 0.10.6 stay in `loading` with no error (checked on the API 30 emulator with raw just_audio), so the handler cannot skip it. Options: (A, recommended) check the files natively before handing the queue to just_audio and leave unplayable ones out (needs a small Kotlin method outside WI-024's file list); (B) rely on rescans only; (C) a short playlist window (still needs A's check). Details: WI-024 execution log.~~ **Answered 2026-12-01 (owner): option A**; built in WI-024 (Kotlin `SourceCheckPlugin`, channel `offbeat/player_sources`; 1000 tracks checked in 172–394 ms on the API 30 emulator).
@@ -24,7 +26,7 @@ None. Last closed: WI-026 — First run: Launch, Welcome, Choose your mode, Musi
 | WI | WI-054 |
 | BUG | BUG-004 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-020 |
+| ARCH snapshot | ARCH-023 |
 
 ## Open device checks (by work item)
 
@@ -80,7 +82,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-024 | FEAT-002 | Audio engine: background playback, media controls, lock screen | WI-022; ADR-006 accepted | Done (Android only, ADR-009; device checks on the API 37 emulator, owner decision) | 2026-11-30 | 2026-12-01 |
 | WI-025 | FEAT-002 | Playback state, queue, history and likes | WI-024 | Done (Android only, ADR-009; AC2 manual check moved to WI-026, owner decision) | 2026-12-01 | 2026-12-01 |
 | WI-026 | FEAT-002 | First run: Launch, Welcome, Choose your mode, Music access | WI-018, WI-021, WI-022 | Done (Android only, ADR-009; iOS criteria N/A) | 2026-12-01 | 2026-12-01 |
-| WI-027 | FEAT-002 | Mode-aware router and mode switching | WI-026 | Ready | — | — |
+| WI-027 | FEAT-002 | Mode-aware router and mode switching | WI-026 | Done (Android only, ADR-009; cold-start deep link open, see Proposed) | 2026-12-01 | 2026-12-01 |
 | WI-028 | FEAT-002 | Simple mode shell: three tabs and the fused dock | WI-027, WI-025 | Ready | — | — |
 | WI-029 | FEAT-002 | Studio mode shell: five tabs and the mini-player | WI-028 | Ready | — | — |
 | WI-030 | FEAT-002 | Home: Simple and the shared parts | WI-028, WI-023 | Ready | — | — |
@@ -140,3 +142,4 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | 2026-12-01 | A seek that runs into a stall on a deleted file never completes: just_audio 0.10.6 keeps its answer until the seek finishes, and the stall watchdog (BUG-002) releases the stuck player, so the `seek` future of the handler stays pending (seen in `playback_harness.dart`, "seek did not complete in 5 s"; it hung before BUG-002 too). Playback itself goes on. Option: in `JustAudioEngine.seek`, complete when the engine moves on (a new playlist or another index) instead of waiting for just_audio | Claude (BUG-002) | **Decided 2026-12-01 (owner): fixed in WI-025, first. Done by WI-025 (session 1, 2026-12-01):** every seek, skip and jump of `OffbeatAudioHandler` completes when the engine has moved or when the handler replaces or releases the playlist it was made in (new queue, stall rebuild, stop, dispose), with no error; the state (and `playbackPositionProvider`) then shows where playback really is. Tested with the fake engine (a seek into a stalled item never answers, as just_audio): 8 handler tests + 1 provider test; without the fix 7 of them fail. Earlier note: Harmless while nothing awaits a seek; matters if a screen waits for one (WI-036 seek bar). Owner to decide: a small fix with WI-025 / WI-036, or leave |
 | 2026-12-01 | Native splash hand-over: on Android 12+ the system splash (dark, the S-01 mark centred) fades out to the plain window before Flutter's first frame, so the mark disappears for a moment and S-01 then shows it 36 dp higher with the name (screen recording, API 37 emulator). Option: keep the system splash until Flutter has drawn its first frame (`MainActivity`: the splash-screen API's keep-on-screen condition until the first frame is shown) | Claude (WI-026) | `MainActivity.kt` is outside WI-026's files. Owner to decide: WI-026 (with approval), or WI-053 (identity, icon, splash) |
 | 2026-12-01 | Status bar icons per theme: screens without their own `AnnotatedRegion` keep light status-bar icons, so the light theme's placeholders show white icons on Bone (seen on `/s/home`, API 37 emulator). S-01 and S-02 set theirs | Claude (WI-026) | For the shells (WI-028 / WI-029), checked in WI-051's light-theme pass |
+| 2026-12-01 | Deep link `offbeat://now-playing` on a cold start and on a new activity attaching to the running engine: `MainActivity` (`AudioServiceActivity`) passes only the URI's path (empty for this link) as the cached engine's initial route, and Flutter gives a cached engine no route from a new activity's intent, so both open the Home instead of Now Playing (API 37 emulator). Fix: in `MainActivity.kt`, override `getInitialRoute()` to return the full `offbeat://` URI, and push it as route information when an activity attaches to an engine that already runs; the Dart side (`DeepLinks`) already handles both | Claude (WI-027) | Owner to decide: a WI-027 follow-up (BUG, approval for `MainActivity.kt`) or WI-050 (widgets, which already may change `android/app/src/main/**`) |

@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../design/tokens/motion.dart';
 import 'debug/gallery_page.dart';
+import '../features/settings/data/settings_providers.dart';
 import '../features/settings/domain/settings_values.dart';
 import 'first_run/choose_mode_page.dart';
 import 'first_run/launch_page.dart';
@@ -12,6 +13,11 @@ import 'first_run/music_access_page.dart';
 import 'first_run/welcome_page.dart';
 import 'placeholder_pages.dart';
 import 'routes.dart';
+import 'routes/redirects.dart';
+import 'routes/shell_routes.dart';
+import 'shells/simple/simple_shell.dart';
+import 'shells/studio/studio_shell.dart';
+import 'startup/app_startup.dart';
 
 part 'router.g.dart';
 
@@ -20,16 +26,34 @@ part 'router.g.dart';
 /// First run (WI-026): `/start` is S-01 Launch, which replaces itself with
 /// Welcome (or, after first run, the chosen mode's Home) once the app has
 /// started. Welcome fades in, then S-06 Choose your mode and S-03 Music
-/// access. The Homes are placeholders until WI-028 / WI-029; the shells and
-/// mode redirects (ADR-003) arrive in WI-027 to WI-029.
+/// access; these stay outside both shells.
+///
+/// The two shells (ADR-003, WI-027): `/s/...` Simple and `/x/...` Studio,
+/// each a `StatefulShellRoute.indexedStack` with every screen of the route
+/// table (`routes/route_table.dart`) below every tab ([shellRoute]). The
+/// shells and most pages are placeholders until WI-028 onwards.
+///
+/// Redirects ([AppRedirects]): the `offbeat://now-playing` deep link opens
+/// Now Playing in the stored mode's shell; until start-up and first run are
+/// finished every other location goes to `/start`; a location in the other
+/// mode's shell goes to the same screen in the stored mode's shell.
 ///
 /// Debug builds also have the component gallery at [GalleryPage.location]
 /// (WI-018); release and profile builds leave the route, and the gallery
 /// code, out.
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
+  final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+  final redirects = AppRedirects();
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.start,
+    redirect: (context, state) => redirects.redirect(
+      state.uri,
+      isReady: () => ref.read(appReadyProvider).hasValue,
+      firstRunComplete: () => ref.read(firstRunCompleteSettingProvider),
+      mode: () => ref.read(appModeSettingProvider),
+    ),
     routes: [
       GoRoute(
         path: AppRoutes.start,
@@ -44,14 +68,23 @@ GoRouter router(Ref ref) {
         path: AppRoutes.chooseMode,
         builder: (context, state) => const ChooseModePage(),
       ),
-      for (final (location, mode) in const [
-        (AppRoutes.simpleHome, AppMode.simple),
-        (AppRoutes.studioHome, AppMode.studio),
-      ])
-        GoRoute(path: location, builder: (context, state) => modeHome(mode)),
       GoRoute(
         path: AppRoutes.musicAccess,
         builder: (context, state) => const MusicAccessPage(),
+      ),
+      shellRoute(
+        AppMode.simple,
+        rootNavigatorKey: rootNavigatorKey,
+        home: modeHome,
+        builder: (context, state, navigationShell) =>
+            SimpleShell(navigationShell: navigationShell),
+      ),
+      shellRoute(
+        AppMode.studio,
+        rootNavigatorKey: rootNavigatorKey,
+        home: modeHome,
+        builder: (context, state, navigationShell) =>
+            StudioShell(navigationShell: navigationShell),
       ),
       if (kDebugMode)
         GoRoute(
@@ -88,12 +121,8 @@ Page<void> fadeInPage(BuildContext context, GoRouterState state, Widget child) {
   );
 }
 
-/// The Home of [mode]: the route's page and the miniature on S-06 (which
+/// The Home of [mode]: the Home tab's page and the miniature on S-06 (which
 /// renders this same widget, `mode-question.md` §6.5). A placeholder until
-/// the shells and Homes are built (WI-028 to WI-031).
-Widget modeHome(AppMode mode) => RoutePlaceholderPage(
-  location: switch (mode) {
-    AppMode.simple => AppRoutes.simpleHome,
-    AppMode.studio => AppRoutes.studioHome,
-  },
-);
+/// the Homes are built (WI-030, WI-031).
+Widget modeHome(AppMode mode) =>
+    RoutePlaceholderPage(location: AppRoutes.home(mode));

@@ -1,0 +1,185 @@
+// The route table (WI-027): every route of both shells resolves to its
+// placeholder, screens above the shell sit on the root navigator, each tab
+// keeps its own stack, and the table covers `screen-inventory.md`.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:offbeat_music/app/placeholder_pages.dart';
+import 'package:offbeat_music/app/routes.dart';
+import 'package:offbeat_music/app/routes/route_table.dart';
+import 'package:offbeat_music/app/shells/simple/simple_shell.dart';
+import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
+import 'package:offbeat_music/features/settings/data/settings_providers.dart';
+import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+
+import 'support.dart';
+
+/// Every screen ID in `screen-inventory.md` (46 entries).
+const inventory = [
+  'S-01', 'S-02', 'S-03', 'S-04', 'S-05', 'S-06', //
+  'S-10', 'S-11', 'S-12', 'S-13', 'S-14', 'S-15', //
+  'S-20', 'S-21', 'S-22', 'S-23', 'S-24', 'S-25', 'S-26', //
+  'S-30', 'S-31', 'S-32', 'S-33', 'S-34', 'S-35', 'S-36', 'S-37', //
+  'S-38', 'S-39', 'S-40', //
+  'S-50', 'S-51', 'S-52', 'S-53', 'S-54', //
+  'S-60', 'S-61', 'S-62', 'S-63', //
+  'S-70', 'S-71', 'S-72', 'S-73', 'S-74', 'S-75', 'S-76',
+];
+
+/// Inventory entries without a route of their own (WI-027 "Route table").
+const withoutRoute = {
+  'S-04', 'S-05', 'S-25', 'S-74', // deferred: streaming, accounts (ADR-008)
+  'S-39', // hidden: Visualizer (ADR-008)
+  'S-31', // the dock is part of each shell
+  'S-70', 'S-71', // system surfaces: lock screen, home-screen widget
+  'S-72', 'S-73', 'S-75', // states inside Library, Search, lists
+  'S-76', // the light theme, not a screen
+};
+
+/// First run: `/start/...`, outside both shells (WI-026).
+const firstRun = {'S-01', 'S-02', 'S-03', 'S-06'};
+
+/// Entries Variant A (Simple) does not have, or has only inside Settings
+/// (S-51, S-61), by the inventory's A column; minus [withoutRoute].
+const studioOnly = {
+  'S-14', 'S-15', 'S-23', 'S-24', 'S-26', 'S-37', 'S-38', 'S-40', //
+  'S-50', 'S-51', 'S-52', 'S-53', 'S-54', 'S-61', 'S-62',
+};
+
+void main() {
+  late GoRouter router;
+  late ProviderContainer container;
+
+  Future<void> launch(WidgetTester tester) async {
+    (:container, :router) = await launchApp(tester, mode: AppMode.simple);
+    await tester.pumpAndSettle();
+  }
+
+  List<({String location, bool aboveShell})> locationsOf(AppMode mode) =>
+      shellLocations(router, mode: mode);
+
+  testWidgets('every route of both shells resolves to its placeholder', (
+    tester,
+  ) async {
+    await launch(tester);
+    final rootNavigator = router.configuration.navigatorKey.currentState;
+
+    for (final mode in AppMode.values) {
+      // A location in the other mode's shell redirects (session 2).
+      await container.read(appModeSettingProvider.notifier).set(mode);
+      final locations = locationsOf(mode);
+      for (final (:location, :aboveShell) in locations) {
+        router.go(location);
+        await tester.pumpAndSettle();
+
+        expect(router.state.uri.path, location);
+        expect(find.byType(RouteErrorPage), findsNothing, reason: location);
+        final page = find.byWidgetPredicate(
+          (w) => w is RoutePlaceholderPage && w.location == location,
+        );
+        expect(page, findsOneWidget, reason: location);
+        expect(
+          find.byType(switch (mode) {
+            AppMode.simple => SimpleShell,
+            AppMode.studio => StudioShell,
+          }, skipOffstage: false),
+          findsOneWidget,
+          reason: '$location is inside the ${mode.name} shell',
+        );
+        expect(
+          identical(Navigator.of(tester.element(page)), rootNavigator),
+          aboveShell,
+          reason: aboveShell
+              ? '$location covers the shell'
+              : '$location is inside its tab',
+        );
+      }
+    }
+  });
+
+  test('every screen sits below every tab of its shell', () {
+    int perTab(AppMode mode) =>
+        1 + allScreens(ShellScreens.all).where((s) => s.isIn(mode)).length;
+
+    // 16 screens below each of 3 tabs; 33 below each of 5.
+    expect(perTab(AppMode.simple), 17);
+    expect(perTab(AppMode.studio), 34);
+    expect(ShellTab.of(AppMode.simple), [
+      ShellTab.home,
+      ShellTab.search,
+      ShellTab.library,
+    ]);
+    expect(ShellTab.of(AppMode.studio), ShellTab.values);
+  });
+
+  testWidgets('the router has 3 × 17 Simple and 5 × 34 Studio locations', (
+    tester,
+  ) async {
+    await launch(tester);
+    expect(locationsOf(AppMode.simple), hasLength(3 * 17));
+    expect(locationsOf(AppMode.studio), hasLength(5 * 34));
+    // The same screen has the same path below the same tab in both shells.
+    final simple = {for (final l in locationsOf(AppMode.simple)) l.location};
+    final studio = {for (final l in locationsOf(AppMode.studio)) l.location};
+    for (final location in simple) {
+      expect(studio, contains(location.replaceFirst('/s/', '/x/')));
+    }
+  });
+
+  test('the route table covers the screen inventory', () {
+    final tabIds = {for (final t in ShellTab.values) t.screenId};
+    final screenIds = {
+      for (final s in allScreens(ShellScreens.all)) s.screenId,
+    };
+    final routed = {...firstRun, ...tabIds, ...screenIds};
+
+    expect(inventory, hasLength(46));
+    expect(routed.intersection(withoutRoute), isEmpty);
+    expect({...routed, ...withoutRoute}, inventory.toSet());
+
+    final studioIds = {
+      for (final t in ShellTab.values)
+        if (t.studioOnly) t.screenId,
+      for (final s in allScreens(ShellScreens.all))
+        if (s.studioOnly) s.screenId,
+    };
+    expect(studioIds, studioOnly);
+  });
+
+  testWidgets('each tab keeps its own stack', (tester) async {
+    await launch(tester);
+    final album = ShellScreens.album.locationUnder(
+      AppRoutes.tab(AppMode.simple, ShellTab.library),
+      {'albumId': '7'},
+    );
+    router.go(album);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.simpleHome);
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, AppRoutes.simpleHome);
+
+    tester
+        .widget<SimpleShell>(find.byType(SimpleShell))
+        .navigationShell
+        .goBranch(ShellTab.library.index);
+    await tester.pumpAndSettle();
+
+    expect(router.state.uri.path, '/s/library/album/7');
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/s/library');
+  });
+
+  test('locations fill and encode their parameters', () {
+    expect(
+      ShellScreens.genre.locationUnder('/x/search', {'genre': 'Drum & Bass'}),
+      '/x/search/genre/Drum%20%26%20Bass',
+    );
+    expect(AppRoutes.nowPlaying(AppMode.studio), '/x/home/now-playing');
+    expect(
+      () => ShellScreens.album.locationUnder('/s/home'),
+      throwsArgumentError,
+    );
+  });
+}

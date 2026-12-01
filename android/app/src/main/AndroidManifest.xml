@@ -46,6 +46,16 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- WI-027 (ADR-003): the deep link offbeat://now-playing opens
+                 Now Playing in the stored mode's shell (used by the
+                 home-screen widgets, WI-050). Flutter hands the URI to the
+                 router (lib/app/routes/deep_links.dart). Not BROWSABLE:
+                 only this app's own surfaces need to open it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="offbeat" android:host="now-playing" />
+            </intent-filter>
         </activity>
         <!-- WI-024 (audio_service): the playback service, also what Android
              Auto and the system media controls connect to, and the receiver

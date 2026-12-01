@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-027: Mode-aware router and mode switching
+- Two shells (ADR-003): Simple (Home, Search, Library) and Studio (+ Studio, You), each tab with its own stack; placeholders until WI-028 / WI-029. Every screen of the inventory that is a route (§9 of the WI, with the entries that are not and why) is a placeholder below every tab of each shell that has it, so a screen has the same path in both shells; Now Playing, the sheets and car mode cover the shell.
+- Redirects: until start-up and first run are finished every location opens Launch (`/start`), which decides Welcome or the Home as before; a location in the other mode's shell opens the same screen in the stored mode's; Studio-only screens in Simple open Simple Home, or Settings for Appearance and Playback settings.
+- Mode switching keeps the person on the same screen (Settings stays Settings), stores the mode for the next launch and does not touch playback (tested: no pause, stop or queue change). The Mode switch control comes with Settings (WI-039).
+- Deep link `offbeat://now-playing` (owner approval: one intent filter in the Android manifest): opens Now Playing in the stored mode's shell while the app runs (checked on the API 37 emulator). Not yet on a cold start or when the app's activity was closed while the process ran: needs `MainActivity.kt`, waiting for the owner (BACKLOG).
+- Paths follow the existing folders (owner decision): `lib/app/routes/` (`routes.dart` re-exports it), `lib/app/shells/`; WI-028 / WI-029 file lists corrected to `lib/app/shells/`.
+- 35 new tests (1326 in total). ARCHITECTURE.md v1.20 (snapshots `ARCH-020` to `ARCH-022`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — WI-026: First run: Launch, Welcome, Choose your mode, Music access
 - Start-up off the first frame (owner approval for `main.dart` and the app bootstrap): S-01 Launch shows at once, then the app opens the database, loads the settings store and starts the audio service (the database alongside the other two), restores the last session (paused), starts recording plays, and, only when access to the music library is already granted, rescans it in the background; it never asks for permission at start-up. If start-up fails, S-01 explains and offers "Try again" (only what failed runs again).
 - The app shows the stored theme (owner approval: the in-memory theme controller is retired); S-01 is always dark, like the native splash.
