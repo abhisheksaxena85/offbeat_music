@@ -4,6 +4,11 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — Process: bugs are fixed after WI-053 (owner rule)
+- Every bug is now logged as a `Deferred` BUG item (file with steps to reproduce, evidence, suspected cause and options, plus a BACKLOG row) and fixed in a bug-fix phase after WI-053, in the order the owner sets then. A bug that stops the current WI's acceptance criteria being met is the exception: stop and ask the owner. CLAUDE.md §1 ("Bug report") and §5, and BACKLOG's status list, gain `Deferred`. BACKLOG has a new section "Bugs — fixed after WI-053".
+- Opened `Deferred`: BUG-007 (the search benchmark, WI-023 AC3, fails on a loaded machine; moved from "Proposed / parked"), BUG-008 (`OffbeatChip` never wraps its label, so a long "Did you mean" chip scrolls sideways), BUG-009 (search results don't refresh while a scan changes the library). Set `Deferred`: BUG-001 and BUG-006 (BUG-006 now has its own file).
+- BUG-005 stays Done (owner decision): it was already committed when the rule came in, so it is not reverted or deferred. No code or test changed.
+
 ### 2026-12-01 — BUG-005: WI-016's timing test fails on a loaded machine
 - The accent engine's "quantising runs in a background isolate" test (WI-016 AC4) no longer fails at random on a busy machine. It used to compare one run's longest UI-isolate gap against a fixed 16.7 ms frame: 18/20 passes alone, 6/20 under load. It now measures the same work on the UI isolate and in the background isolate over five interleaved rounds and asserts that the background median stays under a quarter of the UI-isolate median (largest ratio seen: 0.058). The median is also checked against one 16.7 ms frame whenever the machine runs at normal speed (UI-isolate median ≤ 450 ms; owner decision). Now 50/50 alone, 19/20 and 20/20 under load (the full suite running in parallel); full suite +1744, all passed.
 - A test-only switch (`--dart-define=ACCENT_TIMING_ON_UI=true`) forces the quantising onto the UI isolate; the test then fails every time (10/10). The accent engine is unchanged; no other test changed.
