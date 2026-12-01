@@ -4,6 +4,11 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — BUG-004: The offbeat://now-playing link opens Home on a cold start
+- Fixed (found in WI-027 session 1; owner decision: fix now, before WI-028): `offbeat://now-playing` opened the Home instead of Now Playing when the app was not running, and when the app had been closed with Back while music played. `MainActivity` now hands the whole link to Flutter on a cold start and passes it on when the app's screen opens over the music service that is already running. The Dart side was already ready for both; no Dart change.
+- On the API 37 emulator, in Simple and Studio: cold start, closed with Back (playing, and not playing), and in the background all open Now Playing in the mode's shell; with first run unfinished the link opens Launch, then Welcome; a launcher start, a notification tap and a relaunch from Recents open the Home as before. Screenshots in `screenshots/BUG-004/`.
+- 1326 tests pass (unchanged; WI-027's deep link and redirect tests untouched). ARCHITECTURE.md v1.21 (snapshot `ARCH-023`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — WI-027: Mode-aware router and mode switching
 - Two shells (ADR-003): Simple (Home, Search, Library) and Studio (+ Studio, You), each tab with its own stack; placeholders until WI-028 / WI-029. Every screen of the inventory that is a route (§9 of the WI, with the entries that are not and why) is a placeholder below every tab of each shell that has it, so a screen has the same path in both shells; Now Playing, the sheets and car mode cover the shell.
 - Redirects: until start-up and first run are finished every location opens Launch (`/start`), which decides Welcome or the Home as before; a location in the other mode's shell opens the same screen in the stored mode's; Studio-only screens in Simple open Simple Home, or Settings for Appearance and Playback settings.
