@@ -37,6 +37,33 @@ Future<({Duration maxGap, Duration total})> _measure(
   return (maxGap: tail > maxGap ? tail : maxGap, total: clock.elapsed);
 }
 
+/// Rounds of the background-isolate timing test (BUG-005).
+const _rounds = 5;
+
+/// Largest share of the UI-isolate block (the same work run on the UI
+/// isolate) the median gap may reach while quantising in the background
+/// (BUG-005).
+const _maxShareOfUiBlock = 0.25;
+
+/// Longest median UI-isolate block (the same work run on the UI isolate) at
+/// which the machine counts as running at normal speed, so the background
+/// median is also checked against one frame: 1.5 × the 300 ms measured on
+/// the development Mac with nothing else running (BUG-005).
+const _normalSpeedUiBlock = Duration(milliseconds: 450);
+
+/// Test-only switch for BUG-005's fault proof: with
+/// `--dart-define=ACCENT_TIMING_ON_UI=true`, the background-isolate timing
+/// test quantises on the UI isolate instead, and must fail.
+const _quantiseOnUi = bool.fromEnvironment('ACCENT_TIMING_ON_UI');
+
+Future<AccentPalette> _quantiseInBackground(Uint8List rgba) =>
+    _quantiseOnUi ? paletteFromRgba(rgba) : computePaletteInIsolate(rgba);
+
+Duration _median(List<Duration> values) {
+  final sorted = [...values]..sort();
+  return sorted[sorted.length ~/ 2];
+}
+
 /// Counts calls and returns a fixed palette, for cache tests.
 class _CountingCompute {
   int calls = 0;
@@ -298,23 +325,54 @@ void main() {
       });
     });
 
+    // A fixed budget on one run fails at random on a busy machine (BUG-005),
+    // so the same work is measured both ways over several interleaved rounds
+    // and the medians are compared: load slows both alike, while one
+    // scheduling hiccup moves a median little.
     testWidgets('quantising runs in a background isolate', (tester) async {
       await tester.runAsync(() async {
         // 256 × 256 random colours: far more work than one frame allows.
         final rgba = colourNoise(seed: 9, size: 256);
-        await computePaletteInIsolate(colourNoise(seed: 1)); // warm-up
+        // Warm up both paths: debug/test builds JIT-compile on first use.
+        await paletteFromRgba(colourNoise(seed: 1));
+        await _quantiseInBackground(colourNoise(seed: 1));
 
-        final onUi = await _measure(() => paletteFromRgba(rgba));
-        final inIsolate = await _measure(() => computePaletteInIsolate(rgba));
+        final onUi = <Duration>[];
+        final inBackground = <Duration>[];
+        for (var round = 0; round < _rounds; round++) {
+          onUi.add((await _measure(() => paletteFromRgba(rgba))).maxGap);
+          inBackground.add(
+            (await _measure(() => _quantiseInBackground(rgba))).maxGap,
+          );
+        }
+        final uiMedian = _median(onUi);
+        final backgroundMedian = _median(inBackground);
+        final normalSpeed = uiMedian <= _normalSpeedUiBlock;
+        String ms(Iterable<Duration> ds) => ds
+            .map((d) => (d.inMicroseconds / 1000).toStringAsFixed(1))
+            .join(' ');
         // ignore: avoid_print
         print(
-          'AC4: 256x256 noise on the UI isolate blocks it for '
-          '${onUi.maxGap.inMilliseconds} ms; in an isolate the longest gap is '
-          '${inIsolate.maxGap.inMicroseconds / 1000} ms '
-          '(total ${inIsolate.total.inMilliseconds} ms)',
+          'AC4: 256x256 noise, longest UI-isolate gap per round (ms): '
+          'on the UI isolate [${ms(onUi)}], median ${ms([uiMedian])}; '
+          'in the background [${ms(inBackground)}], median '
+          '${ms([backgroundMedian])}'
+          '${normalSpeed ? '' : '; machine busy, frame-budget check skipped'}'
+          '${_quantiseOnUi ? ' (ACCENT_TIMING_ON_UI: broken variant)' : ''}',
         );
-        expect(onUi.maxGap, greaterThan(_frameBudget));
-        expect(inIsolate.maxGap, lessThan(_frameBudget));
+        // The work is big enough to matter: on the UI isolate it drops frames.
+        expect(uiMedian, greaterThan(_frameBudget));
+        // Main proof: off the UI isolate, the UI isolate is not held for
+        // the work's duration, only for a small part of it.
+        expect(
+          backgroundMedian,
+          lessThan(uiMedian * _maxShareOfUiBlock),
+          reason: 'quantising held the UI isolate',
+        );
+        // And, on a machine running at normal speed, for less than one
+        // frame. A busy machine stretches every gap, the timer's own
+        // included, so a fixed budget is only checked at normal speed.
+        if (normalSpeed) expect(backgroundMedian, lessThan(_frameBudget));
       });
     });
   });

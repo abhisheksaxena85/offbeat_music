@@ -4,6 +4,11 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — BUG-005: WI-016's timing test fails on a loaded machine
+- The accent engine's "quantising runs in a background isolate" test (WI-016 AC4) no longer fails at random on a busy machine. It used to compare one run's longest UI-isolate gap against a fixed 16.7 ms frame: 18/20 passes alone, 6/20 under load. It now measures the same work on the UI isolate and in the background isolate over five interleaved rounds and asserts that the background median stays under a quarter of the UI-isolate median (largest ratio seen: 0.058). The median is also checked against one 16.7 ms frame whenever the machine runs at normal speed (UI-isolate median ≤ 450 ms; owner decision). Now 50/50 alone, 19/20 and 20/20 under load (the full suite running in parallel); full suite +1744, all passed.
+- A test-only switch (`--dart-define=ACCENT_TIMING_ON_UI=true`) forces the quantising onto the UI isolate; the test then fails every time (10/10). The accent engine is unchanged; no other test changed.
+- Logged `Proposed`: BUG-006, two loaded-run failures of this test with an unknown cause (one before it measured anything); WI-032's search benchmark (50 ms) fails the same way under heavy load.
+
 ### 2026-12-01 — WI-032: Search, results and no results
 - Search is built in both modes (artboards A/B-S11-Search, A/B-S12-Results, A/B-S73-NoResults). Search shows recent searches and browse tiles for the library's genres; the field opens Results ready to type. Results appear 150 ms after typing stops: a top result with a play button, then songs, lyric matches with the matching words highlighted, artists, albums and playlists. Studio adds filter chips (All, Songs, Albums, Artists, Playlists, Lyrics) and song lengths.
 - When nothing matches, Results says so and offers "Did you mean" spellings found in the library ("scna albm" → "scan album"). Searches are remembered when submitted, opened or played, not on every keystroke.
