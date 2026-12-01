@@ -225,5 +225,33 @@
   "musicAccessContinue": "Continue",
   "@musicAccessContinue": {
     "description": "S-03 scan card: primary button; opens Home while the scan goes on."
+  },
+  "dockLabel": "Main",
+  "@dockLabel": {
+    "description": "Accessible name of the dock, the floating bar with the tabs and the player (artboard S-31)."
+  },
+  "dockNowPlaying": "Now playing",
+  "@dockNowPlaying": {
+    "description": "Dock, just after the track changes: small line above the new track's title, shown for a moment in place of the tabs (artboard S-31)."
+  },
+  "tabHome": "Home",
+  "@tabHome": {
+    "description": "Dock tab: the Home screen. Shown next to the icon when the tab is open; otherwise its accessible name."
+  },
+  "tabSearch": "Search",
+  "@tabSearch": {
+    "description": "Dock tab: the Search screen. Shown next to the icon when the tab is open; otherwise its accessible name."
+  },
+  "tabLibrary": "Library",
+  "@tabLibrary": {
+    "description": "Dock tab: the Library screen. Shown next to the icon when the tab is open; otherwise its accessible name."
+  },
+  "controlPlay": "Play",
+  "@controlPlay": {
+    "description": "Accessible name of the play button (the dock, the player)."
+  },
+  "controlPause": "Pause",
+  "@controlPause": {
+    "description": "Accessible name of the pause button (the dock, the player)."
   }
 }

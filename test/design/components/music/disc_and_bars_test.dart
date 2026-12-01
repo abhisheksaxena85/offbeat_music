@@ -164,6 +164,41 @@ void main() {
       );
       expect(painterField<double>(paints, 'progress'), 1);
     });
+
+    testWidgets('heroTag (WI-028): the turning sleeve is the Hero, not the '
+        'ring', (tester) async {
+      await pumpControl(
+        tester,
+        const Center(
+          child: OffbeatDisc(
+            artwork: TestImage(Color(0xFF0F4C5C)),
+            progress: 0.38,
+            playing: true,
+            title: 'Salt in the Wiring',
+            artist: 'Mira Solanke',
+            onTap: null,
+            heroTag: 'sleeve',
+          ),
+        ),
+        theme: _theme,
+      );
+      final hero = tester.widget<Hero>(find.byType(Hero));
+      expect(hero.tag, 'sleeve');
+      // The rotation and the 40 px sleeve fly; the ring stays.
+      expect(
+        find.descendant(
+          of: find.byType(Hero),
+          matching: find.byType(RotationTransition),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.getSize(find.byType(Hero)), const Size.square(40));
+    });
+
+    testWidgets('no Hero without a heroTag', (tester) async {
+      await pumpControl(tester, _disc(), theme: _theme);
+      expect(find.byType(Hero), findsNothing);
+    });
   });
 
   group('OffbeatEqBars', () {

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../design/tokens/motion.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
 import 'app_routes.dart';
@@ -71,6 +72,16 @@ List<RouteBase> _screenRoutes(
             location: state.uri.path,
             screen: screen.label,
           ),
+          pageBuilder: screen == ShellScreens.nowPlaying
+              ? (context, state) => nowPlayingPage(
+                  context,
+                  state,
+                  NowPlayingPlaceholderPage(
+                    location: state.uri.path,
+                    screen: screen.label,
+                  ),
+                )
+              : null,
           routes: _screenRoutes(
             mode,
             screen.children,
@@ -79,4 +90,30 @@ List<RouteBase> _screenRoutes(
           ),
         ),
   ];
+}
+
+/// Now Playing's page (WI-028): it fades in over `motion-emphasis` (360 ms,
+/// the design's curve) while the dock's sleeve grows into its large sleeve
+/// (the Hero, `design-direction.md` §6 move 2); with reduce motion, a
+/// 120 ms fade and no flight. The same both ways.
+Page<void> nowPlayingPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) {
+  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  final duration = reduceMotion ? OffbeatMotion.micro : OffbeatMotion.emphasis;
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: duration,
+    reverseTransitionDuration: duration,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+        FadeTransition(
+          opacity: reduceMotion
+              ? animation
+              : CurvedAnimation(parent: animation, curve: OffbeatMotion.curve),
+          child: child,
+        ),
+    child: child,
+  );
 }

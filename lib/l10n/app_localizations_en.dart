@@ -206,4 +206,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get musicAccessContinue => 'Continue';
+
+  @override
+  String get dockLabel => 'Main';
+
+  @override
+  String get dockNowPlaying => 'Now playing';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabSearch => 'Search';
+
+  @override
+  String get tabLibrary => 'Library';
+
+  @override
+  String get controlPlay => 'Play';
+
+  @override
+  String get controlPause => 'Pause';
 }

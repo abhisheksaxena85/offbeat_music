@@ -22,6 +22,10 @@ import 'artwork.dart';
 ///
 /// Tapping it opens the player; read as "Open player. {title} by
 /// {artist}". The target is at least 48 × 48.
+///
+/// With a [heroTag], the turning sleeve is a [Hero] with that tag, so it can
+/// grow into the player's large sleeve (§6, move 2); the ring, the hole and
+/// the pressed look stay in place.
 class OffbeatDisc extends StatefulWidget {
   const OffbeatDisc({
     super.key,
@@ -33,6 +37,7 @@ class OffbeatDisc extends StatefulWidget {
     required this.onTap,
     this.size = defaultSize,
     this.focusNode,
+    this.heroTag,
   });
 
   final ImageProvider? artwork;
@@ -49,6 +54,9 @@ class OffbeatDisc extends StatefulWidget {
   final double size;
 
   final FocusNode? focusNode;
+
+  /// Makes the turning sleeve a [Hero] with this tag; null for none.
+  final Object? heroTag;
 
   static const double defaultSize = 48;
 
@@ -102,6 +110,11 @@ class _OffbeatDiscState extends State<OffbeatDisc>
     super.dispose();
   }
 
+  Widget _hero(Widget child) => switch (widget.heroTag) {
+    final tag? => Hero(tag: tag, child: child),
+    null => child,
+  };
+
   @override
   Widget build(BuildContext context) {
     final colors = ControlColors.of(context);
@@ -136,12 +149,13 @@ class _OffbeatDiscState extends State<OffbeatDisc>
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // No rotation at all with reduce motion, not a paused
-                    // one.
-                    if (_reduceMotion)
-                      sleeve
-                    else
-                      RotationTransition(turns: _spin, child: sleeve),
+                    _hero(
+                      // No rotation at all with reduce motion, not a paused
+                      // one.
+                      _reduceMotion
+                          ? sleeve
+                          : RotationTransition(turns: _spin, child: sleeve),
+                    ),
                     AnimatedOpacity(
                       duration: OffbeatMotion.micro,
                       opacity: states.contains(WidgetState.pressed) ? 1 : 0,

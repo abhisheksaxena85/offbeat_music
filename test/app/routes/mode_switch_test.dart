@@ -126,6 +126,14 @@ void main() {
       testWidgets('switching ${from.name} → ${to.name} while playing', (
         tester,
       ) async {
+        // Reduce motion: the Simple dock's sleeve turns for as long as music
+        // plays (WI-028), so pumpAndSettle would never settle; with reduce
+        // motion it stands still (owner decision 2026-12-01, WI-028).
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
         final app = FakeStartup(
           storedSettings: {
             'settings.firstRunComplete': true,

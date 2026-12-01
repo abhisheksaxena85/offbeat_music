@@ -363,6 +363,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Continue'**
   String get musicAccessContinue;
+
+  /// Accessible name of the dock, the floating bar with the tabs and the player (artboard S-31).
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get dockLabel;
+
+  /// Dock, just after the track changes: small line above the new track's title, shown for a moment in place of the tabs (artboard S-31).
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get dockNowPlaying;
+
+  /// Dock tab: the Home screen. Shown next to the icon when the tab is open; otherwise its accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// Dock tab: the Search screen. Shown next to the icon when the tab is open; otherwise its accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get tabSearch;
+
+  /// Dock tab: the Library screen. Shown next to the icon when the tab is open; otherwise its accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get tabLibrary;
+
+  /// Accessible name of the play button (the dock, the player).
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get controlPlay;
+
+  /// Accessible name of the pause button (the dock, the player).
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get controlPause;
 }
 
 class _AppLocalizationsDelegate

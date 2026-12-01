@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-028: Simple mode shell: three tabs and the fused dock
+- The Simple shell has its dock (`kit.js` `K.dockA`, artboard A-S31-Dock): Home, Search and Library, the spinning sleeve in its progress ring and play / pause in one translucent bar (surface-2 at 78 % over a 24 px blur; solid with reduce transparency), 16 px from the sides and 22 px from the bottom (above a taller system navigation bar).
+- Four states: playing; paused (the sleeve stops, the button squares off over 220 ms); track changed (the open tab, "Now playing" and the new title for 3 s, then the tabs; the design gives no duration); nothing queued (tabs only, centred, about 226 px at 390 px). The open tab is a pill with its label, icon only when the label does not fit. Selection tick on a tab change, light tap on play / pause; reduce motion: nothing moves, 120 ms fades.
+- Each tab keeps its own stack; the open tab again goes to its first screen. Tapping the sleeve pushes Now Playing above the open tab while the sleeve grows into its large sleeve (Hero, 360 ms; owner approval for `disc.dart`, `shell_routes.dart` and `placeholder_pages.dart`); Now Playing stays a placeholder with that sleeve until WI-036.
+- The shell carries the playing track's accent, and sets the status-bar icons per theme: dark on Bone, light on Ink (owner decision; checked on the API 37 emulator).
+- Six dock strings in `app_en.arb`, plus `dockNowPlaying` (owner exception). Two WI-027 mode-switch tests now run with reduce motion, as the turning sleeve never lets them settle (owner exception).
+- 84 new tests (1410 in total). ARCHITECTURE.md v1.22 (snapshot `ARCH-024`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — BUG-004: The offbeat://now-playing link opens Home on a cold start
 - Fixed (found in WI-027 session 1; owner decision: fix now, before WI-028): `offbeat://now-playing` opened the Home instead of Now Playing when the app was not running, and when the app had been closed with Back while music played. `MainActivity` now hands the whole link to Flutter on a cold start and passes it on when the app's screen opens over the music service that is already running. The Dart side was already ready for both; no Dart change.
 - On the API 37 emulator, in Simple and Studio: cold start, closed with Back (playing, and not playing), and in the background all open Now Playing in the mode's shell; with first run unfinished the link opens Launch, then Welcome; a launcher start, a notification tap and a relaunch from Recents open the Home as before. Screenshots in `screenshots/BUG-004/`.
