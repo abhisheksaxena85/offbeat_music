@@ -10,6 +10,7 @@ import 'package:offbeat_music/app/first_run/launch_page.dart';
 import 'package:offbeat_music/app/placeholder_pages.dart';
 import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/app/routes/deep_links.dart';
+import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
@@ -47,12 +48,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  // Now Playing is built (WI-036): its page, in the mode, opened above
+  // the mode's Home.
   bool showsNowPlaying(AppMode mode) => find
       .byWidgetPredicate(
         (w) =>
-            w is RoutePlaceholderPage &&
-            w.screen == 'S-30 Now Playing' &&
-            w.location == AppRoutes.nowPlaying(mode),
+            w is NowPlayingPage &&
+            w.mode == mode &&
+            w.base == AppRoutes.home(mode),
       )
       .evaluate()
       .isNotEmpty;

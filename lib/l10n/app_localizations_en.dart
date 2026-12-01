@@ -892,4 +892,101 @@ class AppLocalizationsEn extends AppLocalizations {
   String playlistDeleted(String name) {
     return 'Deleted $name';
   }
+
+  @override
+  String get nowPlayingClose => 'Close player';
+
+  @override
+  String get nowPlayingPlayingFrom => 'Playing from';
+
+  @override
+  String nowPlayingPlayingFromAlbum(String album) {
+    return 'Playing from $album. Open album';
+  }
+
+  @override
+  String get nowPlayingMoreOptions => 'More options';
+
+  @override
+  String nowPlayingAlbumCover(String album) {
+    return 'Album cover: $album';
+  }
+
+  @override
+  String get nowPlayingLike => 'Like';
+
+  @override
+  String get nowPlayingShuffle => 'Shuffle';
+
+  @override
+  String get nowPlayingRepeat => 'Repeat';
+
+  @override
+  String get nowPlayingRepeatAll => 'Repeat all';
+
+  @override
+  String get nowPlayingRepeatOne => 'Repeat one';
+
+  @override
+  String get nowPlayingUpNext => 'Up next';
+
+  @override
+  String nowPlayingUpNextTrack(String title, String artist) {
+    return '$title, $artist';
+  }
+
+  @override
+  String get nowPlayingShowUpNext => 'Show up next and lyrics';
+
+  @override
+  String get nowPlayingNothingPlaying => 'Nothing playing';
+
+  @override
+  String get nowPlayingNothingPlayingBody =>
+      'Play a song from your library and it shows here.';
+
+  @override
+  String nowPlayingQualityWithRate(String quality, String rate) {
+    return '$quality / $rate kHz';
+  }
+
+  @override
+  String nowPlayingTrackInfo(String quality) {
+    return 'Track info: $quality';
+  }
+
+  @override
+  String get nowPlayingOutputSpeaker => 'Phone speaker';
+
+  @override
+  String get nowPlayingOutputWired => 'Headphones';
+
+  @override
+  String get nowPlayingOutputBluetooth => 'Bluetooth';
+
+  @override
+  String get nowPlayingOutputUsb => 'USB audio';
+
+  @override
+  String get nowPlayingOutputOther => 'Other output';
+
+  @override
+  String nowPlayingOutputLabel(String output) {
+    return 'Output: $output';
+  }
+
+  @override
+  String get nowPlayingOpenLyrics => 'Open lyrics';
+
+  @override
+  String get nowPlayingNoLyrics => 'No lyrics for this song';
+
+  @override
+  String get nowPlayingToolOutput => 'Output';
+
+  @override
+  String get nowPlayingToolTimer => 'Timer';
+
+  @override
+  String get nowPlayingToolEqualizer => 'Equalizer';
 }

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.example.offbeat_music.library.MusicLibraryPlugin
 import com.example.offbeat_music.player.SourceCheckPlugin
+import com.example.offbeat_music.player.WaveformPlugin
 import com.ryanheise.audioservice.AudioServiceActivity
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine
@@ -38,6 +39,7 @@ class MainActivity : AudioServiceActivity() {
         // the registry ignores a second plugin of the same class.
         flutterEngine.plugins.add(MusicLibraryPlugin())
         flutterEngine.plugins.add(SourceCheckPlugin())
+        flutterEngine.plugins.add(WaveformPlugin())
     }
 
     /** The app's own deep link in [intent] as a whole URI, or null. */

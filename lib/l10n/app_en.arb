@@ -1070,5 +1070,153 @@
         "example": "Monday, gently"
       }
     }
+  },
+  "nowPlayingClose": "Close player",
+  "@nowPlayingClose": {
+    "description": "Now Playing's first button (chevron down): closes the player (S-30)."
+  },
+  "nowPlayingPlayingFrom": "Playing from",
+  "@nowPlayingPlayingFrom": {
+    "description": "Small line above the album at the top of Now Playing (S-30)."
+  },
+  "nowPlayingPlayingFromAlbum": "Playing from {album}. Open album",
+  "@nowPlayingPlayingFromAlbum": {
+    "description": "Accessible name of the link at the top of Now Playing: opens the album the song is from (S-30).",
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingMoreOptions": "More options",
+  "@nowPlayingMoreOptions": {
+    "description": "Accessible name of Now Playing's options button (ellipsis, top right): opens the song's options (S-30)."
+  },
+  "nowPlayingAlbumCover": "Album cover: {album}",
+  "@nowPlayingAlbumCover": {
+    "description": "Accessible description of Now Playing's large sleeve (S-30).",
+    "placeholders": {
+      "album": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingLike": "Like",
+  "@nowPlayingLike": {
+    "description": "Accessible name of the heart on Now Playing; read with its on / off state (S-30)."
+  },
+  "nowPlayingShuffle": "Shuffle",
+  "@nowPlayingShuffle": {
+    "description": "Accessible name of Now Playing's shuffle toggle; read with its on / off state (S-30)."
+  },
+  "nowPlayingRepeat": "Repeat",
+  "@nowPlayingRepeat": {
+    "description": "Accessible name of Now Playing's repeat button while repeat is off (S-30)."
+  },
+  "nowPlayingRepeatAll": "Repeat all",
+  "@nowPlayingRepeatAll": {
+    "description": "Accessible name of Now Playing's repeat button while the whole queue repeats (S-30)."
+  },
+  "nowPlayingRepeatOne": "Repeat one",
+  "@nowPlayingRepeatOne": {
+    "description": "Accessible name of Now Playing's repeat button while the song repeats (S-30)."
+  },
+  "nowPlayingUpNext": "Up next",
+  "@nowPlayingUpNext": {
+    "description": "Small line above the next song on Simple's Now Playing (A-S30) and the Up Next tool in Studio's tools row (B-S30)."
+  },
+  "nowPlayingUpNextTrack": "{title}, {artist}",
+  "@nowPlayingUpNextTrack": {
+    "description": "The next song on Simple's Now Playing line (A-S30): its title and artist.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "artist": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingShowUpNext": "Show up next and lyrics",
+  "@nowPlayingShowUpNext": {
+    "description": "Accessible name of Simple's \"Up next\" line on Now Playing: opens the Up Next and Lyrics sheet (A-S30)."
+  },
+  "nowPlayingNothingPlaying": "Nothing playing",
+  "@nowPlayingNothingPlaying": {
+    "description": "Now Playing when nothing is queued (e.g. opened from a link)."
+  },
+  "nowPlayingNothingPlayingBody": "Play a song from your library and it shows here.",
+  "@nowPlayingNothingPlayingBody": {
+    "description": "Under \"Nothing playing\" on Now Playing."
+  },
+  "nowPlayingQualityWithRate": "{quality} / {rate} kHz",
+  "@nowPlayingQualityWithRate": {
+    "description": "Studio's quality chip on Now Playing: the file's format and bit depth or bitrate, then its sample rate in kHz (B-S30, e.g. \"FLAC 24-bit / 96 kHz\").",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingTrackInfo": "Track info: {quality}",
+  "@nowPlayingTrackInfo": {
+    "description": "Accessible name of Studio's quality chip on Now Playing: opens Track info (B-S30, S-54).",
+    "placeholders": {
+      "quality": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingOutputSpeaker": "Phone speaker",
+  "@nowPlayingOutputSpeaker": {
+    "description": "Studio's output chip on Now Playing when music plays through the phone's speaker (B-S30)."
+  },
+  "nowPlayingOutputWired": "Headphones",
+  "@nowPlayingOutputWired": {
+    "description": "Studio's output chip on Now Playing when music plays through wired headphones (B-S30)."
+  },
+  "nowPlayingOutputBluetooth": "Bluetooth",
+  "@nowPlayingOutputBluetooth": {
+    "description": "Studio's output chip on Now Playing for a Bluetooth device without a name (B-S30)."
+  },
+  "nowPlayingOutputUsb": "USB audio",
+  "@nowPlayingOutputUsb": {
+    "description": "Studio's output chip on Now Playing for a USB audio device without a name (B-S30)."
+  },
+  "nowPlayingOutputOther": "Other output",
+  "@nowPlayingOutputOther": {
+    "description": "Studio's output chip on Now Playing for any other output (HDMI, a dock, a line out\u2026) (B-S30)."
+  },
+  "nowPlayingOutputLabel": "Output: {output}",
+  "@nowPlayingOutputLabel": {
+    "description": "Accessible name of Studio's output chip on Now Playing: opens Output (B-S30, S-37).",
+    "placeholders": {
+      "output": {
+        "type": "String"
+      }
+    }
+  },
+  "nowPlayingOpenLyrics": "Open lyrics",
+  "@nowPlayingOpenLyrics": {
+    "description": "Accessible name of Studio's lyric line on Now Playing: opens Lyrics (B-S30, S-33)."
+  },
+  "nowPlayingNoLyrics": "No lyrics for this song",
+  "@nowPlayingNoLyrics": {
+    "description": "Studio's lyric line on Now Playing when the song has no lyrics (B-S30)."
+  },
+  "nowPlayingToolOutput": "Output",
+  "@nowPlayingToolOutput": {
+    "description": "Studio's tools row on Now Playing: opens Output (B-S30, S-37)."
+  },
+  "nowPlayingToolTimer": "Timer",
+  "@nowPlayingToolTimer": {
+    "description": "Studio's tools row on Now Playing: opens the sleep timer (B-S30, S-36)."
+  },
+  "nowPlayingToolEqualizer": "Equalizer",
+  "@nowPlayingToolEqualizer": {
+    "description": "Studio's tools row on Now Playing: opens the equalizer (B-S30, S-50)."
   }
 }

@@ -1389,6 +1389,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted {name}'**
   String playlistDeleted(String name);
+
+  /// Now Playing's first button (chevron down): closes the player (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Close player'**
+  String get nowPlayingClose;
+
+  /// Small line above the album at the top of Now Playing (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Playing from'**
+  String get nowPlayingPlayingFrom;
+
+  /// Accessible name of the link at the top of Now Playing: opens the album the song is from (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Playing from {album}. Open album'**
+  String nowPlayingPlayingFromAlbum(String album);
+
+  /// Accessible name of Now Playing's options button (ellipsis, top right): opens the song's options (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get nowPlayingMoreOptions;
+
+  /// Accessible description of Now Playing's large sleeve (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Album cover: {album}'**
+  String nowPlayingAlbumCover(String album);
+
+  /// Accessible name of the heart on Now Playing; read with its on / off state (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get nowPlayingLike;
+
+  /// Accessible name of Now Playing's shuffle toggle; read with its on / off state (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get nowPlayingShuffle;
+
+  /// Accessible name of Now Playing's repeat button while repeat is off (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get nowPlayingRepeat;
+
+  /// Accessible name of Now Playing's repeat button while the whole queue repeats (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat all'**
+  String get nowPlayingRepeatAll;
+
+  /// Accessible name of Now Playing's repeat button while the song repeats (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat one'**
+  String get nowPlayingRepeatOne;
+
+  /// Small line above the next song on Simple's Now Playing (A-S30) and the Up Next tool in Studio's tools row (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get nowPlayingUpNext;
+
+  /// The next song on Simple's Now Playing line (A-S30): its title and artist.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {artist}'**
+  String nowPlayingUpNextTrack(String title, String artist);
+
+  /// Accessible name of Simple's "Up next" line on Now Playing: opens the Up Next and Lyrics sheet (A-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Show up next and lyrics'**
+  String get nowPlayingShowUpNext;
+
+  /// Now Playing when nothing is queued (e.g. opened from a link).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing playing'**
+  String get nowPlayingNothingPlaying;
+
+  /// Under "Nothing playing" on Now Playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Play a song from your library and it shows here.'**
+  String get nowPlayingNothingPlayingBody;
+
+  /// Studio's quality chip on Now Playing: the file's format and bit depth or bitrate, then its sample rate in kHz (B-S30, e.g. "FLAC 24-bit / 96 kHz").
+  ///
+  /// In en, this message translates to:
+  /// **'{quality} / {rate} kHz'**
+  String nowPlayingQualityWithRate(String quality, String rate);
+
+  /// Accessible name of Studio's quality chip on Now Playing: opens Track info (B-S30, S-54).
+  ///
+  /// In en, this message translates to:
+  /// **'Track info: {quality}'**
+  String nowPlayingTrackInfo(String quality);
+
+  /// Studio's output chip on Now Playing when music plays through the phone's speaker (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Phone speaker'**
+  String get nowPlayingOutputSpeaker;
+
+  /// Studio's output chip on Now Playing when music plays through wired headphones (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get nowPlayingOutputWired;
+
+  /// Studio's output chip on Now Playing for a Bluetooth device without a name (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get nowPlayingOutputBluetooth;
+
+  /// Studio's output chip on Now Playing for a USB audio device without a name (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'USB audio'**
+  String get nowPlayingOutputUsb;
+
+  /// Studio's output chip on Now Playing for any other output (HDMI, a dock, a line out…) (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'Other output'**
+  String get nowPlayingOutputOther;
+
+  /// Accessible name of Studio's output chip on Now Playing: opens Output (B-S30, S-37).
+  ///
+  /// In en, this message translates to:
+  /// **'Output: {output}'**
+  String nowPlayingOutputLabel(String output);
+
+  /// Accessible name of Studio's lyric line on Now Playing: opens Lyrics (B-S30, S-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Open lyrics'**
+  String get nowPlayingOpenLyrics;
+
+  /// Studio's lyric line on Now Playing when the song has no lyrics (B-S30).
+  ///
+  /// In en, this message translates to:
+  /// **'No lyrics for this song'**
+  String get nowPlayingNoLyrics;
+
+  /// Studio's tools row on Now Playing: opens Output (B-S30, S-37).
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get nowPlayingToolOutput;
+
+  /// Studio's tools row on Now Playing: opens the sleep timer (B-S30, S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'Timer'**
+  String get nowPlayingToolTimer;
+
+  /// Studio's tools row on Now Playing: opens the equalizer (B-S30, S-50).
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get nowPlayingToolEqualizer;
 }
 
 class _AppLocalizationsDelegate

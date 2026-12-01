@@ -117,6 +117,10 @@ class OffbeatDockSurface extends StatelessWidget {
 /// shape changes at once and the glyph fades in 120 ms. A press gives a
 /// light tap (§6, "Haptics"). Read as "Pause" / "Play". The target is
 /// 48 × 48 with the circle centred.
+///
+/// Now Playing's larger button (WI-036: 76 px, 30 px glyph, 24 px corners
+/// when paused) is the same control at [diameter], [glyphSize] and
+/// [squaredRadius].
 class OffbeatPlayPauseButton extends StatelessWidget {
   const OffbeatPlayPauseButton({
     super.key,
@@ -124,6 +128,9 @@ class OffbeatPlayPauseButton extends StatelessWidget {
     required this.onPressed,
     required this.playLabel,
     required this.pauseLabel,
+    this.diameter = size,
+    this.glyphSize = iconSize,
+    this.squaredRadius = pausedRadius,
   });
 
   final bool playing;
@@ -139,10 +146,19 @@ class OffbeatPlayPauseButton extends StatelessWidget {
   static const double iconSize = 20;
   static const double pausedRadius = 14;
 
+  /// Drawn size of this button ([size] in the docks).
+  final double diameter;
+
+  /// Glyph size ([iconSize] in the docks).
+  final double glyphSize;
+
+  /// Corner radius when paused ([pausedRadius] in the docks).
+  final double squaredRadius;
+
   @override
   Widget build(BuildContext context) {
     final colors = ControlColors.of(context);
-    final radius = playing ? size / 2 : pausedRadius;
+    final radius = playing ? diameter / 2 : squaredRadius;
     final onPressed = this.onPressed;
     return OffbeatPressable(
       onPressed: onPressed == null
@@ -164,8 +180,8 @@ class OffbeatPlayPauseButton extends StatelessWidget {
             child: AnimatedContainer(
               duration: OffbeatDockMotion.moveDurationOf(context),
               curve: OffbeatMotion.curve,
-              width: size,
-              height: size,
+              width: diameter,
+              height: diameter,
               alignment: Alignment.center,
               decoration: ShapeDecoration(
                 color: pressed
@@ -183,7 +199,7 @@ class OffbeatPlayPauseButton extends StatelessWidget {
                 child: OffbeatIcon(
                   playing ? OffbeatIcons.pause : OffbeatIcons.play,
                   key: ValueKey(playing),
-                  size: iconSize,
+                  size: glyphSize,
                   color: colors.onPrimaryFill,
                   filled: true,
                 ),

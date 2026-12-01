@@ -7,7 +7,7 @@ The route table (ADR-003, WI-027). `lib/app/routes.dart` re-exports
 |---|---|
 | `app_routes.dart` | `AppRoutes`: first-run locations (`/start/...`), `shell(mode)` (`/s`, `/x`), `tab`, `home`, `nowPlaying` |
 | `route_table.dart` | `ShellTab` (the tabs of each shell) and `ShellScreens` (every inventory screen that is a route inside the shells: ID, name, relative path, Studio-only, above the shell, children) |
-| `shell_routes.dart` | `shellRoute(mode, …)`: one `StatefulShellRoute.indexedStack` per mode, a branch per tab, every screen below every tab; `nowPlayingPage` (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) while the dock's sleeve grows into it; its page is `NowPlayingPlaceholderPage` until WI-036 |
+| `shell_routes.dart` | `shellRoute(mode, …)`: one `StatefulShellRoute.indexedStack` per mode, a branch per tab, every screen below every tab; `nowPlayingPage` (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) while the dock's sleeve grows into it; its page is `NowPlayingPage` (WI-036, `features/player/presentation/`; the sleeve Hero is `OffbeatSleeveHero` in `lib/design/components/music/sleeve_hero.dart`) |
 | `deep_links.dart` | `DeepLinks`: `offbeat://now-playing` → Now Playing in the stored mode's shell |
 | `mode_switch.dart` | `ModeSwitch` (`modeSwitchProvider`): stores the mode and opens the same screen in the other shell; Settings stays Settings; playback untouched. The only way to change the mode after first run |
 | `redirects.dart` | `AppRedirects`, the router's redirect: deep link → first run stays → `/start` until start-up and first run are finished → the other mode's shell to the stored one (`locationInMode`; WI-027 §9 has the table) |

@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design/components/music/fade.dart';
+import '../../../design/components/music/sleeve_hero.dart';
 import '../../../features/player/data/playback_providers.dart';
 import '../../../features/settings/domain/settings_values.dart';
-import '../../placeholder_pages.dart';
 import '../../routes/app_routes.dart';
 import '../../routes/route_table.dart';
 import '../shared/dock_playback.dart';

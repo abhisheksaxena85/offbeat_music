@@ -2,7 +2,8 @@
 /// generator's `kit.js`: artwork, rows, tiles, cards, shelves, the seek bar,
 /// sheets, the empty / error block, the dock disc and the dock's surface and play / pause button, the glow and
 /// the fade; Search's browse tile and top-result card (WI-032); the Album
-/// header's sleeve over a record and the artist collage (WI-034).
+/// header's sleeve over a record and the artist collage (WI-034); Now Playing's
+/// sleeve Hero (WI-036).
 library;
 
 export 'artist_collage.dart';
@@ -21,6 +22,7 @@ export 'record_sleeve.dart';
 export 'seek_bar.dart';
 export 'sheet.dart';
 export 'shelf.dart';
+export 'sleeve_hero.dart';
 export 'tile.dart';
 export 'top_result_card.dart';
 export 'track_time.dart';

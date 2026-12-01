@@ -27,7 +27,7 @@ Rules:
   geometry it needs comes from `lib/design/` (e.g. `OffbeatDockGeometry`)
   (owner decision 2026-12-01, WI-032).
 
-Features so far (`home/` is presentation only; `search/` has all three; the others `domain/` and `data/` only so far):
+Features so far (`home/` is presentation only; `search/`, `library/` and `player/` (WI-036: Now Playing, see `player/README.md`) have all three; the others `domain/` and `data/` only so far):
 
 | Feature | Holds | Since |
 |---|---|---|

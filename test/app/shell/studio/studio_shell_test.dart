@@ -6,11 +6,11 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offbeat_music/app/placeholder_pages.dart';
 import 'package:offbeat_music/app/shells/shared/dock_playback.dart';
 import 'package:offbeat_music/app/shells/studio/studio_dock.dart';
 import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
+import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import '../../routes/support.dart';
@@ -323,7 +323,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(inFlight(), findsNothing);
       expect(router.state.uri.path, '/x/library/now-playing');
-      expect(find.byType(NowPlayingPlaceholderPage), findsOneWidget);
+      expect(find.byType(NowPlayingPage), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pump();
@@ -331,7 +331,7 @@ void main() {
       expect(inFlight(), findsOneWidget, reason: 'flies back to the dock');
       await tester.pumpAndSettle();
       expect(router.state.uri.path, '/x/library');
-      expect(find.byType(NowPlayingPlaceholderPage), findsNothing);
+      expect(find.byType(NowPlayingPage), findsNothing);
     });
 
     testWidgets('reduce motion: no flight, a 120 ms fade', (tester) async {

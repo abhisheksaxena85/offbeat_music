@@ -17,6 +17,10 @@ abstract final class OffbeatRadii {
   /// Inputs.
   static const double input = 16;
 
+  /// A raised panel row: Simple Now Playing's "Up next" line (`A-S30`,
+  /// 56 px tall; WI-036). Not in the §4 list; taken from the artboard.
+  static const double panel = 20;
+
   /// Top corners of sheets.
   static const double sheet = 28;
 

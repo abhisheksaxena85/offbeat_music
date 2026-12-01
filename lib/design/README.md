@@ -9,5 +9,5 @@ engine and shared components. Filled from WI-015 onwards.
 | `accent/` | Accent engine and cross-fade (WI-016) |
 | `icons/` | Lucide icons and the painted shapes (WI-017) |
 | `components/controls/` | Buttons, chips, rows, fields, top bar (WI-017); `OffbeatBadge`, the quality badge (WI-034) |
-| `components/music/` | Artwork, rows, tiles, cards, shelves, dock parts, sheet, empty / error block (WI-018); the Album header's sleeve over a record, `OffbeatRecordSleeve`, the artist picture made of album sleeves, `OffbeatArtistCollage`, and a row height override on the list rows (WI-034) |
+| `components/music/` | Artwork, rows, tiles, cards, shelves, dock parts, sheet, empty / error block (WI-018); the Album header's sleeve over a record, `OffbeatRecordSleeve`, the artist picture made of album sleeves, `OffbeatArtistCollage`, and a row height override on the list rows (WI-034); Now Playing's sleeve Hero, `OffbeatSleeveHero` with `nowPlayingSleeveTag` (moved from `lib/app/placeholder_pages.dart`), and `OffbeatPlayPauseButton` at any size, `OffbeatSeekBar.waveform` (Studio's waveform seek with the plain bar as its fallback) (WI-036) |
 | `components/sleeves/` | `SampleSleeve`: the design's sample sleeves painted in code (WI-018; here since WI-054). Used by Welcome, S-06's previews, Home ("Liked songs", mix covers) and the debug gallery |

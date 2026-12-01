@@ -8,6 +8,7 @@ import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/library/presentation/shared/playlist_editor_page.dart';
 import '../../features/library/presentation/shared/playlist_page.dart';
+import '../../features/player/presentation/shared/now_playing_page.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
@@ -30,7 +31,8 @@ typedef ShellBuilder = Widget Function(
 /// Search's pages (WI-032); the Library tab is the Library (WI-033); Album
 /// and Artist are their pages (WI-034); Playlist is its page (WI-035: an
 /// app playlist, Liked songs or a daily mix), and so are New playlist and
-/// Edit playlist, and Add to playlist (a sheet, WI-035); every other page is a
+/// Edit playlist, and Add to playlist (a sheet, WI-035); Now Playing is its
+/// page (WI-036, above the shell); every other page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -150,9 +152,9 @@ List<RouteBase> _screenRoutes(
               ? (context, state) => nowPlayingPage(
                   context,
                   state,
-                  NowPlayingPlaceholderPage(
-                    location: state.uri.path,
-                    screen: screen.label,
+                  NowPlayingPage(
+                    mode: mode,
+                    base: _baseOf(state.uri.path, screen),
                   ),
                 )
               : null,
