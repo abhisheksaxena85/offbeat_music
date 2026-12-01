@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../history/domain/play_source.dart';
 import '../domain/playback_progress.dart';
 import '../domain/playback_status.dart';
 import '../domain/repeat_mode.dart';
@@ -23,6 +24,7 @@ part 'playback_providers.g.dart';
 //   PlaybackProgress.uiTick while playing (only while something listens).
 // - playQueueProvider, upNextProvider: the queue, its play order, what
 //   plays next.
+// - queueSourceProvider: where the queue was started from (WI-055).
 // - shuffleEnabledProvider, repeatModeProvider.
 // - playerControlsProvider: play, pause, seek, skips, shuffle, repeat.
 //
@@ -132,6 +134,15 @@ PlayQueue playQueue(Ref ref) {
 /// items before it follow): Simple's "Up next" line and the Up Next list.
 @Riverpod(keepAlive: true)
 List<QueueEntry> upNext(Ref ref) => ref.watch(playQueueProvider).upNext;
+
+/// Where the queue was started from (`OffbeatAudioHandler.queueSource`,
+/// WI-055): Now Playing's "Playing from" (WI-037). The handler sets it
+/// before it publishes a new queue, so it is read again on each queue.
+@Riverpod(keepAlive: true)
+PlaySource queueSource(Ref ref) {
+  ref.watch(handlerQueueProvider);
+  return ref.watch(audioHandlerProvider).queueSource;
+}
 
 /// The clock and the periodic timer [PlaybackPosition] ticks with; tests
 /// override [playbackClockProvider] to move time themselves.

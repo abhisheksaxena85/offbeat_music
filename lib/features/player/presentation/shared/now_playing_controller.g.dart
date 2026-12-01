@@ -161,6 +161,64 @@ final class NowPlayingLibraryTrackProvider
 String _$nowPlayingLibraryTrackHash() =>
     r'1349f3ac7a9564cd5ab2daacbbaadce61e440406';
 
+/// "Playing from" for the current track ([NowPlayingSource]); null when
+/// nothing is queued. A playlist, mix or artist still being read shows the
+/// album until it is known.
+
+@ProviderFor(nowPlayingSource)
+final nowPlayingSourceProvider = NowPlayingSourceProvider._();
+
+/// "Playing from" for the current track ([NowPlayingSource]); null when
+/// nothing is queued. A playlist, mix or artist still being read shows the
+/// album until it is known.
+
+final class NowPlayingSourceProvider
+    extends
+        $FunctionalProvider<
+          NowPlayingSource?,
+          NowPlayingSource?,
+          NowPlayingSource?
+        >
+    with $Provider<NowPlayingSource?> {
+  /// "Playing from" for the current track ([NowPlayingSource]); null when
+  /// nothing is queued. A playlist, mix or artist still being read shows the
+  /// album until it is known.
+  NowPlayingSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'nowPlayingSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$nowPlayingSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<NowPlayingSource?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  NowPlayingSource? create(Ref ref) {
+    return nowPlayingSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NowPlayingSource? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NowPlayingSource?>(value),
+    );
+  }
+}
+
+String _$nowPlayingSourceHash() => r'e5df2ef4ff75d2f383665cfa6ea0c3809942f4b2';
+
 /// Whether the current track is liked (false while the likes load, and for
 /// items that are not library tracks).
 

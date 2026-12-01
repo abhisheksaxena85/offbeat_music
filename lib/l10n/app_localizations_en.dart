@@ -905,6 +905,96 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String nowPlayingPlayingFromPlaylist(String name) {
+    return 'Playing from $name. Open playlist';
+  }
+
+  @override
+  String nowPlayingPlayingFromArtist(String name) {
+    return 'Playing from $name. Open artist';
+  }
+
+  @override
+  String get upNextSheetLabel => 'Up next and lyrics';
+
+  @override
+  String get upNextTab => 'Up next';
+
+  @override
+  String get upNextLyricsTab => 'Lyrics';
+
+  @override
+  String get upNextSleepTimer => 'Sleep timer';
+
+  @override
+  String get upNextNowPlaying => 'Now playing';
+
+  @override
+  String get upNextNextUp => 'Next up';
+
+  @override
+  String get upNextNothingNext => 'Nothing plays after this song';
+
+  @override
+  String get upNextRemove => 'Remove from queue';
+
+  @override
+  String upNextRemoved(String title) {
+    return 'Removed $title from the queue';
+  }
+
+  @override
+  String get upNextSaveQueue => 'Save queue';
+
+  @override
+  String get upNextQueueNameHint => 'Queue name';
+
+  @override
+  String upNextQueueSaved(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String get upNextClear => 'Clear';
+
+  @override
+  String get upNextCleared => 'Up next cleared';
+
+  @override
+  String get upNextSavedQueues => 'Saved queues';
+
+  @override
+  String upNextDeleteSavedQueue(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String upNextSavedQueueDeleted(String name) {
+    return 'Deleted $name';
+  }
+
+  @override
+  String get upNextSavedQueueGone =>
+      'None of these songs are in your library now';
+
+  @override
+  String upNextSavedQueueSongs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lyricsPlayFromLine => 'Plays the song from this line';
+
+  @override
+  String get lyricsShareLines => 'Share lines';
+
+  @override
   String get nowPlayingMoreOptions => 'More options';
 
   @override

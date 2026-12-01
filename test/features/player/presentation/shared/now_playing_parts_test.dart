@@ -38,7 +38,7 @@ class _Screen extends ConsumerWidget {
     final track = ref.watch(nowPlayingTrackProvider);
     final navigation = NowPlayingNavigation(
       close: () => links.add('close'),
-      openAlbum: () => links.add('album'),
+      openSource: () => links.add('album'),
       openArtist: () => links.add('artist'),
       moreOptions: () => links.add('options'),
     );

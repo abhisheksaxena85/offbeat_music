@@ -48,6 +48,69 @@ not timed
       );
     });
 
+    test('several time tags on one line (WI-037 AC1): each at its time, '
+        'also out of order and in all three forms', () {
+      final lyrics = LyricLines.lrc(
+        '[01:00.5][00:05][00:30:25]Hook\n[00:10]Verse',
+      );
+      expect(lyrics.lines.map((l) => (l.at, l.text)), [
+        (s(5), 'Hook'),
+        (s(10), 'Verse'),
+        (s(30.25), 'Hook'),
+        (s(60.5), 'Hook'),
+      ]);
+    });
+
+    test('offsets (WI-037 AC1): anywhere in the file, the last one wins; '
+        'one that is not a whole number is ignored', () {
+      expect(LyricLines.lrc('[00:02]A\n[offset:1000]').lines.single.at, s(1));
+      expect(
+        LyricLines.lrc('[offset:100]\n[OFFSET: -400 ]\n[00:02]A')
+            .lines
+            .single
+            .at,
+        s(2.4),
+      );
+      expect(
+        LyricLines.lrc(
+          '[offset:+1.5]\n[offset:99999999999999999999]\n'
+          '[00:02]A',
+        ).lines.single.at,
+        s(2),
+      );
+    });
+
+    test('malformed lines (WI-037 AC1) are dropped; the good ones stay', () {
+      final lyrics = LyricLines.lrc(
+        '\uFEFF[00:01]First\r\n'
+        '[00:75]Seconds past 59\r\n'
+        '[00:10][00:9x]Half broken\r\n'
+        '[00:1x]Not a time\r\n'
+        '[00:12 No closing bracket\r\n'
+        '[]Empty tag\r\n'
+        '[00:20]Last',
+      );
+      expect(lyrics.synced, isTrue);
+      expect(lyrics.lines, [
+        LyricLine('First', at: s(1)),
+        LyricLine('Last', at: s(20)),
+      ]);
+    });
+
+    test('enhanced LRC: word timings are taken out of the words', () {
+      final lyrics = LyricLines.lrc(
+        '[00:01.00]<00:01.00>Salt <00:01.40>in the <00:02.10>wiring',
+      );
+      expect(lyrics.lines.single, LyricLine('Salt in the wiring', at: s(1)));
+    });
+
+    test('no timed line at all: read as plain lyrics, without the tags', () {
+      final lyrics = LyricLines.lrc('[ar:Someone]\nOne\n\n  Two  \n[ti:x]');
+      expect(lyrics.synced, isFalse);
+      expect(lyrics.lines, const [LyricLine('One'), LyricLine('Two')]);
+      expect(LyricLines.lrc('[ar:Someone]\n[00:99]x').isEmpty, isTrue);
+    });
+
     test('current line: the last one started; none before the first', () {
       final lyrics = LyricLines.lrc('[00:05]A\n[00:10]B\n[00:20]C');
       expect(lyrics.currentIndex(s(4.99)), isNull);

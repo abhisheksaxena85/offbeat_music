@@ -1408,6 +1408,144 @@ abstract class AppLocalizations {
   /// **'Playing from {album}. Open album'**
   String nowPlayingPlayingFromAlbum(String album);
 
+  /// Accessible name of the link at the top of Now Playing when the queue was started from a playlist, a daily mix or Liked songs: opens it (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Playing from {name}. Open playlist'**
+  String nowPlayingPlayingFromPlaylist(String name);
+
+  /// Accessible name of the link at the top of Now Playing when the queue was started from an artist's page: opens the artist (S-30).
+  ///
+  /// In en, this message translates to:
+  /// **'Playing from {name}. Open artist'**
+  String nowPlayingPlayingFromArtist(String name);
+
+  /// Accessible name of the sheet over Now Playing with the Up next and Lyrics tabs (S-32, S-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next and lyrics'**
+  String get upNextSheetLabel;
+
+  /// Tab of the sheet over Now Playing: the queue (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNextTab;
+
+  /// Tab of the sheet over Now Playing: the song's lyrics (S-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get upNextLyricsTab;
+
+  /// Accessible name of the moon button in the Up next sheet's header: opens the sleep timer (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get upNextSleepTimer;
+
+  /// Label above the playing song in Up next (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Now playing'**
+  String get upNextNowPlaying;
+
+  /// Label above the songs that play next in Up next (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get upNextNextUp;
+
+  /// Shown under "Next up" when the queue has nothing after the current song (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing plays after this song'**
+  String get upNextNothingNext;
+
+  /// Screen reader action on a song in Up next: takes it out of the queue (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from queue'**
+  String get upNextRemove;
+
+  /// Read out after a song was swiped out of Up next (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {title} from the queue'**
+  String upNextRemoved(String title);
+
+  /// Studio Up next: button that saves the queue by name, and the title of the sheet that asks for the name (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Save queue'**
+  String get upNextSaveQueue;
+
+  /// Placeholder and name of the name field when saving a queue (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Queue name'**
+  String get upNextQueueNameHint;
+
+  /// Read out after the queue was saved (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String upNextQueueSaved(String name);
+
+  /// Studio Up next: button that removes every song after the current one (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get upNextClear;
+
+  /// Read out after Clear removed every song after the current one (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next cleared'**
+  String get upNextCleared;
+
+  /// Studio Up next: label above the saved queues (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved queues'**
+  String get upNextSavedQueues;
+
+  /// Accessible name of the bin button on a saved queue (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}'**
+  String upNextDeleteSavedQueue(String name);
+
+  /// Undo bar message after a saved queue was deleted (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}'**
+  String upNextSavedQueueDeleted(String name);
+
+  /// Read out when a saved queue was tapped but none of its songs is left in the library (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'None of these songs are in your library now'**
+  String get upNextSavedQueueGone;
+
+  /// Under a saved queue's name: how many songs it has (S-32).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String upNextSavedQueueSongs(int count);
+
+  /// Screen reader hint on a synced lyric line in the Lyrics tab: tapping it seeks there (S-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Plays the song from this line'**
+  String get lyricsPlayFromLine;
+
+  /// Studio Lyrics tab: button that opens the lyric share card (S-33 → S-38).
+  ///
+  /// In en, this message translates to:
+  /// **'Share lines'**
+  String get lyricsShareLines;
+
   /// Accessible name of Now Playing's options button (ellipsis, top right): opens the song's options (S-30).
   ///
   /// In en, this message translates to:

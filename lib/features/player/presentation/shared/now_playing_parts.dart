@@ -20,6 +20,7 @@ import '../../../../design/tokens/motion.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../home/presentation/shared/daily_mixes.dart';
 import '../../domain/repeat_mode.dart';
 import 'now_playing_controller.dart';
 
@@ -138,7 +139,7 @@ final class NowPlayingMetrics {
   static const double nextSleeveOpacity = 0.55;
   static const double nextSleeveScale = 0.92;
 
-  /// The "Playing from" link's widest album line (`kit.js`: 240).
+  /// The "Playing from" link's widest name line (`kit.js`: 240).
   static const double albumLinkMaxWidth = 240;
 
   /// Distance from the top of the safe area to the transport's top on the
@@ -205,7 +206,7 @@ class NowPlayingNothing extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            NowPlayingTopBar(album: '', onClose: onClose),
+            NowPlayingTopBar(source: null, onClose: onClose),
             OffbeatEmptyState(
               title: l10n.nowPlayingNothingPlaying,
               body: l10n.nowPlayingNothingPlayingBody,
@@ -217,28 +218,69 @@ class NowPlayingNothing extends StatelessWidget {
   }
 }
 
-/// The top row: close (chevron down), "Playing from" and the album as one
-/// link, and More options.
+/// The top row: close (chevron down), "Playing from" and where the queue
+/// was started ([NowPlayingSource]: a playlist, mix, Liked songs, an artist
+/// or the track's album) as one link, and More options.
 class NowPlayingTopBar extends StatelessWidget {
   const NowPlayingTopBar({
     super.key,
-    required this.album,
+    required this.source,
     required this.onClose,
-    this.onOpenAlbum,
+    this.onOpenSource,
     this.onMoreOptions,
   });
 
-  /// The album the track is from; empty hides the link.
-  final String album;
+  /// What "Playing from" names; null or an album without a name hides
+  /// the link.
+  final NowPlayingSource? source;
   final VoidCallback onClose;
-  final VoidCallback? onOpenAlbum;
+  final VoidCallback? onOpenSource;
   final VoidCallback? onMoreOptions;
+
+  /// [source]'s name and the link's accessible name; null when it has no
+  /// name to show.
+  static ({String name, String semanticLabel})? textOf(
+    AppLocalizations l10n,
+    NowPlayingSource? source,
+  ) {
+    String playlist(String name) => l10n.nowPlayingPlayingFromPlaylist(name);
+    return switch (source) {
+      null => null,
+      NowPlayingAlbumSource(:final album) =>
+        album.isEmpty
+            ? null
+            : (
+                name: album,
+                semanticLabel: l10n.nowPlayingPlayingFromAlbum(album),
+              ),
+      NowPlayingPlaylistSource(:final name) => (
+        name: name,
+        semanticLabel: playlist(name),
+      ),
+      NowPlayingMixSource(:final kind) => () {
+        final name = switch (kind) {
+          GenreMixKind(:final genre) => l10n.homeGenreMix(genre),
+          LibraryMixKind(:final number) => l10n.homeLibraryMix(number),
+        };
+        return (name: name, semanticLabel: playlist(name));
+      }(),
+      NowPlayingLikedSource() => (
+        name: l10n.likedSongs,
+        semanticLabel: playlist(l10n.likedSongs),
+      ),
+      NowPlayingArtistSource(:final name) => (
+        name: name,
+        semanticLabel: l10n.nowPlayingPlayingFromArtist(name),
+      ),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = ControlColors.of(context);
     final t = colors.tokens;
+    final text = textOf(l10n, source);
     return ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: NowPlayingMetrics.topBarHeight,
@@ -253,12 +295,12 @@ class NowPlayingTopBar extends StatelessWidget {
               onPressed: onClose,
             ),
             Expanded(
-              child: album.isEmpty
+              child: text == null
                   ? const SizedBox.shrink()
                   : OffbeatPressable(
-                      onPressed: onOpenAlbum,
+                      onPressed: onOpenSource,
                       isLink: true,
-                      semanticLabel: l10n.nowPlayingPlayingFromAlbum(album),
+                      semanticLabel: text.semanticLabel,
                       excludeChildSemantics: true,
                       builder: (context, states) => FocusRing(
                         visible: states.contains(WidgetState.focused),
@@ -278,7 +320,7 @@ class NowPlayingTopBar extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                 ),
                                 Text(
-                                  album,
+                                  text.name,
                                   style: OffbeatType.label.copyWith(
                                     color: t.text1,
                                   ),
@@ -601,13 +643,11 @@ class NowPlayingTransport extends StatelessWidget {
   final VoidCallback? onRepeat;
 
   /// Key of the "1" shown with repeat one.
-  static const Key repeatOneKey = ValueKey('NowPlayingTransport.repeatOne');
+  static const Key repeatOneKey = NowPlayingRepeatButton.repeatOneKey;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = ControlColors.of(context);
-    final t = colors.tokens;
     return SizedBox(
       height: NowPlayingMetrics.transportHeight,
       child: Padding(
@@ -617,15 +657,7 @@ class NowPlayingTransport extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            OffbeatIconButton(
-              icon: OffbeatIcons.shuffle,
-              semanticLabel: l10n.nowPlayingShuffle,
-              iconSize: NowPlayingMetrics.toggleGlyph,
-              color: t.text2,
-              selected: shuffle,
-              selectedColor: t.text1,
-              onPressed: onShuffle,
-            ),
+            NowPlayingShuffleButton(shuffle: shuffle, onPressed: onShuffle),
             OffbeatIconButton(
               icon: OffbeatIcons.skipBack,
               semanticLabel: l10n.controlPreviousTrack,
@@ -651,41 +683,91 @@ class NowPlayingTransport extends StatelessWidget {
               filled: true,
               onPressed: onNext,
             ),
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                OffbeatIconButton(
-                  icon: OffbeatIcons.repeat,
-                  semanticLabel: switch (repeat) {
-                    RepeatMode.off => l10n.nowPlayingRepeat,
-                    RepeatMode.all => l10n.nowPlayingRepeatAll,
-                    RepeatMode.one => l10n.nowPlayingRepeatOne,
-                  },
-                  iconSize: NowPlayingMetrics.toggleGlyph,
-                  color: t.text2,
-                  selected: repeat != RepeatMode.off,
-                  selectedColor: t.text1,
-                  onPressed: onRepeat,
-                ),
-                if (repeat == RepeatMode.one)
-                  IgnorePointer(
-                    child: ExcludeSemantics(
-                      child: Text(
-                        '1',
-                        key: repeatOneKey,
-                        style: OffbeatType.micro.copyWith(
-                          color: t.text1,
-                          fontWeight: FontWeight.w800,
-                        ),
-                        textScaler: TextScaler.noScaling,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            NowPlayingRepeatButton(repeat: repeat, onPressed: onRepeat),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The shuffle toggle (the transport's and Up Next's): a 20 px icon in
+/// `text-2`; on, the kit's selected toggle (not the accent, §2.2).
+class NowPlayingShuffleButton extends StatelessWidget {
+  const NowPlayingShuffleButton({
+    super.key,
+    required this.shuffle,
+    required this.onPressed,
+  });
+
+  final bool shuffle;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ControlColors.of(context).tokens;
+    return OffbeatIconButton(
+      icon: OffbeatIcons.shuffle,
+      semanticLabel: AppLocalizations.of(context).nowPlayingShuffle,
+      iconSize: NowPlayingMetrics.toggleGlyph,
+      color: t.text2,
+      selected: shuffle,
+      selectedColor: t.text1,
+      onPressed: onPressed,
+    );
+  }
+}
+
+/// The repeat toggle (the transport's and Up Next's): off, all, or one
+/// (a small "1" on the icon); on, the kit's selected toggle.
+class NowPlayingRepeatButton extends StatelessWidget {
+  const NowPlayingRepeatButton({
+    super.key,
+    required this.repeat,
+    required this.onPressed,
+  });
+
+  final RepeatMode repeat;
+  final VoidCallback? onPressed;
+
+  /// Key of the "1" shown with repeat one.
+  static const Key repeatOneKey = ValueKey('NowPlayingTransport.repeatOne');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final t = ControlColors.of(context).tokens;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        OffbeatIconButton(
+          icon: OffbeatIcons.repeat,
+          semanticLabel: switch (repeat) {
+            RepeatMode.off => l10n.nowPlayingRepeat,
+            RepeatMode.all => l10n.nowPlayingRepeatAll,
+            RepeatMode.one => l10n.nowPlayingRepeatOne,
+          },
+          iconSize: NowPlayingMetrics.toggleGlyph,
+          color: t.text2,
+          selected: repeat != RepeatMode.off,
+          selectedColor: t.text1,
+          onPressed: onPressed,
+        ),
+        if (repeat == RepeatMode.one)
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: Text(
+                '1',
+                key: repeatOneKey,
+                style: OffbeatType.micro.copyWith(
+                  color: t.text1,
+                  fontWeight: FontWeight.w800,
+                ),
+                textScaler: TextScaler.noScaling,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -703,7 +785,7 @@ class NowPlayingSkeleton extends ConsumerWidget {
     required this.track,
     required this.seek,
     required this.onClose,
-    this.onOpenAlbum,
+    this.onOpenSource,
     this.onOpenArtist,
     this.onMoreOptions,
     this.afterTitle,
@@ -717,7 +799,9 @@ class NowPlayingSkeleton extends ConsumerWidget {
   /// band's top (a 48 px target reaches above the drawn bar).
   final Widget seek;
   final VoidCallback onClose;
-  final VoidCallback? onOpenAlbum;
+
+  /// Opens what "Playing from" names (`NowPlayingNavigation.openSource`).
+  final VoidCallback? onOpenSource;
   final VoidCallback? onOpenArtist;
   final VoidCallback? onMoreOptions;
   final Widget? afterTitle;
@@ -744,9 +828,9 @@ class NowPlayingSkeleton extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NowPlayingTopBar(
-              album: track.album,
+              source: ref.watch(nowPlayingSourceProvider),
               onClose: onClose,
-              onOpenAlbum: onOpenAlbum,
+              onOpenSource: onOpenSource,
               onMoreOptions: onMoreOptions,
             ),
             SizedBox(height: metrics.aboveSleeve),

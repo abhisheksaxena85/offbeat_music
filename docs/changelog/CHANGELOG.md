@@ -4,6 +4,15 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-037: Up Next and lyrics
+- Up Next (S-32) and Lyrics (S-33) are one sheet over Now Playing in both modes, with the tabs "Up next" and "Lyrics" (a selection tick on change), shuffle, repeat and the sleep timer in its header. Simple opens it from the "Up next" line, Studio from its Up next tool and lyric line.
+- Up next: "Now playing" (the song in the accent, with the equalizer bars) and "Next up" in play order. Tap a song to play it; drag it by its grip (or a long press) to a new place, with a tick when picked up, at each song it passes and when dropped; swipe it toward the start to take it out of the queue. Screen readers get Move up, Move down and Remove from queue. Studio adds "Save queue" (by name), "Clear", and the saved queues under them (a tap plays one again; the bin deletes it, with Undo).
+- Lyrics: synced lyrics follow the song: the line sung now in the accent, the lines sung before dimmer, the current line slid to a fixed reading position (at once with reduce motion); a tap on a line plays from it. Plain lyrics scroll as text; without lyrics: "No lyrics for this song". Studio adds "Share lines" (the share card comes with WI-049); Translate stays hidden (ADR-008).
+- The LRC reader drops malformed lines (broken times, seconds past 59), takes enhanced-LRC word timings out of the words, ignores bad offsets and reads a file with no timed line as plain lyrics.
+- Now Playing's "Playing from" names where the queue was started: the playlist, the daily mix, Liked songs or the artist, and opens it; for an album or anything else it shows the song's album, as before (also when the playlist was deleted).
+- Tapping the media notification opens Now Playing (from the background, after Back and on a cold start), not the Home.
+- 23 strings. 69 new tests (2206 in total). ARCHITECTURE.md v1.42 (snapshot `ARCH-044`). No package added. iOS N/A (ADR-009). Logged `Proposed`: reaching Up Next in Simple when nothing plays next.
+
 ### 2026-12-02 — WI-036: Now Playing (both modes)
 - Session 1: Now Playing (S-30) opens from the dock in both modes in place of the placeholder: the sleeve grows into the large sleeve, with the next track's sleeve peeking beside it (tap = next), "Playing from" the album (link), the title, the artist (link), like, the seek bar, and shuffle, previous, play / pause (76 px; round while playing, a rounded square when paused), next and repeat (off → all → one). The transport sits at the same height in both modes. The screen carries the song's accent and glow and cross-fades them over 600 ms (120 ms with reduce motion) when the track changes. Shuffle and repeat "on" are shown as a selected toggle, not in the accent (`design-direction.md` §2.2).
 - Ten strings. 45 new tests (2082 in total). ARCHITECTURE.md v1.37 (snapshot `ARCH-039`). No package added. iOS N/A (ADR-009).

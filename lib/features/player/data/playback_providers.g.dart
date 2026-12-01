@@ -444,6 +444,58 @@ final class UpNextProvider
 
 String _$upNextHash() => r'717bc5e8872a87c74276a949b7edefcaa3d1f222';
 
+/// Where the queue was started from (`OffbeatAudioHandler.queueSource`,
+/// WI-055): Now Playing's "Playing from" (WI-037). The handler sets it
+/// before it publishes a new queue, so it is read again on each queue.
+
+@ProviderFor(queueSource)
+final queueSourceProvider = QueueSourceProvider._();
+
+/// Where the queue was started from (`OffbeatAudioHandler.queueSource`,
+/// WI-055): Now Playing's "Playing from" (WI-037). The handler sets it
+/// before it publishes a new queue, so it is read again on each queue.
+
+final class QueueSourceProvider
+    extends $FunctionalProvider<PlaySource, PlaySource, PlaySource>
+    with $Provider<PlaySource> {
+  /// Where the queue was started from (`OffbeatAudioHandler.queueSource`,
+  /// WI-055): Now Playing's "Playing from" (WI-037). The handler sets it
+  /// before it publishes a new queue, so it is read again on each queue.
+  QueueSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'queueSourceProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$queueSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<PlaySource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PlaySource create(Ref ref) {
+    return queueSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PlaySource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PlaySource>(value),
+    );
+  }
+}
+
+String _$queueSourceHash() => r'6ec6acb4b308f8b2288c9cbd2c0f5678b32905ab';
+
 @ProviderFor(playbackClock)
 final playbackClockProvider = PlaybackClockProvider._();
 

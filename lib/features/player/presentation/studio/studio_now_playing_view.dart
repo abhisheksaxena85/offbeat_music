@@ -48,7 +48,7 @@ class StudioNowPlayingView extends ConsumerWidget {
         ),
       ),
       onClose: navigation.close,
-      onOpenAlbum: navigation.openAlbum,
+      onOpenSource: navigation.openSource,
       onOpenArtist: navigation.openArtist,
       onMoreOptions: navigation.moreOptions,
       afterTitle: StudioNowPlayingChips(navigation: navigation),

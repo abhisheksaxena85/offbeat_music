@@ -33,6 +33,17 @@ class MainActivity : AudioServiceActivity() {
     // The router reads the whole URI (lib/app/routes/deep_links.dart).
     override fun getInitialRoute(): String? = deepLink(intent) ?: super.getInitialRoute()
 
+    // WI-037: tapping the media notification brings the app back with
+    // audio_service's NOTIFICATION_CLICK intent (no data). The activity is
+    // singleTop, so a running one gets it here; Flutter pushes only links
+    // with data itself, so the click is pushed as offbeat://now-playing.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.data == null) {
+            deepLink(intent)?.let { flutterEngine?.navigationChannel?.pushRouteInformation(it) }
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // Called again when the activity reattaches to the cached engine;
@@ -42,18 +53,31 @@ class MainActivity : AudioServiceActivity() {
         flutterEngine.plugins.add(WaveformPlugin())
     }
 
-    /** The app's own deep link in [intent] as a whole URI, or null. */
+    /**
+     * The app's own deep link in [intent] as a whole URI, or null. A tap on
+     * the media notification (WI-037) counts as offbeat://now-playing.
+     */
     private fun deepLink(intent: Intent?): String? {
-        val data = intent?.data ?: return null
-        if (data.scheme != DEEP_LINK_SCHEME || !shouldHandleDeeplinking()) return null
+        if (intent == null || !shouldHandleDeeplinking()) return null
         // Reopened from Recents: Android hands back the task's first intent;
-        // an old link is not followed again.
+        // an old link (or notification tap) is not followed again.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+        if (intent.action == NOTIFICATION_CLICK_ACTION) return NOW_PLAYING_LINK
+        val data = intent.data ?: return null
+        if (data.scheme != DEEP_LINK_SCHEME) return null
         return data.toString()
     }
 
     private companion object {
         // The scheme of the intent filter in AndroidManifest.xml (WI-027).
         const val DEEP_LINK_SCHEME = "offbeat"
+
+        // Now Playing's link (lib/app/routes/deep_links.dart).
+        const val NOW_PLAYING_LINK = "offbeat://now-playing"
+
+        // audio_service's AudioService.NOTIFICATION_CLICK_ACTION (the class
+        // itself cannot be named here: its MediaBrowserServiceCompat
+        // supertype is not on this module's classpath).
+        const val NOTIFICATION_CLICK_ACTION = "com.ryanheise.audioservice.NOTIFICATION_CLICK"
     }
 }

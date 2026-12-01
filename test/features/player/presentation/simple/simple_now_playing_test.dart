@@ -3,12 +3,12 @@
 // layout at two sizes × two text scales.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offbeat_music/app/placeholder_pages.dart';
 import 'package:offbeat_music/features/library/presentation/shared/album_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/artist_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_parts.dart';
 import 'package:offbeat_music/features/player/presentation/simple/simple_now_playing_view.dart';
+import 'package:offbeat_music/features/player/presentation/simple/simple_up_next_view.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import '../../../../design/components/controls/harness.dart';
@@ -57,12 +57,7 @@ void main() {
     await tester.tap(find.byType(SimpleUpNextLine));
     await app.settleAll();
     expect(app.location(), '/s/home/now-playing/up-next');
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is RoutePlaceholderPage && w.screen == 'S-32 Up Next',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(SimpleUpNextView), findsOneWidget);
   });
 
   testWidgets('no "Up next" line on the last track (repeat off)', (

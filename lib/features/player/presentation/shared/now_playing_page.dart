@@ -13,7 +13,7 @@ import 'now_playing_parts.dart';
 final class NowPlayingNavigation {
   const NowPlayingNavigation({
     required this.close,
-    this.openAlbum,
+    this.openSource,
     this.openArtist,
     this.moreOptions,
     this.openUpNext,
@@ -26,9 +26,12 @@ final class NowPlayingNavigation {
 
   final VoidCallback close;
 
-  /// Null while the track's album / artist is not known (not a library
-  /// track, or still being read).
-  final VoidCallback? openAlbum;
+  /// Opens what "Playing from" names ([NowPlayingSource]: the playlist,
+  /// mix, Liked songs, artist or album). Null while it is not known (an
+  /// album of an item that is not a library track, or still being read).
+  final VoidCallback? openSource;
+
+  /// Null while the track's artist is not known.
   final VoidCallback? openArtist;
   final VoidCallback? moreOptions;
 
@@ -61,6 +64,29 @@ class NowPlayingPage extends ConsumerWidget {
 
   String get _location => ShellScreens.nowPlaying.locationUnder(base);
 
+  /// Where "Playing from" goes: [source]'s page below the tab the player
+  /// was opened from (closing the player), or null.
+  String? _sourceLocation(NowPlayingSource? source) {
+    String playlist(String id) =>
+        ShellScreens.playlist.locationUnder(base, {'playlistId': id});
+    return switch (source) {
+      null => null,
+      NowPlayingAlbumSource(:final albumId) =>
+        albumId == null
+            ? null
+            : ShellScreens.album.locationUnder(base, {
+                'albumId': albumId.value,
+              }),
+      NowPlayingPlaylistSource(:final playlistId) => playlist('$playlistId'),
+      NowPlayingMixSource(:final mixId) => playlist(
+        ShellScreens.dailyMixPlaylistId(mixId),
+      ),
+      NowPlayingLikedSource() => playlist(ShellScreens.likedSongsId),
+      NowPlayingArtistSource(:final artistId) =>
+        ShellScreens.artist.locationUnder(base, {'artistId': artistId.value}),
+    };
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(nowPlayingTrackProvider);
@@ -73,16 +99,15 @@ class NowPlayingPage extends ConsumerWidget {
       }
     }
 
-    final albumId = library?.albumId.value;
+    final source = ref.watch(nowPlayingSourceProvider);
     final artistId = library?.artistId.value;
     final trackId = track?.trackId?.value;
     final navigation = NowPlayingNavigation(
       close: close,
-      openAlbum: albumId == null
-          ? null
-          : () => context.go(
-              ShellScreens.album.locationUnder(base, {'albumId': albumId}),
-            ),
+      openSource: switch (_sourceLocation(source)) {
+        null => null,
+        final location => () => context.go(location),
+      },
       openArtist: artistId == null
           ? null
           : () => context.go(

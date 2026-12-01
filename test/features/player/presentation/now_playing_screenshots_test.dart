@@ -85,6 +85,10 @@ List<Override> get _overrides => [
   nowPlayingTrackProvider.overrideWithValue(_track),
   nowPlayingNextProvider.overrideWithValue(_next),
   nowPlayingLibraryTrackProvider.overrideWith((ref) async => null),
+  // The artboards draw the track's album under "Playing from".
+  nowPlayingSourceProvider.overrideWithValue(
+    NowPlayingAlbumSource(_track.album, null),
+  ),
   nowPlayingLikedProvider.overrideWithValue(false),
   nowPlayingPlayingProvider.overrideWithValue(true),
   nowPlayingModesProvider.overrideWithValue((
@@ -126,7 +130,7 @@ Future<void> _capture(
   // Every link enabled, as in the app (a missing one draws disabled).
   final navigation = NowPlayingNavigation(
     close: () {},
-    openAlbum: () {},
+    openSource: () {},
     openArtist: () {},
     moreOptions: () {},
     openUpNext: () {},

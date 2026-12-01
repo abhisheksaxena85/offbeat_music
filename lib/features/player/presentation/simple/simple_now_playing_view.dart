@@ -36,7 +36,7 @@ class SimpleNowPlayingView extends ConsumerWidget {
       track: track,
       seek: const NowPlayingSeek(),
       onClose: navigation.close,
-      onOpenAlbum: navigation.openAlbum,
+      onOpenSource: navigation.openSource,
       onOpenArtist: navigation.openArtist,
       onMoreOptions: navigation.moreOptions,
       below: next == null

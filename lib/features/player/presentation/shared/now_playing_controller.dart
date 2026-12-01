@@ -7,6 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../design/accent/accent_palette.dart';
+import '../../../history/domain/play_source.dart';
+import '../../../home/presentation/shared/daily_mixes.dart';
+import '../../../home/presentation/shared/home_sections_controller.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/data/track_lyrics.dart';
 import '../../../library/domain/lyrics_cache_entry.dart';
@@ -133,6 +136,130 @@ Future<Track?> nowPlayingLibraryTrack(Ref ref) async {
   final id = ref.watch(nowPlayingTrackProvider.select((t) => t?.trackId));
   if (id == null) return null;
   return ref.watch(trackRepositoryProvider).byId(id);
+}
+
+/// What Now Playing's "Playing from" names and opens (owner decision
+/// 2026-12-02, WI-037): where the queue was started (`queueSourceProvider`,
+/// WI-055) when it is a playlist, a daily mix, Liked songs or an artist;
+/// the track's album for an album, for any other start, and when the
+/// playlist, mix or artist is gone (a deleted playlist, yesterday's mix).
+sealed class NowPlayingSource {
+  const NowPlayingSource();
+}
+
+/// The current track's album; [albumId] is null until the library has
+/// the track (or when it is not a library track): no link then.
+final class NowPlayingAlbumSource extends NowPlayingSource {
+  const NowPlayingAlbumSource(this.album, this.albumId);
+
+  /// Empty when the tag is missing (the link is hidden).
+  final String album;
+  final MediaId? albumId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NowPlayingAlbumSource &&
+      other.album == album &&
+      other.albumId == albumId;
+
+  @override
+  int get hashCode => Object.hash(album, albumId);
+}
+
+/// An app playlist, by its current name.
+final class NowPlayingPlaylistSource extends NowPlayingSource {
+  const NowPlayingPlaylistSource(this.name, this.playlistId);
+
+  final String name;
+  final int playlistId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NowPlayingPlaylistSource &&
+      other.name == name &&
+      other.playlistId == playlistId;
+
+  @override
+  int get hashCode => Object.hash(name, playlistId);
+}
+
+/// One of today's daily mixes; its name comes from [kind] ("Jazz mix",
+/// "Daily mix 1").
+final class NowPlayingMixSource extends NowPlayingSource {
+  const NowPlayingMixSource(this.kind, this.mixId);
+
+  final DailyMixKind kind;
+  final String mixId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NowPlayingMixSource &&
+      other.kind == kind &&
+      other.mixId == mixId;
+
+  @override
+  int get hashCode => Object.hash(kind, mixId);
+}
+
+/// Liked songs.
+final class NowPlayingLikedSource extends NowPlayingSource {
+  const NowPlayingLikedSource();
+
+  @override
+  bool operator ==(Object other) => other is NowPlayingLikedSource;
+
+  @override
+  int get hashCode => (NowPlayingLikedSource).hashCode;
+}
+
+/// An artist, by name.
+final class NowPlayingArtistSource extends NowPlayingSource {
+  const NowPlayingArtistSource(this.name, this.artistId);
+
+  final String name;
+  final MediaId artistId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is NowPlayingArtistSource &&
+      other.name == name &&
+      other.artistId == artistId;
+
+  @override
+  int get hashCode => Object.hash(name, artistId);
+}
+
+/// "Playing from" for the current track ([NowPlayingSource]); null when
+/// nothing is queued. A playlist, mix or artist still being read shows the
+/// album until it is known.
+@riverpod
+NowPlayingSource? nowPlayingSource(Ref ref) {
+  final track = ref.watch(nowPlayingTrackProvider);
+  if (track == null) return null;
+  final album = NowPlayingAlbumSource(
+    track.album,
+    ref.watch(nowPlayingLibraryTrackProvider).value?.albumId,
+  );
+  switch (ref.watch(queueSourceProvider)) {
+    case PlaylistPlaySource(:final playlistId):
+      final playlist = ref.watch(appPlaylistProvider(playlistId)).value;
+      return playlist == null
+          ? album
+          : NowPlayingPlaylistSource(playlist.name, playlistId);
+    case DailyMixPlaySource(:final mixId):
+      final mixes = ref.watch(homeDailyMixesProvider).value ?? const [];
+      final mix = mixes.where((m) => m.id == mixId).firstOrNull;
+      return mix == null ? album : NowPlayingMixSource(mix.kind, mixId);
+    case LikedSongsPlaySource():
+      return const NowPlayingLikedSource();
+    case ArtistPlaySource(:final artistId):
+      final artist = ref.watch(artistProvider(artistId)).value;
+      return artist == null
+          ? album
+          : NowPlayingArtistSource(artist.name, artistId);
+    case AlbumPlaySource() || OtherPlaySource():
+      return album;
+  }
 }
 
 /// Whether the current track is liked (false while the likes load, and for

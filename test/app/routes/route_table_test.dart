@@ -19,6 +19,7 @@ import 'package:offbeat_music/features/library/presentation/shared/add_to_playli
 import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/up_next_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
@@ -116,6 +117,9 @@ void main() {
             ? find.byType(AddToPlaylistSheet)
             : location.endsWith('/now-playing')
             ? find.byType(NowPlayingPage)
+            : location.endsWith('/now-playing/up-next') ||
+                  location.endsWith('/now-playing/lyrics')
+            ? find.byType(UpNextSheet)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

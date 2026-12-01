@@ -91,7 +91,7 @@ String _$waveformCacheHash() => r'ae06e17f9ddb5e44c884f3a2428623f3a5972e63';
 
 /// [trackId]'s waveform, [Waveforms.levelCount] levels scaled so the
 /// loudest is 1: from the cache while the track's file is unchanged, else
-/// made from the file and then cached. Null when the library does not have
+/// made from the file (and then cached in the background). Null when the library does not have
 /// the track or it cannot be decoded (the plain bar stays).
 
 @ProviderFor(trackWaveform)
@@ -99,7 +99,7 @@ final trackWaveformProvider = TrackWaveformFamily._();
 
 /// [trackId]'s waveform, [Waveforms.levelCount] levels scaled so the
 /// loudest is 1: from the cache while the track's file is unchanged, else
-/// made from the file and then cached. Null when the library does not have
+/// made from the file (and then cached in the background). Null when the library does not have
 /// the track or it cannot be decoded (the plain bar stays).
 
 final class TrackWaveformProvider
@@ -112,7 +112,7 @@ final class TrackWaveformProvider
     with $FutureModifier<List<double>?>, $FutureProvider<List<double>?> {
   /// [trackId]'s waveform, [Waveforms.levelCount] levels scaled so the
   /// loudest is 1: from the cache while the track's file is unchanged, else
-  /// made from the file and then cached. Null when the library does not have
+  /// made from the file (and then cached in the background). Null when the library does not have
   /// the track or it cannot be decoded (the plain bar stays).
   TrackWaveformProvider._({
     required TrackWaveformFamily super.from,
@@ -158,11 +158,11 @@ final class TrackWaveformProvider
   }
 }
 
-String _$trackWaveformHash() => r'a630b307678f05fbce478be206f094a25a22c78c';
+String _$trackWaveformHash() => r'8cee979ef92d41fe5f43947ecf7b639a3ada6793';
 
 /// [trackId]'s waveform, [Waveforms.levelCount] levels scaled so the
 /// loudest is 1: from the cache while the track's file is unchanged, else
-/// made from the file and then cached. Null when the library does not have
+/// made from the file (and then cached in the background). Null when the library does not have
 /// the track or it cannot be decoded (the plain bar stays).
 
 final class TrackWaveformFamily extends $Family
@@ -178,7 +178,7 @@ final class TrackWaveformFamily extends $Family
 
   /// [trackId]'s waveform, [Waveforms.levelCount] levels scaled so the
   /// loudest is 1: from the cache while the track's file is unchanged, else
-  /// made from the file and then cached. Null when the library does not have
+  /// made from the file (and then cached in the background). Null when the library does not have
   /// the track or it cannot be decoded (the plain bar stays).
 
   TrackWaveformProvider call(MediaId trackId) =>
