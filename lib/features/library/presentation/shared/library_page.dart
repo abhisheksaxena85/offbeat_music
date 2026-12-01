@@ -18,6 +18,8 @@ import '../studio/studio_library_view.dart';
 import 'library_access_controller.dart';
 import 'library_controller.dart';
 import 'library_parts.dart';
+import 'playlist_editor.dart';
+import 'playlist_editor_page.dart';
 
 // The Library's wiring, once for both modes (ADR-001; WI-033): what it
 // reads, where taps go. Each mode's layout draws it: `simple/` and
@@ -127,7 +129,25 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final actions = LibraryActions(
       onShowList: controller.showList,
       onOpenFolders: () => push(ShellScreens.folders.locationUnder(base)),
-      onNewPlaylist: () => push(ShellScreens.newPlaylist.locationUnder(base)),
+      // Simple: the name sheet over the Library (A-S63); Studio: the full
+      // editor (B-S63). Creating opens the new playlist (WI-035).
+      onNewPlaylist: () => switch (mode) {
+        AppMode.simple => showLibrarySheet(
+          context,
+          (sheet) => PlaylistNameSheet(
+            title: l10n.playlistNewTitle,
+            confirmLabel: l10n.playlistCreate,
+            onConfirm: (name) async {
+              final made = await ref
+                  .read(playlistEditingProvider)
+                  .create(name: name);
+              if (sheet.mounted) Navigator.of(sheet).pop();
+              if (context.mounted) push(playlistLocation(base, made.id));
+            },
+          ),
+        ),
+        AppMode.studio => push(ShellScreens.newPlaylist.locationUnder(base)),
+      },
       onSort: () => showLibrarySheet(
         context,
         (sheet) => LibrarySortSheet(

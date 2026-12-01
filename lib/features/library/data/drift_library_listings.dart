@@ -348,6 +348,10 @@ LIMIT ?1''',
                 ),
                 at,
               );
+      case DailyMixPlaySource():
+        // Not reached: the query keeps only ids of stored playlists. A mix
+        // is remade every day, so "Jump back in" leaves it out (WI-035).
+        return null;
       case LikedSongsPlaySource():
         return RecentLikedSongsSource(at);
       case OtherPlaySource():

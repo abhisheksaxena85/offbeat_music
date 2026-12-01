@@ -26,7 +26,10 @@ Rules:
   `ShellScreens.searchResultsUnder`) `SearchResultsPage` in both modes
   since WI-032.
 - "Liked songs" is the playlist route with `ShellScreens.likedSongsId`
-  (`playlist/liked`; WI-030).
+  (`playlist/liked`; WI-030); a daily mix is `playlist/mix:<mix id>`
+  (`ShellScreens.dailyMixPlaylistId`, WI-031). `playlist/:playlistId` is
+  `PlaylistPage` in both modes since WI-035 (an app playlist's number,
+  `liked` or `mix:<mix id>`).
 - Navigate with `AppRoutes` and `ShellScreen.locationUnder`, never with a
   string literal.
 

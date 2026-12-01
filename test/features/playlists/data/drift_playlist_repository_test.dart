@@ -331,4 +331,81 @@ void main() {
       );
     });
   });
+
+  group('watched (WI-035)', () {
+    test('watchById follows renames and deletion', () async {
+      final made = await repository.create(name: 'Late shift');
+      final seen = <String?>[];
+      final done = repository
+          .watchById(made.id)
+          .map((p) => p?.name)
+          .take(3)
+          .forEach(seen.add);
+      await pumpEventQueue();
+      await repository.update(
+        Playlist(
+          id: made.id,
+          name: 'Early shift',
+          createdAt: made.createdAt,
+          updatedAt: made.updatedAt,
+        ),
+      );
+      await pumpEventQueue();
+      await repository.delete(made.id);
+      await done;
+      expect(seen, ['Late shift', 'Early shift', null]);
+    });
+
+    test('watchEntries follows insert, move and remove, in order', () async {
+      final made = await repository.create(name: 'Long drive');
+      final seen = <List<int>>[];
+      final done = repository
+          .watchEntries(made.id)
+          .map(
+            (entries) => [
+              for (final e in entries) int.parse(e.trackId.sourceId),
+            ],
+          )
+          .take(4)
+          .forEach(seen.add);
+      await pumpEventQueue();
+      final added = await repository.insert(made.id, [track(1), track(2)]);
+      await pumpEventQueue();
+      await repository.move(added.first.id, 1);
+      await pumpEventQueue();
+      await repository.removeEntry(added.last.id);
+      await done;
+      expect(seen, [
+        <int>[],
+        [1, 2],
+        [2, 1],
+        [1],
+      ]);
+    });
+  });
+
+  group('restore (WI-035: Undo after a delete)', () {
+    test('puts the playlist back with its id, times and entries', () async {
+      final made = await repository.create(
+        name: 'Late shift',
+        description: 'Night bus songs',
+      );
+      await repository.insert(made.id, [track(3), track(1), track(2)]);
+      final entries = await repository.entries(made.id);
+      await repository.delete(made.id);
+      expect(await repository.byId(made.id), isNull);
+
+      await repository.restore(made, entries);
+      expect(await repository.byId(made.id), made);
+      expect(await repository.entries(made.id), entries);
+    });
+
+    test('refuses when the id is taken', () async {
+      final made = await repository.create(name: 'Late shift');
+      await expectLater(
+        repository.restore(made, const []),
+        throwsA(isA<StateError>()),
+      );
+    });
+  });
 }

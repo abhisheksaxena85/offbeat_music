@@ -113,8 +113,8 @@ String _$searchSuggesterHash() => r'934b5fd4683a1650c895a8859f2d33488c007b56';
 /// - Studio's filter chips ([setFilter]) narrow the results to one group
 ///   ([filterResults]); the chip stays while typing.
 /// - Playing: a song row plays the songs as shown from that song
-///   ([playSongs]); the top result's button plays the song, the album or
-///   the artist ([playTop]).
+///   ([playSongs]); the top result's button plays the song, the album, the
+///   artist or the playlist ([playTop]).
 
 @ProviderFor(SearchScreenController)
 final searchScreenControllerProvider = SearchScreenControllerProvider._();
@@ -135,8 +135,8 @@ final searchScreenControllerProvider = SearchScreenControllerProvider._();
 /// - Studio's filter chips ([setFilter]) narrow the results to one group
 ///   ([filterResults]); the chip stays while typing.
 /// - Playing: a song row plays the songs as shown from that song
-///   ([playSongs]); the top result's button plays the song, the album or
-///   the artist ([playTop]).
+///   ([playSongs]); the top result's button plays the song, the album, the
+///   artist or the playlist ([playTop]).
 final class SearchScreenControllerProvider
     extends $NotifierProvider<SearchScreenController, SearchState> {
   /// Typing, clearing and recent searches on the Search screen.
@@ -155,8 +155,8 @@ final class SearchScreenControllerProvider
   /// - Studio's filter chips ([setFilter]) narrow the results to one group
   ///   ([filterResults]); the chip stays while typing.
   /// - Playing: a song row plays the songs as shown from that song
-  ///   ([playSongs]); the top result's button plays the song, the album or
-  ///   the artist ([playTop]).
+  ///   ([playSongs]); the top result's button plays the song, the album, the
+  ///   artist or the playlist ([playTop]).
   SearchScreenControllerProvider._()
     : super(
         from: null,
@@ -185,7 +185,7 @@ final class SearchScreenControllerProvider
 }
 
 String _$searchScreenControllerHash() =>
-    r'aa1893ae4e5c1a32af79cfaf9b200ca52fff5b05';
+    r'be64419500eef7bdfd2b6b4cedb2121fa3b71788';
 
 /// Typing, clearing and recent searches on the Search screen.
 ///
@@ -203,8 +203,8 @@ String _$searchScreenControllerHash() =>
 /// - Studio's filter chips ([setFilter]) narrow the results to one group
 ///   ([filterResults]); the chip stays while typing.
 /// - Playing: a song row plays the songs as shown from that song
-///   ([playSongs]); the top result's button plays the song, the album or
-///   the artist ([playTop]).
+///   ([playSongs]); the top result's button plays the song, the album, the
+///   artist or the playlist ([playTop]).
 
 abstract class _$SearchScreenController extends $Notifier<SearchState> {
   SearchState build();

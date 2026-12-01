@@ -72,4 +72,19 @@ void main() {
     );
     expect(PlaySource.liked, isNot(PlaySource.other));
   });
+
+  test('WI-035: a daily mix is a playlist stored as mix:<mix id>, read '
+      'back as the mix', () {
+    const mix = DailyMixPlaySource('genre:jazz');
+    expect(mix.kind, PlaySourceKind.playlist);
+    expect((mix.storedKind, mix.storedId), ('playlist', 'mix:genre:jazz'));
+    expect(PlaySource.fromStored('playlist', 'mix:genre:jazz'), mix);
+    expect(
+      PlaySource.fromStored('playlist', 'mix:library:2'),
+      const DailyMixPlaySource('library:2'),
+    );
+    expect(PlaySource.fromStored('playlist', 'mix:'), PlaySource.other);
+    expect(mix, isNot(const DailyMixPlaySource('genre:folk')));
+    expect(mix, isNot(const PlaylistPlaySource(1)));
+  });
 }

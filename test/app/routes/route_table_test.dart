@@ -15,6 +15,9 @@ import 'package:offbeat_music/features/home/presentation/studio/studio_home_page
 import 'package:offbeat_music/features/library/presentation/shared/album_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/artist_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/add_to_playlist.dart';
+import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
@@ -66,7 +69,8 @@ void main() {
       shellLocations(router, mode: mode);
 
   testWidgets('every route of both shells resolves to its page (a '
-      'placeholder, a Home, Search, Library, Album or Artist)', (tester) async {
+      'placeholder, a Home, Search, Library, Album, Artist, Playlist or '
+      'the playlist editor)', (tester) async {
     await launch(tester);
     final rootNavigator = router.configuration.navigatorKey.currentState;
 
@@ -82,8 +86,10 @@ void main() {
         expect(find.byType(RouteErrorPage), findsNothing, reason: location);
         // Both Homes are built (WI-030, WI-031), both modes' Search and
         // Results (WI-032), Library (WI-033), Album and Artist (WI-034; the
-        // test's id 7 is no album or artist, so they show as gone); every
-        // other route is still a placeholder.
+        // test's id 7 is no album or artist, so they show as gone), Playlist
+        // (WI-035; no playlist 7 either), New and Edit playlist and Add to
+        // playlist (a sheet; WI-035); every other route is still a
+        // placeholder.
         final searchTab = AppRoutes.tab(mode, ShellTab.search);
         final libraryTab = AppRoutes.tab(mode, ShellTab.library);
         final page = location == AppRoutes.home(AppMode.simple)
@@ -100,6 +106,13 @@ void main() {
             ? find.byType(AlbumPage)
             : location.endsWith('/artist/7')
             ? find.byType(ArtistPage)
+            : location.endsWith('/playlist/7')
+            ? find.byType(PlaylistPage)
+            : location.endsWith('/new-playlist') ||
+                  location.endsWith('/playlist/7/edit')
+            ? find.byType(PlaylistEditorPage)
+            : location.endsWith('/add-to-playlist')
+            ? find.byType(AddToPlaylistSheet)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

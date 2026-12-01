@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/library/presentation/shared/add_to_playlist.dart';
 import '../../features/library/presentation/shared/album_page.dart';
 import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
+import '../../features/library/presentation/shared/playlist_editor_page.dart';
+import '../../features/library/presentation/shared/playlist_page.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
@@ -25,7 +28,9 @@ typedef ShellBuilder = Widget Function(
 ///
 /// [home] builds the Home tab's page; the Search tab and Results are
 /// Search's pages (WI-032); the Library tab is the Library (WI-033); Album
-/// and Artist are their pages (WI-034); every other page is a
+/// and Artist are their pages (WI-034); Playlist is its page (WI-035: an
+/// app playlist, Liked songs or a daily mix), and so are New playlist and
+/// Edit playlist, and Add to playlist (a sheet, WI-035); every other page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -103,6 +108,23 @@ List<RouteBase> _screenRoutes(
                   artistId: state.pathParameters['artistId']!,
                   base: _baseOf(state.uri.path, screen),
                 )
+              : screen == ShellScreens.playlist
+              ? PlaylistPage(
+                  mode: mode,
+                  playlistId: state.pathParameters['playlistId']!,
+                  base: _baseOf(state.uri.path, screen),
+                )
+              : screen == ShellScreens.newPlaylist
+              ? PlaylistEditorPage(
+                  mode: mode,
+                  base: _baseOf(state.uri.path, screen),
+                )
+              : screen == ShellScreens.playlistEdit
+              ? PlaylistEditorPage(
+                  mode: mode,
+                  base: _parentOf(state.uri.path),
+                  playlistId: state.pathParameters['playlistId']!,
+                )
               : screen == ShellScreens.searchResults
               ? SearchResultsPage(
                   mode: mode,
@@ -118,7 +140,13 @@ List<RouteBase> _screenRoutes(
                   location: state.uri.path,
                   screen: screen.label,
                 ),
-          pageBuilder: screen == ShellScreens.nowPlaying
+          // WI-035: Add to playlist is a sheet over the screen below it.
+          pageBuilder: screen == ShellScreens.addToPlaylist
+              ? (context, state) => AddToPlaylistSheetPage(
+                  key: state.pageKey,
+                  trackId: state.pathParameters['trackId']!,
+                )
+              : screen == ShellScreens.nowPlaying
               ? (context, state) => nowPlayingPage(
                   context,
                   state,

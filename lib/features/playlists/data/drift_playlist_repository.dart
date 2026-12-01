@@ -71,6 +71,12 @@ class DriftPlaylistRepository implements PlaylistRepository {
   }
 
   @override
+  Stream<Playlist?> watchById(int id) =>
+      (_db.select(_db.playlists)..where((p) => p.id.equals(id)))
+          .watchSingleOrNull()
+          .map((row) => row == null ? null : _playlistFromRow(row));
+
+  @override
   Future<Playlist?> update(Playlist playlist) => _db.transaction(() async {
     final changed =
         await (_db.update(
@@ -97,14 +103,58 @@ class DriftPlaylistRepository implements PlaylistRepository {
   }
 
   @override
+  Future<void> restore(Playlist playlist, List<PlaylistEntry> entries) =>
+      _db.transaction(() async {
+        if (await byId(playlist.id) != null) {
+          throw StateError('Playlist ${playlist.id} exists');
+        }
+        await _db
+            .into(_db.playlists)
+            .insert(
+              PlaylistsCompanion.insert(
+                id: Value(playlist.id),
+                name: playlist.name,
+                description: Value(playlist.description),
+                coverPath: Value(playlist.coverPath),
+                isSmart: Value(playlist.isSmart),
+                createdAt: storedDateTime(playlist.createdAt),
+                updatedAt: storedDateTime(playlist.updatedAt),
+              ),
+            );
+        final ordered = [...entries]
+          ..sort((a, b) => a.position.compareTo(b.position));
+        for (final (position, entry) in ordered.indexed) {
+          await _db
+              .into(_db.playlistEntries)
+              .insert(
+                PlaylistEntriesCompanion.insert(
+                  id: Value(entry.id),
+                  playlistId: playlist.id,
+                  trackId: entry.trackId.value,
+                  position: position,
+                  addedAt: storedDateTime(entry.addedAt),
+                ),
+              );
+        }
+      });
+
+  @override
   Future<List<PlaylistEntry>> entries(int playlistId) async {
-    final rows =
-        await (_db.select(_db.playlistEntries)
-              ..where((e) => e.playlistId.equals(playlistId))
-              ..orderBy([(e) => OrderingTerm.asc(e.position)]))
-            .get();
+    final rows = await _entriesQuery(playlistId).get();
     return [for (final row in rows) _entryFromRow(row)];
   }
+
+  @override
+  Stream<List<PlaylistEntry>> watchEntries(int playlistId) =>
+      _entriesQuery(playlistId)
+          .watch()
+          .map((rows) => [for (final row in rows) _entryFromRow(row)]);
+
+  SimpleSelectStatement<$PlaylistEntriesTable, PlaylistEntryRow> _entriesQuery(
+    int playlistId,
+  ) => _db.select(_db.playlistEntries)
+    ..where((e) => e.playlistId.equals(playlistId))
+    ..orderBy([(e) => OrderingTerm.asc(e.position)]);
 
   @override
   Future<List<PlaylistEntry>> insert(

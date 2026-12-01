@@ -4,13 +4,14 @@ import '../../library/domain/media_id.dart';
 enum PlaySourceKind { album, artist, playlist, liked, other }
 
 /// Where a queue was started from, and so each play in it (WI-055): an
-/// album, an artist, an app playlist, Liked songs, or anything else (a
-/// list of songs, a search result, Home's "Recently played", a saved
-/// queue). Home's "Jump back in" lists the albums, playlists and Liked
-/// songs people started.
+/// album, an artist, an app playlist, a daily mix (WI-035), Liked songs, or
+/// anything else (a list of songs, a search result, Home's "Recently
+/// played", a saved queue). Home's "Jump back in" lists the albums,
+/// playlists and Liked songs people started.
 ///
 /// Stored as a kind and an id ([storedKind], [storedId]); "other" is stored
-/// as null, as are plays recorded before sources existed (schema v4).
+/// as null, as are plays recorded before sources existed (schema v4). A
+/// daily mix is a playlist whose id is `mix:<mix id>`.
 sealed class PlaySource {
   const PlaySource();
 
@@ -25,8 +26,8 @@ sealed class PlaySource {
   /// The kind as stored (`PlaySourceKind.name`), or null for [other].
   String? get storedKind => kind == PlaySourceKind.other ? null : kind.name;
 
-  /// The id as stored: `MediaId.value`, a playlist id, or null (Liked songs
-  /// and [other]).
+  /// The id as stored: `MediaId.value`, a playlist id, `mix:<mix id>`, or
+  /// null (Liked songs and [other]).
   String? get storedId;
 
   /// The source stored as [kind] + [id]. Null, an unknown kind or an id
@@ -41,6 +42,10 @@ sealed class PlaySource {
         final artistId = id == null ? null : MediaId.tryParse(id);
         return artistId == null ? other : ArtistPlaySource(artistId);
       case 'playlist':
+        if (id != null && id.startsWith(DailyMixPlaySource.idPrefix)) {
+          final mixId = id.substring(DailyMixPlaySource.idPrefix.length);
+          return mixId.isEmpty ? other : DailyMixPlaySource(mixId);
+        }
         final playlistId = id == null ? null : int.tryParse(id);
         return playlistId == null || playlistId < 0 || '$playlistId' != id
             ? other
@@ -98,6 +103,25 @@ final class PlaylistPlaySource extends PlaySource {
 
   @override
   String get storedId => '$playlistId';
+}
+
+/// One of Studio Home's daily mixes (WI-031), opened as a playlist (S-21,
+/// WI-035). Mixes are made each day and not stored, so its id is the mix's
+/// own (`genre:jazz`, `library:1`); stored as a playlist with the id
+/// `mix:<mixId>`, as the route names it.
+final class DailyMixPlaySource extends PlaySource {
+  const DailyMixPlaySource(this.mixId) : assert(mixId != '');
+
+  /// What a stored playlist id starts with when it is a mix.
+  static const String idPrefix = 'mix:';
+
+  final String mixId;
+
+  @override
+  PlaySourceKind get kind => PlaySourceKind.playlist;
+
+  @override
+  String get storedId => '$idPrefix$mixId';
 }
 
 final class LikedSongsPlaySource extends PlaySource {

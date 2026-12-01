@@ -394,7 +394,7 @@ void main() {
       expect((state().view as SearchFound).results.query, 'low tide');
     });
 
-    test('canPlay: songs, albums and artists; not playlists', () async {
+    test('canPlay: songs, albums and artists', () async {
       await type('low tide');
       final top = (state().view as SearchFound).results.top!;
       expect(SearchScreenController.canPlay(top), isTrue);

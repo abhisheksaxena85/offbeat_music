@@ -21,8 +21,11 @@ part 'collection_player.g.dart';
 /// - [shuffle]: shuffle on, from a random song; the rest of the play order
 ///   is shuffled after it (`StartFirstShuffleOrder`).
 /// - [playFrom]: from the tapped song, the shuffle setting as it is.
+/// - [playAt]: from the song at an index (a playlist may hold a song twice,
+///   WI-035), the shuffle setting as it is.
 ///
-/// Nothing happens for an empty list, or (for [playFrom]) a song not in it.
+/// Nothing happens for an empty list, or (for [playFrom], [playAt]) a song
+/// not in it.
 final class CollectionPlayer {
   CollectionPlayer({
     required this._playTracks,
@@ -62,6 +65,11 @@ final class CollectionPlayer {
   ) async {
     final index = tracks.indexWhere((t) => t.id == track.id);
     if (index < 0) return;
+    await _playTracks(tracks, startIndex: index, source: source);
+  }
+
+  Future<void> playAt(List<Track> tracks, int index, PlaySource source) async {
+    if (index < 0 || index >= tracks.length) return;
     await _playTracks(tracks, startIndex: index, source: source);
   }
 }

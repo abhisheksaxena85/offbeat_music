@@ -13,6 +13,7 @@ import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/design/components/controls/controls.dart';
 import 'package:offbeat_music/design/components/music/music.dart';
 import 'package:offbeat_music/features/history/domain/play_source.dart';
+import 'package:offbeat_music/features/search/domain/search_results.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_screen_controller.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
@@ -310,6 +311,30 @@ void main() {
       await s.settlePlayback();
       expect(s.app.handler.queueSource, PlaySource.other);
       await s.stopPlayback();
+    });
+
+    testWidgets('WI-035: a playlist top result plays the playlist from the '
+        'start, as the playlist; an empty one has no play button', (
+      tester,
+    ) async {
+      s = await SearchApp.launch(tester, AppMode.simple);
+      await s.type('monday gently');
+      expect(s.state.view, isA<SearchFound>());
+      expect((s.state.view as SearchFound).results.top, isA<PlaylistHit>());
+
+      await tester.tap(find.bySemanticsLabel('Play Monday, gently'));
+      await s.settlePlayback();
+      expect(
+        [for (final item in s.app.handler.queue.value) item.id],
+        [for (var n = 0; n < 4; n++) seedTrackId(0, n).value],
+      );
+      expect(s.app.handler.playbackState.value.queueIndex, 0);
+      expect(s.app.handler.queueSource, const PlaylistPlaySource(1));
+      await s.stopPlayback();
+
+      await s.type('rain on the window');
+      expect((s.state.view as SearchFound).results.top, isA<PlaylistHit>());
+      expect(find.bySemanticsLabel('Play rain on the window'), findsNothing);
     });
 
     testWidgets('a song row plays the songs from it; "more" opens Track '

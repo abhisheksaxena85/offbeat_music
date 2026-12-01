@@ -1077,6 +1077,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Their songs are no longer on this phone.'**
   String get artistGoneBody;
+
+  /// Screen reader label of the playlist's cover (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist cover: {name}'**
+  String playlistCover(String name);
+
+  /// Under a daily mix's title on the Playlist screen (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Made for you'**
+  String get playlistMadeForYou;
+
+  /// Under the playlist's title: number of songs and length (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'{songs, plural, =1{1 song} other{{songs} songs}}, {length}'**
+  String playlistDetails(int songs, String length);
+
+  /// Plays the playlist from its first song (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playlistPlay;
+
+  /// Plays the playlist shuffled (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get playlistShuffle;
+
+  /// Studio: the playlist's own order, which can be changed by dragging (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Custom order'**
+  String get playlistSortCustom;
+
+  /// Studio: sort a playlist's songs by album (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get playlistSortAlbum;
+
+  /// Screen reader label of Studio's sort button on the Playlist screen (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by: {order}'**
+  String playlistSortButton(String order);
+
+  /// Screen reader action on a playlist song: moves it one place up (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get playlistMoveUp;
+
+  /// Screen reader action on a playlist song: moves it one place down (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get playlistMoveDown;
+
+  /// Screen reader action on a playlist song: takes it out of the playlist (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from playlist'**
+  String get playlistRemove;
+
+  /// Screen reader action on a song in Liked songs: unlikes it (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Liked songs'**
+  String get likedSongsRemove;
+
+  /// After a song was taken out of a playlist, with Undo (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from {name}'**
+  String playlistRemoved(String name);
+
+  /// After a song was taken out of Liked songs (unliked), with Undo (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Liked songs'**
+  String get likedSongsRemoved;
+
+  /// Puts back the song just taken out (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get playlistUndo;
+
+  /// Playlist screen when the playlist has no songs (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'No songs yet'**
+  String get playlistEmptyTitle;
+
+  /// Under playlistEmptyTitle: how to add songs (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs with Add to playlist in any song\'s options.'**
+  String get playlistEmptyBody;
+
+  /// Liked songs when nothing is liked (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'No liked songs yet'**
+  String get likedSongsEmptyTitle;
+
+  /// Under likedSongsEmptyTitle: how to like a song (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a song to keep it here.'**
+  String get likedSongsEmptyBody;
+
+  /// Playlist screen when the playlist was deleted (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'This playlist isn\'t here any more'**
+  String get playlistGoneTitle;
+
+  /// Under playlistGoneTitle (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'It was deleted.'**
+  String get playlistGoneBody;
+
+  /// Playlist screen for a daily mix that is not among today's (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'This mix isn\'t here any more'**
+  String get mixGoneTitle;
+
+  /// Under mixGoneTitle (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Daily mixes change every day. Today\'s are on Home.'**
+  String get mixGoneBody;
+
+  /// Title of the New playlist sheet (Simple) and screen (Studio) (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'New playlist'**
+  String get playlistNewTitle;
+
+  /// Title of Simple's name sheet when renaming a playlist (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Rename playlist'**
+  String get playlistRenameTitle;
+
+  /// Title of Studio's playlist editor when editing, and the options sheet item that opens it (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit playlist'**
+  String get playlistEditTitle;
+
+  /// Placeholder and name of the name field in the name sheet (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist name'**
+  String get playlistNameHint;
+
+  /// Closes the name sheet without saving (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get playlistCancel;
+
+  /// Creates the playlist (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get playlistCreate;
+
+  /// Saves the playlist's changes (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get playlistSave;
+
+  /// Screen reader label of Studio's editor's close button (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving'**
+  String get playlistCloseWithoutSaving;
+
+  /// Studio's editor: picks a picture for the playlist's cover (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Change cover'**
+  String get playlistChangeCover;
+
+  /// Studio's editor, under Change cover while the cover is the songs' sleeves (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Made from your songs'**
+  String get playlistCoverFromSongs;
+
+  /// Screen reader label of a new playlist's cover in Studio's editor (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist cover'**
+  String get playlistCoverNew;
+
+  /// Label of the name field in Studio's editor (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get playlistNameLabel;
+
+  /// Label of the description field in Studio's editor (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get playlistDescriptionLabel;
+
+  /// Studio's editor when the picked picture cannot be read (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use that picture. Try another one.'**
+  String get playlistCoverFailed;
+
+  /// Under the editor's fields when saving failed (S-63).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the playlist. Try again.'**
+  String get playlistSaveFailed;
+
+  /// Screen reader label of the playlist's options button (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get playlistMoreOptions;
+
+  /// Screen reader name of the playlist's options sheet (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist options'**
+  String get playlistOptionsTitle;
+
+  /// Simple: options sheet item that opens the name sheet (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get playlistRename;
+
+  /// Title of the Add to playlist sheet (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get addToPlaylistTitle;
+
+  /// Closes the Add to playlist sheet (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get addToPlaylistDone;
+
+  /// Placeholder of the search field in the Add to playlist sheet (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Find a playlist'**
+  String get addToPlaylistFind;
+
+  /// Under a playlist's name in the Add to playlist sheet once the song was added to it (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get addToPlaylistAdded;
+
+  /// Read out when a song was added to a playlist or liked (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {name}'**
+  String addToPlaylistAddedTo(String name);
+
+  /// Read out when the addition was taken back, or the song unliked (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Taken out of {name}'**
+  String addToPlaylistTakenOut(String name);
+
+  /// Add to playlist sheet when no playlist matches the search (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'No playlist called \"{query}\"'**
+  String addToPlaylistNoMatch(String query);
+
+  /// Add to playlist sheet when its song is not in the library (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'This song isn\'t here any more'**
+  String get addToPlaylistGoneTitle;
+
+  /// Under a playlist's name in the Add to playlist sheet: how many songs it has (S-35).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String addToPlaylistSongs(int count);
+
+  /// Options sheet item that deletes the playlist, with Undo (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Delete playlist'**
+  String get playlistDelete;
+
+  /// After a playlist was deleted, with Undo (S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted {name}'**
+  String playlistDeleted(String name);
 }
 
 class _AppLocalizationsDelegate

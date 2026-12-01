@@ -218,3 +218,269 @@ final class LikeControlsProvider
 }
 
 String _$likeControlsHash() => r'24f8ca14eec28b3bd1dc82ee6fa3f6494492dfc6';
+
+@ProviderFor(playlistRepository)
+final playlistRepositoryProvider = PlaylistRepositoryProvider._();
+
+final class PlaylistRepositoryProvider
+    extends
+        $FunctionalProvider<
+          PlaylistRepository,
+          PlaylistRepository,
+          PlaylistRepository
+        >
+    with $Provider<PlaylistRepository> {
+  PlaylistRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playlistRepositoryProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playlistRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<PlaylistRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PlaylistRepository create(Ref ref) {
+    return playlistRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PlaylistRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PlaylistRepository>(value),
+    );
+  }
+}
+
+String _$playlistRepositoryHash() =>
+    r'2ff2b093d55756e17b1b183bf7f1f9f31bccb67d';
+
+/// The app playlist [playlistId]; null when there is none (WI-035).
+
+@ProviderFor(appPlaylist)
+final appPlaylistProvider = AppPlaylistFamily._();
+
+/// The app playlist [playlistId]; null when there is none (WI-035).
+
+final class AppPlaylistProvider
+    extends
+        $FunctionalProvider<AsyncValue<Playlist?>, Playlist?, Stream<Playlist?>>
+    with $FutureModifier<Playlist?>, $StreamProvider<Playlist?> {
+  /// The app playlist [playlistId]; null when there is none (WI-035).
+  AppPlaylistProvider._({
+    required AppPlaylistFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'appPlaylistProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$appPlaylistHash();
+
+  @override
+  String toString() {
+    return r'appPlaylistProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<Playlist?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<Playlist?> create(Ref ref) {
+    final argument = this.argument as int;
+    return appPlaylist(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AppPlaylistProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$appPlaylistHash() => r'c7b5543509fa069be7d01614b877e7a4404c3809';
+
+/// The app playlist [playlistId]; null when there is none (WI-035).
+
+final class AppPlaylistFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<Playlist?>, int> {
+  AppPlaylistFamily._()
+    : super(
+        retry: null,
+        name: r'appPlaylistProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The app playlist [playlistId]; null when there is none (WI-035).
+
+  AppPlaylistProvider call(int playlistId) =>
+      AppPlaylistProvider._(argument: playlistId, from: this);
+
+  @override
+  String toString() => r'appPlaylistProvider';
+}
+
+/// The tracks of the app playlist [playlistId] in its order, each with its
+/// entry ([watchPlaylistTracks]).
+
+@ProviderFor(appPlaylistTracks)
+final appPlaylistTracksProvider = AppPlaylistTracksFamily._();
+
+/// The tracks of the app playlist [playlistId] in its order, each with its
+/// entry ([watchPlaylistTracks]).
+
+final class AppPlaylistTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PlaylistTrack>>,
+          List<PlaylistTrack>,
+          Stream<List<PlaylistTrack>>
+        >
+    with
+        $FutureModifier<List<PlaylistTrack>>,
+        $StreamProvider<List<PlaylistTrack>> {
+  /// The tracks of the app playlist [playlistId] in its order, each with its
+  /// entry ([watchPlaylistTracks]).
+  AppPlaylistTracksProvider._({
+    required AppPlaylistTracksFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'appPlaylistTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$appPlaylistTracksHash();
+
+  @override
+  String toString() {
+    return r'appPlaylistTracksProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<PlaylistTrack>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<PlaylistTrack>> create(Ref ref) {
+    final argument = this.argument as int;
+    return appPlaylistTracks(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AppPlaylistTracksProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$appPlaylistTracksHash() => r'873c35ac3aafd43e5ef1848ba022a88248034781';
+
+/// The tracks of the app playlist [playlistId] in its order, each with its
+/// entry ([watchPlaylistTracks]).
+
+final class AppPlaylistTracksFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<PlaylistTrack>>, int> {
+  AppPlaylistTracksFamily._()
+    : super(
+        retry: null,
+        name: r'appPlaylistTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The tracks of the app playlist [playlistId] in its order, each with its
+  /// entry ([watchPlaylistTracks]).
+
+  AppPlaylistTracksProvider call(int playlistId) =>
+      AppPlaylistTracksProvider._(argument: playlistId, from: this);
+
+  @override
+  String toString() => r'appPlaylistTracksProvider';
+}
+
+@ProviderFor(playlistCoverStore)
+final playlistCoverStoreProvider = PlaylistCoverStoreProvider._();
+
+final class PlaylistCoverStoreProvider
+    extends
+        $FunctionalProvider<
+          PlaylistCoverStore,
+          PlaylistCoverStore,
+          PlaylistCoverStore
+        >
+    with $Provider<PlaylistCoverStore> {
+  PlaylistCoverStoreProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playlistCoverStoreProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playlistCoverStoreHash();
+
+  @$internal
+  @override
+  $ProviderElement<PlaylistCoverStore> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  PlaylistCoverStore create(Ref ref) {
+    return playlistCoverStore(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PlaylistCoverStore value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PlaylistCoverStore>(value),
+    );
+  }
+}
+
+String _$playlistCoverStoreHash() =>
+    r'0d0c821e987d45a276215e59db2f19c57cb646e7';

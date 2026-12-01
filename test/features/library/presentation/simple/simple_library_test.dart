@@ -53,9 +53,11 @@ void main() {
       // Nothing pinned yet: no Pinned row.
       expect(find.text('Pinned'), findsNothing);
 
+      // WI-035: Simple's New playlist is the name sheet over the Library.
       await tester.tap(find.bySemanticsLabel('New playlist'));
       await tester.pumpAndSettle();
-      expect(s.location(), '${s.library}/new-playlist');
+      expect(find.text('Playlist name'), findsOneWidget);
+      expect(s.location(), s.library);
     });
 
     testWidgets('Playlists: Liked songs first while unpinned, then the '

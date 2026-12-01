@@ -695,4 +695,201 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get artistGoneBody => 'Their songs are no longer on this phone.';
+
+  @override
+  String playlistCover(String name) {
+    return 'Playlist cover: $name';
+  }
+
+  @override
+  String get playlistMadeForYou => 'Made for you';
+
+  @override
+  String playlistDetails(int songs, String length) {
+    final intl.NumberFormat songsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String songsString = songsNumberFormat.format(songs);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songsString songs',
+      one: '1 song',
+    );
+    return '$_temp0, $length';
+  }
+
+  @override
+  String get playlistPlay => 'Play';
+
+  @override
+  String get playlistShuffle => 'Shuffle';
+
+  @override
+  String get playlistSortCustom => 'Custom order';
+
+  @override
+  String get playlistSortAlbum => 'Album';
+
+  @override
+  String playlistSortButton(String order) {
+    return 'Sort by: $order';
+  }
+
+  @override
+  String get playlistMoveUp => 'Move up';
+
+  @override
+  String get playlistMoveDown => 'Move down';
+
+  @override
+  String get playlistRemove => 'Remove from playlist';
+
+  @override
+  String get likedSongsRemove => 'Remove from Liked songs';
+
+  @override
+  String playlistRemoved(String name) {
+    return 'Removed from $name';
+  }
+
+  @override
+  String get likedSongsRemoved => 'Removed from Liked songs';
+
+  @override
+  String get playlistUndo => 'Undo';
+
+  @override
+  String get playlistEmptyTitle => 'No songs yet';
+
+  @override
+  String get playlistEmptyBody =>
+      'Add songs with Add to playlist in any song\'s options.';
+
+  @override
+  String get likedSongsEmptyTitle => 'No liked songs yet';
+
+  @override
+  String get likedSongsEmptyBody => 'Tap the heart on a song to keep it here.';
+
+  @override
+  String get playlistGoneTitle => 'This playlist isn\'t here any more';
+
+  @override
+  String get playlistGoneBody => 'It was deleted.';
+
+  @override
+  String get mixGoneTitle => 'This mix isn\'t here any more';
+
+  @override
+  String get mixGoneBody =>
+      'Daily mixes change every day. Today\'s are on Home.';
+
+  @override
+  String get playlistNewTitle => 'New playlist';
+
+  @override
+  String get playlistRenameTitle => 'Rename playlist';
+
+  @override
+  String get playlistEditTitle => 'Edit playlist';
+
+  @override
+  String get playlistNameHint => 'Playlist name';
+
+  @override
+  String get playlistCancel => 'Cancel';
+
+  @override
+  String get playlistCreate => 'Create';
+
+  @override
+  String get playlistSave => 'Save';
+
+  @override
+  String get playlistCloseWithoutSaving => 'Close without saving';
+
+  @override
+  String get playlistChangeCover => 'Change cover';
+
+  @override
+  String get playlistCoverFromSongs => 'Made from your songs';
+
+  @override
+  String get playlistCoverNew => 'Playlist cover';
+
+  @override
+  String get playlistNameLabel => 'Name';
+
+  @override
+  String get playlistDescriptionLabel => 'Description';
+
+  @override
+  String get playlistCoverFailed =>
+      'Couldn\'t use that picture. Try another one.';
+
+  @override
+  String get playlistSaveFailed => 'Couldn\'t save the playlist. Try again.';
+
+  @override
+  String get playlistMoreOptions => 'More options';
+
+  @override
+  String get playlistOptionsTitle => 'Playlist options';
+
+  @override
+  String get playlistRename => 'Rename';
+
+  @override
+  String get addToPlaylistTitle => 'Add to playlist';
+
+  @override
+  String get addToPlaylistDone => 'Done';
+
+  @override
+  String get addToPlaylistFind => 'Find a playlist';
+
+  @override
+  String get addToPlaylistAdded => 'Added';
+
+  @override
+  String addToPlaylistAddedTo(String name) {
+    return 'Added to $name';
+  }
+
+  @override
+  String addToPlaylistTakenOut(String name) {
+    return 'Taken out of $name';
+  }
+
+  @override
+  String addToPlaylistNoMatch(String query) {
+    return 'No playlist called \"$query\"';
+  }
+
+  @override
+  String get addToPlaylistGoneTitle => 'This song isn\'t here any more';
+
+  @override
+  String addToPlaylistSongs(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get playlistDelete => 'Delete playlist';
+
+  @override
+  String playlistDeleted(String name) {
+    return 'Deleted $name';
+  }
 }

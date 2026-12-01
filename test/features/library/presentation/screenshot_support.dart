@@ -16,6 +16,7 @@ import 'package:offbeat_music/app/shells/studio/studio_dock.dart';
 import 'package:offbeat_music/design/components/music/dock_parts.dart';
 import 'package:offbeat_music/design/components/music/fade.dart';
 import 'package:offbeat_music/design/components/sleeves/sample_sleeves.dart';
+import 'package:offbeat_music/design/tokens/colors.dart';
 import 'package:offbeat_music/design/tokens/typography.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
@@ -47,12 +48,14 @@ const DockTrack _dockTrack = DockTrack(
   artwork: SampleSleeve('lowtide'),
 );
 
-/// [screen] in the artboard's phone under [mode]'s fade and dock.
+/// [screen] in the artboard's phone under [mode]'s fade and dock; a
+/// [sheet] (WI-035) covers them all, on the theme's scrim, at the bottom.
 class ArtboardPhone extends StatelessWidget {
-  const ArtboardPhone(this.mode, this.screen, {super.key});
+  const ArtboardPhone(this.mode, this.screen, {super.key, this.sheet});
 
   final AppMode mode;
   final Widget screen;
+  final Widget? sheet;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +107,14 @@ class ArtboardPhone extends StatelessWidget {
                       onNext: () {},
                     ),
             ),
+            if (sheet != null) ...[
+              Positioned.fill(
+                child: ColoredBox(
+                  color: Theme.of(context).extension<OffbeatColors>()!.scrim,
+                ),
+              ),
+              Positioned(left: 0, right: 0, bottom: 0, child: sheet!),
+            ],
           ],
         ),
       ),
@@ -113,13 +124,15 @@ class ArtboardPhone extends StatelessWidget {
 
 /// Renders [screen] as [artboard] in [mode]'s phone (Low Tide accent,
 /// dark, reduce motion, shadows blurred as on a phone), checks it lays out,
-/// and writes `<artboard>.png` when asked.
+/// and writes `<artboard>.png` to [directory] when asked.
 Future<void> captureArtboard(
   WidgetTester tester,
   String artboard,
   AppMode mode,
   Widget screen, {
   void Function()? check,
+  String directory = screenshotDir,
+  Widget? sheet,
 }) async {
   // flutter_test draws shadows without their blur by default; the
   // screenshot shows them as a phone does. Restored before the test ends
@@ -130,7 +143,10 @@ Future<void> captureArtboard(
     tester,
     Align(
       alignment: Alignment.topLeft,
-      child: RepaintBoundary(key: key, child: ArtboardPhone(mode, screen)),
+      child: RepaintBoundary(
+        key: key,
+        child: ArtboardPhone(mode, screen, sheet: sheet),
+      ),
     ),
     theme: accentTheme(),
     size: artboardPhone,
@@ -153,7 +169,7 @@ Future<void> captureArtboard(
   debugDisableShadows = true;
   expect(png, isNotEmpty);
   if (writeScreenshots) {
-    Directory(screenshotDir).createSync(recursive: true);
-    File('$screenshotDir/$artboard.png').writeAsBytesSync(png!);
+    Directory(directory).createSync(recursive: true);
+    File('$directory/$artboard.png').writeAsBytesSync(png!);
   }
 }

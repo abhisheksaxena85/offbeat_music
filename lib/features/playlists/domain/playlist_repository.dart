@@ -23,6 +23,10 @@ abstract interface class PlaylistRepository {
   /// Every playlist, in no particular order.
   Future<List<Playlist>> all();
 
+  /// The playlist with [id], or null when there is none; updates on every
+  /// change to it (S-21, WI-035).
+  Stream<Playlist?> watchById(int id);
+
   /// Saves the name, description, cover and smart flag of [playlist] and
   /// returns the stored playlist, or null when there is no playlist with its
   /// id. Its `createdAt` and `updatedAt` are ignored.
@@ -32,9 +36,19 @@ abstract interface class PlaylistRepository {
   /// false when there was none.
   Future<bool> delete(int id);
 
+  /// Puts back a deleted [playlist] with its own id and times and its
+  /// [entries] (ids, positions and times as they were): "Undo" after a
+  /// delete (WI-035), so pins and play history that name the id find it
+  /// again. Its smart rule is not restored. Throws [StateError] when a
+  /// playlist with its id exists.
+  Future<void> restore(Playlist playlist, List<PlaylistEntry> entries);
+
   /// The entries of the playlist with [playlistId], in order; empty when it
   /// has none or does not exist.
   Future<List<PlaylistEntry>> entries(int playlistId);
+
+  /// [entries], updated on every change to them (S-21, WI-035).
+  Stream<List<PlaylistEntry>> watchEntries(int playlistId);
 
   /// Inserts [trackIds] in the given order at position [at] (default: the
   /// end) of the playlist with [playlistId] and returns the new entries.

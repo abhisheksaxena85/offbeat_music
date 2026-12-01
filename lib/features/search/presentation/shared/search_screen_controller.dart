@@ -9,6 +9,7 @@ import '../../../library/domain/genre.dart';
 import '../../../library/domain/library_sort.dart';
 import '../../../library/domain/track.dart';
 import '../../../player/data/queue_providers.dart';
+import '../../../playlists/data/like_providers.dart';
 import '../../data/search_providers.dart';
 import '../../domain/search_results.dart';
 import '../../domain/search_text.dart';
@@ -180,8 +181,8 @@ final class SearchState {
 /// - Studio's filter chips ([setFilter]) narrow the results to one group
 ///   ([filterResults]); the chip stays while typing.
 /// - Playing: a song row plays the songs as shown from that song
-///   ([playSongs]); the top result's button plays the song, the album or
-///   the artist ([playTop]).
+///   ([playSongs]); the top result's button plays the song, the album, the
+///   artist or the playlist ([playTop]).
 @riverpod
 class SearchScreenController extends _$SearchScreenController {
   /// How long typing must pause before the text is searched.
@@ -201,9 +202,13 @@ class SearchScreenController extends _$SearchScreenController {
   /// True when [text] has words to search for.
   static bool hasWords(String text) => _keyOf(text).isNotEmpty;
 
-  /// Whether [playTop] can play [hit]: a song, an album or an artist (an
-  /// app playlist's songs are read by its own screen, S-21).
-  static bool canPlay(SearchHit hit) => hit is! PlaylistHit;
+  /// Whether [playTop] can play [hit]: a song, an album, an artist, or a
+  /// playlist with songs (WI-035; a smart playlist has none until its rules
+  /// are evaluated, WI-047).
+  static bool canPlay(SearchHit hit) => switch (hit) {
+    PlaylistHit(:final playlist) => (playlist.trackCount ?? 0) > 0,
+    _ => true,
+  };
 
   @override
   SearchState build() {
@@ -338,9 +343,9 @@ class SearchScreenController extends _$SearchScreenController {
   }
 
   /// The top result's play button: the song; the album's tracks in order;
-  /// every track of the artist by album. Nothing for a playlist
-  /// ([canPlay]). The queue's source (WI-055) is the album or the artist;
-  /// a song is [PlaySource.other].
+  /// every track of the artist by album; the playlist's songs in its order,
+  /// from the start (WI-035). The queue's source (WI-055) is the album, the
+  /// artist or the playlist; a song is [PlaySource.other].
   Future<void> playTop(SearchHit hit) async {
     final queries = ref.read(collectionQueriesProvider);
     final (tracks, source) = switch (hit) {
@@ -353,7 +358,17 @@ class SearchScreenController extends _$SearchScreenController {
         await queries.artistTracks(artist.id).first,
         ArtistPlaySource(artist.id),
       ),
-      PlaylistHit() => (const <Track>[], PlaySource.other),
+      PlaylistHit(:final playlist) => (
+        [
+          for (final listed in await watchPlaylistTracks(
+            ref.read(playlistRepositoryProvider),
+            ref.read(trackRepositoryProvider),
+            playlist.playlist.id,
+          ).first)
+            listed.track,
+        ],
+        PlaylistPlaySource(playlist.playlist.id),
+      ),
     };
     if (tracks.isEmpty || !ref.mounted) return;
     await ref.read(queueControlsProvider).playTracks(tracks, source: source);

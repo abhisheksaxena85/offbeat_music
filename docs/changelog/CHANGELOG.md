@@ -4,6 +4,15 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-035: Playlists: playlist, new/edit, add to playlist
+- Playlist (S-21) in both modes for app playlists, Liked songs and Studio Home's daily mixes: the chosen cover or a mosaic of the first four sleeves, title, songs and length, Play (in order), Shuffle, and the songs. A long press drags a song to a new place (the playlist's own order); a swipe takes it out, with Undo. Liked songs: a swipe unlikes, Undo likes again in place; no reordering (likes keep their order). A daily mix is read-only. Studio adds a sort (Custom order, A to Z, Artist, Album, Date added). Download and collaborators are left out (ADR-008).
+- New and edit playlist (S-63): Simple's name sheet from the Library and a playlist's "More options" → Rename; Studio's editor (cover from the phone's photo picker, name, description) at New playlist and "Edit playlist". Creating opens the new playlist.
+- Add to playlist (S-35), one sheet for both modes: find a playlist, New playlist, Liked songs, the playlists most recently changed first; one tap adds the song ("Added"), a second tap takes it back. Its entry point, Track options (S-34), comes with WI-038.
+- Delete playlist from "More options", with Undo above the dock (the playlist comes back with its id, songs, pins and plays).
+- Every queue these screens start carries its source (WI-055): the playlist, Liked songs or the daily mix (new `DailyMixPlaySource`; mixes stay out of "Jump back in", logged `Proposed`). Search's playlist top result now plays it.
+- Package `image_picker` 1.2.4 (Studio cover). 87 new tests (2037 in total, from 1950). ARCHITECTURE.md v1.35 and v1.36 (snapshots `ARCH-037`, `ARCH-038`). iOS N/A (ADR-009).
+- Left out for an owner decision (BACKLOG `Proposed`): the artboards' "Add songs" button.
+
 ### 2026-12-01 — WI-034: Album and artist
 - Album (S-20) in both modes: the sleeve over a record with the playing track's glow, title, artist link, year, songs and length, Play (in order, shuffle off), Shuffle (from a random song), and the tracklist with the current track in the accent. Studio adds the quality badge from the files' format and bit depth or bitrate, each song's length and "more" (Track options), and "Credits and details" (Track info, a placeholder until WI-046). No download button (ADR-008).
 - Artist (S-22) in both modes: a picture made of the artist's album sleeves (local files carry no photos), albums and songs on the phone, Play, Shuffle, Popular (most played) and the Albums shelf. Studio adds Follow (pins the artist to the Library) and "Fans also like" (artists who share genres in the library). No "About" (ADR-008).
