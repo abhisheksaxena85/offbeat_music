@@ -27,8 +27,10 @@ a filled Home (WI-054). The pages feed the views the real library, as before.
 
 The "Liked songs" cover and the mix covers are the design's sample sleeves
 (`lib/design/components/sleeves/sample_sleeves.dart`, moved out of
-`lib/app/` in WI-054). The pages still import `lib/app/routes` (locations)
-and the views the docks' geometry (`lib/app/shells/`); BACKLOG `Proposed`.
+`lib/app/` in WI-054). The pages import only the app's navigation API,
+`lib/app/routes/` (locations), as every feature may (ARCHITECTURE §5); the
+views read the docks' geometry from `OffbeatDockGeometry`
+(`lib/design/components/music/dock_parts.dart`, moved there in WI-032).
 
 "Jump back in" lists albums and "Liked songs" only: a play does not record
 where it was started from, so each play counts toward its track's album (and

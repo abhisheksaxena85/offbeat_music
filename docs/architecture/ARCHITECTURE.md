@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.26 (S-06 previews with sample content; sample sleeves in `design/components/sleeves/`) · **Last updated:** 2026-12-01 · **Changed by:** WI-054 (ADR-001)
+**Version:** 1.29 (Studio's Search screens and filter chips) · **Last updated:** 2026-12-01 · **Changed by:** WI-032 session 3
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -90,8 +90,10 @@ lib/
                             navigator and cover the shell. 16 screens per Simple tab, 33 per Studio tab (51 + 170 locations);
                             ShellScreens.likedSongsId = 'liked' (WI-030: "Liked songs" is playlist/liked); WI-031:
                             dailyMixPlaylistId(id) = 'mix:<id>' (playlist/mix:genre:jazz), moodGenreId(mood) = 'mood:<mood>' (genre/mood:focus);
-                            inSimpleSettings (S-51, S-61); ShellScreens.match(segments) (the screens a path names, as the router matches)
-      shell_routes.dart     shellRoute(mode, …): StatefulShellRoute.indexedStack, one branch per tab, placeholders for every page but Home;
+                            inSimpleSettings (S-51, S-61); ShellScreens.match(segments) (the screens a path names, as the router matches);
+                            WI-032: searchResultsUnder(base, query:, genre:) → results?q= / results?genre=
+      shell_routes.dart     shellRoute(mode, …): StatefulShellRoute.indexedStack, one branch per tab, placeholders for every page but Home
+                            and (WI-032) the Search tab (SearchPage) and results below every tab (SearchResultsPage: q / genre, the tab);
                             nowPlayingPage (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) as the dock sleeve flies
       deep_links.dart       DeepLinks: offbeat://now-playing → AppRoutes.nowPlaying(stored mode); before start-up is ready → /start and
                             followed when Launch reaches the Home; first run not finished → /start
@@ -207,7 +209,9 @@ lib/
         top_bar.dart        OffbeatTopBar (back, title, right slot)
       music/                component kit 2 (kit.js music parts), WI-018; music.dart exports them all
         artwork.dart        OffbeatArtwork: sleeve (6 / 10 px corners by size) or artist circle, placeholder, thumbnail decoded at display size (ResizeImage → image cache)
-        list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none)
+        list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row; WI-032: subtitleHighlights, text-1 at 600), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none)
+        browse_tile.dart    WI-032: OffbeatBrowseTile (S-11 tile: 48 px sleeve, 64 tall, body-l 600), OffbeatBrowseTileGrid (two columns)
+        top_result_card.dart WI-032: OffbeatTopResultCard (S-12: 72 px sleeve or artist circle, display-m name, 48 px play in the primary fill)
         eq_bars.dart        OffbeatEqBars: three bars in the accent, 0.9 s loop; stop when paused, still with reduce motion
         tile.dart, card.dart, shelf.dart   OffbeatTile (K.tile), OffbeatCard (K.card, round for artists), OffbeatShelf (header + horizontal row)
         seek_bar.dart       OffbeatSeekBar: start / change / end callbacks, thickens under the finger, time label above the thumb, slider semantics, arrow keys
@@ -220,7 +224,9 @@ lib/
         glow.dart, fade.dart OffbeatGlow (radial wash ≤ 60 %), OffbeatFade (K.fade, 150 / 210 px)
         dock_parts.dart     (WI-029, moved from Simple's dock) OffbeatDockSurface (frosted bar, 1 px line edge, light-theme shadow outside the
                             shape only; any OutlinedBorder; softAccentOf), OffbeatPlayPauseButton (44 px in a 48 px target, circle ↔ 14 px
-                            square over 220 ms, light tap), OffbeatDockMotion (reduce motion: no movement, 120 ms fades)
+                            square over 220 ms, light tap), OffbeatDockMotion (reduce motion: no movement, 120 ms fades);
+                            WI-032: OffbeatDockGeometry (bottomMargin 22, simpleBarHeight 64, bottomOf(context) = the margin or a taller
+                            navigation bar), read by SimpleDock / StudioDock and by screens that clear the dock (Home, Search)
       sleeves/
         sample_sleeves.dart SampleSleeve (the design's sample sleeves painted in code, pixel size per use; WI-018, in app/first_run/
                             from WI-026, here since WI-054 so features/ need not import app/): Welcome, S-06 previews, Home's
@@ -272,12 +278,24 @@ lib/
       presentation/studio/  studio_home_page.dart (WI-031): StudioHomePage (providers + navigation below /x/home) and StudioHomeView (the
                             B-S10-Home layout: chips, four tiles, Daily mixes, New for you, stats teaser, Recently played; S-72 block; error
                             block)
-    search/                 ranked search and recent searches (S-11, S-12), WI-023
+    search/                 ranked search and recent searches (S-11, S-12), WI-023; the Search screens (S-11, S-12, S-73), WI-032; README
       domain/               search_text.dart (tokens, SearchQuery, MatchTier / matchName, findLyricLine → LyricLine with highlight ranges, LRC tags
                             removed), search_results.dart (SearchResults, sealed SearchHit, LyricMatch, SearchLimits), LibrarySearch (ranking,
                             top result rule, grouping), RecentSearches (order, dedupe, cap 10)
       data/                 search_providers.dart (+ .g.dart): librarySearchProvider, searchResultsProvider(query), recentSearchesProvider,
                             recentSearchListProvider
+      presentation/shared/  WI-032: search_screen_controller.dart (+ .g.dart): searchClockProvider, SearchScreenController (SearchState:
+                            text, SearchView browse / waiting / found / no results with suggestions / failed; 150 ms debounce, late results
+                            dropped; recent searches recorded on submit, opened result, tapped recent), browseGenres + searchBrowseTilesProvider
+                            (6 genres with most tracks, each with its newest album); search_suggestions.dart: SearchSuggester ("Did you
+                            mean": names found by each word's first letter through the FTS index, edit distance with swaps); session 2:
+                            browseGenre (a tile: the genre's songs, albums, artists), show (a link's query), retry, playSongs, playTop;
+                            session 3: SearchFilter + setFilter + filterResults (Studio's chips: one group, the top result back at its head);
+                            search_page.dart: SearchPage (S-11) and SearchResultsPage (S-12 / S-73) wiring, once for both modes;
+                            search_parts.dart: field row, field button, recent rows, result sections, No results block
+      presentation/simple/  WI-032: SimpleSearchView (A-S11), SimpleSearchResultsView (A-S12, A-S73)
+      presentation/studio/  WI-032: StudioSearchView (B-S11, no voice button: ADR-008; tiles open S-23), StudioSearchResultsView (B-S12 with
+                            the filter chips, Studio rows with song lengths; B-S73)
     playlists/
       domain/               Playlist, PlaylistEntry, SmartPlaylistRule (+ sealed SmartCondition), Like; Playlist (with ordered entries),
                             SmartPlaylistRule and Like repository interfaces
@@ -357,7 +375,10 @@ test/                       mirrors lib/
                             A-S10-Home, A-S76a-LightHome, WRITE_SCREENSHOTS=true writes the PNGs); WI-031: shared/ daily_mixes (AC1),
                             home_moods, home_sections_controller; studio/ (Studio Home in the app on fakes; screenshots_test → B-S10-Home,
                             B-S76a-LightHome, B-S10-Home-scrolled); search/: search_samples.dart, ranking, text, recent searches,
-                            providers, search_benchmark_test.dart (AC3: 10 000 tracks, prints the medians);
+                            providers, search_benchmark_test.dart (AC3: 10 000 tracks, prints the medians); WI-032:
+                            presentation/shared/ (the controller on the seeded library, debounce on FakeTimers; suggestions);
+                            presentation/ search_app.dart (the app on fakes at a mode's Search), simple/ and studio/ (each mode's Search in
+                            the app: AC1, chips, taps, 2 sizes × 2 text scales), screenshots_test.dart → A- and B-S11, S12, S73;
                             player/: support/ (FakePlaybackEngine with stalls, FakeSourceAvailability, FakeAudioFocus +
                             FakeInterruptionPreferences, FakeTimers, sine_wav.dart: a sine cut in two WAV files at a peak, for gapless
                             checks), handler (+ offbeat_audio_handler_stall_test.dart, BUG-002) / engine / shuffle order / channel / focus /
@@ -431,7 +452,7 @@ spikes/
 - **Providers:** live next to the code that owns them; services are providers and are overridden with fakes in tests (ADR-002). Tests that need the router use a `ProviderContainer` with `UncontrolledProviderScope`.
 - **Routes:** locations are constants in `AppRoutes`, and screens inside the shells are `ShellScreens` entries (`locationUnder(base, params)`); no string literals in navigation calls. A new shell screen is added to the route table (`lib/app/routes/route_table.dart`), never as a one-off `GoRoute`.
 - **Strings:** user-facing text comes from `AppLocalizations`.
-- **Features:** logic, models and repositories exist once; only layouts differ by mode; features never import each other's `data/` (ADR-001).
+- **Features:** logic, models and repositories exist once; only layouts differ by mode; features never import each other's `data/` (ADR-001). From `lib/app/`, code under `lib/features/` imports only the app's navigation API, `lib/app/routes/**` (`AppRoutes`, `ShellScreens`, `ShellTab`), and nothing else; what a feature needs from the shells' look (e.g. where the dock sits, `OffbeatDockGeometry`) lives in `lib/design/` (owner decision 2026-12-01, WI-032).
 - **Design tokens:** widgets read colours from `Theme.of(context).extension<OffbeatColors>()!` (or the `ColorScheme`) and type from `OffbeatType` / the text theme; no colour literals or ad-hoc font sizes in features. Token names follow `design-direction.md` (`bg`, `surface1…3`, `text1…3`, `line`, `brass`, `onAccent`, …). Spacing, radius, elevation and motion are constants (`OffbeatSpacing`, `OffbeatRadii`, `OffbeatElevation`, `OffbeatMotion`); they do not change with the theme.
 - **Icons and controls:** features draw icons with `OffbeatIcon(OffbeatIcons.x)`, never `Icon(LucideIcons.x)` or Material icons, and build interactive pieces from `lib/design/components/controls/` (or a component built on `OffbeatPressable`), so every tappable thing has a ≥ 48 × 48 target (owner decision 2026-11-30; the drawn part keeps its artboard size and sits centred, and containers the kit owns shrink their padding so drawn positions stay as on the artboards), a semantic label or role, and the kit's pressed / focused / disabled looks. Icon-only buttons take a required `semanticLabel`. Component copy comes from the caller (localised); the kit's own defaults ("Back", "Mode", …) are in `app_en.arb`.
 - **Type styles:** weight is set with `fontWeight` only (the engine drives the `wght` axis from it, so `copyWith(fontWeight:)` works). Width and optical size are `FontVariation`s (`wdth`, `opsz` = font size); a style copied with a new `fontSize` keeps its old optical size. Times and counts use `withTabularFigures()` (`micro` has it already).
@@ -497,3 +518,6 @@ spikes/
 | 1.24 | 2026-12-01 | `history/ARCH-026-2026-12-01.md` (v1.23, as it was before this change) | WI-030 (WI-030 closed); ADR-001, ADR-002, ADR-003; owner decisions 2026-12-01 (Jump back in from play history; shelf = recently added albums, list = recently played; `router.dart`; `playlist/liked`; recommended answers taken; test-harness exceptions `fake_startup.dart`, `router_smoke_test.dart`, `route_table_test.dart`, `first_run_flow_test.dart`) | `features/home` (first `presentation/`): shared Home controller (greeting, Jump back in, Recently added, Recently played, play a row) and Simple Home (`SimpleHomePage` / `SimpleHomeView`); `modeHome(simple)` → Simple Home; four `LibraryListings` queries + providers, `albumArtworkFilesProvider`; `ShellScreens.likedSongsId`; 7 strings. No package added |
 | 1.25 | 2026-12-01 | `history/ARCH-027-2026-12-01.md` (v1.24, as it was before this change) | WI-031 (WI-031 closed); ADR-001, ADR-002, ADR-003, ADR-007; owner instruction 2026-12-01 (recommended options taken: `router.dart`, `OffbeatCard`, three app tests) | Studio Home (`presentation/studio/`), daily mixes and mood chips (`presentation/shared/daily_mixes.dart`, `home_moods.dart`, `home_sections_controller.dart`), `HomeTileGrid` shared; `LibraryListings.trackPlays` / `listeningSince`; route ids `mix:` / `mood:`; `OffbeatFitText` (BUG-001 fix in cards); `modeHome(studio)` → `StudioHomePage`. No package added |
 | 1.26 | 2026-12-01 | `history/ARCH-028-2026-12-01.md` (v1.25, as it was before this change) | WI-054 (WI-054 closed); ADR-001; owner decision 2026-12-01 (AC3 narrowed to the sample sleeves) | `ModeHomePreview` builds `SimpleHomeView` / `StudioHomeView` with `ModePreviewSamples` (new `lib/app/first_run/mode_preview_samples.dart`), the fade and the mode's dock playing Second Summer, instead of `modeHome`; `SampleSleeve` moved from `lib/app/first_run/` to the new `lib/design/components/sleeves/`, so `lib/features/` no longer imports `lib/app/first_run/`. No package added |
+| 1.27 | 2026-12-01 | `history/ARCH-029-2026-12-01.md` (v1.26, as it was before this change) | WI-032 session 1; ADR-001; owner decision 2026-12-01 (feature → app imports limited to `lib/app/routes/**`; no ADR, the module list is unchanged) | Convention: features import only `lib/app/routes/**` from `lib/app/`. `OffbeatDockGeometry` in `lib/design/components/music/dock_parts.dart` (the docks and both Home views read it; `lib/features/home` no longer imports `lib/app/shells/`). `search/presentation/shared/`: Search screen controller, browse tiles, "Did you mean" suggestions. No package added |
+| 1.28 | 2026-12-01 | `history/ARCH-030-2026-12-01.md` (v1.27, as it was before this change) | WI-032 session 2; ADR-001, ADR-003; owner decisions 2026-12-01 (field opens Results; Simple tiles open genre results; `OffbeatListRow` highlights; new components; `route_table_test.dart` updated) | Simple's Search, Results and No results (`search/presentation/simple/`, wiring in `presentation/shared/search_page.dart`); routes: Simple Search tab and `results?q=` / `results?genre=`; `OffbeatBrowseTile` / grid, `OffbeatTopResultCard`, `OffbeatListRow.subtitleHighlights`. No package added |
+| 1.29 | 2026-12-01 | `history/ARCH-031-2026-12-01.md` (v1.28, as it was before this change) | WI-032 session 3; ADR-001, ADR-003, ADR-008 | Studio's Search, Results and No results (`search/presentation/studio/`); the routes build Search in both modes; Studio's filter chips in the shared controller (`SearchFilter`, `filterResults`); song rows are `OffbeatTrackRow`s (lengths in Studio). No package added |

@@ -1,10 +1,11 @@
 /// Component kit 2: the music components (WI-018), ported from the design
 /// generator's `kit.js`: artwork, rows, tiles, cards, shelves, the seek bar,
 /// sheets, the empty / error block, the dock disc and the dock's surface and play / pause button, the glow and
-/// the fade.
+/// the fade; Search's browse tile and top-result card (WI-032).
 library;
 
 export 'artwork.dart';
+export 'browse_tile.dart';
 export 'card.dart';
 export 'disc.dart';
 export 'dock_parts.dart';
@@ -18,4 +19,5 @@ export 'seek_bar.dart';
 export 'sheet.dart';
 export 'shelf.dart';
 export 'tile.dart';
+export 'top_result_card.dart';
 export 'track_time.dart';

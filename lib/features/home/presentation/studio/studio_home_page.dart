@@ -1,17 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/routes/route_table.dart';
-import '../../../../app/shells/studio/studio_dock.dart';
 import '../../../../design/components/controls/buttons.dart';
 import '../../../../design/components/controls/chips.dart';
 import '../../../../design/components/controls/pressable.dart';
 import '../../../../design/components/controls/sections.dart';
 import '../../../../design/components/music/card.dart';
+import '../../../../design/components/music/dock_parts.dart';
 import '../../../../design/components/music/empty_state.dart';
 import '../../../../design/components/music/list_row.dart';
 import '../../../../design/components/music/shelf.dart';
@@ -239,16 +237,12 @@ class StudioHomeView extends StatelessWidget {
 
   /// Space between the end of the content and the bottom of the screen
   /// (`B-S10-Home`: 172 px of bottom padding, 22 of it the dock's margin).
-  static const double dockClearance = 172 - StudioDock.bottomMargin;
+  static const double dockClearance = 172 - OffbeatDockGeometry.bottomMargin;
 
   /// Bottom padding that keeps the last row clear of the dock, which rises
   /// above a taller system navigation bar (`DockedShellFrame`).
   static double bottomPaddingOf(BuildContext context) =>
-      math.max(
-        StudioDock.bottomMargin,
-        MediaQuery.viewPaddingOf(context).bottom,
-      ) +
-      dockClearance;
+      OffbeatDockGeometry.bottomOf(context) + dockClearance;
 
   /// The title of [mix] ("Jazz mix", "Daily mix 1").
   static String mixTitle(AppLocalizations l10n, DailyMix mix) =>

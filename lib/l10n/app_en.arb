@@ -407,5 +407,139 @@
   "homeStatsSee": "See your listening stats",
   "@homeStatsSee": {
     "description": "Under the stats teaser when nothing was played this week (S-10, S-62)."
+  },
+  "searchTitle": "Search",
+  "@searchTitle": {
+    "description": "S-11 Search: the screen's heading (display-l in Simple)."
+  },
+  "searchFieldHint": "Songs, artists or a lyric",
+  "@searchFieldHint": {
+    "description": "Placeholder of the search field (S-11, S-12, S-73)."
+  },
+  "searchFieldLabel": "Search",
+  "@searchFieldLabel": {
+    "description": "Accessible name of the search field (S-11, S-12, S-73)."
+  },
+  "searchRecent": "Recent",
+  "@searchRecent": {
+    "description": "Heading of the recent searches (S-11)."
+  },
+  "searchClearRecent": "Clear",
+  "@searchClearRecent": {
+    "description": "Link next to the Recent heading; removes every recent search (S-11)."
+  },
+  "searchClearRecentLabel": "Clear recent searches",
+  "@searchClearRecentLabel": {
+    "description": "Accessible name of the Clear link next to Recent (S-11)."
+  },
+  "searchBrowse": "Browse",
+  "@searchBrowse": {
+    "description": "Heading of the genre tiles (S-11)."
+  },
+  "searchBack": "Back to search",
+  "@searchBack": {
+    "description": "Accessible name of the back button left of the search field on the results (S-12, S-73)."
+  },
+  "searchClear": "Clear search",
+  "@searchClear": {
+    "description": "Accessible name of the button that empties the search field (S-12, S-73)."
+  },
+  "searchTopResult": "Top result",
+  "@searchTopResult": {
+    "description": "Heading of the best match (S-12)."
+  },
+  "searchSongs": "Songs",
+  "@searchSongs": {
+    "description": "Heading of the songs found (S-12)."
+  },
+  "searchInTheLyrics": "In the lyrics",
+  "@searchInTheLyrics": {
+    "description": "Heading of the songs whose lyrics match, each with the matching line (S-12)."
+  },
+  "searchArtists": "Artists",
+  "@searchArtists": {
+    "description": "Heading of the artists found (S-12)."
+  },
+  "searchAlbums": "Albums",
+  "@searchAlbums": {
+    "description": "Heading of the albums found (S-12)."
+  },
+  "searchPlaylists": "Playlists",
+  "@searchPlaylists": {
+    "description": "Heading of the playlists found (S-12)."
+  },
+  "searchArtist": "Artist",
+  "@searchArtist": {
+    "description": "What a result is: an artist (S-12, top result and rows)."
+  },
+  "searchPlaylist": "Playlist",
+  "@searchPlaylist": {
+    "description": "What a result is: a playlist made in the app (S-12 top result)."
+  },
+  "searchDidYouMean": "Did you mean",
+  "@searchDidYouMean": {
+    "description": "Before the suggested spellings on No results (S-73)."
+  },
+  "searchTipSpelling": "Check the spelling",
+  "@searchTipSpelling": {
+    "description": "First tip on No results (S-73)."
+  },
+  "searchTipLyric": "Try a line from the song",
+  "@searchTipLyric": {
+    "description": "Second tip on No results (S-73)."
+  },
+  "searchTipArtistAlbum": "Search by artist or album",
+  "@searchTipArtistAlbum": {
+    "description": "Third tip on No results (S-73)."
+  },
+  "searchRemoveRecent": "Remove {query} from recent searches",
+  "@searchRemoveRecent": {
+    "description": "Accessible name of the × button of a recent search (S-11).",
+    "placeholders": {
+      "query": {"type": "String", "example": "low tide"}
+    }
+  },
+  "searchAlbumBy": "Album by {artist}",
+  "@searchAlbumBy": {
+    "description": "What the top result is: an album and its artist (S-12).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "searchSongBy": "Song by {artist}",
+  "@searchSongBy": {
+    "description": "What the top result is: a song and its artist (S-12).",
+    "placeholders": {
+      "artist": {"type": "String", "example": "Mira Solanke"}
+    }
+  },
+  "searchPlayResult": "Play {title}",
+  "@searchPlayResult": {
+    "description": "Accessible name of the top result's play button (S-12).",
+    "placeholders": {
+      "title": {"type": "String", "example": "Low Tide Radio"}
+    }
+  },
+  "searchNoMatches": "No matches for “{query}”",
+  "@searchNoMatches": {
+    "description": "Heading of No results with what was searched, in curly quotes (S-73).",
+    "placeholders": {
+      "query": {"type": "String", "example": "lwo tdie raido"}
+    }
+  },
+  "searchPlaylistSongs": "{count, plural, =1{Playlist, 1 song} other{Playlist, {count} songs}}",
+  "@searchPlaylistSongs": {
+    "description": "Under a playlist found by Search: its number of songs (S-12; as the Library's rows, S-13).",
+    "placeholders": {
+      "count": {"type": "int", "format": "decimalPattern", "example": "24"}
+    }
+  },
+  "searchFilterAll": "All",
+  "@searchFilterAll": {
+    "description": "Studio's first filter chip on the results: every group (S-12)."
+  },
+  "searchFilterLyrics": "Lyrics",
+  "@searchFilterLyrics": {
+    "description": "Studio's filter chip for the songs found by their lyrics (S-12)."
   }
 }

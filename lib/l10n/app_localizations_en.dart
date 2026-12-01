@@ -338,4 +338,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeStatsSee => 'See your listening stats';
+
+  @override
+  String get searchTitle => 'Search';
+
+  @override
+  String get searchFieldHint => 'Songs, artists or a lyric';
+
+  @override
+  String get searchFieldLabel => 'Search';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String get searchClearRecent => 'Clear';
+
+  @override
+  String get searchClearRecentLabel => 'Clear recent searches';
+
+  @override
+  String get searchBrowse => 'Browse';
+
+  @override
+  String get searchBack => 'Back to search';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get searchTopResult => 'Top result';
+
+  @override
+  String get searchSongs => 'Songs';
+
+  @override
+  String get searchInTheLyrics => 'In the lyrics';
+
+  @override
+  String get searchArtists => 'Artists';
+
+  @override
+  String get searchAlbums => 'Albums';
+
+  @override
+  String get searchPlaylists => 'Playlists';
+
+  @override
+  String get searchArtist => 'Artist';
+
+  @override
+  String get searchPlaylist => 'Playlist';
+
+  @override
+  String get searchDidYouMean => 'Did you mean';
+
+  @override
+  String get searchTipSpelling => 'Check the spelling';
+
+  @override
+  String get searchTipLyric => 'Try a line from the song';
+
+  @override
+  String get searchTipArtistAlbum => 'Search by artist or album';
+
+  @override
+  String searchRemoveRecent(String query) {
+    return 'Remove $query from recent searches';
+  }
+
+  @override
+  String searchAlbumBy(String artist) {
+    return 'Album by $artist';
+  }
+
+  @override
+  String searchSongBy(String artist) {
+    return 'Song by $artist';
+  }
+
+  @override
+  String searchPlayResult(String title) {
+    return 'Play $title';
+  }
+
+  @override
+  String searchNoMatches(String query) {
+    return 'No matches for “$query”';
+  }
+
+  @override
+  String searchPlaylistSongs(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Playlist, $countString songs',
+      one: 'Playlist, 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get searchFilterAll => 'All';
+
+  @override
+  String get searchFilterLyrics => 'Lyrics';
 }

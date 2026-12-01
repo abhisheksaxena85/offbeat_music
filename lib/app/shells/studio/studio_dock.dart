@@ -111,7 +111,7 @@ class StudioDock extends StatelessWidget {
 
   /// Gap between the bottom of the screen and the dock (`kit.js`: 22); the
   /// shell raises it above a taller system navigation bar.
-  static const double bottomMargin = 22;
+  static const double bottomMargin = OffbeatDockGeometry.bottomMargin;
 
   /// Corner radius of the panel (`kit.js`: 28, the sheets' radius).
   static const double radius = OffbeatRadii.sheet;

@@ -1,17 +1,15 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/routes/route_table.dart';
-import '../../../../app/shells/simple/simple_dock.dart';
 import '../../../../design/components/controls/buttons.dart';
 import '../../../../design/components/controls/sections.dart';
 import '../../../../design/components/music/empty_state.dart';
 import '../../../../design/components/music/list_row.dart';
 import '../../../../design/components/music/card.dart';
+import '../../../../design/components/music/dock_parts.dart';
 import '../../../../design/components/music/shelf.dart';
 import '../../../../design/components/sleeves/sample_sleeves.dart';
 import '../../../../design/icons/offbeat_icons.dart';
@@ -155,16 +153,15 @@ class SimpleHomeView extends StatelessWidget {
   /// Space between the end of the content and the top of the dock
   /// (`A-S10-Home`: 120 px of bottom padding, the dock 22 + 64 of it).
   static const double dockGap =
-      120 - SimpleDock.bottomMargin - SimpleDock.barHeight;
+      120 -
+      OffbeatDockGeometry.bottomMargin -
+      OffbeatDockGeometry.simpleBarHeight;
 
   /// Bottom padding that keeps the last row clear of the dock, which rises
   /// above a taller system navigation bar (`DockedShellFrame`).
   static double bottomPaddingOf(BuildContext context) =>
-      math.max(
-        SimpleDock.bottomMargin,
-        MediaQuery.viewPaddingOf(context).bottom,
-      ) +
-      SimpleDock.barHeight +
+      OffbeatDockGeometry.bottomOf(context) +
+      OffbeatDockGeometry.simpleBarHeight +
       dockGap;
 
   @override

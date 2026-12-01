@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -27,6 +29,24 @@ abstract final class OffbeatDockMotion {
   /// [OffbeatMotion.standard], or [OffbeatMotion.micro] with reduce motion.
   static Duration fadeDurationOf(BuildContext context) =>
       reduceMotionOf(context) ? OffbeatMotion.micro : OffbeatMotion.standard;
+}
+
+/// Where the floating docks sit (`kit.js` `dockA`, `dockB`): read by the
+/// shells that place them (`SimpleDock`, `StudioDock`) and by screens that
+/// keep their last row clear of them (Home, Search), so features need no
+/// import from the shells (owner decision 2026-12-01, WI-032).
+abstract final class OffbeatDockGeometry {
+  /// Gap between the bottom of the screen and either dock (`kit.js`: 22).
+  static const double bottomMargin = 22;
+
+  /// Height of Simple's dock bar inside its 1 px edge (`kit.js`: 64).
+  static const double simpleBarHeight = 64;
+
+  /// Where a dock's bottom edge sits above the bottom of the screen:
+  /// [bottomMargin], or the system navigation bar when that is taller (the
+  /// shells raise the dock above it).
+  static double bottomOf(BuildContext context) =>
+      math.max(bottomMargin, MediaQuery.viewPaddingOf(context).bottom);
 }
 
 /// The floating dock's surface (`kit.js` `dockShell`): `surface-2` at 78 %

@@ -285,4 +285,78 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('OffbeatListRow, sub-line highlights (WI-032)', () {
+    for (final MapEntry(key: name, value: theme) in themes.entries) {
+      testWidgets('$name: the ranges in text-1 at weight 600, the rest in '
+          'text-2 at 400 (no accent, design-direction §2.2)', (tester) async {
+        await pumpControl(
+          tester,
+          const OffbeatListRow(
+            title: 'Salt in the Wiring',
+            subtitle: 'Low tide radio, play it slow',
+            subtitleHighlights: [TextRange(start: 0, end: 8)],
+          ),
+          theme: theme,
+        );
+        final t = tokensAt(tester, find.byType(OffbeatListRow));
+        final rich = tester.widget<RichText>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is RichText &&
+                w.text.toPlainText() == 'Low tide radio, play it slow',
+          ),
+        );
+        final root = rich.text as TextSpan;
+        final spans = <(String, TextStyle?)>[];
+        root.visitChildren((span) {
+          if (span is TextSpan && span.text != null) {
+            spans.add((span.text!, span.style));
+          }
+          return true;
+        });
+        expect(
+          [for (final (text, _) in spans) text],
+          ['Low tide', ' radio, play it slow'],
+        );
+        final highlight = spans.first.$2!;
+        expect(highlight.color, t.text1);
+        expect(highlight.fontWeight, FontWeight.w600);
+        expect(root.style!.color, t.text2);
+        expect(root.style!.fontWeight, FontWeight.w400);
+      });
+    }
+
+    testWidgets('spread words: one span each; ranges past the end ignored', (
+      tester,
+    ) async {
+      await pumpControl(
+        tester,
+        const OffbeatListRow(
+          title: 'Copper Kettle',
+          subtitle: 'the tide is low tonight',
+          subtitleHighlights: [
+            TextRange(start: 4, end: 8),
+            TextRange(start: 12, end: 15),
+            TextRange(start: 40, end: 44),
+          ],
+        ),
+        theme: themes['dark']!,
+      );
+      expect(find.text('the tide is low tonight'), findsOneWidget);
+      final rich = tester.widget<RichText>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is RichText &&
+              w.text.toPlainText() == 'the tide is low tonight',
+        ),
+      );
+      final texts = <String>[];
+      rich.text.visitChildren((span) {
+        if (span is TextSpan && span.text != null) texts.add(span.text!);
+        return true;
+      });
+      expect(texts, ['the ', 'tide', ' is ', 'low', ' tonight']);
+    });
+  });
 }

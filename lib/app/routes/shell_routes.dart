@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
 import 'app_routes.dart';
@@ -19,8 +20,9 @@ typedef ShellBuilder = Widget Function(
 /// screen of [ShellScreens.all] that [mode] has is registered below every
 /// tab; screens shown above the shell go on [rootNavigatorKey].
 ///
-/// [home] builds the Home tab's page; every other page is a
-/// [RoutePlaceholderPage] until its screen's work item.
+/// [home] builds the Home tab's page; the Search tab and Results are
+/// Search's pages (WI-032); every other page is a [RoutePlaceholderPage]
+/// until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
   required GlobalKey<NavigatorState> rootNavigatorKey,
@@ -37,6 +39,8 @@ StatefulShellRoute shellRoute(
               path: AppRoutes.tab(mode, tab),
               builder: (context, state) => tab == ShellTab.home
                   ? home(mode)
+                  : tab == ShellTab.search
+                  ? SearchPage(mode: mode)
                   : RoutePlaceholderPage(
                       location: state.uri.path,
                       screen: '${tab.screenId} ${tab.name}',
@@ -54,6 +58,9 @@ StatefulShellRoute shellRoute(
   );
 }
 
+/// [path] without its last segment: the tab a screen was opened in.
+String _parentOf(String path) => path.substring(0, path.lastIndexOf('/'));
+
 List<RouteBase> _screenRoutes(
   AppMode mode,
   List<ShellScreen> screens, {
@@ -68,10 +75,21 @@ List<RouteBase> _screenRoutes(
           parentNavigatorKey: aboveShell || screen.aboveShell
               ? rootNavigatorKey
               : null,
-          builder: (context, state) => RoutePlaceholderPage(
-            location: state.uri.path,
-            screen: screen.label,
-          ),
+          builder: (context, state) => screen == ShellScreens.searchResults
+              ? SearchResultsPage(
+                  mode: mode,
+                  base: _parentOf(state.uri.path),
+                  query: state
+                      .uri
+                      .queryParameters[ShellScreens.searchQueryParameter],
+                  genre: state
+                      .uri
+                      .queryParameters[ShellScreens.searchGenreParameter],
+                )
+              : RoutePlaceholderPage(
+                  location: state.uri.path,
+                  screen: screen.label,
+                ),
           pageBuilder: screen == ShellScreens.nowPlaying
               ? (context, state) => nowPlayingPage(
                   context,

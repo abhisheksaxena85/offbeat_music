@@ -591,6 +591,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See your listening stats'**
   String get homeStatsSee;
+
+  /// S-11 Search: the screen's heading (display-l in Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchTitle;
+
+  /// Placeholder of the search field (S-11, S-12, S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs, artists or a lyric'**
+  String get searchFieldHint;
+
+  /// Accessible name of the search field (S-11, S-12, S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchFieldLabel;
+
+  /// Heading of the recent searches (S-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecent;
+
+  /// Link next to the Recent heading; removes every recent search (S-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClearRecent;
+
+  /// Accessible name of the Clear link next to Recent (S-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear recent searches'**
+  String get searchClearRecentLabel;
+
+  /// Heading of the genre tiles (S-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get searchBrowse;
+
+  /// Accessible name of the back button left of the search field on the results (S-12, S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Back to search'**
+  String get searchBack;
+
+  /// Accessible name of the button that empties the search field (S-12, S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// Heading of the best match (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Top result'**
+  String get searchTopResult;
+
+  /// Heading of the songs found (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs'**
+  String get searchSongs;
+
+  /// Heading of the songs whose lyrics match, each with the matching line (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'In the lyrics'**
+  String get searchInTheLyrics;
+
+  /// Heading of the artists found (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get searchArtists;
+
+  /// Heading of the albums found (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get searchAlbums;
+
+  /// Heading of the playlists found (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlists'**
+  String get searchPlaylists;
+
+  /// What a result is: an artist (S-12, top result and rows).
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get searchArtist;
+
+  /// What a result is: a playlist made in the app (S-12 top result).
+  ///
+  /// In en, this message translates to:
+  /// **'Playlist'**
+  String get searchPlaylist;
+
+  /// Before the suggested spellings on No results (S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Did you mean'**
+  String get searchDidYouMean;
+
+  /// First tip on No results (S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Check the spelling'**
+  String get searchTipSpelling;
+
+  /// Second tip on No results (S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Try a line from the song'**
+  String get searchTipLyric;
+
+  /// Third tip on No results (S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'Search by artist or album'**
+  String get searchTipArtistAlbum;
+
+  /// Accessible name of the × button of a recent search (S-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {query} from recent searches'**
+  String searchRemoveRecent(String query);
+
+  /// What the top result is: an album and its artist (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Album by {artist}'**
+  String searchAlbumBy(String artist);
+
+  /// What the top result is: a song and its artist (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Song by {artist}'**
+  String searchSongBy(String artist);
+
+  /// Accessible name of the top result's play button (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Play {title}'**
+  String searchPlayResult(String title);
+
+  /// Heading of No results with what was searched, in curly quotes (S-73).
+  ///
+  /// In en, this message translates to:
+  /// **'No matches for “{query}”'**
+  String searchNoMatches(String query);
+
+  /// Under a playlist found by Search: its number of songs (S-12; as the Library's rows, S-13).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Playlist, 1 song} other{Playlist, {count} songs}}'**
+  String searchPlaylistSongs(int count);
+
+  /// Studio's first filter chip on the results: every group (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get searchFilterAll;
+
+  /// Studio's filter chip for the songs found by their lyrics (S-12).
+  ///
+  /// In en, this message translates to:
+  /// **'Lyrics'**
+  String get searchFilterLyrics;
 }
 
 class _AppLocalizationsDelegate

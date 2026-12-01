@@ -39,11 +39,17 @@ enum OffbeatRowDensity {
 ///
 /// The whole row is one target ([onTap]); a [trailing] button stays its own
 /// target. Pressed, it turns `surface-3`.
+///
+/// [subtitleHighlights] marks parts of the sub-line (a search's matched
+/// words in a lyric line, S-12): `text-1` at weight 600. The design draws
+/// them in the accent, which `design-direction.md` §2.2 does not allow
+/// there (WI-032).
 class OffbeatListRow extends StatelessWidget {
   const OffbeatListRow({
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleHighlights = const [],
     this.lead,
     this.trailing,
     this.onTap,
@@ -55,6 +61,11 @@ class OffbeatListRow extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Ranges of [subtitle] (UTF-16 offsets) to highlight, in order and not
+  /// overlapping; ranges outside it are ignored.
+  final List<TextRange> subtitleHighlights;
+
   final Widget? lead;
 
   /// A 48 px action (an `OffbeatIconButton` with a 44 px circle), or text
@@ -112,8 +123,12 @@ class OffbeatListRow extends StatelessWidget {
         ),
         if (subtitle != null) ...[
           const SizedBox(height: lineGap),
-          Text(
-            subtitle!,
+          Text.rich(
+            _subtitleSpan(
+              subtitle!,
+              subtitleHighlights,
+              highlight: OffbeatType.label.copyWith(color: t.text1),
+            ),
             maxLines: lines,
             overflow: TextOverflow.ellipsis,
             style: OffbeatType.label.copyWith(
@@ -174,6 +189,29 @@ class OffbeatListRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [text] with each of [ranges] in [highlight]; the rest in the
+/// inherited style.
+TextSpan _subtitleSpan(
+  String text,
+  List<TextRange> ranges, {
+  required TextStyle highlight,
+}) {
+  if (ranges.isEmpty) return TextSpan(text: text);
+  final spans = <TextSpan>[];
+  var at = 0;
+  for (final range in ranges) {
+    final start = range.start.clamp(at, text.length);
+    final end = range.end.clamp(start, text.length);
+    if (start > at) spans.add(TextSpan(text: text.substring(at, start)));
+    if (end > start) {
+      spans.add(TextSpan(text: text.substring(start, end), style: highlight));
+    }
+    at = end;
+  }
+  if (at < text.length) spans.add(TextSpan(text: text.substring(at)));
+  return TextSpan(children: spans);
 }
 
 /// What a track row shows before the title.

@@ -93,7 +93,7 @@ class SimpleDock extends StatelessWidget {
   static final List<ShellTab> tabs = ShellTab.of(AppMode.simple);
 
   /// Height of the bar inside its 1 px edge.
-  static const double barHeight = 64;
+  static const double barHeight = OffbeatDockGeometry.simpleBarHeight;
 
   /// Width of the bar's edge.
   static const double edgeWidth = OffbeatDockSurface.edgeWidth;
@@ -103,7 +103,7 @@ class SimpleDock extends StatelessWidget {
 
   /// Gap between the bottom of the screen and the dock (`kit.js`: 22); the
   /// shell raises it above a taller system navigation bar.
-  static const double bottomMargin = 22;
+  static const double bottomMargin = OffbeatDockGeometry.bottomMargin;
 
   /// Space between the bar's edge and its first and last item.
   static const double padding = OffbeatSpacing.s8;

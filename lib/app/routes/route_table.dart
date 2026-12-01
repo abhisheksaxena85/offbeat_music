@@ -108,6 +108,29 @@ final class ShellScreen {
 /// ("Route table").
 abstract final class ShellScreens {
   static const searchResults = ShellScreen('S-12', 'Search results', 'results');
+
+  /// [searchResults]' query parameters: the words to search (`q`), or the
+  /// genre a browse tile shows (`genre`; WI-032, owner decision 2026-12-01).
+  static const String searchQueryParameter = 'q';
+  static const String searchGenreParameter = 'genre';
+
+  /// [searchResults] below [base] (a tab), with [query] or [genre] when
+  /// given: `/s/search/results?q=low%20tide`.
+  static String searchResultsUnder(
+    String base, {
+    String? query,
+    String? genre,
+  }) {
+    final parameters = {
+      searchQueryParameter: ?query,
+      searchGenreParameter: ?genre,
+    };
+    return Uri(
+      path: searchResults.locationUnder(base),
+      queryParameters: parameters.isEmpty ? null : parameters,
+    ).toString();
+  }
+
   static const album = ShellScreen('S-20', 'Album', 'album/:albumId');
   static const playlistEdit = ShellScreen('S-63', 'Edit playlist', 'edit');
   static const smartPlaylistRules = ShellScreen(
