@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../design/tokens/motion.dart';
+import '../features/home/presentation/simple/simple_home_page.dart';
 import 'debug/gallery_page.dart';
 import '../features/settings/data/settings_providers.dart';
 import '../features/settings/domain/settings_values.dart';
@@ -122,7 +123,10 @@ Page<void> fadeInPage(BuildContext context, GoRouterState state, Widget child) {
 }
 
 /// The Home of [mode]: the Home tab's page and the miniature on S-06 (which
-/// renders this same widget, `mode-question.md` §6.5). A placeholder until
-/// the Homes are built (WI-030, WI-031).
-Widget modeHome(AppMode mode) =>
-    RoutePlaceholderPage(location: AppRoutes.home(mode));
+/// renders this same widget, `mode-question.md` §6.5). Simple's is built
+/// (WI-030, [SimpleHomePage]); Studio's is a placeholder until WI-031. Both
+/// read the shared Home controller (`features/home/presentation/shared`).
+Widget modeHome(AppMode mode) => switch (mode) {
+  AppMode.simple => const SimpleHomePage(),
+  AppMode.studio => RoutePlaceholderPage(location: AppRoutes.home(mode)),
+};

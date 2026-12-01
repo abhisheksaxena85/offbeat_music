@@ -10,6 +10,7 @@ import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/app/shells/simple/simple_shell.dart';
 import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
+import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
@@ -59,9 +60,8 @@ void main() {
   List<({String location, bool aboveShell})> locationsOf(AppMode mode) =>
       shellLocations(router, mode: mode);
 
-  testWidgets('every route of both shells resolves to its placeholder', (
-    tester,
-  ) async {
+  testWidgets('every route of both shells resolves to its page (a '
+      'placeholder, or Simple Home)', (tester) async {
     await launch(tester);
     final rootNavigator = router.configuration.navigatorKey.currentState;
 
@@ -75,9 +75,13 @@ void main() {
 
         expect(router.state.uri.path, location);
         expect(find.byType(RouteErrorPage), findsNothing, reason: location);
-        final page = find.byWidgetPredicate(
-          (w) => w is RoutePlaceholderPage && w.location == location,
-        );
+        // Simple's Home is built (WI-030); every other route is still a
+        // placeholder.
+        final page = location == AppRoutes.home(AppMode.simple)
+            ? find.byType(SimpleHomePage)
+            : find.byWidgetPredicate(
+                (w) => w is RoutePlaceholderPage && w.location == location,
+              );
         expect(page, findsOneWidget, reason: location);
         expect(
           find.byType(switch (mode) {

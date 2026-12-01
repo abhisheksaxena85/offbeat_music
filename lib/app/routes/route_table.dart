@@ -116,6 +116,11 @@ abstract final class ShellScreens {
     'rules',
     studioOnly: true,
   );
+
+  /// The `playlistId` of "Liked songs" ([playlist]): not an app playlist,
+  /// so it has no number (owner decision 2026-12-01, WI-030).
+  static const String likedSongsId = 'liked';
+
   static const playlist = ShellScreen(
     'S-21',
     'Playlist',

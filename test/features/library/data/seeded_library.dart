@@ -172,9 +172,17 @@ const List<(String, int, int, int, bool)> seedPlaylists = [
 
 /// An in-memory database holding the seeded library. Collections (albums,
 /// artists, genres, folders) are derived from the tracks the way the scanner
-/// derives them.
-Future<AppDatabase> openSeededLibrary() async {
-  final db = AppDatabase(NativeDatabase.memory());
+/// derives them. Widget tests pass [closeStreamsSynchronously] so watched
+/// queries leave no drift timer behind when a screen goes (WI-030).
+Future<AppDatabase> openSeededLibrary({
+  bool closeStreamsSynchronously = false,
+}) async {
+  final db = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: closeStreamsSynchronously,
+    ),
+  );
   final rows = [for (final track in seedTracks) trackRowFor(track)];
   final collections = LibraryCollections.of(rows);
   await db.batch((batch) {

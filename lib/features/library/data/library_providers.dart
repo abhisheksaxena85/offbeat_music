@@ -87,6 +87,22 @@ AlbumArtworkFinder albumArtworkFinder(Ref ref) => (albumId) async {
   return cache.find(albumId, ArtworkSize.large);
 };
 
+/// Where an album's artwork thumbnail is kept: the small one (256 px) for
+/// sleeves up to a list row's, the large one (1024 px) for cards and
+/// covers. The file may not exist (an album without artwork); screens show
+/// it with `OffbeatArtwork`, which draws the placeholder then.
+typedef AlbumArtworkFiles = File Function(MediaId albumId, {bool large});
+
+/// [AlbumArtworkFiles] from [artworkCacheProvider]; null until the cache
+/// folder is known (WI-030: Home's sleeves).
+@Riverpod(keepAlive: true)
+AlbumArtworkFiles? albumArtworkFiles(Ref ref) {
+  final cache = ref.watch(artworkCacheProvider).value;
+  if (cache == null) return null;
+  return (albumId, {large = false}) =>
+      cache.fileFor(albumId, large ? ArtworkSize.large : ArtworkSize.small);
+}
+
 // Library lists (S-13), in the chosen order.
 
 @riverpod
@@ -113,6 +129,26 @@ Stream<List<Genre>> libraryGenres(Ref ref) =>
 @riverpod
 Stream<List<Track>> recentlyAdded(Ref ref, {int limit = 20}) =>
     ref.watch(libraryListingsProvider).recentlyAdded(limit: limit);
+
+/// Home's "Recently added" shelf (S-10, WI-030): the newest albums.
+@riverpod
+Stream<List<Album>> recentlyAddedAlbums(Ref ref, {int limit = 10}) =>
+    ref.watch(libraryListingsProvider).recentlyAddedAlbums(limit: limit);
+
+/// Home "Recently played" (S-10, WI-030): the tracks played last.
+@riverpod
+Stream<List<Track>> recentlyPlayed(Ref ref, {int limit = 20}) =>
+    ref.watch(libraryListingsProvider).recentlyPlayed(limit: limit);
+
+/// Home "Jump back in" (S-10, WI-030): the albums played last.
+@riverpod
+Stream<List<PlayedAlbum>> recentlyPlayedAlbums(Ref ref, {int limit = 10}) =>
+    ref.watch(libraryListingsProvider).recentlyPlayedAlbums(limit: limit);
+
+/// Home "Jump back in" (S-10, WI-030): when a liked song was last played.
+@riverpod
+Stream<DateTime?> likedSongsLastPlayed(Ref ref) =>
+    ref.watch(libraryListingsProvider).likedSongsLastPlayed();
 
 /// The Library's Pinned row (S-13).
 @riverpod

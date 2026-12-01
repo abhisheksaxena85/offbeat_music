@@ -1,4 +1,5 @@
 // Library lists and their orders on the seeded library (WI-023, AC1).
+import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/features/library/data/drift_library_listings.dart';
@@ -285,6 +286,204 @@ void main() {
 
     test('a limit below 1 is refused', () {
       expect(() => listings.recentlyAdded(limit: 0), throwsArgumentError);
+    });
+  });
+
+  // WI-030: what Home (S-10) lists.
+
+  /// Records a play of [trackId] [minutes] after the seed's plays started.
+  Future<void> play(String trackId, int minutes) => db
+      .into(db.playEvents)
+      .insert(
+        PlayEventsCompanion.insert(
+          trackId: trackId,
+          playedAt: seedPlaysStart.add(Duration(minutes: minutes)),
+          listenedMs: 60000,
+        ),
+      );
+
+  group('recently added albums', () {
+    test('the albums with the newest tracks, newest first', () async {
+      final albums = await listings.recentlyAddedAlbums(limit: 5).first;
+
+      expect(
+        [for (final a in albums) a.id],
+        [for (var k = 23; k >= 19; k--) seedAlbumId(k)],
+      );
+    });
+
+    test('albums added at the same time: A–Z by title, also at the '
+        'limit', () async {
+      // Glass Elevator (4), Small Hours (15) and Lantern Field (23) added
+      // together, after everything else: by id the limit would keep 4, 15.
+      await (db.update(db.tracks)..where(
+            (t) => t.albumId.isIn([
+              seedAlbumId(4).value,
+              seedAlbumId(15).value,
+              seedAlbumId(23).value,
+            ]),
+          ))
+          .write(TracksCompanion(dateAdded: Value(DateTime.utc(2027))));
+
+      final albums = await listings.recentlyAddedAlbums(limit: 2).first;
+
+      expect(
+        [for (final a in albums) a.title],
+        ['Glass Elevator', 'Lantern Field'],
+      );
+    });
+
+    test('nothing in the library: empty', () async {
+      await db.delete(db.albums).go();
+      await db.delete(db.tracks).go();
+
+      expect(await listings.recentlyAddedAlbums().first, isEmpty);
+    });
+
+    test('a limit below 1 is refused', () {
+      expect(() => listings.recentlyAddedAlbums(limit: 0), throwsArgumentError);
+    });
+  });
+
+  group('recently played', () {
+    test('tracks by their last play, newest first, each once', () async {
+      final tracks = await listings.recentlyPlayed(limit: 10).first;
+
+      // Every played track (7), never-played ones left out.
+      expect(ids(tracks), [
+        seedTrackId(3, 2),
+        seedTrackId(12, 9),
+        seedTrackId(6, 4),
+        seedTrackId(0, 1),
+        seedTrackId(0, 0),
+        seedTrackId(6, 5),
+        seedTrackId(20, 0),
+      ]);
+    });
+
+    test('kept to the limit', () async {
+      final tracks = await listings.recentlyPlayed(limit: 2).first;
+
+      expect(ids(tracks), [seedTrackId(3, 2), seedTrackId(12, 9)]);
+    });
+
+    test('tag edits applied; a track gone from the library left out, '
+        'also at the limit', () async {
+      await play(seedTrackId(10, 9).value, 600);
+      await play('ms:99999', 700);
+
+      final tracks = await listings.recentlyPlayed(limit: 2).first;
+
+      expect(ids(tracks), [seedTrackId(10, 9), seedTrackId(3, 2)]);
+      expect(tracks.first.title, seedOverrideTitle);
+    });
+
+    test('a new play moves its track to the top', () async {
+      final emitted = listings.recentlyPlayed(limit: 3).take(2).toList();
+      await pumpEventQueue();
+      await play(seedTrackId(20, 0).value, 900);
+
+      final lists = await emitted;
+      expect(ids(lists.last), [
+        seedTrackId(20, 0),
+        seedTrackId(3, 2),
+        seedTrackId(12, 9),
+      ]);
+    });
+
+    test('nothing played: empty', () async {
+      await db.delete(db.playEvents).go();
+
+      expect(await listings.recentlyPlayed().first, isEmpty);
+    });
+
+    test('a limit below 1 is refused', () {
+      expect(() => listings.recentlyPlayed(limit: 0), throwsArgumentError);
+    });
+  });
+
+  group('recently played albums', () {
+    test('albums by the last play of any of their tracks, with its '
+        'time', () async {
+      final albums = await listings.recentlyPlayedAlbums().first;
+
+      DateTime at(int minutes) =>
+          seedPlaysStart.add(Duration(minutes: minutes));
+      expect(albums, hasLength(5));
+      expect(
+        [for (final a in albums) (a.album.id, a.lastPlayed)],
+        [
+          (seedAlbumId(3), at(500)),
+          (seedAlbumId(12), at(400)),
+          (seedAlbumId(6), at(300)),
+          (seedAlbumId(0), at(200)),
+          (seedAlbumId(20), at(10)),
+        ],
+      );
+      expect(albums.first.album.title, seedAlbums[3]);
+      expect(albums.first.album.trackCount, 10);
+    });
+
+    test('kept to the limit; plays of tracks gone from the library do not '
+        'count', () async {
+      await play('ms:99999', 900);
+
+      final albums = await listings.recentlyPlayedAlbums(limit: 2).first;
+
+      expect(
+        [for (final a in albums) a.album.id],
+        [seedAlbumId(3), seedAlbumId(12)],
+      );
+    });
+
+    test('a new play moves its album to the top', () async {
+      final emitted = listings.recentlyPlayedAlbums().take(2).toList();
+      await pumpEventQueue();
+      await play(seedTrackId(20, 3).value, 900);
+
+      final lists = await emitted;
+      expect(lists.last.first.album.id, seedAlbumId(20));
+      expect(lists.last, hasLength(5));
+    });
+
+    test('a limit below 1 is refused', () {
+      expect(
+        () => listings.recentlyPlayedAlbums(limit: 0),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('liked songs last played', () {
+    test('the last play of a liked track', () async {
+      // Of the liked tracks only 0/0 was played (last at minute 100).
+      expect(
+        await listings.likedSongsLastPlayed().first,
+        seedPlaysStart.add(const Duration(minutes: 100)),
+      );
+    });
+
+    test('a liked track gone from the library does not count', () async {
+      await play('ms:99999', 900);
+
+      expect(
+        await listings.likedSongsLastPlayed().first,
+        seedPlaysStart.add(const Duration(minutes: 100)),
+      );
+    });
+
+    test('follows plays and likes', () async {
+      final emitted = listings.likedSongsLastPlayed().take(3).toList();
+      await pumpEventQueue();
+      await play(seedTrackId(9, 1).value, 900);
+      await pumpEventQueue();
+      await db.delete(db.likes).go();
+
+      expect(await emitted, [
+        seedPlaysStart.add(const Duration(minutes: 100)),
+        seedPlaysStart.add(const Duration(minutes: 900)),
+        null,
+      ]);
     });
   });
 }

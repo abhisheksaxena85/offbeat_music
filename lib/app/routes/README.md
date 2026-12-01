@@ -20,7 +20,10 @@ Rules:
 - Screens marked `aboveShell` (Now Playing, the sheets, car mode) and their
   children go on the root navigator and cover the shell.
 - Pages are `RoutePlaceholderPage`s until each screen's work item replaces
-  its placeholder here (Home: `modeHome` in `../router.dart`).
+  its placeholder here (Home: `modeHome` in `../router.dart`; Simple's Home
+  is `SimpleHomePage` since WI-030, Studio's still a placeholder).
+- "Liked songs" is the playlist route with `ShellScreens.likedSongsId`
+  (`playlist/liked`; WI-030).
 - Navigate with `AppRoutes` and `ShellScreen.locationUnder`, never with a
   string literal.
 

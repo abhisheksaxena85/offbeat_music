@@ -6,10 +6,12 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:offbeat_music/app/startup/app_startup.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
+import 'package:offbeat_music/features/home/presentation/shared/home_controller.dart';
 import 'package:offbeat_music/features/library/data/library_providers.dart';
 import 'package:offbeat_music/features/library/data/source/artwork_cache.dart';
 import 'package:offbeat_music/features/library/data/source/music_source.dart';
@@ -21,6 +23,7 @@ import '../../features/library/data/source/fake_music_source.dart';
 import '../../features/player/support/fake_audio_focus.dart';
 import '../../features/player/support/fake_playback_engine.dart';
 import '../../features/player/support/fake_source_availability.dart';
+import '../../features/player/support/fake_timers.dart';
 import '../../features/settings/support.dart';
 
 /// One launch of the app on fakes.
@@ -29,7 +32,17 @@ final class FakeStartup {
     this.storedSettings = const {},
     MusicAccess access = MusicAccess.denied,
     AppDatabase? database,
-  }) : database = database ?? AppDatabase(NativeDatabase.memory()),
+  }) : database =
+           database ??
+           AppDatabase(
+             // Watched queries stop at once when the app stops listening
+             // (WI-030: Home watches the library), so no drift timer is left
+             // pending when a test ends on a screen change.
+             DatabaseConnection(
+               NativeDatabase.memory(),
+               closeStreamsSynchronously: true,
+             ),
+           ),
        source = FakeMusicSource(access: access),
        engine = FakePlaybackEngine() {
     handler = OffbeatAudioHandler(
@@ -47,6 +60,14 @@ final class FakeStartup {
   final FakeMusicSource source;
   final FakePlaybackEngine engine;
   late final OffbeatAudioHandler handler;
+
+  /// The timer Home's greeting waits for its next change on (WI-030): it
+  /// fires only when a test moves it, so no real timer outlives a test.
+  final FakeTimers homeTimers = FakeTimers();
+
+  /// Home's local time when the test starts, moved on by [homeTimers];
+  /// null: the real time.
+  DateTime? homeStart;
   final timeline = StartupTimeline();
 
   /// Steps that fail until [failures] runs out: `database`, `settings` or
@@ -99,6 +120,12 @@ final class FakeStartup {
       return ArtworkCache(folder);
     }),
     albumArtworkFinderProvider.overrideWithValue((_) async => null),
+    homeClockProvider.overrideWithValue(
+      HomeClock(
+        now: () => homeStart?.add(homeTimers.now) ?? DateTime.now(),
+        timer: homeTimers.start,
+      ),
+    ),
   ];
 
   /// Releases the fakes. `appServicesProvider` closes the database when its

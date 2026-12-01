@@ -222,6 +222,95 @@ FROM playlists p''',
       );
     });
   }
+
+  @override
+  Stream<List<Album>> recentlyAddedAlbums({int limit = 10}) {
+    checkLimit(limit);
+    // Every album is ordered in Dart, so a tie at the limit is broken by
+    // title as in the Library's date-added order (a folder copied at once
+    // gives its albums the same date added).
+    return _db
+        .customSelect(
+          '''
+SELECT a.*,
+  (SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = a.id)
+    AS newest_added
+FROM albums a''',
+          readsFrom: {_db.albums, _db.tracks},
+        )
+        .watch()
+        .map((rows) {
+          final listed = [
+            for (final row in rows)
+              (
+                album: albumFromRow(_db.albums.map(row.data)),
+                newestAdded: row.readNullable<DateTime>('newest_added'),
+              ),
+          ];
+          final text = TextOrder();
+          listed.sort(
+            (a, b) => thenBy([
+              () => newestFirst(a.newestAdded, b.newestAdded),
+              () => text(a.album.title, b.album.title),
+              () => a.album.id.value.compareTo(b.album.id.value),
+            ]),
+          );
+          return [for (final item in listed.take(limit)) item.album];
+        });
+  }
+
+  @override
+  Stream<List<Track>> recentlyPlayed({int limit = 20}) {
+    checkLimit(limit);
+    return watchListedTracks(
+      _db,
+      where:
+          'WHERE t.id IN (SELECT track_id FROM play_events) '
+          'ORDER BY last_played DESC, t.id LIMIT ?1',
+      variables: [Variable.withInt(limit)],
+    ).map((tracks) => [for (final listed in tracks) listed.track]);
+  }
+
+  @override
+  Stream<List<PlayedAlbum>> recentlyPlayedAlbums({int limit = 10}) {
+    checkLimit(limit);
+    return _db
+        .customSelect(
+          '''
+SELECT a.*, MAX(e.played_at) AS last_played
+FROM albums a
+  INNER JOIN tracks t ON t.album_id = a.id
+  INNER JOIN play_events e ON e.track_id = t.id
+GROUP BY a.id
+ORDER BY last_played DESC, a.id
+LIMIT ?1''',
+          variables: [Variable.withInt(limit)],
+          readsFrom: {_db.albums, _db.tracks, _db.playEvents},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              PlayedAlbum(
+                albumFromRow(_db.albums.map(row.data)),
+                row.read<DateTime>('last_played'),
+              ),
+          ],
+        );
+  }
+
+  @override
+  Stream<DateTime?> likedSongsLastPlayed() => _db
+      .customSelect(
+        '''
+SELECT MAX(e.played_at) AS last_played
+FROM play_events e
+  INNER JOIN likes l ON l.track_id = e.track_id
+  INNER JOIN tracks t ON t.id = e.track_id''',
+        readsFrom: {_db.playEvents, _db.likes, _db.tracks},
+      )
+      .watchSingle()
+      .map((row) => row.readNullable<DateTime>('last_played'));
 }
 
 /// A playlist row as the Library lists it: smart playlists have no entry

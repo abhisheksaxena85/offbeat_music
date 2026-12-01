@@ -239,4 +239,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get controlNextTrack => 'Next track';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeSettings => 'Settings';
+
+  @override
+  String get homeRecentlyAdded => 'Recently added';
+
+  @override
+  String get homeRecentlyPlayed => 'Recently played';
+
+  @override
+  String get likedSongs => 'Liked songs';
 }

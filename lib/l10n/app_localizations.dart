@@ -429,6 +429,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next track'**
   String get controlNextTrack;
+
+  /// Home's heading from 05:00 to 11:59 (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// Home's heading from 12:00 to 16:59 (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// Home's heading from 17:00 to 04:59 (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// Accessible name of the settings button at the top of Home (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get homeSettings;
+
+  /// Heading of Home's shelf of the newest albums (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Recently added'**
+  String get homeRecentlyAdded;
+
+  /// Heading of Home's list of the tracks played last (S-10).
+  ///
+  /// In en, this message translates to:
+  /// **'Recently played'**
+  String get homeRecentlyPlayed;
+
+  /// Name of the playlist of liked tracks (Home's Jump back in, the Library, S-21).
+  ///
+  /// In en, this message translates to:
+  /// **'Liked songs'**
+  String get likedSongs;
 }
 
 class _AppLocalizationsDelegate

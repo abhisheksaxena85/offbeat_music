@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-030: Home: Simple and the shared parts
+- Simple's Home is built (artboards A-S10-Home, A-S76a-LightHome): the greeting by time of day ("Good morning" from 05:00, "Good afternoon" from 12:00, "Good evening" from 17:00; it changes by itself while Home is open) with Settings, "Jump back in" as a 2 × 3 grid of tiles, a "Recently added" shelf of albums and a "Recently played" list, all from the real library and refreshed after scans, counted plays and likes.
+- "Jump back in" shows the albums played last and "Liked songs" when a liked track was played (owner decision: plays do not record where they started, so app playlists wait for that, logged `Proposed`). The shelf shows the newest albums in place of the artboard's "Made for you" (mixes are Studio, WI-031) and the list is "Recently played" (owner decision).
+- Tiles and cards open the album or "Liked songs" (`playlist/liked`, owner decision); a track row plays the list from that track and is marked in the accent while it is the current one; "more" opens Track options; Settings opens Settings. An empty library shows "Nothing here yet" with "Find something to play" (Search) and "Scan this phone" (Music access).
+- One Home controller for both modes (`lib/features/home/presentation/shared/`), ready for Studio's Home (WI-031); four new library queries (recently added albums, recently played tracks and albums, when a liked song was last played). Seven strings in `app_en.arb`.
+- Test harness (owner go-ahead): the app's fake start-up closes drift streams synchronously and gives Home a fake timer; three app tests that expected the Home placeholder now expect Simple Home.
+- 67 new tests (1541 in total). Screenshots: comparison renders and emulator shots (dark, light, playing) in `screenshots/WI-030/`. ARCHITECTURE.md v1.24 (snapshot `ARCH-026`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — WI-029: Studio mode shell: five tabs and the mini-player
 - The Studio shell has its dock (`kit.js` `K.dockB`, artboard B-S31-Dock): the mini-player row (sleeve, title and artist as one link to Now Playing; previous, play / pause, next) and a 2 px progress line in the accent above the five-tab bar (Home, Search, Library, Studio, You), in one frosted panel with 28 px corners, 12 px from the sides and 22 px from the bottom (above a taller system navigation bar).
 - Four states: playing; paused (the button squares off over 220 ms); track changed (the new track cross-fades in and "Now playing" shows in place of the artist for 3 s, the same moment as Simple's; owner decision, the artboard draws no such state); nothing queued (the tab bar only). Every 44 px button has a 48 × 48 target with its circle where the artboard draws it. Selection tick on a tab change, light tap on play / pause; reduce motion: nothing moves, 120 ms fades.

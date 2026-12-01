@@ -269,5 +269,33 @@
   "controlNextTrack": "Next track",
   "@controlNextTrack": {
     "description": "Accessible name of the next-track button (Studio's mini-player, the player)."
+    },
+  "homeGreetingMorning": "Good morning",
+  "@homeGreetingMorning": {
+    "description": "Home's heading from 05:00 to 11:59 (S-10)."
+  },
+  "homeGreetingAfternoon": "Good afternoon",
+  "@homeGreetingAfternoon": {
+    "description": "Home's heading from 12:00 to 16:59 (S-10)."
+  },
+  "homeGreetingEvening": "Good evening",
+  "@homeGreetingEvening": {
+    "description": "Home's heading from 17:00 to 04:59 (S-10)."
+  },
+  "homeSettings": "Settings",
+  "@homeSettings": {
+    "description": "Accessible name of the settings button at the top of Home (S-10)."
+  },
+  "homeRecentlyAdded": "Recently added",
+  "@homeRecentlyAdded": {
+    "description": "Heading of Home's shelf of the newest albums (S-10)."
+  },
+  "homeRecentlyPlayed": "Recently played",
+  "@homeRecentlyPlayed": {
+    "description": "Heading of Home's list of the tracks played last (S-10)."
+  },
+  "likedSongs": "Liked songs",
+  "@likedSongs": {
+    "description": "Name of the playlist of liked tracks (Home's Jump back in, the Library, S-21)."
   }
 }
