@@ -4,9 +4,12 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-// The design's sample sleeves (WI-018, moved here from the debug gallery in
-// WI-026, owner approval 2026-12-01): S-02 Welcome fans three of them, and
-// the gallery shows them in every music component.
+// The design's sample sleeves (WI-018; moved from the debug gallery to
+// `lib/app/first_run/` in WI-026, and here in WI-054 so `lib/features/` no
+// longer imports them from `lib/app/`): S-02 Welcome fans three of them,
+// S-06's mode previews fill both Homes with them, Home draws "Liked songs"
+// and the mix covers with them, and the gallery shows them in every music
+// component.
 
 /// A sample sleeve from the design's catalogue, painted in code: two
 /// colours and a geometric pattern (`design/gen/sleeves.js`, on a 512 grid).

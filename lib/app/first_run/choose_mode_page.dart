@@ -10,11 +10,16 @@ import '../../design/tokens/motion.dart';
 import '../../design/tokens/radii.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
+import '../../features/home/presentation/simple/simple_home_page.dart';
+import '../../features/home/presentation/studio/studio_home_page.dart';
 import '../../features/settings/data/settings_providers.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../../l10n/app_localizations.dart';
-import '../router.dart' show modeHome;
 import '../routes.dart';
+import '../routes/route_table.dart' show ShellTab;
+import '../shells/simple/simple_dock.dart';
+import '../shells/studio/studio_dock.dart';
+import 'mode_preview_samples.dart';
 
 /// S-06 Choose your mode (artboard `AB-S06-ChooseMode`, one screen for both
 /// modes; `mode-question.md` §1–§3, §6).
@@ -246,10 +251,17 @@ class ModeAnswerCard extends StatelessWidget {
   }
 }
 
-/// The mode's real Home ([modeHome]) laid out on a 390 × 844 phone and
-/// scaled to the width it is given (`mini()` in `design/gen/kit.js`): artwork
-/// corners, a hairline, no touch, no focus, no semantics, no animation. When
-/// the Home screens are built (WI-030, WI-031) they appear here unchanged.
+/// The mode's Home laid out on a 390 × 844 phone and scaled to the width
+/// it is given (`mini()` in `design/gen/kit.js`): artwork corners, a
+/// hairline, no touch, no focus, no semantics, no animation.
+///
+/// The phone is what the artboard's miniature shows (WI-054): the mode's
+/// real Home layout ([SimpleHomeView], [StudioHomeView]) filled with the
+/// design's sample content ([ModePreviewSamples]), under the fade and the
+/// mode's dock playing Second Summer. On first run the library is still
+/// empty, so the real Home would show only its empty state; the sample
+/// content reads nothing (library, player, clock), so the picture is the
+/// same on every phone at every hour.
 class ModeHomePreview extends StatelessWidget {
   const ModeHomePreview({super.key, required this.mode});
 
@@ -292,7 +304,7 @@ class ModeHomePreview extends StatelessWidget {
                           textScaler: TextScaler.noScaling,
                           disableAnimations: true,
                         ),
-                        child: modeHome(mode),
+                        child: _PreviewPhone(mode: mode),
                       ),
                     ),
                   ),
@@ -302,6 +314,106 @@ class ModeHomePreview extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The phone inside [ModeHomePreview]: the Home under the fade with the
+/// dock on top, placed as the shells place them (`DockedShellFrame`) and as
+/// the artboard draws them (the dock 22 px from the bottom). Every callback
+/// does nothing; the preview ignores touch anyway.
+class _PreviewPhone extends StatelessWidget {
+  const _PreviewPhone({required this.mode});
+
+  final AppMode mode;
+
+  static void _none() {}
+  static void _ignore(Object? _) {}
+
+  @override
+  Widget build(BuildContext context) {
+    final (home, fadeHeight, sideMargin, bottomMargin, dock) = switch (mode) {
+      AppMode.simple => (
+        SimpleHomeView(
+          greeting: ModePreviewSamples.greeting,
+          content: ModePreviewSamples.simple,
+          artworkOf: ModePreviewSamples.artworkOf,
+          onSettings: _none,
+          onOpenAlbum: _ignore,
+          onOpenLikedSongs: _none,
+          onPlayTrack: _ignore,
+          onTrackOptions: _ignore,
+          onFindMusic: _none,
+          onScan: _none,
+          onRetry: _none,
+        ),
+        OffbeatFade.simpleHeight,
+        SimpleDock.sideMargin,
+        SimpleDock.bottomMargin,
+        const SimpleDock(
+          currentTab: ShellTab.home,
+          onTabSelected: _ignore,
+          track: ModePreviewSamples.playing,
+          playing: true,
+          progress: ModePreviewSamples.progress,
+          onOpenPlayer: _none,
+          onPlayPause: _none,
+        ),
+      ),
+      AppMode.studio => (
+        StudioHomeView(
+          greeting: ModePreviewSamples.greeting,
+          content: ModePreviewSamples.studio,
+          moods: ModePreviewSamples.moods,
+          mixes: ModePreviewSamples.mixes,
+          week: ModePreviewSamples.week,
+          artworkOf: ModePreviewSamples.artworkOf,
+          onHistory: _none,
+          onSettings: _none,
+          onMood: _ignore,
+          onOpenAlbum: _ignore,
+          onOpenLikedSongs: _none,
+          onOpenMix: _ignore,
+          onSeeAllNew: _none,
+          onStats: _none,
+          onPlayTrack: _ignore,
+          onTrackOptions: _ignore,
+          onFindMusic: _none,
+          onScan: _none,
+          onRetry: _none,
+        ),
+        OffbeatFade.studioHeight,
+        StudioDock.sideMargin,
+        StudioDock.bottomMargin,
+        const StudioDock(
+          currentTab: ShellTab.home,
+          onTabSelected: _ignore,
+          track: ModePreviewSamples.playing,
+          playing: true,
+          progress: ModePreviewSamples.progress,
+          onOpenPlayer: _none,
+          onPlayPause: _none,
+          onPrevious: _none,
+          onNext: _none,
+        ),
+      ),
+    };
+    return Stack(
+      children: [
+        Positioned.fill(child: home),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: OffbeatFade(height: fadeHeight),
+        ),
+        Positioned(
+          left: sideMargin,
+          right: sideMargin,
+          bottom: bottomMargin,
+          child: dock,
+        ),
+      ],
     );
   }
 }

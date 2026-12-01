@@ -2,3 +2,12 @@
 
 Design system (ADR-001, ADR-007): tokens, theme, typography, the accent
 engine and shared components. Filled from WI-015 onwards.
+
+| Folder | What |
+|---|---|
+| `tokens/`, `theme/` | Colours, type, spacing, radii, motion; dark and light themes (WI-015) |
+| `accent/` | Accent engine and cross-fade (WI-016) |
+| `icons/` | Lucide icons and the painted shapes (WI-017) |
+| `components/controls/` | Buttons, chips, rows, fields, top bar (WI-017) |
+| `components/music/` | Artwork, rows, tiles, cards, shelves, dock parts, sheet, empty / error block (WI-018) |
+| `components/sleeves/` | `SampleSleeve`: the design's sample sleeves painted in code (WI-018; here since WI-054). Used by Welcome, S-06's previews, Home ("Liked songs", mix covers) and the debug gallery |

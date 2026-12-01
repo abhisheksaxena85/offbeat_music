@@ -5,6 +5,7 @@ import '../../design/accent/accent_palette.dart';
 import '../../design/accent/animated_accent.dart';
 import '../../design/components/controls/controls.dart';
 import '../../design/components/music/music.dart';
+import '../../design/components/sleeves/sample_sleeves.dart';
 import '../../design/icons/offbeat_icon.dart';
 import '../../design/icons/offbeat_icons.dart';
 import '../../design/theme/offbeat_theme.dart';
@@ -12,10 +13,9 @@ import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/app_localizations.dart';
-import '../first_run/sample_sleeves.dart';
 
 // Tests and the gallery's callers keep importing SampleSleeve from here.
-export '../first_run/sample_sleeves.dart' show SampleSleeve;
+export '../../design/components/sleeves/sample_sleeves.dart' show SampleSleeve;
 
 /// The component gallery (WI-018): every control (WI-017) and music
 /// component (WI-018) in the dark or light theme, with the accent of the

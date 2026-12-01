@@ -22,7 +22,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offbeat_music/app/first_run/sample_sleeves.dart';
+import 'package:offbeat_music/design/components/sleeves/sample_sleeves.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/app/shells/shared/dock_playback.dart';
 import 'package:offbeat_music/app/shells/studio/studio_dock.dart';

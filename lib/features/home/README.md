@@ -20,8 +20,15 @@ providers beside the controller, which Simple does not watch. Home has no `domai
 
 | `presentation/studio/studio_home_page.dart` | `StudioHomePage` (`B-S10-Home`, `B-S76a-LightHome`; `modeHome(AppMode.studio)`): reads the controller, the Studio sections, the artwork files and the playing track; pushes History (S-26), Settings, a mood's genres (S-23, `genre/mood:<mood>`), an album, "Liked songs" and a mix (S-21, `playlist/mix:<mix id>`), Listening stats (S-62) and Track options below `/x/home`; "See all" → Library tab. `StudioHomeView`: display-m greeting with History and Settings, the chip row ("For you" selected + moods; left out when no mood fits), four tiles, "Daily mixes" (132 px cards with the design's generated mix sleeves by position; left out under 30 tracks), "New for you" (recently added albums, 132 px), the stats teaser (`surface-1` card; chart icon in `text-2`, not the accent, `design-direction.md` §2.2), "Recently played" (Studio rows with length and "more"; "History" link); S-72 block for an empty library; error block |
 
-The S-06 mode previews render `modeHome` too, so on first run (library still
-empty) Simple's preview shows the empty Home (BACKLOG `Proposed`).
+S-06's mode previews (`lib/app/first_run/choose_mode_page.dart`) build
+`SimpleHomeView` and `StudioHomeView` with fixed sample content
+(`ModePreviewSamples`), so on first run, before any music is found, they show
+a filled Home (WI-054). The pages feed the views the real library, as before.
+
+The "Liked songs" cover and the mix covers are the design's sample sleeves
+(`lib/design/components/sleeves/sample_sleeves.dart`, moved out of
+`lib/app/` in WI-054). The pages still import `lib/app/routes` (locations)
+and the views the docks' geometry (`lib/app/shells/`); BACKLOG `Proposed`.
 
 "Jump back in" lists albums and "Liked songs" only: a play does not record
 where it was started from, so each play counts toward its track's album (and

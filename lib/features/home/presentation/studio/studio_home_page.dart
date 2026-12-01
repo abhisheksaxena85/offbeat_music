@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/first_run/sample_sleeves.dart';
 import '../../../../app/routes/app_routes.dart';
 import '../../../../app/routes/route_table.dart';
 import '../../../../app/shells/studio/studio_dock.dart';
@@ -16,6 +15,7 @@ import '../../../../design/components/music/card.dart';
 import '../../../../design/components/music/empty_state.dart';
 import '../../../../design/components/music/list_row.dart';
 import '../../../../design/components/music/shelf.dart';
+import '../../../../design/components/sleeves/sample_sleeves.dart';
 import '../../../../design/icons/offbeat_icon.dart';
 import '../../../../design/icons/offbeat_icons.dart';
 import '../../../../design/tokens/colors.dart';

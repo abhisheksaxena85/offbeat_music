@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.25 (Studio Home, daily mixes and mood chips) · **Last updated:** 2026-12-01 · **Changed by:** WI-031 (ADR-001, ADR-002, ADR-003, ADR-007)
+**Version:** 1.26 (S-06 previews with sample content; sample sleeves in `design/components/sleeves/`) · **Last updated:** 2026-12-01 · **Changed by:** WI-054 (ADR-001)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -77,7 +77,7 @@ lib/
                             + /debug/gallery when kDebugMode
     debug/
       gallery_page.dart     GalleryPage (WI-018): every control and music component, dark / light, Low Tide sample accent;
-                            ?section=…&theme=… opens a section directly; sample sleeves from first_run/sample_sleeves.dart
+                            ?section=…&theme=… opens a section directly; sample sleeves from design/components/sleeves/ (re-exported)
     router.g.dart           generated
     routes.dart             exports routes/app_routes.dart (kept so existing imports stay; WI-027)
     routes/                 route table (WI-027; README); later screen WIs replace placeholders here
@@ -119,16 +119,17 @@ lib/
                             LaunchBrand, OffbeatMark (same geometry as the native splash's splash_mark.xml), launchDestination
       welcome_page.dart     S-02: WelcomePage (one version, no sign-in link, ADR-008; scrolls when the copy needs room), WelcomeSleeveFan
       choose_mode_page.dart S-06: ChooseModePage (stores the answer, opens Music access; nothing pre-selected), ModeAnswerCard (the whole
-                            card is one OffbeatPressable: label = mode, hint = sentence), ModeHomePreview (modeHome on a 390 × 844 phone,
-                            scaled; no pointer, focus, semantics or tickers)
+                            card is one OffbeatPressable: label = mode, hint = sentence), ModeHomePreview (WI-054: SimpleHomeView /
+                            StudioHomeView filled with ModePreviewSamples under the fade and the mode's dock playing Second Summer,
+                            on a 390 × 844 phone, scaled; no pointer, focus, semantics or tickers; reads no provider)
+      mode_preview_samples.dart ModePreviewSamples (WI-054): the previews' fixed content as the S-06 artboard's miniatures show it
+                            (design's sample sleeves and titles, "Good evening", Studio's moods / mixes / week, the playing track)
       music_access_page.dart S-03: MusicAccessPage (one layout for both modes: the artboards differ only in which Home follows; asking,
                             denied, scan card (progress bar in text-1, counts, "Continue" while the scan goes on), failed scan; re-checks access
                             when the app resumes; "Not now" / "Continue" → finish, go to the mode's Home)
       music_access_controller.dart (+ .g.dart) MusicAccessController (@Riverpod keepAlive): MusicAccessStep asking → requesting →
                             denied | scanning → scanned | failed; allow, openSettings, recheck, retry, finish; waits for startupRescan
                             before its own scan; libraryCountsProvider (songs and distinct album ids in `tracks`, watched: the scan card's line)
-      sample_sleeves.dart   SampleSleeve (the design's sample sleeves painted in code, pixel size per use; moved from debug/, which
-                            re-exports it)
     shells/simple/          Simple shell (WI-028; README)
       simple_shell.dart     SimpleShell (ConsumerWidget): AnimatedAccent(accentPaletteProvider) → AnnotatedRegion<SystemUiOverlayStyle> (dark icons
                             on light, light on dark) → Stack: the tab navigators, OffbeatFade, the dock (16 px from the sides, bottom = max(22 px,
@@ -220,6 +221,10 @@ lib/
         dock_parts.dart     (WI-029, moved from Simple's dock) OffbeatDockSurface (frosted bar, 1 px line edge, light-theme shadow outside the
                             shape only; any OutlinedBorder; softAccentOf), OffbeatPlayPauseButton (44 px in a 48 px target, circle ↔ 14 px
                             square over 220 ms, light tap), OffbeatDockMotion (reduce motion: no movement, 120 ms fades)
+      sleeves/
+        sample_sleeves.dart SampleSleeve (the design's sample sleeves painted in code, pixel size per use; WI-018, in app/first_run/
+                            from WI-026, here since WI-054 so features/ need not import app/): Welcome, S-06 previews, Home's
+                            "Liked songs" and mix covers, the gallery (which re-exports it)
   features/                 README — per-feature layout: data/ domain/ presentation/{shared,simple,studio}
     library/
       domain/               MediaId (`ms:<id>`), Track, Album, Artist, Genre, Folder, TagOverride (+applyTo), LyricsCacheEntry, RecentSearch;
@@ -333,7 +338,7 @@ test/                       mirrors lib/
   app/startup/              fake_startup.dart (FakeStartup: in-memory database (WI-030: drift streams close synchronously), Home's clock
                             with fake timers and homeStart, mock preferences, handler on the fake engine, FakeMusicSource,
                             the same startedServiceOverrides as main.dart; gate and failures per step), app_startup_test.dart (WI-026)
-  app/first_run/            launch_welcome_test.dart (WI-026: S-01 / S-02 in the app on fakes, 2 sizes × 2 text scales), choose_mode_test.dart (S-06, AC2), music_access_test.dart (S-03 controller and screen, AC3),
+  app/first_run/            launch_welcome_test.dart (WI-026: S-01 / S-02 in the app on fakes, 2 sizes × 2 text scales), choose_mode_test.dart (S-06, AC2; WI-054: filled previews on an empty library, no provider read), choose_mode_screenshots_test.dart (WI-054: S-06 on a fresh install and each preview at full size; PNGs with --dart-define=WRITE_SCREENSHOTS=true), support.dart (answerLabel: a mode's pill label outside the previews), music_access_test.dart (S-03 controller and screen, AC3),
                             first_run_flow_test.dart (AC1: the whole first run in both modes; scan card; failed scan)
   design/                   colours (§2.1), contrast (§9), typography, tokens, themes; support.dart (hex, WCAG ratio)
     accent/                 data tone (§2.5), extraction rules, engine (isolate, cache, AC4 timing), cross-fade; images.dart generates test artwork
@@ -456,7 +461,7 @@ spikes/
 - Playback layer (WI-025): "Liked songs" looks each liked track up by id (one query per like on each change of the likes); fine for hundreds, to be measured with WI-052's large library. A play's heard time is written when the play ends, so a kill mid-play keeps the time heard up to the count (30 s or half). The session keeper writes the position every 10 s while playing, so a kill loses up to 10 s.
 - "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
 - Library queries and search (WI-023): smart playlists list without a track count until WI-047 evaluates rules; the folder roots' display names ("Internal storage", "SD card", "SD card 2") come with the Folders screen (WI-045); the top result rule was defined in WI-023 (no document had one) and approved by the owner as built (2026-11-30); search results are read once per query (not watched); pins have no cap and no reordering (none drawn). Search benchmark (desktop, 10 000 tracks): median 3.7–32 ms per query, broadest one letter.
-- Home (WI-030): "Jump back in" shows albums and "Liked songs" only, since a play does not record where it was started from (owner decision 2026-12-01; recording the source is logged `Proposed`). S-06's previews render the real Home, so on first run (library still empty) Simple's preview shows the empty Home (logged `Proposed`). `features/home` imports `lib/app/routes` (locations) and two `lib/app` pieces for its layout: `SimpleDock`'s geometry (bottom clearance) and `SampleSleeve('liked')` (the "Liked songs" cover). Studio Home (WI-031) does the same with `StudioDock`'s geometry and the design's mix sleeves (`SampleSleeve`) as mix covers. A mix opens `playlist/mix:<id>` and a mood `genre/mood:<mood>`; S-21 and S-23 are still placeholders (logged `Proposed`). Daily mixes are recomputed on the UI isolate whenever `trackPlays` emits (about 25 ms for 10 000 tracks on the development Mac; logged `Proposed`).
+- Home (WI-030): "Jump back in" shows albums and "Liked songs" only, since a play does not record where it was started from (owner decision 2026-12-01; recording the source is logged `Proposed`). S-06's previews render the real Home layouts (`SimpleHomeView`, `StudioHomeView`) with fixed sample content (`ModePreviewSamples`, WI-054), so on first run, with the library still empty, they show a filled Home; the pages feed the same views the real library. `features/home` imports `lib/app/routes` (locations) and, for its layout, `SimpleDock`'s / `StudioDock`'s geometry (bottom clearance); logged `Proposed` (WI-054: owner narrowed its AC3 to the sample sleeves). The "Liked songs" cover and the mix covers are the design's sample sleeves (`SampleSleeve`, in `lib/design/components/sleeves/` since WI-054). A mix opens `playlist/mix:<id>` and a mood `genre/mood:<mood>`; S-21 and S-23 are still placeholders (logged `Proposed`). Daily mixes are recomputed on the UI isolate whenever `trackPlays` emits (about 25 ms for 10 000 tracks on the development Mac; logged `Proposed`).
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
 ## Revision history
@@ -491,3 +496,4 @@ spikes/
 | 1.23 | 2026-12-01 | `history/ARCH-025-2026-12-01.md` (v1.22, as it was before this change) | WI-029 (WI-029 closed); ADR-003; owner decisions 2026-12-01 (share WI-028's parts; `lib/app/shells/shared/`, `app_en.arb` +4 strings, `placeholder_pages.dart`; previous button as drawn; Studio's track change) | Studio shell: `studio_dock.dart` (`StudioDock`: mini-player, progress line, five tabs, four states, swipes, Hero), `studio_shell.dart` on the playback providers; new `lib/app/shells/shared/` (`DockedShellFrame`, `DockPlaybackBuilder`, `DockTrack`, `trackTitleDuration`, `ShellTabLook`) used by both shells; `lib/design/components/music/dock_parts.dart` (`OffbeatDockSurface`, `OffbeatPlayPauseButton`, `OffbeatDockMotion`) moved out of `simple_dock.dart`; Now Playing's flight starts from the dock sleeve's own corners. No package added |
 | 1.24 | 2026-12-01 | `history/ARCH-026-2026-12-01.md` (v1.23, as it was before this change) | WI-030 (WI-030 closed); ADR-001, ADR-002, ADR-003; owner decisions 2026-12-01 (Jump back in from play history; shelf = recently added albums, list = recently played; `router.dart`; `playlist/liked`; recommended answers taken; test-harness exceptions `fake_startup.dart`, `router_smoke_test.dart`, `route_table_test.dart`, `first_run_flow_test.dart`) | `features/home` (first `presentation/`): shared Home controller (greeting, Jump back in, Recently added, Recently played, play a row) and Simple Home (`SimpleHomePage` / `SimpleHomeView`); `modeHome(simple)` → Simple Home; four `LibraryListings` queries + providers, `albumArtworkFilesProvider`; `ShellScreens.likedSongsId`; 7 strings. No package added |
 | 1.25 | 2026-12-01 | `history/ARCH-027-2026-12-01.md` (v1.24, as it was before this change) | WI-031 (WI-031 closed); ADR-001, ADR-002, ADR-003, ADR-007; owner instruction 2026-12-01 (recommended options taken: `router.dart`, `OffbeatCard`, three app tests) | Studio Home (`presentation/studio/`), daily mixes and mood chips (`presentation/shared/daily_mixes.dart`, `home_moods.dart`, `home_sections_controller.dart`), `HomeTileGrid` shared; `LibraryListings.trackPlays` / `listeningSince`; route ids `mix:` / `mood:`; `OffbeatFitText` (BUG-001 fix in cards); `modeHome(studio)` → `StudioHomePage`. No package added |
+| 1.26 | 2026-12-01 | `history/ARCH-028-2026-12-01.md` (v1.25, as it was before this change) | WI-054 (WI-054 closed); ADR-001; owner decision 2026-12-01 (AC3 narrowed to the sample sleeves) | `ModeHomePreview` builds `SimpleHomeView` / `StudioHomeView` with `ModePreviewSamples` (new `lib/app/first_run/mode_preview_samples.dart`), the fade and the mode's dock playing Second Summer, instead of `modeHome`; `SampleSleeve` moved from `lib/app/first_run/` to the new `lib/design/components/sleeves/`, so `lib/features/` no longer imports `lib/app/first_run/`. No package added |

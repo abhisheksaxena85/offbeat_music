@@ -6,12 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../design/components/controls/controls.dart';
 import '../../design/components/music/music.dart';
+import '../../design/components/sleeves/sample_sleeves.dart';
 import '../../design/tokens/colors.dart';
 import '../../design/tokens/spacing.dart';
 import '../../design/tokens/typography.dart';
 import '../../l10n/app_localizations.dart';
 import '../routes.dart';
-import 'sample_sleeves.dart';
 
 /// S-02 Welcome (artboard `A-S02-Welcome`; one version for both modes: the
 /// Studio artboard's "I already have an account" link is left out, ADR-008).

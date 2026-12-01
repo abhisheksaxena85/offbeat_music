@@ -25,6 +25,7 @@ import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import '../../features/library/domain/fixtures.dart';
 import '../startup/fake_startup.dart';
+import 'support.dart';
 
 Track track(int n) => sampleTrack().copyWith(
   id: MediaId.mediaStore(n),
@@ -211,7 +212,7 @@ void main() {
       await scrollAndTap(tester, find.text('Get started'));
       await scrollAndTap(
         tester,
-        find.text(mode == AppMode.simple ? 'Simple' : 'Studio'),
+        answerLabel(mode == AppMode.simple ? 'Simple' : 'Studio'),
       );
       expect(location(), AppRoutes.musicAccess);
     }

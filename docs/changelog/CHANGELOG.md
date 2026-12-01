@@ -4,6 +4,11 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-01 — WI-054: First-run mode previews show a filled Home
+- S-06 Choose your mode now shows each mode's Home filled, as the artboard's miniatures do, on a fresh install too: the design's sample sleeves and titles in the real Simple and Studio Home layouts, "Good evening", and each mode's dock playing Second Summer. Before, first run reached S-06 with no music yet, so the previews showed an empty Home. The previews read nothing (library, player, clock), stay hidden from screen readers and ignore touch.
+- The real Homes are unchanged (WI-030 / WI-031 tests and screenshots identical). The design's sample sleeves moved from `lib/app/first_run/` to `lib/design/components/sleeves/`, so Home no longer imports them from `lib/app/`; Home's imports of the routes and the docks' geometry remain, logged `Proposed` (owner narrowed AC3 to the sleeves).
+- Six new tests (1638 in total); five WI-026 tests find the "Studio" answer by a finder that skips the preview's dock tab. Renders and an emulator shot in `screenshots/WI-054/`. ARCHITECTURE.md v1.26 (snapshot `ARCH-028`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-01 — WI-031: Home: Studio, with locally generated mixes
 - Studio's Home is built (artboards B-S10-Home, B-S76a-LightHome): the greeting with History and Settings, mood chips ("For you" and the moods the library's genres fit: Focus, Energy, Unwind, Commute), four "Jump back in" tiles, "Daily mixes", "New for you" (the albums added last, "See all" → Library), a stats teaser ("6 hr 12 min this week", "Mostly … See your listening stats") and "Recently played" with track lengths and a "History" link. An empty library shows the same "Nothing here yet" block as Simple.
 - Daily mixes are made on the phone: up to 6 mixes of 25 tracks, one per genre with at least 10 tracks (most played genres first), then "Daily mix n" from the rest; weighted by play counts, the same all day (plays count up to midnight), none for a library under 30 tracks. The mood-chip → genre table is in WI-031 §7.

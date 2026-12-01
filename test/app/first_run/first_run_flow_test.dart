@@ -29,6 +29,7 @@ import 'package:offbeat_music/l10n/app_localizations.dart';
 
 import '../../features/library/domain/fixtures.dart';
 import '../startup/fake_startup.dart';
+import 'support.dart';
 
 /// Fictional track n on album `album`.
 Track track(int n, {int album = 1}) => sampleTrack().copyWith(
@@ -124,7 +125,7 @@ void main() {
 
         // S-06 Choose your mode.
         expect(find.byType(ChooseModePage), findsOneWidget);
-        await scrollAndTap(tester, find.text(name));
+        await scrollAndTap(tester, answerLabel(name));
         expect(container.read(appModeSettingProvider), mode);
 
         // S-03 Music access: allow → scan.
@@ -184,7 +185,7 @@ void main() {
         };
       await tester.pumpAndSettle();
       await scrollAndTap(tester, find.text('Get started'));
-      await scrollAndTap(tester, find.text('Simple'));
+      await scrollAndTap(tester, answerLabel('Simple'));
       await scrollAndTap(tester, find.text('Allow access'));
       // Batches of 2 are read before batch [holdBatch] is held; the scanner
       // writes them later (it commits 250 at a time).
@@ -241,7 +242,7 @@ void main() {
       app.source.failBeforeBatch = 0;
       await tester.pumpAndSettle();
       await scrollAndTap(tester, find.text('Get started'));
-      await scrollAndTap(tester, find.text('Studio'));
+      await scrollAndTap(tester, answerLabel('Studio'));
       await scrollAndTap(tester, find.text('Allow access'));
       await settleScan(tester);
 

@@ -2,7 +2,10 @@
 // AC2: nothing is pre-selected; each whole card is one button with the
 // mode's name as label and its sentence as hint. One tap stores the mode
 // and opens Music access; back goes Music access → question → Welcome; the
-// previews are the real Home of each mode, hidden from semantics and touch.
+// previews are the real Home layout of each mode, hidden from semantics and
+// touch. WI-054: on first run (no music yet) the previews show each Home
+// filled with the design's sample content and the mode's dock, and read
+// nothing (no provider, so no library, player or clock).
 import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/material.dart';
@@ -14,12 +17,19 @@ import 'package:offbeat_music/app/first_run/choose_mode_page.dart';
 import 'package:offbeat_music/app/first_run/welcome_page.dart';
 import 'package:offbeat_music/app/router.dart';
 import 'package:offbeat_music/app/routes.dart';
+import 'package:offbeat_music/app/shells/simple/simple_dock.dart';
+import 'package:offbeat_music/app/shells/studio/studio_dock.dart';
 import 'package:offbeat_music/design/components/controls/controls.dart';
+import 'package:offbeat_music/design/theme/offbeat_theme.dart';
 import 'package:offbeat_music/design/tokens/colors.dart';
+import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
+import 'package:offbeat_music/features/home/presentation/studio/studio_home_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
+import '../../design/components/controls/harness.dart';
 import '../startup/fake_startup.dart';
+import 'support.dart';
 
 const simpleSentence =
     'Play, search and your library. Nothing else in the way.';
@@ -44,8 +54,9 @@ void main() {
   Future<void> openQuestion(
     WidgetTester tester, {
     Map<String, Object> stored = const {},
+    DateTime? homeStart,
   }) async {
-    app = FakeStartup(storedSettings: stored);
+    app = FakeStartup(storedSettings: stored)..homeStart = homeStart;
     container = ProviderContainer(overrides: app.overrides);
     addTearDown(() async {
       container.dispose();
@@ -192,7 +203,7 @@ void main() {
         await openQuestion(tester);
         expect(container.read(appModeSettingProvider), isNull);
 
-        await scrollAndTap(tester, find.text(name));
+        await scrollAndTap(tester, answerLabel(name));
         await tester.pumpAndSettle();
 
         expect(container.read(appModeSettingProvider), mode);
@@ -231,7 +242,7 @@ void main() {
     testWidgets('back: Music access → question → Welcome', (tester) async {
       final handle = tester.ensureSemantics();
       await openQuestion(tester);
-      await scrollAndTap(tester, find.text('Simple'));
+      await scrollAndTap(tester, answerLabel('Simple'));
       await tester.pumpAndSettle();
 
       await tester.binding.handlePopRoute();
@@ -266,25 +277,54 @@ void main() {
     });
   });
 
-  testWidgets('the previews show the real Home of each mode', (tester) async {
-    await openQuestion(tester);
+  testWidgets('on first run (no music yet) the previews show each Home '
+      'filled with the design\'s samples and the mode\'s dock (WI-054)', (
+    tester,
+  ) async {
+    // A morning: the previews keep the artboard's evening greeting.
+    await openQuestion(tester, homeStart: DateTime(2026, 12, 1, 9));
+    expect(await app.database.select(app.database.tracks).get(), isEmpty);
 
-    for (final (mode, home) in [
-      (AppMode.simple, modeHome(AppMode.simple)),
-      (AppMode.studio, modeHome(AppMode.studio)),
+    for (final (mode, layout, dock, sections) in [
+      (
+        AppMode.simple,
+        SimpleHomeView,
+        SimpleDock,
+        [
+          'Recently added',
+          'Recently played',
+          'Long drive',
+          'Late shift',
+          'Marine Drive, 2 a.m.',
+        ],
+      ),
+      (
+        AppMode.studio,
+        StudioHomeView,
+        StudioDock,
+        ['For you', 'Daily mixes', 'New for you', 'Second Summer'],
+      ),
     ]) {
-      expect(
-        find.descendant(
-          of: find.descendant(
-            of: card(mode),
-            matching: find.byType(ModeHomePreview),
-          ),
-          matching: find.byWidgetPredicate(
-            (w) => w.runtimeType == home.runtimeType && w.key == home.key,
-          ),
+      Finder inPreview(Finder finder) => find.descendant(
+        of: find.descendant(
+          of: card(mode),
+          matching: find.byType(ModeHomePreview),
         ),
-        findsOneWidget,
+        matching: finder,
       );
+      expect(inPreview(find.byType(layout)), findsOneWidget);
+      expect(inPreview(find.byType(dock)), findsOneWidget);
+      expect(inPreview(find.text('Good evening')), findsOneWidget);
+      for (final title in [
+        'Low Tide Radio',
+        'Liked songs',
+        'Monday, gently',
+        'Night Bus to Nowhere',
+        ...sections,
+      ]) {
+        expect(inPreview(find.text(title)), findsWidgets, reason: title);
+      }
+      expect(inPreview(find.text('Nothing here yet')), findsNothing);
     }
     final preview = tester.getSize(
       find.descendant(
@@ -299,12 +339,27 @@ void main() {
     );
   });
 
+  testWidgets('the previews read no provider: they build without a '
+      'ProviderScope, so no library, player or clock (WI-054)', (tester) async {
+    for (final mode in AppMode.values) {
+      for (final theme in [OffbeatTheme.dark, OffbeatTheme.light]) {
+        await pumpControl(
+          tester,
+          SizedBox(width: 153, child: ModeHomePreview(mode: mode)),
+          theme: theme,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Good evening'), findsOneWidget);
+      }
+    }
+  });
+
   testWidgets('light theme: the pills are Ink with a Bone label', (
     tester,
   ) async {
     await openQuestion(tester, stored: {'settings.themeMode': 'light'});
 
-    final label = tester.widget<Text>(find.text('Studio'));
+    final label = tester.widget<Text>(answerLabel('Studio'));
     expect(label.style?.color, OffbeatColors.light.bg);
   });
 
