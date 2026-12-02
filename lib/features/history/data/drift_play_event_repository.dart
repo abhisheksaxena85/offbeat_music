@@ -71,6 +71,20 @@ class DriftPlayEventRepository implements PlayEventRepository {
   }
 
   @override
+  Stream<DateTime?> watchLastPlayed(MediaId trackId) {
+    // The newest row rather than `max(played_at)`: drift's aggregate on a
+    // date stored as text drops the milliseconds.
+    final query = _db.select(_db.playEvents)
+      ..where((e) => e.trackId.equals(trackId.value))
+      ..orderBy([
+        (e) => OrderingTerm.desc(e.playedAt),
+        (e) => OrderingTerm.desc(e.id),
+      ])
+      ..limit(1);
+    return query.watchSingleOrNull().map((row) => row?.playedAt);
+  }
+
+  @override
   Future<bool> update(PlayEvent event) async {
     final changed =
         await (_db.update(

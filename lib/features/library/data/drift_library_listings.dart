@@ -15,7 +15,6 @@ import 'drift_album_repository.dart';
 import 'drift_artist_repository.dart';
 import 'drift_genre_repository.dart';
 import 'library_query_support.dart';
-import 'track_rows.dart';
 
 /// [LibraryListings] on the library, history and playlist tables.
 ///
@@ -65,11 +64,13 @@ class DriftLibraryListings implements LibraryListings {
 SELECT a.*,
   (SELECT MAX(e.played_at) FROM play_events e
      INNER JOIN tracks t ON t.id = e.track_id
-     WHERE t.album_id = a.id) AS last_played,
-  (SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = a.id)
-    AS newest_added
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS last_played,
+  (SELECT MAX(t.date_added) FROM tracks t
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS newest_added
 FROM albums a''',
-          readsFrom: {_db.albums, _db.tracks, _db.playEvents},
+          readsFrom: {_db.albums, _db.tracks, _db.tagOverrides, _db.playEvents},
         )
         .watch()
         .map((rows) {
@@ -119,11 +120,18 @@ FROM albums a''',
 SELECT ar.*,
   (SELECT MAX(e.played_at) FROM play_events e
      INNER JOIN tracks t ON t.id = e.track_id
-     WHERE t.artist_id = ar.id) AS last_played,
-  (SELECT MAX(t.date_added) FROM tracks t WHERE t.artist_id = ar.id)
-    AS newest_added
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${byArtistSql('t', 'o', 'ar.id')}) AS last_played,
+  (SELECT MAX(t.date_added) FROM tracks t
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${byArtistSql('t', 'o', 'ar.id')}) AS newest_added
 FROM artists ar''',
-          readsFrom: {_db.artists, _db.tracks, _db.playEvents},
+          readsFrom: {
+            _db.artists,
+            _db.tracks,
+            _db.tagOverrides,
+            _db.playEvents,
+          },
         )
         .watch()
         .map((rows) {
@@ -236,10 +244,11 @@ FROM playlists p''',
         .customSelect(
           '''
 SELECT a.*,
-  (SELECT MAX(t.date_added) FROM tracks t WHERE t.album_id = a.id)
-    AS newest_added
+  (SELECT MAX(t.date_added) FROM tracks t
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS newest_added
 FROM albums a''',
-          readsFrom: {_db.albums, _db.tracks},
+          readsFrom: {_db.albums, _db.tracks, _db.tagOverrides},
         )
         .watch()
         .map((rows) {
@@ -393,16 +402,20 @@ LIMIT ?1''',
     return _db
         .customSelect(
           '''
-SELECT a.*, MAX(e.played_at) AS last_played
+SELECT a.*, MAX(p.played_at) AS last_played
 FROM albums a
-  INNER JOIN tracks t ON t.album_id = a.id
-  INNER JOIN play_events e ON e.track_id = t.id
-WHERE e.source_kind IS NULL
+  INNER JOIN (
+    SELECT ${effectiveAlbumIdSql('t', 'o')} AS album_id, e.played_at
+    FROM play_events e
+      INNER JOIN tracks t ON t.id = e.track_id
+      LEFT JOIN tag_overrides o ON o.track_id = t.id
+    WHERE e.source_kind IS NULL
+  ) p ON p.album_id = a.id
 GROUP BY a.id
 ORDER BY last_played DESC, a.id
 LIMIT ?1''',
           variables: [Variable.withInt(limit)],
-          readsFrom: {_db.albums, _db.tracks, _db.playEvents},
+          readsFrom: {_db.albums, _db.tracks, _db.tagOverrides, _db.playEvents},
         )
         .watch()
         .map(
@@ -434,11 +447,7 @@ WHERE e.source_kind IS NULL''',
   Stream<List<TrackPlays>> trackPlays({required DateTime before}) => _db
       .customSelect(
         '''
-SELECT t.*,
-  o.track_id AS "o.track_id", o.title AS "o.title", o.artist AS "o.artist",
-  o.album AS "o.album", o.year AS "o.year",
-  o.track_number AS "o.track_number", o.artwork_path AS "o.artwork_path",
-  o.updated_at AS "o.updated_at",
+SELECT $trackColumnsSql,
   (SELECT COUNT(*) FROM play_events e
     WHERE e.track_id = t.id AND e.played_at < ?1) AS plays
 FROM tracks t
@@ -451,15 +460,7 @@ ORDER BY t.id''',
       .map(
         (rows) => [
           for (final row in rows)
-            TrackPlays(
-              readTrack(
-                _db.tracks.map(row.data),
-                row.data['o.track_id'] == null
-                    ? null
-                    : _db.tagOverrides.map(row.data, tablePrefix: 'o'),
-              ),
-              row.read<int>('plays'),
-            ),
+            TrackPlays(readSelectedTrack(_db, row), row.read<int>('plays')),
         ],
       );
 

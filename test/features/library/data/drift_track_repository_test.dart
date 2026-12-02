@@ -117,6 +117,31 @@ void main() {
       updatedAt: edited,
     );
 
+    test('watchById follows the track and its override (WI-046, S-54)', () {
+      final reads = repository.watchById(track.id);
+      expectLater(
+        reads,
+        emitsInOrder([
+          isNull,
+          track,
+          track.copyWith(title: 'Salt in the Wiring (Live)'),
+          track,
+          isNull,
+        ]),
+      );
+      return Future(() async {
+        Future<void> next() => Future<void>.delayed(Duration.zero);
+        await next();
+        await repository.save(track);
+        await next();
+        await repository.saveOverride(titleOverride());
+        await next();
+        await repository.deleteOverride(track.id);
+        await next();
+        await repository.delete(track.id);
+      });
+    });
+
     test('an overridden title is what a read returns (AC3)', () async {
       await repository.save(track);
       await repository.saveOverride(titleOverride());
@@ -141,7 +166,17 @@ void main() {
       );
       await repository.saveOverride(override);
 
-      expect(await repository.byId(track.id), override.applyTo(track));
+      // ADR-010: no other song has that album or artist, so the song forms
+      // its own (app-made ids from its MediaStore id).
+      expect(
+        await repository.byId(track.id),
+        override
+            .applyTo(track)
+            .copyWith(
+              albumId: MediaId(MediaSource.tag, '101'),
+              artistId: MediaId(MediaSource.tag, '101'),
+            ),
+      );
     });
 
     test('all applies overrides to the tracks that have one', () async {
@@ -181,7 +216,10 @@ void main() {
       expect(await repository.overrideFor(track.id), artistOnly);
       expect(
         await repository.byId(track.id),
-        track.copyWith(artist: 'M. Solanke'),
+        track.copyWith(
+          artist: 'M. Solanke',
+          artistId: MediaId(MediaSource.tag, '101'),
+        ),
       );
     });
 

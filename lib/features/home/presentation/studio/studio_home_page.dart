@@ -35,6 +35,7 @@ import '../shared/home_controller.dart';
 import '../shared/home_moods.dart';
 import '../shared/home_sections_controller.dart';
 import '../shared/home_tiles.dart';
+import '../../../library/presentation/shared/song_artwork.dart';
 
 /// Studio's Home (S-10 `B-S10-Home`; S-76 `B-S76a-LightHome` in the light
 /// theme), WI-031: the greeting with History and Settings, the mood chips,
@@ -455,7 +456,7 @@ class StudioHomeView extends StatelessWidget {
             OffbeatTrackRow(
               title: track.title,
               subtitle: track.artist,
-              artwork: artworkOf(track.albumId),
+              artwork: songArtwork(track, artworkOf),
               duration: track.duration,
               trailing: OffbeatTrackTrailing.both,
               density: OffbeatRowDensity.studio,

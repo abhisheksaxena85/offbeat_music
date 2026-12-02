@@ -115,16 +115,26 @@ Stream<List<PlaylistTrack>> watchPlaylistTracks(
 /// into `<app support>/playlist_covers/`, so the cover stays when the
 /// picked file goes (the picker's copy is temporary).
 final class PlaylistCoverStore {
-  PlaylistCoverStore(this._root, {this._clock = DateTime.now});
+  PlaylistCoverStore(
+    this._root, {
+    this._clock = DateTime.now,
+    this.folder = folderName,
+  });
 
   /// The folder the covers folder goes in (the app support folder).
   final Future<Directory> Function() _root;
   final DateTime Function() _clock;
 
+  /// The playlist covers' folder.
   static const String folderName = 'playlist_covers';
 
+  /// The folder this store keeps its pictures in, inside the root: the
+  /// playlist covers' by default; the tag editor's chosen artwork keeps its
+  /// own (WI-046, `TagEdits`).
+  final String folder;
+
   Future<Directory> _folder() async =>
-      Directory('${(await _root()).path}/$folderName');
+      Directory('${(await _root()).path}/$folder');
 
   /// Copies the picture at [sourcePath] into the covers folder under a new
   /// name (its extension kept) and returns the copy's path.

@@ -193,7 +193,10 @@ class StudioPlaylistEditorView extends StatelessWidget {
 
 /// A labelled field (`input` in `gen/s_studio.js`): [label] in label type
 /// and `text-2`, 6 px above a 52 px `surface-1` input with input corners
-/// and a hairline that turns to the accent while it has focus.
+/// and a hairline that turns to the accent while it has focus. Also the tag
+/// editor's fields (S-53, WI-046): [hintText] in `text-3` while it is
+/// empty, [keyboardType] (numbers for Year and Track), and [errorText] in
+/// `danger` below it (the hairline turns `danger` too).
 class PlaylistLabelledField extends StatefulWidget {
   const PlaylistLabelledField({
     super.key,
@@ -201,12 +204,20 @@ class PlaylistLabelledField extends StatefulWidget {
     required this.controller,
     required this.maxLength,
     this.autofocus = false,
+    this.hintText,
+    this.keyboardType,
+    this.errorText,
+    this.onChanged,
   });
 
   final String label;
   final TextEditingController controller;
   final int maxLength;
   final bool autofocus;
+  final String? hintText;
+  final TextInputType? keyboardType;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   static const double height = 52;
 
@@ -235,6 +246,7 @@ class _PlaylistLabelledFieldState extends State<PlaylistLabelledField> {
   Widget build(BuildContext context) {
     final colors = ControlColors.of(context);
     final t = colors.tokens;
+    final error = widget.errorText;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -256,7 +268,13 @@ class _PlaylistLabelledFieldState extends State<PlaylistLabelledField> {
             color: t.surface1,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(OffbeatRadii.input),
-              side: BorderSide(color: _focus.hasFocus ? colors.accent : t.line),
+              side: BorderSide(
+                color: error != null
+                    ? t.danger
+                    : _focus.hasFocus
+                    ? colors.accent
+                    : t.line,
+              ),
             ),
           ),
           child: Semantics(
@@ -267,15 +285,32 @@ class _PlaylistLabelledFieldState extends State<PlaylistLabelledField> {
               autofocus: widget.autofocus,
               maxLength: widget.maxLength,
               minLines: 1,
-              maxLines: 3,
+              maxLines: widget.keyboardType == TextInputType.number ? 1 : 3,
+              keyboardType: widget.keyboardType,
+              onChanged: widget.onChanged,
               textInputAction: TextInputAction.next,
               cursorColor: t.text1,
               style: OffbeatType.bodyL.copyWith(color: t.text1),
-              decoration: const InputDecoration.collapsed(hintText: null)
-                  .copyWith(counterText: ''),
+              decoration: InputDecoration.collapsed(
+                hintText: widget.hintText,
+                hintStyle: OffbeatType.bodyL.copyWith(color: t.text3),
+              ).copyWith(counterText: ''),
             ),
           ),
         ),
+        if (error != null) ...[
+          const SizedBox(height: 6),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error,
+              style: OffbeatType.label.copyWith(
+                fontWeight: FontWeight.w400,
+                color: t.danger,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }

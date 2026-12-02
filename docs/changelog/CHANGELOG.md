@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-046: Track info, tag editor and select mode
+- Track info (S-54, Studio; from Track options, Studio Album's "Credits and details" and Now Playing's quality chip): format, bitrate and sample rate, size, where the file is, date added, plays and last played, ReplayGain when the file has it, and the credits the tags give (album artist, genre, track, year).
+- Tag editor (S-53, Studio; from Track options' "Edit tags" and Track info): title, artist, album, year, track number and a picture of your own for the song. Edits show at once in lists, search, Now Playing and the media notification; a song edited into another album or artist moves there, or forms a new one (ADR-010). Edits stay after a rescan, and "Reset to file tags" brings the file's own tags back. Disc and genre are not editable yet.
+- Select mode (S-75): in Studio, long-press a song in the Library's Songs (or use Select there or on a playlist) to tick several songs, see how many and how long, Select all, then Add to playlist, Play next, Add to queue or Like (Unlike when all are liked). A playlist's new "Add songs" button (both modes) opens your songs to tick and add to it.
+- 77 strings. 94 new tests (2820 in total). Checked on the Android emulator (Select mode, light theme). ARCHITECTURE.md v1.51 (snapshot `ARCH-053`); ADR-010 added. No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-045: Folders, genre and history
 - Folders (S-24, Studio; from the Library's Folders chip): the phone's storage (Phone, SD card) and its folders with breadcrumbs, subfolders and files; "Play folder" plays everything in and below the folder; a file plays its folder from it; "Scan this folder again" checks the library for changes. Back goes up one folder.
 - Include or leave out a folder ("Include in library" on Folders; Simple: Settings' "Music folders" now opens a sheet with a switch per folder). A folder left out is taken out of the library at once, with every song below it, and stays out on later scans; switching it back brings its songs back. Left-out folders stay listed so they can be taken back.

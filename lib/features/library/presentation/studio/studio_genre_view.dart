@@ -21,6 +21,7 @@ import '../../domain/track.dart';
 import '../shared/album_parts.dart';
 import '../shared/genre_controller.dart';
 import '../shared/library_parts.dart';
+import '../shared/song_artwork.dart';
 
 /// What the Genre screen's taps do ([GenrePage] wires them).
 final class GenreActions {
@@ -328,7 +329,7 @@ class _PopularSongs extends StatelessWidget {
             return OffbeatTrackRow(
               title: track.title,
               subtitle: track.artist,
-              artwork: artworkOf(track.albumId),
+              artwork: songArtwork(track, artworkOf),
               duration: track.duration,
               trailing: OffbeatTrackTrailing.both,
               current: track.id == currentTrackId,

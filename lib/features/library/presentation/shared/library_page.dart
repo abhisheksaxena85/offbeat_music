@@ -20,6 +20,7 @@ import 'library_controller.dart';
 import 'library_parts.dart';
 import 'playlist_editor.dart';
 import 'playlist_editor_page.dart';
+import 'select_mode_page.dart';
 
 // The Library's wiring, once for both modes (ADR-001; WI-033): what it
 // reads, where taps go. Each mode's layout draws it: `simple/` and
@@ -190,6 +191,18 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
       ),
       onScan: () =>
           unawaited(ref.read(libraryAccessControllerProvider.notifier).scan()),
+      // WI-046: Select mode (S-75) is Studio's; Simple reaches it only from
+      // a playlist's "Add songs".
+      onSelectSongs: mode == AppMode.studio
+          ? (song) => unawaited(
+              openSelectMode(
+                context,
+                mode: mode,
+                source: const SelectLibrarySongs(),
+                selectedKey: song == null ? null : selectSongKey(song),
+              ),
+            )
+          : null,
     );
 
     final content = loaded.value;

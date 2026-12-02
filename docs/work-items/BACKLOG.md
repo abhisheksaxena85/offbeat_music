@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-045 — Folders, genre and history, Done 2026-12-02.
+None. Last closed: WI-046 — Track info, tag editor and select mode, Done 2026-12-02.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -41,8 +41,8 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 | FEAT | FEAT-004 |
 | WI | WI-056 |
 | BUG | BUG-013 |
-| ADR | ADR-010 |
-| ARCH snapshot | ARCH-050 |
+| ADR | ADR-011 |
+| ARCH snapshot | ARCH-054 |
 
 ## Open device checks (by work item)
 
@@ -127,7 +127,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-043 | FEAT-002 | Crossfade | WI-042 | Done (Android only, ADR-009; owner decisions 2026-12-02: behaviour during a fade, same-album rule; recommended options taken: crossfade off by default per ADR-006, `OffbeatSliderRow` in `lib/design/components/controls/` + test, by-ear check to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-044 | FEAT-002 | Output device and car mode | WI-043 | Done (Android only, ADR-009; owner guidance 2026-12-02: output switcher per Android version, Kotlin `OutputPlugin` / `ScreenPlugin` in `MainActivity.kt`; owner decision 2026-12-02: Car mode's Up Next as a route, `test/app/routes/redirects_test.dart` totals updated; recommended options taken: "Choose another device" row, no cast or voice search (ADR-008), headphone checks to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-045 | FEAT-002 | Folders, genre and history | WI-044 | Done (Android only, ADR-009; recommended options taken: folder rules at scan time, moods as their genres together, History's 500 newest plays) | 2026-12-02 | 2026-12-02 |
-| WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Ready | — | — |
+| WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Done (Android only, ADR-009; ADR-010 tag edits regroup albums / artists; recommended options taken: Disc / Genre and Credits out, Select mode without a route, bar as scoped) | 2026-12-02 | 2026-12-02 |
 | WI-047 | FEAT-002 | Smart playlists | WI-046 | Ready | — | — |
 | WI-048 | FEAT-002 | Listening stats | WI-047 | Ready | — | — |
 | WI-049 | FEAT-002 | Lyric share card | WI-048 | Ready | — | — |
@@ -196,3 +196,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | 2026-12-02 | Studio Settings' Equalizer row shows no value: `B-S60-Settings` draws the preset ("Warm"), but the EQ is kept per output route (WI-021) and which route's settings apply is WI-041's to decide. Option: once WI-041 exposes the current route's EQ, show its preset name or "Off" on the row (`SettingsValues`, `StudioSettingsView`) | Claude (WI-039) | **Done in WI-041 (2026-12-02):** the row shows the current output's preset ("Warm", "Custom") or "Off", and the Studio tab's card the curve and "Warm, for Studio Buds". Earlier: Proposed, for WI-041. **Note 2026-12-02 (WI-040):** the Studio tab's equalizer card (`StudioHubPage`) has the same gap: it shows `EqSettings.initial` (Off, flat); once WI-041 exposes the current route's EQ, feed its curve and "<preset>, for <output>" (`B-S14-Studio`: "Warm, for Studio Buds") to `StudioHubValues` |
 | 2026-12-02 | Simple's "Music folders" (S-60) is information only (no chevron): S-24 Folders is Studio-only and choosing folders (include / exclude) is WI-045's. Options: (A) WI-045 gives Simple a small folder-choice sheet opened from this row; (B) open S-24 from Simple's Settings as S-51 / S-61 are handled (route change); (C) keep it information only | Claude (WI-039) | **Decided 2026-12-02 (owner): option A; done in WI-045 session 1 (2026-12-02), closed:** Simple's row has a chevron and opens `MusicFoldersSheet` (top folders of each storage and every folder left out, a switch each; same rules and library update as S-24). Earlier: Proposed, for WI-045 |
 | 2026-12-02 | Keep left-out items across launches: MediaStore's cheap listing (`listItems`) has no folder, so the scanner cannot skip items in an excluded folder (S-24, WI-045) before reading them; it remembers them for the app run only, so each launch's start-up scan reads every excluded file once more (per-file pass). Options: (A) store left-out ids and dates (a small table, schema v7, or a file beside the artwork cache) and add them to the baseline; (B) list `RELATIVE_PATH` in the Kotlin listing and skip excluded folders before the read (`MediaStoreReader`, `android/`); (C) leave as is | Claude (WI-045) | Proposed. Owner to decide |
+| 2026-12-02 | S-54 Track info credits: `B-S54-TrackInfo` draws "Written by", "Produced by", "Label" and a full release date; the library scan reads none of them (no composer, producer, label or date column; only the year), so Track info's "Credits" shows what the tags give: Album artist (when it differs), Genre, Track, Released (year). Options: (A) read the composer (MediaStore `COMPOSER`, `MediaMetadataRetriever` `METADATA_KEY_COMPOSER` / `WRITER`) into a new `tracks` column (schema change, Kotlin, scanner) and show it as "Written by"; producer and label have no Android field, so they would need a tag reader; (B) leave as is | Claude (WI-046) | **Decided: not in v1 (owner, 2026-12-02)** (possible later: read them with WI-042's tag reader). Track info shows only the credit lines the app has, as built in WI-046 session 1. Earlier note: Proposed. Owner to decide |
+| 2026-12-02 | S-53 Tag editor: Disc and Genre. `B-S53-TagEditor` draws Disc and Genre fields, but `tag_overrides` (ADR-005) has no disc or genre column, so the editor (WI-046 session 2) edits title, artist, album, year, track number and artwork only. Options: (A) add `disc_number` and `genre` to `tag_overrides` (schema change in `lib/core/database`, migration; genre edits would also regroup Genres like ADR-010 does for albums and artists); (B) leave as is | Claude (WI-046) | Proposed. Owner to decide |
+| 2026-12-02 | S-75 Select mode: "Remove". `B-S75-SelectMode` (drawn from a playlist) puts Remove (in `danger`) in the bulk bar; WI-046's scope lists add to playlist, play next, add to queue and like only, so the bar has those four (Download is hidden anyway, ADR-008). Options: (A) on a playlist's Select mode (app playlist that is not smart, Liked songs), add "Remove" (removes the selected entries, with Undo as a row swipe has, `UndoBar`); (B) leave as is (rows are removed one by one by a swipe) | Claude (WI-046) | Proposed. Owner to decide |
+| 2026-12-02 | Select mode on other song lists: WI-046 opens Select mode from the Studio Library's Songs list (Select, a song's long-press), a Studio playlist's Select and a playlist's "Add songs". Album, Artist, Genre, Search results and History have no Select mode (a long-press there does nothing), and Studio Library's Select shows on the Songs list only (`B-S13-Library` draws it on every list; the other lists hold albums, artists and playlists). Options: (A) add `SelectLibrarySongs`-like sources for those lists (each a few lines in `select_mode_page.dart` plus the long-press); (B) leave as is | Claude (WI-046) | Proposed. Owner to decide |

@@ -56,9 +56,10 @@ class HandlerQueue extends _$HandlerQueue {
   }
 }
 
-/// The current queue item, or null when nothing is loaded. Items are equal
-/// by id (`MediaItem`), so moving between two entries of the same track
-/// does not notify.
+/// The current queue item, or null when nothing is loaded. Moving between
+/// two entries of the same track does not notify (the handler sends no new
+/// item: `MediaItem ==` compares ids); the same song sent again with new
+/// tags does (WI-046).
 @Riverpod(keepAlive: true)
 class CurrentTrack extends _$CurrentTrack {
   @override
@@ -68,6 +69,13 @@ class CurrentTrack extends _$CurrentTrack {
     ref.onDispose(subscription.cancel);
     return handler.mediaItem.value;
   }
+
+  /// Every new item counts, also one with the same id: `MediaItem ==`
+  /// compares ids only, and a tag edit (WI-046) sends the playing song
+  /// again with new tags.
+  @override
+  bool updateShouldNotify(MediaItem? previous, MediaItem? next) =>
+      !identical(previous, next);
 }
 
 /// Playing or paused, and where the player is ([PlaybackStatus]).

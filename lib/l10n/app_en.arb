@@ -2432,5 +2432,525 @@
   "historyCleared": "History cleared",
   "@historyCleared": {
     "description": "Read out once History has been cleared (S-26)."
+  },
+  "trackInfoEditTags": "Edit tags",
+  "@trackInfoEditTags": {
+    "description": "B-S54 top bar icon button: opens the tag editor for this song (S-53)."
+  },
+  "trackInfoSubtitle": "{artist}, {album}",
+  "@trackInfoSubtitle": {
+    "description": "B-S54 line under the song's title.",
+    "placeholders": {
+      "artist": {
+        "type": "String",
+        "example": "Mira Solanke"
+      },
+      "album": {
+        "type": "String",
+        "example": "Low Tide Radio"
+      }
+    }
+  },
+  "trackInfoFormat": "Format",
+  "@trackInfoFormat": {
+    "description": "B-S54 row name: the file format and its samples."
+  },
+  "trackInfoBitrate": "Bitrate",
+  "@trackInfoBitrate": {
+    "description": "B-S54 row name."
+  },
+  "trackInfoLength": "Length",
+  "@trackInfoLength": {
+    "description": "B-S54 row name: the song's length."
+  },
+  "trackInfoSize": "Size",
+  "@trackInfoSize": {
+    "description": "B-S54 row name: the file's size."
+  },
+  "trackInfoLocation": "Location",
+  "@trackInfoLocation": {
+    "description": "B-S54 row name: the folders and file name of the song."
+  },
+  "trackInfoReplayGain": "ReplayGain",
+  "@trackInfoReplayGain": {
+    "description": "B-S54 row name: the loudness tags of the file (WI-042). Product term, not translated."
+  },
+  "trackInfoCredits": "Credits",
+  "@trackInfoCredits": {
+    "description": "B-S54 caption above what the file's tags say."
+  },
+  "trackInfoAlbumArtist": "Album artist",
+  "@trackInfoAlbumArtist": {
+    "description": "B-S54 row name."
+  },
+  "trackInfoGenre": "Genre",
+  "@trackInfoGenre": {
+    "description": "B-S54 row name."
+  },
+  "trackInfoTrack": "Track",
+  "@trackInfoTrack": {
+    "description": "B-S54 row name: the song's number on its album."
+  },
+  "trackInfoReleased": "Released",
+  "@trackInfoReleased": {
+    "description": "B-S54 row name: the year of the song's tags."
+  },
+  "trackInfoListening": "Your listening",
+  "@trackInfoListening": {
+    "description": "B-S54 caption above the play history of the song."
+  },
+  "trackInfoPlays": "Plays",
+  "@trackInfoPlays": {
+    "description": "B-S54 row name: how many times the song was played."
+  },
+  "trackInfoLastPlayed": "Last played",
+  "@trackInfoLastPlayed": {
+    "description": "B-S54 row name."
+  },
+  "trackInfoAdded": "Added",
+  "@trackInfoAdded": {
+    "description": "B-S54 row name: when the song came into the library."
+  },
+  "trackInfoFormatWith": "{format}, {quality}",
+  "@trackInfoFormatWith": {
+    "description": "B-S54 Format value: the format's name and its samples.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "FLAC"
+      },
+      "quality": {
+        "type": "String",
+        "example": "24-bit / 96 kHz"
+      }
+    }
+  },
+  "trackInfoQuality": "{bitDepth} / {sampleRate}",
+  "@trackInfoQuality": {
+    "description": "B-S54 Format value: bit depth and sample rate of a lossless file.",
+    "placeholders": {
+      "bitDepth": {
+        "type": "String",
+        "example": "24-bit"
+      },
+      "sampleRate": {
+        "type": "String",
+        "example": "96 kHz"
+      }
+    }
+  },
+  "trackInfoBitDepth": "{bits}-bit",
+  "@trackInfoBitDepth": {
+    "description": "B-S54 Format value: bits per sample.",
+    "placeholders": {
+      "bits": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "trackInfoSampleRate": "{khz} kHz",
+  "@trackInfoSampleRate": {
+    "description": "B-S54 Format value: the sample rate in kilohertz.",
+    "placeholders": {
+      "khz": {
+        "type": "String",
+        "example": "44.1"
+      }
+    }
+  },
+  "trackInfoKbps": "{kbps} kbps",
+  "@trackInfoKbps": {
+    "description": "B-S54 Bitrate value, in whole kilobits per second.",
+    "placeholders": {
+      "kbps": {
+        "type": "String",
+        "example": "2,812"
+      }
+    }
+  },
+  "trackInfoSizeKb": "{size} KB",
+  "@trackInfoSizeKb": {
+    "description": "B-S54 Size value under 1 MB (decimal units, as Android).",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "820"
+      }
+    }
+  },
+  "trackInfoSizeMb": "{size} MB",
+  "@trackInfoSizeMb": {
+    "description": "B-S54 Size value (decimal units, as Android).",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "78.2"
+      }
+    }
+  },
+  "trackInfoSizeGb": "{size} GB",
+  "@trackInfoSizeGb": {
+    "description": "B-S54 Size value (decimal units, as Android).",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.2"
+      }
+    }
+  },
+  "trackInfoGainUp": "+{db} dB",
+  "@trackInfoGainUp": {
+    "description": "B-S54 ReplayGain value: a gain that turns the song up.",
+    "placeholders": {
+      "db": {
+        "type": "String",
+        "example": "1.2"
+      }
+    }
+  },
+  "trackInfoGainDown": "−{db} dB",
+  "@trackInfoGainDown": {
+    "description": "B-S54 ReplayGain value: a gain that turns the song down.",
+    "placeholders": {
+      "db": {
+        "type": "String",
+        "example": "6.5"
+      }
+    }
+  },
+  "trackInfoReplayGainBoth": "Track {track}, album {album}",
+  "@trackInfoReplayGainBoth": {
+    "description": "B-S54 ReplayGain value: the track gain and the album gain.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "−6.5 dB"
+      },
+      "album": {
+        "type": "String",
+        "example": "−7.1 dB"
+      }
+    }
+  },
+  "trackInfoReplayGainTrack": "Track {track}",
+  "@trackInfoReplayGainTrack": {
+    "description": "B-S54 ReplayGain value: only a track gain.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "−6.5 dB"
+      }
+    }
+  },
+  "trackInfoReplayGainAlbum": "Album {album}",
+  "@trackInfoReplayGainAlbum": {
+    "description": "B-S54 ReplayGain value: only an album gain.",
+    "placeholders": {
+      "album": {
+        "type": "String",
+        "example": "−7.1 dB"
+      }
+    }
+  },
+  "trackInfoDiscTrack": "Disc {disc}, track {track}",
+  "@trackInfoDiscTrack": {
+    "description": "B-S54 Track value when the album has more than one disc.",
+    "placeholders": {
+      "disc": {
+        "type": "int",
+        "example": "2"
+      },
+      "track": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "trackInfoDayTime": "{day}, {time}",
+  "@trackInfoDayTime": {
+    "description": "B-S54 Last played value: the day as History heads it, then the time.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Today"
+      },
+      "time": {
+        "type": "String",
+        "example": "9:42 pm"
+      }
+    }
+  },
+  "trackInfoGoneTitle": "This song isn't in your library any more",
+  "@trackInfoGoneTitle": {
+    "description": "B-S54 when the song is no longer in the library."
+  },
+  "trackInfoGoneBody": "Its file is no longer on this phone.",
+  "@trackInfoGoneBody": {
+    "description": "B-S54 under the gone title."
+  },
+  "tagEditorTitle": "Edit tags",
+  "@tagEditorTitle": {
+    "description": "B-S53 top bar title (S-53 Tag editor, Studio)."
+  },
+  "tagEditorClose": "Close without saving",
+  "@tagEditorClose": {
+    "description": "B-S53 close button (icon only): leaves without saving the edits."
+  },
+  "tagEditorSave": "Save",
+  "@tagEditorSave": {
+    "description": "B-S53 primary button: saves the edits."
+  },
+  "tagEditorArtwork": "Current artwork",
+  "@tagEditorArtwork": {
+    "description": "B-S53 the 96 px artwork, for screen readers."
+  },
+  "tagEditorChangeArtwork": "Change artwork",
+  "@tagEditorChangeArtwork": {
+    "description": "B-S53 button: picks a photo as the song's artwork."
+  },
+  "tagEditorArtworkFromAlbum": "Taken from the album",
+  "@tagEditorArtworkFromAlbum": {
+    "description": "B-S53 under Change artwork while the song shows its album's artwork."
+  },
+  "tagEditorArtworkChosen": "Chosen for this song",
+  "@tagEditorArtworkChosen": {
+    "description": "B-S53 under Change artwork once a photo is chosen for the song."
+  },
+  "tagEditorTitleLabel": "Title",
+  "@tagEditorTitleLabel": {
+    "description": "B-S53 field label."
+  },
+  "tagEditorArtistLabel": "Artist",
+  "@tagEditorArtistLabel": {
+    "description": "B-S53 field label."
+  },
+  "tagEditorAlbumLabel": "Album",
+  "@tagEditorAlbumLabel": {
+    "description": "B-S53 field label."
+  },
+  "tagEditorYearLabel": "Year",
+  "@tagEditorYearLabel": {
+    "description": "B-S53 field label."
+  },
+  "tagEditorTrackLabel": "Track",
+  "@tagEditorTrackLabel": {
+    "description": "B-S53 field label: the song's number on its album."
+  },
+  "tagEditorYearInvalid": "Use a year like 2025",
+  "@tagEditorYearInvalid": {
+    "description": "B-S53 under Year when it is not a year from 1 to 9999."
+  },
+  "tagEditorTrackInvalid": "Use a number from 1 to 999",
+  "@tagEditorTrackInvalid": {
+    "description": "B-S53 under Track when it is not a whole number from 1 to 999."
+  },
+  "tagEditorReset": "Reset to file tags",
+  "@tagEditorReset": {
+    "description": "B-S53 button: puts the file's own tags (and its album's artwork) back in the fields; Save then removes the edits."
+  },
+  "tagEditorSaveFailed": "Couldn't save the tags. Try again.",
+  "@tagEditorSaveFailed": {
+    "description": "B-S53 when saving failed."
+  },
+  "tagEditorArtworkFailed": "Couldn't use that picture. Try another one.",
+  "@tagEditorArtworkFailed": {
+    "description": "B-S53 when the photo picker failed."
+  },
+  "tagEditorFile": "{name}, {size}",
+  "@tagEditorFile": {
+    "description": "B-S53 line at the bottom: the file's name and size.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "chai-at-midnight-demo.flac"
+      },
+      "size": {
+        "type": "String",
+        "example": "28.4 MB"
+      }
+    }
+  },
+  "selectButton": "Select",
+  "@selectButton": {
+    "description": "B-S13 / B-S21 tool button (list-checks): opens Select mode (S-75) on the songs."
+  },
+  "selectLongPressAction": "Select",
+  "@selectLongPressAction": {
+    "description": "Screen reader action on a Studio Library song row: opens Select mode (S-75) with that song selected (what a long-press does)."
+  },
+  "selectLeave": "Leave select mode",
+  "@selectLeave": {
+    "description": "B-S75 close button."
+  },
+  "selectCount": "{count} selected",
+  "@selectCount": {
+    "description": "B-S75 top bar: how many songs are selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "Select all",
+  "@selectAll": {
+    "description": "B-S75 top bar: selects every song in the list."
+  },
+  "selectNone": "Select none",
+  "@selectNone": {
+    "description": "B-S75 top bar once every song is selected: clears the selection."
+  },
+  "selectLength": "{length} selected",
+  "@selectLength": {
+    "description": "B-S75 line under the title: the selected songs' total length.",
+    "placeholders": {
+      "length": {
+        "type": "String",
+        "example": "11 min 38 s"
+      }
+    }
+  },
+  "selectLengthSeconds": "{seconds} s",
+  "@selectLengthSeconds": {
+    "description": "B-S75 length under a minute.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLengthMinutes": "{minutes} min {seconds} s",
+  "@selectLengthMinutes": {
+    "description": "B-S75 length under an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLengthHours": "{hours} hr {minutes} min",
+  "@selectLengthHours": {
+    "description": "B-S75 length from an hour.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "selectActions": "{count, plural, =1{Actions for 1 selected song} other{Actions for {count} selected songs}}",
+  "@selectActions": {
+    "description": "B-S75 bulk bar, for screen readers.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAddToPlaylist": "Add to playlist",
+  "@selectAddToPlaylist": {
+    "description": "B-S75 bulk bar: opens Add to playlist (S-35) for the selected songs."
+  },
+  "selectPlayNext": "Play next",
+  "@selectPlayNext": {
+    "description": "B-S75 bulk bar: the selected songs play after the current one."
+  },
+  "selectAddToQueue": "Add to queue",
+  "@selectAddToQueue": {
+    "description": "B-S75 bulk bar: the selected songs go to the end of the queue."
+  },
+  "selectLike": "Like",
+  "@selectLike": {
+    "description": "B-S75 bulk bar: likes every selected song."
+  },
+  "selectUnlike": "Unlike",
+  "@selectUnlike": {
+    "description": "B-S75 bulk bar when every selected song is liked: unlikes them."
+  },
+  "selectPlayingNext": "{count, plural, =1{1 song plays next} other{{count} songs play next}}",
+  "@selectPlayingNext": {
+    "description": "Read out after Play next in Select mode.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAddedToQueue": "{count, plural, =1{1 song added to the queue} other{{count} songs added to the queue}}",
+  "@selectAddedToQueue": {
+    "description": "Read out after Add to queue in Select mode.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLiked": "{count, plural, =1{1 song liked} other{{count} songs liked}}",
+  "@selectLiked": {
+    "description": "Read out after Like in Select mode.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectUnliked": "{count, plural, =1{1 song unliked} other{{count} songs unliked}}",
+  "@selectUnliked": {
+    "description": "Read out after Unlike in Select mode.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectActionFailed": "Couldn't do that. Try again.",
+  "@selectActionFailed": {
+    "description": "B-S75 when a bulk action failed."
+  },
+  "selectSongRow": "{title}, {artist}",
+  "@selectSongRow": {
+    "description": "B-S75 row for screen readers (a checkbox).",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Salt in the Wiring"
+      },
+      "artist": {
+        "type": "String",
+        "example": "Mira Solanke"
+      }
+    }
+  },
+  "playlistAddSongs": "Add songs",
+  "@playlistAddSongs": {
+    "description": "S-21 button (circle-plus): opens the Library's songs in Select mode to add some to this playlist."
+  },
+  "addSongsAddTo": "Add to {playlist}",
+  "@addSongsAddTo": {
+    "description": "Select mode from S-21's Add songs: the one action, adding the selected songs to the playlist.",
+    "placeholders": {
+      "playlist": {
+        "type": "String",
+        "example": "Monday, gently"
+      }
+    }
+  },
+  "addSongsAdded": "{count, plural, =1{1 song added to {playlist}} other{{count} songs added to {playlist}}}",
+  "@addSongsAdded": {
+    "description": "Read out after adding songs from Add songs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "playlist": {
+        "type": "String",
+        "example": "Monday, gently"
+      }
+    }
   }
 }

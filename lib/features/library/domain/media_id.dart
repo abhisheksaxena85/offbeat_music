@@ -6,7 +6,12 @@
 enum MediaSource {
   /// Android `MediaStore`. The source id is the row's `_ID` (tracks,
   /// `ALBUM_ID` for albums, `ARTIST_ID` for artists).
-  mediaStore('ms');
+  mediaStore('ms'),
+
+  /// An album or artist made by tag edits (ADR-010, WI-046): the songs
+  /// edited to one album or artist name that no unedited song has. The
+  /// source id is the smallest MediaStore id among those songs.
+  tag('tag');
 
   const MediaSource(this.prefix);
 
@@ -34,14 +39,15 @@ final class MediaId {
   /// valid id for that source.
   factory MediaId(MediaSource source, String sourceId) {
     switch (source) {
-      case MediaSource.mediaStore:
+      case MediaSource.mediaStore || MediaSource.tag:
         final parsed = int.tryParse(sourceId);
         // Canonical decimal only, so one row has exactly one id string.
         if (parsed == null || parsed < 0 || '$parsed' != sourceId) {
           throw ArgumentError.value(
             sourceId,
             'sourceId',
-            'MediaStore ids are non-negative integers without leading zeros',
+            '${source.name} ids are non-negative integers without leading '
+                'zeros',
           );
         }
     }

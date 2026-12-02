@@ -1840,4 +1840,332 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyCleared => 'History cleared';
+
+  @override
+  String get trackInfoEditTags => 'Edit tags';
+
+  @override
+  String trackInfoSubtitle(String artist, String album) {
+    return '$artist, $album';
+  }
+
+  @override
+  String get trackInfoFormat => 'Format';
+
+  @override
+  String get trackInfoBitrate => 'Bitrate';
+
+  @override
+  String get trackInfoLength => 'Length';
+
+  @override
+  String get trackInfoSize => 'Size';
+
+  @override
+  String get trackInfoLocation => 'Location';
+
+  @override
+  String get trackInfoReplayGain => 'ReplayGain';
+
+  @override
+  String get trackInfoCredits => 'Credits';
+
+  @override
+  String get trackInfoAlbumArtist => 'Album artist';
+
+  @override
+  String get trackInfoGenre => 'Genre';
+
+  @override
+  String get trackInfoTrack => 'Track';
+
+  @override
+  String get trackInfoReleased => 'Released';
+
+  @override
+  String get trackInfoListening => 'Your listening';
+
+  @override
+  String get trackInfoPlays => 'Plays';
+
+  @override
+  String get trackInfoLastPlayed => 'Last played';
+
+  @override
+  String get trackInfoAdded => 'Added';
+
+  @override
+  String trackInfoFormatWith(String format, String quality) {
+    return '$format, $quality';
+  }
+
+  @override
+  String trackInfoQuality(String bitDepth, String sampleRate) {
+    return '$bitDepth / $sampleRate';
+  }
+
+  @override
+  String trackInfoBitDepth(int bits) {
+    return '$bits-bit';
+  }
+
+  @override
+  String trackInfoSampleRate(String khz) {
+    return '$khz kHz';
+  }
+
+  @override
+  String trackInfoKbps(String kbps) {
+    return '$kbps kbps';
+  }
+
+  @override
+  String trackInfoSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String trackInfoSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String trackInfoSizeGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String trackInfoGainUp(String db) {
+    return '+$db dB';
+  }
+
+  @override
+  String trackInfoGainDown(String db) {
+    return '−$db dB';
+  }
+
+  @override
+  String trackInfoReplayGainBoth(String track, String album) {
+    return 'Track $track, album $album';
+  }
+
+  @override
+  String trackInfoReplayGainTrack(String track) {
+    return 'Track $track';
+  }
+
+  @override
+  String trackInfoReplayGainAlbum(String album) {
+    return 'Album $album';
+  }
+
+  @override
+  String trackInfoDiscTrack(int disc, int track) {
+    return 'Disc $disc, track $track';
+  }
+
+  @override
+  String trackInfoDayTime(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get trackInfoGoneTitle => 'This song isn\'t in your library any more';
+
+  @override
+  String get trackInfoGoneBody => 'Its file is no longer on this phone.';
+
+  @override
+  String get tagEditorTitle => 'Edit tags';
+
+  @override
+  String get tagEditorClose => 'Close without saving';
+
+  @override
+  String get tagEditorSave => 'Save';
+
+  @override
+  String get tagEditorArtwork => 'Current artwork';
+
+  @override
+  String get tagEditorChangeArtwork => 'Change artwork';
+
+  @override
+  String get tagEditorArtworkFromAlbum => 'Taken from the album';
+
+  @override
+  String get tagEditorArtworkChosen => 'Chosen for this song';
+
+  @override
+  String get tagEditorTitleLabel => 'Title';
+
+  @override
+  String get tagEditorArtistLabel => 'Artist';
+
+  @override
+  String get tagEditorAlbumLabel => 'Album';
+
+  @override
+  String get tagEditorYearLabel => 'Year';
+
+  @override
+  String get tagEditorTrackLabel => 'Track';
+
+  @override
+  String get tagEditorYearInvalid => 'Use a year like 2025';
+
+  @override
+  String get tagEditorTrackInvalid => 'Use a number from 1 to 999';
+
+  @override
+  String get tagEditorReset => 'Reset to file tags';
+
+  @override
+  String get tagEditorSaveFailed => 'Couldn\'t save the tags. Try again.';
+
+  @override
+  String get tagEditorArtworkFailed =>
+      'Couldn\'t use that picture. Try another one.';
+
+  @override
+  String tagEditorFile(String name, String size) {
+    return '$name, $size';
+  }
+
+  @override
+  String get selectButton => 'Select';
+
+  @override
+  String get selectLongPressAction => 'Select';
+
+  @override
+  String get selectLeave => 'Leave select mode';
+
+  @override
+  String selectCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get selectNone => 'Select none';
+
+  @override
+  String selectLength(String length) {
+    return '$length selected';
+  }
+
+  @override
+  String selectLengthSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String selectLengthMinutes(int minutes, int seconds) {
+    return '$minutes min $seconds s';
+  }
+
+  @override
+  String selectLengthHours(int hours, int minutes) {
+    return '$hours hr $minutes min';
+  }
+
+  @override
+  String selectActions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Actions for $count selected songs',
+      one: 'Actions for 1 selected song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectAddToPlaylist => 'Add to playlist';
+
+  @override
+  String get selectPlayNext => 'Play next';
+
+  @override
+  String get selectAddToQueue => 'Add to queue';
+
+  @override
+  String get selectLike => 'Like';
+
+  @override
+  String get selectUnlike => 'Unlike';
+
+  @override
+  String selectPlayingNext(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs play next',
+      one: '1 song plays next',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selectAddedToQueue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs added to the queue',
+      one: '1 song added to the queue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selectLiked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs liked',
+      one: '1 song liked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selectUnliked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs unliked',
+      one: '1 song unliked',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get selectActionFailed => 'Couldn\'t do that. Try again.';
+
+  @override
+  String selectSongRow(String title, String artist) {
+    return '$title, $artist';
+  }
+
+  @override
+  String get playlistAddSongs => 'Add songs';
+
+  @override
+  String addSongsAddTo(String playlist) {
+    return 'Add to $playlist';
+  }
+
+  @override
+  String addSongsAdded(int count, String playlist) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs added to $playlist',
+      one: '1 song added to $playlist',
+    );
+    return '$_temp0';
+  }
 }

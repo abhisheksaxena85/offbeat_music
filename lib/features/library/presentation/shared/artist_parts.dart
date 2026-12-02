@@ -14,6 +14,7 @@ import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'artist_controller.dart';
 import 'library_parts.dart';
+import 'song_artwork.dart';
 
 // The Artist screen's parts (S-22; WI-034), shared by Simple's and
 // Studio's layouts (`simple/simple_artist_view.dart`,
@@ -201,7 +202,7 @@ List<Widget> artistPopularSlivers(
         return OffbeatTrackRow(
           title: track.title,
           subtitle: track.album,
-          artwork: artworkOf(track.albumId),
+          artwork: songArtwork(track, artworkOf),
           duration: track.duration,
           trailing: look.trailing,
           current: track.id == currentTrackId,

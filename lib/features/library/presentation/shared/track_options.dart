@@ -31,6 +31,7 @@ import '../../data/library_providers.dart';
 import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'library_parts.dart';
+import 'song_artwork.dart';
 
 part 'track_options.g.dart';
 
@@ -229,9 +230,12 @@ class TrackOptionsSheet extends ConsumerWidget {
       child: Row(
         children: [
           OffbeatArtwork(
-            image: track == null || files == null
+            image: track == null
                 ? null
-                : FileImage(files(track.albumId)),
+                : songArtwork(
+                    track,
+                    (album) => files == null ? null : FileImage(files(album)),
+                  ),
             size: sleeveSize,
           ),
           const SizedBox(width: OffbeatSpacing.s12),

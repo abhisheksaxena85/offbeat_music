@@ -17,8 +17,18 @@ abstract interface class TrackRepository {
   Future<void> save(Track track);
 
   /// The track with [id] with its override applied, or null when there is
-  /// no such track.
+  /// no such track. Its `albumId` and `artistId` are the album and artist
+  /// it is grouped in once its edits are applied (ADR-010).
   Future<Track?> byId(MediaId id);
+
+  /// [byId] as a stream: updates when the track or its override changes
+  /// (S-54 Track info shows a tag edit at once; WI-046).
+  Stream<Track?> watchById(MediaId id);
+
+  /// The track with [id] as its file's tags have it (no override, its
+  /// file's album and artist ids), or null when there is no such track
+  /// (S-53 Tag editor: "Reset to file tags", WI-046).
+  Future<Track?> fileTrack(MediaId id);
 
   /// Every track with its override applied, in no particular order.
   Future<List<Track>> all();

@@ -361,6 +361,9 @@ final class RecordingHistory implements PlayEventRepository {
   Stream<int> watchPlayCount(MediaId trackId) => const Stream.empty();
 
   @override
+  Stream<DateTime?> watchLastPlayed(MediaId trackId) => const Stream.empty();
+
+  @override
   Future<bool> delete(int id) async => false;
 
   @override

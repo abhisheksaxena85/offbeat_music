@@ -130,10 +130,12 @@ NowPlayingTrack? nowPlayingNext(Ref ref) {
 
 /// The current track as the library has it (its album and artist ids for
 /// the links, its format for Studio's quality chip); null when nothing
-/// plays, the item is not a library track, or a rescan removed it.
+/// plays, the item is not a library track, or a rescan removed it. Read
+/// again whenever the item changes, also when a tag edit refreshes the
+/// playing item (WI-046: its album may have moved, ADR-010).
 @riverpod
 Future<Track?> nowPlayingLibraryTrack(Ref ref) async {
-  final id = ref.watch(nowPlayingTrackProvider.select((t) => t?.trackId));
+  final id = ref.watch(nowPlayingTrackProvider)?.trackId;
   if (id == null) return null;
   return ref.watch(trackRepositoryProvider).byId(id);
 }

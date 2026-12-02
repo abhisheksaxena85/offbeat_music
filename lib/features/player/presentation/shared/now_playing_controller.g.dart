@@ -118,21 +118,27 @@ String _$nowPlayingNextHash() => r'ecfa82fac99269f26e86f11f44bb650b30b5771a';
 
 /// The current track as the library has it (its album and artist ids for
 /// the links, its format for Studio's quality chip); null when nothing
-/// plays, the item is not a library track, or a rescan removed it.
+/// plays, the item is not a library track, or a rescan removed it. Read
+/// again whenever the item changes, also when a tag edit refreshes the
+/// playing item (WI-046: its album may have moved, ADR-010).
 
 @ProviderFor(nowPlayingLibraryTrack)
 final nowPlayingLibraryTrackProvider = NowPlayingLibraryTrackProvider._();
 
 /// The current track as the library has it (its album and artist ids for
 /// the links, its format for Studio's quality chip); null when nothing
-/// plays, the item is not a library track, or a rescan removed it.
+/// plays, the item is not a library track, or a rescan removed it. Read
+/// again whenever the item changes, also when a tag edit refreshes the
+/// playing item (WI-046: its album may have moved, ADR-010).
 
 final class NowPlayingLibraryTrackProvider
     extends $FunctionalProvider<AsyncValue<Track?>, Track?, FutureOr<Track?>>
     with $FutureModifier<Track?>, $FutureProvider<Track?> {
   /// The current track as the library has it (its album and artist ids for
   /// the links, its format for Studio's quality chip); null when nothing
-  /// plays, the item is not a library track, or a rescan removed it.
+  /// plays, the item is not a library track, or a rescan removed it. Read
+  /// again whenever the item changes, also when a tag edit refreshes the
+  /// playing item (WI-046: its album may have moved, ADR-010).
   NowPlayingLibraryTrackProvider._()
     : super(
         from: null,
@@ -159,7 +165,7 @@ final class NowPlayingLibraryTrackProvider
 }
 
 String _$nowPlayingLibraryTrackHash() =>
-    r'1349f3ac7a9564cd5ab2daacbbaadce61e440406';
+    r'3a855f8d322cf200223c5e8c0fbcaab95a98e55d';
 
 /// "Playing from" for the current track ([NowPlayingSource]); null when
 /// nothing is queued. A playlist, mix or artist still being read shows the

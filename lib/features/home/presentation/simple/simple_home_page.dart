@@ -27,6 +27,7 @@ import '../../../settings/domain/settings_values.dart';
 import '../shared/home_content.dart';
 import '../shared/home_controller.dart';
 import '../shared/home_tiles.dart';
+import '../../../library/presentation/shared/song_artwork.dart';
 
 /// Simple's Home (S-10 `A-S10-Home`; S-76 `A-S76a-LightHome` in the light
 /// theme), WI-030: the greeting with Settings, "Jump back in" as a 2 × 3
@@ -278,7 +279,7 @@ class SimpleHomeView extends StatelessWidget {
             OffbeatTrackRow(
               title: track.title,
               subtitle: track.artist,
-              artwork: artworkOf(track.albumId),
+              artwork: songArtwork(track, artworkOf),
               current: track.id == currentTrackId,
               playing: playing,
               onTap: () => onPlayTrack(track),

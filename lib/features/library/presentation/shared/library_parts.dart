@@ -25,6 +25,7 @@ import '../../domain/track.dart';
 import 'library_access_controller.dart';
 import 'library_controller.dart';
 import '../../../../design/theme/sleeve_shape.dart';
+import 'song_artwork.dart';
 
 // What both modes' Library draw (S-13; WI-033): the heading row, the type
 // chips, the Pinned row, the rows or tiles of the shown list, the
@@ -59,7 +60,13 @@ final class LibraryActions {
     required this.onAllowAccess,
     required this.onOpenSettings,
     required this.onScan,
+    this.onSelectSongs,
   });
+
+  /// Studio's Select mode on the Songs list (S-75, WI-046): the heading's
+  /// "Select" (no song) or a song row's long-press (that song selected);
+  /// null: no Select mode (Simple).
+  final ValueChanged<Track?>? onSelectSongs;
 
   /// A type chip tapped.
   final ValueChanged<LibraryList> onShowList;
@@ -606,6 +613,8 @@ Widget libraryEntryRows(
 
 /// The Songs list as track rows, lazily: a tap plays the list from that
 /// song. [lengths]: Studio shows each song's length before "More options".
+/// With [LibraryActions.onSelectSongs] a long-press opens Select mode with
+/// that song selected (screen readers: the row's "Select" action).
 Widget librarySongRows(
   List<Track> songs,
   LibraryActions actions,
@@ -618,10 +627,10 @@ Widget librarySongRows(
   itemCount: songs.length,
   itemBuilder: (context, i) {
     final track = songs[i];
-    return OffbeatTrackRow(
+    final row = OffbeatTrackRow(
       title: track.title,
       subtitle: track.artist,
-      artwork: artworkOf(track.albumId),
+      artwork: songArtwork(track, artworkOf),
       duration: track.duration,
       trailing: lengths ? OffbeatTrackTrailing.both : OffbeatTrackTrailing.more,
       current: track.id == currentTrackId,
@@ -629,6 +638,24 @@ Widget librarySongRows(
       density: density,
       onTap: () => actions.onPlaySong(songs, track),
       onMore: () => actions.onTrackOptions(track),
+    );
+    final select = actions.onSelectSongs;
+    if (select == null) return row;
+    void open() => select(track);
+    return Semantics(
+      customSemanticsActions: {
+        CustomSemanticsAction(
+          label: AppLocalizations.of(context).selectLongPressAction,
+        ): open,
+      },
+      child: GestureDetector(
+        excludeFromSemantics: true,
+        onLongPress: () {
+          Feedback.forLongPress(context);
+          open();
+        },
+        child: row,
+      ),
     );
   },
 );

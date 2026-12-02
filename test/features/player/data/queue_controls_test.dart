@@ -154,4 +154,52 @@ void main() {
       expect(await controls.deleteSavedQueue(saved.id), isTrue);
     });
   });
+
+  group('refresh (WI-046: a tag edit of a queued song)', () {
+    test('the queue and the current item (Now Playing, the notification) '
+        'show the new tags; playback is not touched', () async {
+      await controls.playTracks([track(1), track(2)]);
+      final sources = engine.sources;
+      final playing = handler.playbackState.value;
+
+      final edited = track(1).copyWith(
+        title: 'Chai at Midnight',
+        artist: 'Kavya Meridian',
+        album: 'Marine Drive',
+        artworkPath: '/data/track_artwork/1.jpg',
+      );
+      await controls.refresh(edited);
+
+      final current = handler.mediaItem.value!;
+      expect(current.id, 'ms:1');
+      expect(current.title, 'Chai at Midnight');
+      expect(current.artist, 'Kavya Meridian');
+      expect(current.album, 'Marine Drive');
+      expect(current.artUri, Uri.file('/data/track_artwork/1.jpg'));
+      expect(handler.queue.value.first, current);
+      expect(handler.queue.value[1].title, 'Song 2');
+      expect(engine.sources, same(sources));
+      expect(handler.playbackState.value.playing, playing.playing);
+      expect(handler.playbackState.value.queueIndex, 0);
+    });
+
+    test('a queued song that is not playing changes in Up Next only', () async {
+      await controls.playTracks([track(1), track(2)]);
+
+      await controls.refresh(track(2).copyWith(title: 'Renamed'));
+
+      expect(handler.mediaItem.value!.title, 'Song 1');
+      expect(handler.queue.value[1].title, 'Renamed');
+    });
+
+    test('a song that is not queued changes nothing', () async {
+      await controls.playTracks([track(1)]);
+      final queue = handler.queue.value;
+
+      await controls.refresh(track(4).copyWith(title: 'Elsewhere'));
+
+      expect(handler.queue.value, same(queue));
+      expect(artworkLookups, [MediaId.mediaStore(30)]);
+    });
+  });
 }

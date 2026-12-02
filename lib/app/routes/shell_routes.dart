@@ -12,6 +12,8 @@ import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/library/presentation/shared/playlist_editor_page.dart';
 import '../../features/library/presentation/shared/playlist_page.dart';
+import '../../features/library/presentation/shared/tag_editor_page.dart';
+import '../../features/library/presentation/shared/track_info_page.dart';
 import '../../features/library/presentation/shared/track_options.dart';
 import '../../features/player/presentation/shared/equalizer_page.dart';
 import '../../features/player/presentation/shared/car_mode_page.dart';
@@ -52,8 +54,9 @@ typedef ShellBuilder = Widget Function(
 /// (WI-038); Settings and Appearance are their pages (WI-039); the Studio
 /// and You tabs are their pages (WI-040); the Equalizer is its page
 /// (WI-041); Output is a sheet and Car mode is its page (WI-044), with
-/// Up Next over it; every other page is a
-/// [RoutePlaceholderPage] until its screen's work item.
+/// Up Next over it; Track info and the tag editor are their pages (WI-046);
+/// every other page is a [RoutePlaceholderPage] until its screen's work
+/// item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
   required GlobalKey<NavigatorState> rootNavigatorKey,
@@ -177,6 +180,20 @@ List<RouteBase> _screenRoutes(
               // WI-041: Equalizer (S-50), Studio only.
               : screen == ShellScreens.equalizer
               ? EqualizerPage(base: _parentOf(state.uri.path))
+              // WI-046: Track info (S-54), Studio only, above the shell;
+              // its tag button opens the tag editor beside it.
+              : screen == ShellScreens.trackInfo
+              ? TrackInfoPage(
+                  trackId: state.pathParameters['trackId']!,
+                  openTagEditor: () => context.push(
+                    ShellScreens.tagEditor.locationUnder(
+                      _parentOf(state.uri.path),
+                    ),
+                  ),
+                )
+              // WI-046: Tag editor (S-53), Studio only, above the shell.
+              : screen == ShellScreens.tagEditor
+              ? TagEditorPage(trackId: state.pathParameters['trackId']!)
               : screen == ShellScreens.searchResults
               ? SearchResultsPage(
                   mode: mode,

@@ -167,3 +167,11 @@ Sleep timer and Share lines links). No voice search (ADR-008).
 
 Kotlin: `android/.../player/ScreenPlugin.kt` (`FLAG_KEEP_SCREEN_ON` on the
 activity's window), added by `MainActivity`.
+
+Tag edits (WI-046 session 2): `OffbeatAudioHandler.updateMediaItem` replaces
+every queued item with the same id (the current one too, so Now Playing and
+the media notification show the new tags; playback is not touched);
+`QueueControls.refresh(track)` builds the item and sends it when the song is
+queued; `CurrentTrack.updateShouldNotify` counts every new item (`MediaItem
+==` compares ids only); `nowPlayingLibraryTrackProvider` reads again when the
+item changes.

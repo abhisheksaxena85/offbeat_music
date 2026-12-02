@@ -19,6 +19,8 @@ import 'package:offbeat_music/features/library/presentation/shared/library_page.
 import 'package:offbeat_music/features/library/presentation/shared/add_to_playlist.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/tag_editor_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/track_info_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/library/presentation/shared/folders_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/genre_page.dart';
@@ -169,6 +171,12 @@ void main() {
             // WI-045: Genre and mood, Studio only.
             : location.endsWith('/genre/7')
             ? find.byType(GenrePage)
+            // WI-046: Track info, Studio only, above the shell.
+            : location.endsWith('/track/7/info')
+            ? find.byType(TrackInfoPage)
+            // WI-046: the tag editor, Studio only, above the shell.
+            : location.endsWith('/track/7/tags')
+            ? find.byType(TagEditorPage)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

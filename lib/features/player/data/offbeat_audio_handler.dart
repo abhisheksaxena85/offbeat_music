@@ -27,7 +27,8 @@ import 'sleep_timer.dart';
 ///
 /// - Queue: [setQueue] (with a start item and position, a play order to
 ///   restore and where the queue was started from, [queueSource]),
-///   [updateQueue]. Edits without a break in playback
+///   [updateQueue]; [updateMediaItem] shows a queued song's new tags
+///   (WI-046). Edits without a break in playback
 ///   (WI-025): [playNext], [addToQueue], [moveUpNext], [removeQueueItemAt],
 ///   [clearUpNext]; with shuffle on they keep the shuffled order and place
 ///   added items in it (play next: right after the current item; add: at
@@ -452,6 +453,25 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// Replaces the queue with [items] and stops at the first one, paused.
   @override
   Future<void> updateQueue(List<MediaItem> items) => setQueue(items);
+
+  /// Shows [item] in place of every queue item with its id (WI-046: a tag
+  /// edit of a queued song): in [queue] and, when it is the current item, in
+  /// [mediaItem] (Now Playing, the media notification, the lock screen).
+  /// Playback is not touched: the item plays the same file. Nothing happens
+  /// when no queued item has its id.
+  @override
+  Future<void> updateMediaItem(MediaItem item) => _serially(() async {
+    final items = queue.value;
+    if (!items.any((queued) => queued.id == item.id)) return;
+    queue.add(
+      List.unmodifiable([
+        for (final queued in items) queued.id == item.id ? item : queued,
+      ]),
+    );
+    _publish(_engine.snapshot);
+    // `MediaItem ==` compares ids only, so [_publish] keeps the old one.
+    if (mediaItem.value?.id == item.id) mediaItem.add(item);
+  });
 
   /// Puts [items] right after the current item, in the queue and in play
   /// order (with shuffle on too), so they play next, in the given order.

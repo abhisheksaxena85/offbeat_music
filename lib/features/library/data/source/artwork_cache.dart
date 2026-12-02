@@ -56,6 +56,24 @@ class ArtworkCache {
     }
   }
 
+  /// Gives the album [to] the thumbnails of the album [from] (ADR-010: an
+  /// album made by tag edits shows its first song's album artwork), or
+  /// none when [from] has none. Written like [put].
+  Future<void> copy(MediaId from, MediaId to) async {
+    for (final size in ArtworkSize.values) {
+      final source = fileFor(from, size);
+      final target = fileFor(to, size);
+      if (!await source.exists()) {
+        if (await target.exists()) await target.delete();
+        continue;
+      }
+      await target.parent.create(recursive: true);
+      final part = File('${target.path}.part');
+      await source.copy(part.path);
+      await part.rename(target.path);
+    }
+  }
+
   /// Removes the thumbnails of [albumIds]; albums without any are ignored.
   Future<void> remove(Iterable<MediaId> albumIds) async {
     for (final albumId in albumIds) {

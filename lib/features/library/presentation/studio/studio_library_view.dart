@@ -16,8 +16,8 @@ import '../shared/library_controller.dart';
 import '../shared/library_parts.dart';
 
 /// Studio's Library (S-13 `B-S13-Library`), WI-033: "Library" in
-/// display-m with Sort, Show as grid and the + button (the artboard's
-/// Select button comes with Select mode, S-75 / WI-046), the type chips
+/// display-m with Sort, Show as grid, Select (on the Songs list: Select
+/// mode, S-75 / WI-046) and the + button, the type chips
 /// with Folders (opens S-24; the Downloads chip is left out, ADR-008),
 /// "Pinned", then the list in Studio's density (52 px rows, 40 px sleeves,
 /// songs with their length) or, with the grid on, three tiles a row.
@@ -108,6 +108,15 @@ class StudioLibraryView extends StatelessWidget {
                       selectedColor: c.text1,
                       onPressed: actions.onToggleLayout,
                     ),
+                    if (list == LibraryList.songs)
+                      if (actions.onSelectSongs case final select?)
+                        OffbeatIconButton(
+                          icon: OffbeatIcons.listChecks,
+                          semanticLabel: l10n.selectButton,
+                          iconSize: toolIconSize,
+                          color: c.text2,
+                          onPressed: () => select(null),
+                        ),
                     OffbeatIconButton(
                       icon: OffbeatIcons.plus,
                       semanticLabel: l10n.libraryNewPlaylist,

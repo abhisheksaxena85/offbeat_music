@@ -2,6 +2,7 @@ import '../../../../core/database/app_database.dart';
 import '../../domain/folder_rules.dart';
 import '../../domain/media_id.dart';
 import 'artwork_cache.dart';
+import 'library_collections_sync.dart';
 import 'library_rows.dart';
 import 'music_source.dart';
 
@@ -109,9 +110,11 @@ final class ScanResult {
 /// - Removes stored tracks the source no longer lists. Their tag edits,
 ///   lyrics, likes, playlist entries and history stay (no foreign keys), so
 ///   a track that comes back gets them back.
-/// - Rebuilds albums, artists, genres and folders from the tracks, writing
-///   only rows that differ (so it also repairs them after an interrupted
-///   scan).
+/// - Rebuilds albums, artists, genres and folders from the tracks with
+///   their tag edits applied (ADR-010: an edited album or artist moves the
+///   song, `LibraryCollectionsSync`), writing only rows that differ (so it
+///   also repairs them after an interrupted scan). Tag edits are never
+///   touched: a changed file keeps its edits.
 /// - Keeps the source's volume marks after a completed scan, with the
 ///   collections (only marks that differ are written).
 /// - Keeps album artwork thumbnails in an [ArtworkCache]: the artwork a
@@ -258,18 +261,26 @@ class LibraryScanner {
         await _deleteTracks(gone);
         gone.forEach(stored.remove);
       }
-      final collections = LibraryCollections.of(stored.values);
+      // Grouped with the tag edits applied (ADR-010).
+      final grouped = await readGroupedTracks(_db);
+      final collections = LibraryCollections.of([
+        for (final track in grouped) track.row,
+      ]);
       final albumsGone = await _syncCollectionsAndMarks(
         collections,
         storedMarks,
         end.marks,
       );
       await _artwork.remove([
-        for (final id in albumsGone) ?MediaId.tryParse(id),
+        ...albumArtworkGone(albumsGone, grouped),
         if (baseline.isEmpty)
           for (final id in collections.albums.keys)
-            if (!tally.artworkAlbums.contains(id)) ?MediaId.tryParse(id),
+            if (!tally.artworkAlbums.contains(id))
+              if (MediaId.tryParse(id) case final album?
+                  when album.source == MediaSource.mediaStore)
+                album,
       ]);
+      await copyEditedAlbumArtwork(_artwork, collections, grouped);
 
       final result = ScanResult(
         access: access,
@@ -412,15 +423,7 @@ class LibraryScanner {
     Map<String, VolumeMark> storedMarks,
     Map<String, VolumeMark> marks,
   ) async {
-    final albums = await _db.select(_db.albums).get();
-    final artists = await _db.select(_db.artists).get();
-    final genres = await _db.select(_db.genres).get();
-    final folders = await _db.select(_db.folders).get();
-
-    final albumDiff = _diff(albums, (r) => r.id, wanted.albums);
-    final artistDiff = _diff(artists, (r) => r.id, wanted.artists);
-    final genreDiff = _diff(genres, (r) => r.name, wanted.genres);
-    final folderDiff = _diff(folders, (r) => r.path, wanted.folders);
+    final changes = await CollectionChanges.read(_db, wanted);
     final marksToWrite = [
       for (final MapEntry(key: volume, value: mark) in marks.entries)
         if (storedMarks[volume] != mark)
@@ -434,48 +437,12 @@ class LibraryScanner {
       for (final volume in storedMarks.keys)
         if (!marks.containsKey(volume)) volume,
     ];
-    if (albumDiff.isEmpty &&
-        artistDiff.isEmpty &&
-        genreDiff.isEmpty &&
-        folderDiff.isEmpty &&
-        marksToWrite.isEmpty &&
-        marksToRemove.isEmpty) {
+    if (changes.isEmpty && marksToWrite.isEmpty && marksToRemove.isEmpty) {
       return const [];
     }
 
     await _db.batch((batch) {
-      if (albumDiff.write.isNotEmpty) {
-        batch.insertAllOnConflictUpdate(_db.albums, [
-          for (final row in albumDiff.write) row.toCompanion(false),
-        ]);
-      }
-      if (albumDiff.remove.isNotEmpty) {
-        batch.deleteWhere(_db.albums, (t) => t.id.isIn(albumDiff.remove));
-      }
-      if (artistDiff.write.isNotEmpty) {
-        batch.insertAllOnConflictUpdate(_db.artists, [
-          for (final row in artistDiff.write) row.toCompanion(false),
-        ]);
-      }
-      if (artistDiff.remove.isNotEmpty) {
-        batch.deleteWhere(_db.artists, (t) => t.id.isIn(artistDiff.remove));
-      }
-      if (genreDiff.write.isNotEmpty) {
-        batch.insertAllOnConflictUpdate(_db.genres, [
-          for (final row in genreDiff.write) row.toCompanion(false),
-        ]);
-      }
-      if (genreDiff.remove.isNotEmpty) {
-        batch.deleteWhere(_db.genres, (t) => t.name.isIn(genreDiff.remove));
-      }
-      if (folderDiff.write.isNotEmpty) {
-        batch.insertAllOnConflictUpdate(_db.folders, [
-          for (final row in folderDiff.write) row.toCompanion(false),
-        ]);
-      }
-      if (folderDiff.remove.isNotEmpty) {
-        batch.deleteWhere(_db.folders, (t) => t.path.isIn(folderDiff.remove));
-      }
+      changes.apply(_db, batch);
       if (marksToWrite.isNotEmpty) {
         batch.insertAllOnConflictUpdate(_db.libraryScanMarks, marksToWrite);
       }
@@ -486,7 +453,7 @@ class LibraryScanner {
         );
       }
     });
-    return albumDiff.remove;
+    return changes.albumsRemoved;
   }
 }
 
@@ -508,31 +475,4 @@ final class _Pass {
 
   /// Ids of delivered tracks the folder rules leave out.
   final Set<String> leftOut = {};
-}
-
-final class _Diff<R> {
-  const _Diff(this.write, this.remove);
-
-  final List<R> write;
-  final List<String> remove;
-
-  bool get isEmpty => write.isEmpty && remove.isEmpty;
-}
-
-_Diff<R> _diff<R>(
-  List<R> stored,
-  String Function(R row) keyOf,
-  Map<String, R> wanted,
-) {
-  final storedByKey = {for (final row in stored) keyOf(row): row};
-  return _Diff(
-    [
-      for (final MapEntry(:key, :value) in wanted.entries)
-        if (storedByKey[key] != value) value,
-    ],
-    [
-      for (final key in storedByKey.keys)
-        if (!wanted.containsKey(key)) key,
-    ],
-  );
 }

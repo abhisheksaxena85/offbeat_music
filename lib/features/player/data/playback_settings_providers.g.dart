@@ -10,7 +10,10 @@ part of 'playback_settings_providers.dart';
 // ignore_for_file: type=lint, type=warning
 /// Plays the stored playback settings (WI-042): speed, "Normalise volume"
 /// and "Gapless playback" reach the audio handler now and on every change,
-/// from either mode's Settings or the speed tool. Start-up reads it once
+/// from either mode's Settings or the speed tool. Crossfade (WI-043) too:
+/// off, or on with the stored length (S-51's slider) in Studio and the
+/// default length ([SettingsDefaults.crossfadeSeconds], 6 s) in Simple,
+/// whose S-60 switch has no length. Start-up reads it once
 /// (`appReady`, beside `equalizerSyncProvider`); it then runs for the life
 /// of the app. A change the player refuses is logged; the next one tries
 /// again.
@@ -23,7 +26,10 @@ final playbackSettingsSyncProvider = PlaybackSettingsSyncProvider._();
 
 /// Plays the stored playback settings (WI-042): speed, "Normalise volume"
 /// and "Gapless playback" reach the audio handler now and on every change,
-/// from either mode's Settings or the speed tool. Start-up reads it once
+/// from either mode's Settings or the speed tool. Crossfade (WI-043) too:
+/// off, or on with the stored length (S-51's slider) in Studio and the
+/// default length ([SettingsDefaults.crossfadeSeconds], 6 s) in Simple,
+/// whose S-60 switch has no length. Start-up reads it once
 /// (`appReady`, beside `equalizerSyncProvider`); it then runs for the life
 /// of the app. A change the player refuses is logged; the next one tries
 /// again.
@@ -36,7 +42,10 @@ final class PlaybackSettingsSyncProvider
     with $Provider<void> {
   /// Plays the stored playback settings (WI-042): speed, "Normalise volume"
   /// and "Gapless playback" reach the audio handler now and on every change,
-  /// from either mode's Settings or the speed tool. Start-up reads it once
+  /// from either mode's Settings or the speed tool. Crossfade (WI-043) too:
+  /// off, or on with the stored length (S-51's slider) in Studio and the
+  /// default length ([SettingsDefaults.crossfadeSeconds], 6 s) in Simple,
+  /// whose S-60 switch has no length. Start-up reads it once
   /// (`appReady`, beside `equalizerSyncProvider`); it then runs for the life
   /// of the app. A change the player refuses is logged; the next one tries
   /// again.
@@ -77,4 +86,4 @@ final class PlaybackSettingsSyncProvider
 }
 
 String _$playbackSettingsSyncHash() =>
-    r'a69965804b3768e074468de28984943f7ae1e68f';
+    r'c65ac45cbabf9e9d9dab3f078415695cd5441121';

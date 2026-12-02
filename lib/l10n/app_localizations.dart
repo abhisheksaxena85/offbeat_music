@@ -2931,6 +2931,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'History cleared'**
   String get historyCleared;
+
+  /// B-S54 top bar icon button: opens the tag editor for this song (S-53).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get trackInfoEditTags;
+
+  /// B-S54 line under the song's title.
+  ///
+  /// In en, this message translates to:
+  /// **'{artist}, {album}'**
+  String trackInfoSubtitle(String artist, String album);
+
+  /// B-S54 row name: the file format and its samples.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get trackInfoFormat;
+
+  /// B-S54 row name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bitrate'**
+  String get trackInfoBitrate;
+
+  /// B-S54 row name: the song's length.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get trackInfoLength;
+
+  /// B-S54 row name: the file's size.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get trackInfoSize;
+
+  /// B-S54 row name: the folders and file name of the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get trackInfoLocation;
+
+  /// B-S54 row name: the loudness tags of the file (WI-042). Product term, not translated.
+  ///
+  /// In en, this message translates to:
+  /// **'ReplayGain'**
+  String get trackInfoReplayGain;
+
+  /// B-S54 caption above what the file's tags say.
+  ///
+  /// In en, this message translates to:
+  /// **'Credits'**
+  String get trackInfoCredits;
+
+  /// B-S54 row name.
+  ///
+  /// In en, this message translates to:
+  /// **'Album artist'**
+  String get trackInfoAlbumArtist;
+
+  /// B-S54 row name.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get trackInfoGenre;
+
+  /// B-S54 row name: the song's number on its album.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get trackInfoTrack;
+
+  /// B-S54 row name: the year of the song's tags.
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get trackInfoReleased;
+
+  /// B-S54 caption above the play history of the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listening'**
+  String get trackInfoListening;
+
+  /// B-S54 row name: how many times the song was played.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays'**
+  String get trackInfoPlays;
+
+  /// B-S54 row name.
+  ///
+  /// In en, this message translates to:
+  /// **'Last played'**
+  String get trackInfoLastPlayed;
+
+  /// B-S54 row name: when the song came into the library.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get trackInfoAdded;
+
+  /// B-S54 Format value: the format's name and its samples.
+  ///
+  /// In en, this message translates to:
+  /// **'{format}, {quality}'**
+  String trackInfoFormatWith(String format, String quality);
+
+  /// B-S54 Format value: bit depth and sample rate of a lossless file.
+  ///
+  /// In en, this message translates to:
+  /// **'{bitDepth} / {sampleRate}'**
+  String trackInfoQuality(String bitDepth, String sampleRate);
+
+  /// B-S54 Format value: bits per sample.
+  ///
+  /// In en, this message translates to:
+  /// **'{bits}-bit'**
+  String trackInfoBitDepth(int bits);
+
+  /// B-S54 Format value: the sample rate in kilohertz.
+  ///
+  /// In en, this message translates to:
+  /// **'{khz} kHz'**
+  String trackInfoSampleRate(String khz);
+
+  /// B-S54 Bitrate value, in whole kilobits per second.
+  ///
+  /// In en, this message translates to:
+  /// **'{kbps} kbps'**
+  String trackInfoKbps(String kbps);
+
+  /// B-S54 Size value under 1 MB (decimal units, as Android).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String trackInfoSizeKb(String size);
+
+  /// B-S54 Size value (decimal units, as Android).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String trackInfoSizeMb(String size);
+
+  /// B-S54 Size value (decimal units, as Android).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String trackInfoSizeGb(String size);
+
+  /// B-S54 ReplayGain value: a gain that turns the song up.
+  ///
+  /// In en, this message translates to:
+  /// **'+{db} dB'**
+  String trackInfoGainUp(String db);
+
+  /// B-S54 ReplayGain value: a gain that turns the song down.
+  ///
+  /// In en, this message translates to:
+  /// **'−{db} dB'**
+  String trackInfoGainDown(String db);
+
+  /// B-S54 ReplayGain value: the track gain and the album gain.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {track}, album {album}'**
+  String trackInfoReplayGainBoth(String track, String album);
+
+  /// B-S54 ReplayGain value: only a track gain.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {track}'**
+  String trackInfoReplayGainTrack(String track);
+
+  /// B-S54 ReplayGain value: only an album gain.
+  ///
+  /// In en, this message translates to:
+  /// **'Album {album}'**
+  String trackInfoReplayGainAlbum(String album);
+
+  /// B-S54 Track value when the album has more than one disc.
+  ///
+  /// In en, this message translates to:
+  /// **'Disc {disc}, track {track}'**
+  String trackInfoDiscTrack(int disc, int track);
+
+  /// B-S54 Last played value: the day as History heads it, then the time.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String trackInfoDayTime(String day, String time);
+
+  /// B-S54 when the song is no longer in the library.
+  ///
+  /// In en, this message translates to:
+  /// **'This song isn\'t in your library any more'**
+  String get trackInfoGoneTitle;
+
+  /// B-S54 under the gone title.
+  ///
+  /// In en, this message translates to:
+  /// **'Its file is no longer on this phone.'**
+  String get trackInfoGoneBody;
+
+  /// B-S53 top bar title (S-53 Tag editor, Studio).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit tags'**
+  String get tagEditorTitle;
+
+  /// B-S53 close button (icon only): leaves without saving the edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving'**
+  String get tagEditorClose;
+
+  /// B-S53 primary button: saves the edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get tagEditorSave;
+
+  /// B-S53 the 96 px artwork, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Current artwork'**
+  String get tagEditorArtwork;
+
+  /// B-S53 button: picks a photo as the song's artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Change artwork'**
+  String get tagEditorChangeArtwork;
+
+  /// B-S53 under Change artwork while the song shows its album's artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken from the album'**
+  String get tagEditorArtworkFromAlbum;
+
+  /// B-S53 under Change artwork once a photo is chosen for the song.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen for this song'**
+  String get tagEditorArtworkChosen;
+
+  /// B-S53 field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tagEditorTitleLabel;
+
+  /// B-S53 field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get tagEditorArtistLabel;
+
+  /// B-S53 field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Album'**
+  String get tagEditorAlbumLabel;
+
+  /// B-S53 field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get tagEditorYearLabel;
+
+  /// B-S53 field label: the song's number on its album.
+  ///
+  /// In en, this message translates to:
+  /// **'Track'**
+  String get tagEditorTrackLabel;
+
+  /// B-S53 under Year when it is not a year from 1 to 9999.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a year like 2025'**
+  String get tagEditorYearInvalid;
+
+  /// B-S53 under Track when it is not a whole number from 1 to 999.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a number from 1 to 999'**
+  String get tagEditorTrackInvalid;
+
+  /// B-S53 button: puts the file's own tags (and its album's artwork) back in the fields; Save then removes the edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to file tags'**
+  String get tagEditorReset;
+
+  /// B-S53 when saving failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the tags. Try again.'**
+  String get tagEditorSaveFailed;
+
+  /// B-S53 when the photo picker failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use that picture. Try another one.'**
+  String get tagEditorArtworkFailed;
+
+  /// B-S53 line at the bottom: the file's name and size.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {size}'**
+  String tagEditorFile(String name, String size);
+
+  /// B-S13 / B-S21 tool button (list-checks): opens Select mode (S-75) on the songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectButton;
+
+  /// Screen reader action on a Studio Library song row: opens Select mode (S-75) with that song selected (what a long-press does).
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectLongPressAction;
+
+  /// B-S75 close button.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave select mode'**
+  String get selectLeave;
+
+  /// B-S75 top bar: how many songs are selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectCount(int count);
+
+  /// B-S75 top bar: selects every song in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// B-S75 top bar once every song is selected: clears the selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get selectNone;
+
+  /// B-S75 line under the title: the selected songs' total length.
+  ///
+  /// In en, this message translates to:
+  /// **'{length} selected'**
+  String selectLength(String length);
+
+  /// B-S75 length under a minute.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String selectLengthSeconds(int seconds);
+
+  /// B-S75 length under an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min {seconds} s'**
+  String selectLengthMinutes(int minutes, int seconds);
+
+  /// B-S75 length from an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hr {minutes} min'**
+  String selectLengthHours(int hours, int minutes);
+
+  /// B-S75 bulk bar, for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Actions for 1 selected song} other{Actions for {count} selected songs}}'**
+  String selectActions(int count);
+
+  /// B-S75 bulk bar: opens Add to playlist (S-35) for the selected songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to playlist'**
+  String get selectAddToPlaylist;
+
+  /// B-S75 bulk bar: the selected songs play after the current one.
+  ///
+  /// In en, this message translates to:
+  /// **'Play next'**
+  String get selectPlayNext;
+
+  /// B-S75 bulk bar: the selected songs go to the end of the queue.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to queue'**
+  String get selectAddToQueue;
+
+  /// B-S75 bulk bar: likes every selected song.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get selectLike;
+
+  /// B-S75 bulk bar when every selected song is liked: unlikes them.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlike'**
+  String get selectUnlike;
+
+  /// Read out after Play next in Select mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song plays next} other{{count} songs play next}}'**
+  String selectPlayingNext(int count);
+
+  /// Read out after Add to queue in Select mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song added to the queue} other{{count} songs added to the queue}}'**
+  String selectAddedToQueue(int count);
+
+  /// Read out after Like in Select mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song liked} other{{count} songs liked}}'**
+  String selectLiked(int count);
+
+  /// Read out after Unlike in Select mode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song unliked} other{{count} songs unliked}}'**
+  String selectUnliked(int count);
+
+  /// B-S75 when a bulk action failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t do that. Try again.'**
+  String get selectActionFailed;
+
+  /// B-S75 row for screen readers (a checkbox).
+  ///
+  /// In en, this message translates to:
+  /// **'{title}, {artist}'**
+  String selectSongRow(String title, String artist);
+
+  /// S-21 button (circle-plus): opens the Library's songs in Select mode to add some to this playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add songs'**
+  String get playlistAddSongs;
+
+  /// Select mode from S-21's Add songs: the one action, adding the selected songs to the playlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {playlist}'**
+  String addSongsAddTo(String playlist);
+
+  /// Read out after adding songs from Add songs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song added to {playlist}} other{{count} songs added to {playlist}}}'**
+  String addSongsAdded(int count, String playlist);
 }
 
 class _AppLocalizationsDelegate

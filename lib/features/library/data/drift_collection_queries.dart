@@ -26,7 +26,7 @@ class DriftCollectionQueries implements CollectionQueries {
 
   @override
   Stream<List<Track>> albumTracks(MediaId albumId) => _tracksWhere(
-    't.album_id',
+    inAlbumSql('t', 'o', '?1'),
     albumId.value,
   ).map((tracks) => sortedTracks(tracks, albumOrder(TextOrder())));
 
@@ -40,9 +40,11 @@ class DriftCollectionQueries implements CollectionQueries {
   Stream<List<Album>> artistAlbums(MediaId artistId) => _db
       .customSelect(
         'SELECT a.* FROM albums a WHERE a.id IN '
-        '(SELECT t.album_id FROM tracks t WHERE t.artist_id = ?1)',
+        '(SELECT ${effectiveAlbumIdSql('t', 'o')} FROM tracks t '
+        'LEFT JOIN tag_overrides o ON o.track_id = t.id '
+        'WHERE ${byArtistSql('t', 'o', '?1')})',
         variables: [Variable.withString(artistId.value)],
-        readsFrom: {_db.albums, _db.tracks},
+        readsFrom: {_db.albums, _db.tracks, _db.tagOverrides},
       )
       .watch()
       .map((rows) {
@@ -60,7 +62,9 @@ class DriftCollectionQueries implements CollectionQueries {
   @override
   Stream<List<Track>> artistPopularTracks(MediaId artistId, {int limit = 5}) {
     checkLimit(limit);
-    return _tracksWhere('t.artist_id', artistId.value).map((tracks) {
+    return _tracksWhere(byArtistSql('t', 'o', '?1'), artistId.value).map((
+      tracks,
+    ) {
       final text = TextOrder();
       return sortedTracks(
         tracks,
@@ -72,7 +76,7 @@ class DriftCollectionQueries implements CollectionQueries {
 
   @override
   Stream<List<Track>> artistTracks(MediaId artistId) =>
-      _tracksWhere('t.artist_id', artistId.value).map((tracks) {
+      _tracksWhere(byArtistSql('t', 'o', '?1'), artistId.value).map((tracks) {
         final text = TextOrder();
         final inAlbum = albumOrder(text);
         return sortedTracks(
@@ -87,7 +91,7 @@ class DriftCollectionQueries implements CollectionQueries {
 
   @override
   Stream<List<Track>> genreTracks(String genre) => _tracksWhere(
-    't.genre',
+    't.genre = ?1',
     genre,
   ).map((tracks) => sortedTracks(tracks, artistOrder(TextOrder())));
 
@@ -131,11 +135,11 @@ class DriftCollectionQueries implements CollectionQueries {
     return _db
         .customSelect(
           'SELECT a.*, MAX(t.date_added) AS newest_added FROM albums a '
-          'INNER JOIN tracks t ON t.album_id = a.id '
+          'INNER JOIN (${_effectiveTracksSql()}) t ON t.eff_album_id = a.id '
           'WHERE t.genre IN (${_placeholders(genres)}) '
           'GROUP BY a.id',
           variables: _genreVariables(genres),
-          readsFrom: {_db.albums, _db.tracks},
+          readsFrom: {_db.albums, _db.tracks, _db.tagOverrides},
         )
         .watch()
         .map((rows) {
@@ -164,11 +168,11 @@ class DriftCollectionQueries implements CollectionQueries {
     return _db
         .customSelect(
           'SELECT ar.*, COUNT(*) AS genre_tracks FROM artists ar '
-          'INNER JOIN tracks t ON t.artist_id = ar.id '
+          'INNER JOIN (${_effectiveTracksSql()}) t ON t.eff_artist_id = ar.id '
           'WHERE t.genre IN (${_placeholders(genres)}) '
           'GROUP BY ar.id',
           variables: _genreVariables(genres),
-          readsFrom: {_db.artists, _db.tracks},
+          readsFrom: {_db.artists, _db.tracks, _db.tagOverrides},
         )
         .watch()
         .map((rows) {
@@ -199,11 +203,20 @@ class DriftCollectionQueries implements CollectionQueries {
     for (final name in genres.names) Variable.withString(name),
   ];
 
-  // [column] is one of the fixed column names above, never input.
-  Stream<List<ListedTrack>> _tracksWhere(String column, String value) =>
+  // Each track's date added, genre and effective album and artist ids
+  // (ADR-010).
+  static String _effectiveTracksSql() =>
+      'SELECT t.date_added, t.genre, '
+      '${effectiveAlbumIdSql('t', 'o')} AS eff_album_id, '
+      '${effectiveArtistIdSql('t', 'o')} AS eff_artist_id '
+      'FROM tracks t LEFT JOIN tag_overrides o ON o.track_id = t.id';
+
+  // [condition] is one of the fixed conditions above (on `t`, `o` and
+  // `?1`), never input.
+  Stream<List<ListedTrack>> _tracksWhere(String condition, String value) =>
       watchListedTracks(
         _db,
-        where: 'WHERE $column = ?1',
+        where: 'WHERE $condition',
         variables: [Variable.withString(value)],
       );
 }

@@ -1,6 +1,6 @@
 # features/history
 
-Play history (see `lib/features/README.md` and `docs/architecture/ARCHITECTURE.md` §3 for `domain/` and `data/`): play events, the play-count rule (WI-025) and where each play was started from (WI-055).
+Play history (see `lib/features/README.md` and `docs/architecture/ARCHITECTURE.md` §3 for `domain/` and `data/`): play events, the play-count rule (WI-025) and where each play was started from (WI-055). WI-046: `PlayEventRepository.watchLastPlayed` and `lastPlayedProvider(trackId)` (the newest play of a song, for Track info's "Last played").
 
 ## presentation/ — S-15 You (WI-040), S-26 History (WI-045)
 

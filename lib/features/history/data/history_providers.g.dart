@@ -134,3 +134,87 @@ final class PlayCountFamily extends $Family
   @override
   String toString() => r'playCountProvider';
 }
+
+/// When the track [trackId] was last played, or null when never (S-54,
+/// WI-046).
+
+@ProviderFor(lastPlayed)
+final lastPlayedProvider = LastPlayedFamily._();
+
+/// When the track [trackId] was last played, or null when never (S-54,
+/// WI-046).
+
+final class LastPlayedProvider
+    extends
+        $FunctionalProvider<AsyncValue<DateTime?>, DateTime?, Stream<DateTime?>>
+    with $FutureModifier<DateTime?>, $StreamProvider<DateTime?> {
+  /// When the track [trackId] was last played, or null when never (S-54,
+  /// WI-046).
+  LastPlayedProvider._({
+    required LastPlayedFamily super.from,
+    required MediaId super.argument,
+  }) : super(
+         retry: null,
+         name: r'lastPlayedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastPlayedHash();
+
+  @override
+  String toString() {
+    return r'lastPlayedProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<DateTime?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<DateTime?> create(Ref ref) {
+    final argument = this.argument as MediaId;
+    return lastPlayed(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LastPlayedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$lastPlayedHash() => r'8b55b1a467fc6c695dcae02bde5e8dfac220f490';
+
+/// When the track [trackId] was last played, or null when never (S-54,
+/// WI-046).
+
+final class LastPlayedFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<DateTime?>, MediaId> {
+  LastPlayedFamily._()
+    : super(
+        retry: null,
+        name: r'lastPlayedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// When the track [trackId] was last played, or null when never (S-54,
+  /// WI-046).
+
+  LastPlayedProvider call(MediaId trackId) =>
+      LastPlayedProvider._(argument: trackId, from: this);
+
+  @override
+  String toString() => r'lastPlayedProvider';
+}

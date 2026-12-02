@@ -21,6 +21,7 @@ import '../../../library/domain/media_id.dart';
 import '../../../library/domain/playlist_summary.dart';
 import '../../../library/domain/track.dart';
 import '../../domain/search_results.dart';
+import '../../../library/presentation/shared/song_artwork.dart';
 
 // Parts of the Search screens that both modes draw (WI-032; `s_shared.js`
 // `search`, `results`, `noResults`): the field row with its back and clear
@@ -274,7 +275,7 @@ List<Widget> searchResultSections(
       SongHit(:final track) => (
         track.title,
         l10n.searchSongBy(track.artist),
-        artworkOf(track.albumId),
+        songArtwork(track, artworkOf),
         false,
       ),
       AlbumHit(:final album) => (
@@ -317,7 +318,7 @@ List<Widget> searchResultSections(
           TextRange(start: h.start, end: h.end),
       ],
       lead: OffbeatArtwork(
-        image: artworkOf(track.albumId),
+        image: songArtwork(track, artworkOf),
         size: density.sleeveSize,
       ),
       current: track.id == currentTrackId,
@@ -342,7 +343,7 @@ List<Widget> searchResultSections(
         OffbeatTrackRow(
           title: track.title,
           subtitle: track.artist,
-          artwork: artworkOf(track.albumId),
+          artwork: songArtwork(track, artworkOf),
           duration: track.duration,
           trailing: songLengths
               ? OffbeatTrackTrailing.both

@@ -129,21 +129,24 @@ abstract class _$HandlerQueue extends $Notifier<List<MediaItem>> {
   }
 }
 
-/// The current queue item, or null when nothing is loaded. Items are equal
-/// by id (`MediaItem`), so moving between two entries of the same track
-/// does not notify.
+/// The current queue item, or null when nothing is loaded. Moving between
+/// two entries of the same track does not notify (the handler sends no new
+/// item: `MediaItem ==` compares ids); the same song sent again with new
+/// tags does (WI-046).
 
 @ProviderFor(CurrentTrack)
 final currentTrackProvider = CurrentTrackProvider._();
 
-/// The current queue item, or null when nothing is loaded. Items are equal
-/// by id (`MediaItem`), so moving between two entries of the same track
-/// does not notify.
+/// The current queue item, or null when nothing is loaded. Moving between
+/// two entries of the same track does not notify (the handler sends no new
+/// item: `MediaItem ==` compares ids); the same song sent again with new
+/// tags does (WI-046).
 final class CurrentTrackProvider
     extends $NotifierProvider<CurrentTrack, MediaItem?> {
-  /// The current queue item, or null when nothing is loaded. Items are equal
-  /// by id (`MediaItem`), so moving between two entries of the same track
-  /// does not notify.
+  /// The current queue item, or null when nothing is loaded. Moving between
+  /// two entries of the same track does not notify (the handler sends no new
+  /// item: `MediaItem ==` compares ids); the same song sent again with new
+  /// tags does (WI-046).
   CurrentTrackProvider._()
     : super(
         from: null,
@@ -171,11 +174,12 @@ final class CurrentTrackProvider
   }
 }
 
-String _$currentTrackHash() => r'f6d69ab85e568b84659d860bb81bdaee1d9b134b';
+String _$currentTrackHash() => r'474494ae18d31479b79654d3101142d57ec294d4';
 
-/// The current queue item, or null when nothing is loaded. Items are equal
-/// by id (`MediaItem`), so moving between two entries of the same track
-/// does not notify.
+/// The current queue item, or null when nothing is loaded. Moving between
+/// two entries of the same track does not notify (the handler sends no new
+/// item: `MediaItem ==` compares ids); the same song sent again with new
+/// tags does (WI-046).
 
 abstract class _$CurrentTrack extends $Notifier<MediaItem?> {
   MediaItem? build();

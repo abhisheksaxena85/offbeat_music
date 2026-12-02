@@ -186,4 +186,34 @@ void main() {
       );
     });
   });
+
+  test('watchLastPlayed gives the newest play of the track, in UTC, and '
+      'null when it has none (WI-046, S-54)', () async {
+    final track = MediaId.mediaStore(101);
+    final other = MediaId.mediaStore(102);
+    expect(await repository.watchLastPlayed(track).first, isNull);
+
+    await repository.record(
+      trackId: track,
+      playedAt: evening,
+      listened: const Duration(seconds: 40),
+    );
+    await repository.record(
+      trackId: track,
+      playedAt: morning,
+      listened: const Duration(seconds: 40),
+    );
+    await repository.record(
+      trackId: other,
+      playedAt: evening.add(const Duration(hours: 1)),
+      listened: const Duration(seconds: 40),
+    );
+
+    final last = await repository.watchLastPlayed(track).first;
+    expect(last, evening);
+    expect(last!.isUtc, isTrue);
+
+    await repository.clear();
+    expect(await repository.watchLastPlayed(track).first, isNull);
+  });
 }

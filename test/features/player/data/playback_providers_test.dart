@@ -105,6 +105,19 @@ void main() {
       await settle();
       expect(tracks, [items[1], items[2]]);
     });
+
+    test('the playing song sent again with new tags notifies (WI-046: a tag '
+        'edit shows on Now Playing)', () async {
+      await handler.setQueue(items, startIndex: 1);
+      await settle();
+      final tracks = record(currentTrackProvider);
+
+      await handler.updateMediaItem(items[1].copyWith(title: 'Renamed'));
+      await settle();
+
+      expect([for (final t in tracks) t?.title], ['Renamed']);
+      expect(container.read(currentTrackProvider)!.title, 'Renamed');
+    });
   });
 
   group('playback status', () {

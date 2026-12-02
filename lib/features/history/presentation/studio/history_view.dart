@@ -15,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../library/domain/library_listings.dart';
 import '../../../library/domain/media_id.dart';
 import '../shared/history_controller.dart';
+import '../../../library/presentation/shared/song_artwork.dart';
 
 /// The sleeve of an album ([MediaId]) as a row draws it; null shows the
 /// placeholder.
@@ -213,7 +214,7 @@ class _PlayRow extends StatelessWidget {
       title: play.track.title,
       subtitle: play.track.artist,
       lead: OffbeatArtwork(
-        image: artworkOf(play.track.albumId),
+        image: songArtwork(play.track, artworkOf),
         size: density.sleeveSize,
       ),
       trailing: Padding(

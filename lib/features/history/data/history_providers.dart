@@ -19,3 +19,9 @@ PlayEventRepository playEventRepository(Ref ref) =>
 @riverpod
 Stream<int> playCount(Ref ref, MediaId trackId) =>
     ref.watch(playEventRepositoryProvider).watchPlayCount(trackId);
+
+/// When the track [trackId] was last played, or null when never (S-54,
+/// WI-046).
+@riverpod
+Stream<DateTime?> lastPlayed(Ref ref, MediaId trackId) =>
+    ref.watch(playEventRepositoryProvider).watchLastPlayed(trackId);

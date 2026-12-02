@@ -49,7 +49,13 @@ TrackRow trackRowFor(Track track) => TrackRow(
 /// Derived from the tracks alone, so the same tracks always give the same
 /// rows (ties are broken by a fixed track order).
 final class LibraryCollections {
-  LibraryCollections._(this.albums, this.artists, this.genres, this.folders);
+  LibraryCollections._(
+    this.albums,
+    this.artists,
+    this.genres,
+    this.folders,
+    this.firstTracks,
+  );
 
   /// The collections of [tracks].
   ///
@@ -110,7 +116,11 @@ final class LibraryCollections {
       for (final MapEntry(key: path, value: count) in folderCounts.entries)
         path: FolderRow(path: path, trackCount: count),
     };
-    return LibraryCollections._(albums, artists, genres, folders);
+    final firstTracks = <String, String>{
+      for (final MapEntry(key: id, value: rows) in byAlbum.entries)
+        id: rows.first.id,
+    };
+    return LibraryCollections._(albums, artists, genres, folders, firstTracks);
   }
 
   /// Keyed by album id.
@@ -124,6 +134,10 @@ final class LibraryCollections {
 
   /// Keyed by folder path.
   final Map<String, FolderRow> folders;
+
+  /// The id of each album's first track (disc, track number, id), keyed by
+  /// album id.
+  final Map<String, String> firstTracks;
 }
 
 AlbumRow _albumOf(String id, List<TrackRow> rows) {

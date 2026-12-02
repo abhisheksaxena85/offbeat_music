@@ -15,3 +15,4 @@ Write an ADR whenever a work item would change existing architecture or existing
 | ADR-007 | Theming, typography, icons and colour from artwork | Accepted | 2026-11-30 | WI-015…WI-018 |
 | ADR-008 | Design elements deferred or reduced in v1 | Accepted (amended by ADR-009) | 2026-11-30 | WI-026…WI-050 |
 | ADR-009 | Android only | Accepted | 2026-11-30 | WI-019…WI-053 |
+| ADR-010 | Tag edits move a song between albums and artists | Accepted | 2026-12-02 | WI-046 |

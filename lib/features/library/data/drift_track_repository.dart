@@ -6,12 +6,14 @@ import '../domain/media_id.dart';
 import '../domain/tag_override.dart';
 import '../domain/track.dart';
 import '../domain/track_repository.dart';
+import 'library_query_support.dart';
 import 'track_rows.dart';
 
 /// [TrackRepository] on the `tracks` and `tag_overrides` tables.
 ///
-/// Every read joins the track's override and applies it with
-/// [TagOverride.applyTo].
+/// Every read joins the track's override, applies it with
+/// [TagOverride.applyTo] and groups the track in its effective album and
+/// artist (ADR-010, `library_query_support.dart`).
 class DriftTrackRepository implements TrackRepository {
   DriftTrackRepository(this._db);
 
@@ -23,15 +25,33 @@ class DriftTrackRepository implements TrackRepository {
 
   @override
   Future<Track?> byId(MediaId id) async {
-    final query = _tracksWithOverrides()..where(_db.tracks.id.equals(id.value));
-    final row = await query.getSingleOrNull();
-    return row == null ? null : _readTrack(row);
+    final row = await _byId(id).getSingleOrNull();
+    return row == null ? null : readSelectedTrack(_db, row);
+  }
+
+  @override
+  Stream<Track?> watchById(MediaId id) =>
+      _byId(id)
+          .watchSingleOrNull()
+          .map((row) => row == null ? null : readSelectedTrack(_db, row));
+
+  @override
+  Future<Track?> fileTrack(MediaId id) async {
+    final row = await (_db.select(
+      _db.tracks,
+    )..where((t) => t.id.equals(id.value))).getSingleOrNull();
+    return row == null ? null : trackFromRow(row);
   }
 
   @override
   Future<List<Track>> all() async {
-    final rows = await _tracksWithOverrides().get();
-    return [for (final row in rows) _readTrack(row)];
+    final rows = await _db
+        .customSelect(
+          trackOnlySelectSql,
+          readsFrom: {_db.tracks, _db.tagOverrides},
+        )
+        .get();
+    return [for (final row in rows) readSelectedTrack(_db, row)];
   }
 
   @override
@@ -63,17 +83,11 @@ class DriftTrackRepository implements TrackRepository {
     return removed > 0;
   }
 
-  JoinedSelectStatement<HasResultSet, dynamic> _tracksWithOverrides() =>
-      _db.select(_db.tracks).join([
-        leftOuterJoin(
-          _db.tagOverrides,
-          _db.tagOverrides.trackId.equalsExp(_db.tracks.id),
-        ),
-      ]);
-
-  Track _readTrack(TypedResult row) => readTrack(
-    row.readTable(_db.tracks),
-    row.readTableOrNull(_db.tagOverrides),
+  // The track with its override and effective album and artist (ADR-010).
+  Selectable<QueryRow> _byId(MediaId id) => _db.customSelect(
+    '$trackOnlySelectSql WHERE t.id = ?1',
+    variables: [Variable.withString(id.value)],
+    readsFrom: {_db.tracks, _db.tagOverrides},
   );
 }
 

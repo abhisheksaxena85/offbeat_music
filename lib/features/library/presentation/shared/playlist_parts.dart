@@ -30,6 +30,7 @@ import 'album_parts.dart';
 import 'library_parts.dart';
 import 'playlist_controller.dart';
 import '../../../../design/theme/sleeve_shape.dart';
+import 'song_artwork.dart';
 
 // The Playlist screen's parts (S-21; WI-035), shared by Simple's and
 // Studio's layouts (`simple/simple_playlist_view.dart`, `studio/`); each
@@ -48,9 +49,20 @@ final class PlaylistActions {
     required this.onRemove,
     required this.onRetry,
     this.onOptions,
+    this.onSelect,
+    this.onAddSongs,
   });
 
   final VoidCallback onBack;
+
+  /// Studio's "Select" (sort row): Select mode on the songs as shown
+  /// (S-75, WI-046); null hides the button.
+  final VoidCallback? onSelect;
+
+  /// "Add songs" beside Shuffle (an app playlist that is not smart; owner
+  /// decision 2026-12-02, WI-046): the Library's songs in Select mode with
+  /// one action, "Add to `playlist`"; null hides the button.
+  final VoidCallback? onAddSongs;
 
   /// "More options" in the top bar: the playlist's options sheet (an app
   /// playlist only); null hides the button.
@@ -287,7 +299,11 @@ class PlaylistBody extends StatelessWidget {
                     padding: const EdgeInsets.only(
                       bottom: PlaylistSortRow.spaceBelow,
                     ),
-                    child: PlaylistSortRow(sort: sort, onSort: actions.onSort),
+                    child: PlaylistSortRow(
+                      sort: sort,
+                      onSort: actions.onSort,
+                      onSelect: items.isEmpty ? null : actions.onSelect,
+                    ),
                   ),
           ),
           if (items.isEmpty)
@@ -533,30 +549,43 @@ class PlaylistHeader extends StatelessWidget {
             ],
           ),
           SizedBox(height: look.buttonsTop),
-          Wrap(
-            spacing: _buttonGap,
-            runSpacing: _buttonGap,
+          Row(
             children: [
-              OffbeatPillButton(
-                label: l10n.playlistPlay,
-                icon: OffbeatIcons.play,
-                iconFilled: true,
-                variant: OffbeatPillVariant.primary,
-                size: look.buttonSize,
-                onPressed: playable ? actions.onPlay : null,
-              ),
-              OffbeatPillButton(
-                label: l10n.playlistShuffle,
-                icon: OffbeatIcons.shuffle,
-                size: look.buttonSize,
-                onPressed: playable ? actions.onShuffle : null,
-              ),
+              Expanded(child: _playButtons(l10n, playable)),
+              if (actions.onAddSongs case final onAddSongs?)
+                OffbeatIconButton(
+                  icon: OffbeatIcons.circlePlus,
+                  semanticLabel: l10n.playlistAddSongs,
+                  color: t.text1,
+                  onPressed: onAddSongs,
+                ),
             ],
           ),
         ],
       ),
     );
   }
+
+  Widget _playButtons(AppLocalizations l10n, bool playable) => Wrap(
+    spacing: _buttonGap,
+    runSpacing: _buttonGap,
+    children: [
+      OffbeatPillButton(
+        label: l10n.playlistPlay,
+        icon: OffbeatIcons.play,
+        iconFilled: true,
+        variant: OffbeatPillVariant.primary,
+        size: look.buttonSize,
+        onPressed: playable ? actions.onPlay : null,
+      ),
+      OffbeatPillButton(
+        label: l10n.playlistShuffle,
+        icon: OffbeatIcons.shuffle,
+        size: look.buttonSize,
+        onPressed: playable ? actions.onShuffle : null,
+      ),
+    ],
+  );
 }
 
 /// Studio's sort row (`padding: 12px 8px 0 20px`): the order shown, with
@@ -564,10 +593,19 @@ class PlaylistHeader extends StatelessWidget {
 /// The button is 48 tall (the design's 44, owner rule), so the space above
 /// it is 2 less.
 class PlaylistSortRow extends StatelessWidget {
-  const PlaylistSortRow({super.key, required this.sort, required this.onSort});
+  const PlaylistSortRow({
+    super.key,
+    required this.sort,
+    required this.onSort,
+    this.onSelect,
+  });
 
   final PlaylistSort sort;
   final VoidCallback onSort;
+
+  /// "Select" at the row's end (`list-checks`, 20 px, `text-2`; WI-046):
+  /// Select mode on the songs; null hides it.
+  final VoidCallback? onSelect;
 
   /// The design's space above the 44 px button.
   static const double spaceAbove = 12;
@@ -591,47 +629,61 @@ class PlaylistSortRow extends StatelessWidget {
         OffbeatSpacing.s8,
         0,
       ),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: OffbeatPressable(
-          onPressed: onSort,
-          semanticLabel: l10n.playlistSortButton(label),
-          excludeChildSemantics: true,
-          builder: (context, states) => FocusRing(
-            visible: states.contains(WidgetState.focused),
-            child: AnimatedContainer(
-              duration: OffbeatMotion.micro,
-              constraints: const BoxConstraints(
-                minHeight: OffbeatPressable.minTarget,
-              ),
-              decoration: ShapeDecoration(
-                color: states.contains(WidgetState.pressed)
-                    ? colors.pressedSurface
-                    : Colors.transparent,
-                shape: const StadiumBorder(),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  OffbeatIcon(
-                    OffbeatIcons.arrowUpDown,
-                    size: 16,
-                    color: colors.tokens.text2,
-                  ),
-                  const SizedBox(width: OffbeatSpacing.s8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: OffbeatType.label.copyWith(
-                        color: colors.tokens.text2,
-                      ),
+      child: Row(
+        children: [
+          Flexible(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OffbeatPressable(
+                onPressed: onSort,
+                semanticLabel: l10n.playlistSortButton(label),
+                excludeChildSemantics: true,
+                builder: (context, states) => FocusRing(
+                  visible: states.contains(WidgetState.focused),
+                  child: AnimatedContainer(
+                    duration: OffbeatMotion.micro,
+                    constraints: const BoxConstraints(
+                      minHeight: OffbeatPressable.minTarget,
+                    ),
+                    decoration: ShapeDecoration(
+                      color: states.contains(WidgetState.pressed)
+                          ? colors.pressedSurface
+                          : Colors.transparent,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        OffbeatIcon(
+                          OffbeatIcons.arrowUpDown,
+                          size: 16,
+                          color: colors.tokens.text2,
+                        ),
+                        const SizedBox(width: OffbeatSpacing.s8),
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: OffbeatType.label.copyWith(
+                              color: colors.tokens.text2,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+          if (onSelect case final onSelect?)
+            OffbeatIconButton(
+              icon: OffbeatIcons.listChecks,
+              semanticLabel: l10n.selectButton,
+              iconSize: 20,
+              color: colors.tokens.text2,
+              onPressed: onSelect,
+            ),
+        ],
       ),
     );
   }
@@ -708,7 +760,7 @@ class PlaylistTrackList extends StatelessWidget {
     Widget row = OffbeatTrackRow(
       title: track.title,
       subtitle: track.artist,
-      artwork: artworkOf(track.albumId),
+      artwork: songArtwork(track, artworkOf),
       duration: track.duration,
       trailing: look.trailing,
       current: track.id == currentTrackId,

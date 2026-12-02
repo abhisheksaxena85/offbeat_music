@@ -18,6 +18,32 @@ final class TagOverride {
     this.artworkPath,
   });
 
+  /// The edits that make [file] (the track as its file's tags have it,
+  /// `TrackRepository.fileTrack`) read [title], [artist], [album], [year],
+  /// [trackNumber] and show [artworkPath]: a value equal to the file's is
+  /// left null (not an edit), so an edit put back by hand is no edit, and
+  /// edited names never take part in grouping when they match the file
+  /// (ADR-010). Empty ([isEmpty]) when nothing differs.
+  factory TagOverride.between(
+    Track file, {
+    required DateTime updatedAt,
+    required String title,
+    required String artist,
+    required String album,
+    required int? year,
+    required int? trackNumber,
+    String? artworkPath,
+  }) => TagOverride(
+    trackId: file.id,
+    updatedAt: updatedAt,
+    title: title == file.title ? null : title,
+    artist: artist == file.artist ? null : artist,
+    album: album == file.album ? null : album,
+    year: year == file.year ? null : year,
+    trackNumber: trackNumber == file.trackNumber ? null : trackNumber,
+    artworkPath: artworkPath == file.artworkPath ? null : artworkPath,
+  );
+
   final MediaId trackId;
   final String? title;
   final String? artist;

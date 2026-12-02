@@ -106,6 +106,18 @@ final class QueueControls {
 
   Future<bool> deleteSavedQueue(int id) => _savedQueues.delete(id);
 
+  /// Shows [track] as it now reads wherever it is queued (WI-046: after a
+  /// tag edit): its title, artist, album and artwork in Up Next, Now
+  /// Playing and the media notification, without a break in playback.
+  /// Nothing happens when it is not queued.
+  Future<void> refresh(Track track) async {
+    if (!_handler.queue.value.any((item) => item.id == track.id.value)) {
+      return;
+    }
+    final [item] = await itemsFor([track]);
+    await _handler.updateMediaItem(item);
+  }
+
   /// The tracks of [ids] still in the library, each with its index in
   /// [ids].
   Future<List<(int, Track)>> tracksFor(List<MediaId> ids) async {

@@ -18,6 +18,7 @@ import 'library_parts.dart';
 import 'playlist_controller.dart';
 import 'playlist_editor.dart';
 import 'playlist_parts.dart';
+import 'select_mode_page.dart';
 import 'undo_bar.dart';
 
 // The Playlist's wiring, once for both modes (ADR-001; WI-035): what it
@@ -230,6 +231,30 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
       onSort: () {
         if (value == null || sort == null) return;
         unawaited(_openSort(value, sort));
+      },
+      onSelect: widget.mode == AppMode.studio
+          ? () => unawaited(
+              openSelectMode(
+                context,
+                mode: widget.mode,
+                source: SelectPlaylistSongs(_id),
+              ),
+            )
+          : null,
+      onAddSongs: switch (value?.subject) {
+        AppPlaylistSubject(:final playlist) when !playlist.isSmart =>
+          () => unawaited(
+            openSelectMode(
+              context,
+              mode: widget.mode,
+              source: const SelectLibrarySongs(),
+              addTo: AddSongsTarget(
+                playlistId: playlist.id,
+                name: playlist.name,
+              ),
+            ),
+          ),
+        _ => null,
       },
       onMove: (from, to) => unawaited(controller.move(from, to)),
       onRemove: (index) => unawaited(_remove(sort, index, removedMessage)),

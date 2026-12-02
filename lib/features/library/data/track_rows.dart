@@ -58,8 +58,22 @@ TagOverride overrideFromRow(TagOverrideRow row) => TagOverride(
   updatedAt: row.updatedAt,
 );
 
-/// The track in [row] with [override] applied, if there is one.
-Track readTrack(TrackRow row, TagOverrideRow? override) {
-  final track = trackFromRow(row);
-  return override == null ? track : overrideFromRow(override).applyTo(track);
+/// The track in [row] with [override] applied, if there is one, in the
+/// album [albumId] and by the artist [artistId] when given (its effective
+/// ones, ADR-010; `library_query_support.dart` computes them).
+Track readTrack(
+  TrackRow row,
+  TagOverrideRow? override, {
+  String? albumId,
+  String? artistId,
+}) {
+  final file = trackFromRow(row);
+  final track = override == null
+      ? file
+      : overrideFromRow(override).applyTo(file);
+  if (albumId == null && artistId == null) return track;
+  return track.copyWith(
+    albumId: albumId == null ? null : MediaId.parse(albumId),
+    artistId: artistId == null ? null : MediaId.parse(artistId),
+  );
 }

@@ -25,6 +25,11 @@ abstract interface class PlayEventRepository {
   /// (WI-025: play counts per track).
   Stream<int> watchPlayCount(MediaId trackId);
 
+  /// When the newest recorded play of [trackId] started (UTC), or null when
+  /// it was never played; updates on every change (S-54 "Last played",
+  /// WI-046).
+  Stream<DateTime?> watchLastPlayed(MediaId trackId);
+
   /// Saves the track, time, listened duration and source of [event].
   /// Returns false when there is no play with its id.
   Future<bool> update(PlayEvent event);

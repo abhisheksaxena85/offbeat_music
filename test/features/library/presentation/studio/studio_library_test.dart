@@ -218,6 +218,9 @@ void main() {
         -300,
         scrollable: s.scroll(),
       );
+      // Wholly on screen (scrolling stops once part of it shows).
+      await tester.ensureVisible(find.bySemanticsLabel('Show as grid'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Show as grid'));
       await s.settleData();
       expect(gridOn(tester), isFalse);
