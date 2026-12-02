@@ -37,7 +37,17 @@ part 'add_to_playlist.g.dart';
 // (`A-S35-AddToPlaylist` and `B-S35` are alike): one tap adds the song to
 // a playlist (P12), a second tap takes that addition back; Liked songs
 // likes or unlikes it. Opened as `…/track/:trackId/add-to-playlist` (a
-// child of Track options, S-34, which WI-038 builds).
+// child of Track options, S-34, which WI-038 builds). WI-039: the same
+// sheet adds an album's or an artist's songs (their "More options"); with
+// several songs it has no Liked songs row (likes are per song: liking a
+// whole album would change Liked songs in bulk).
+
+/// The sheet's key for [songs]: their `MediaId` values joined with
+/// [addToPlaylistSongSeparator] (a `MediaId` never holds one).
+String addToPlaylistSongsKey(List<MediaId> songs) =>
+    [for (final id in songs) id.value].join(addToPlaylistSongSeparator);
+
+const String addToPlaylistSongSeparator = ',';
 
 /// What the sheet has done for its song while it is open.
 final class AddToPlaylistState {
@@ -46,29 +56,32 @@ final class AddToPlaylistState {
   /// The words in "Find a playlist".
   final String query;
 
-  /// Playlists the song was added to here: playlist id → the new entry.
-  final Map<int, int> added;
+  /// Playlists the songs were added to here: playlist id → the new
+  /// entries.
+  final Map<int, List<int>> added;
 
-  AddToPlaylistState copyWith({String? query, Map<int, int>? added}) =>
+  AddToPlaylistState copyWith({String? query, Map<int, List<int>>? added}) =>
       AddToPlaylistState(
         query: query ?? this.query,
         added: added ?? this.added,
       );
 }
 
-/// The sheet's state for the song [trackId] (a `MediaId` as the route
-/// carries it) and what its rows do.
+/// The sheet's state for [songs] (one `MediaId` as the route carries it,
+/// or several joined by [addToPlaylistSongsKey]) and what its rows do.
 @riverpod
 class AddToPlaylistController extends _$AddToPlaylistController {
   @override
-  AddToPlaylistState build(String trackId) => const AddToPlaylistState();
+  AddToPlaylistState build(String songs) => const AddToPlaylistState();
 
   /// The playlists' order when the sheet opened (most recently changed
   /// first), kept while it is open so a row does not jump when the song is
   /// added (that changes the playlist); null until the list first loads.
   List<int>? _order;
 
-  MediaId? get _track => MediaId.tryParse(trackId);
+  /// The songs, in order; null when [songs] is empty or holds an id that
+  /// does not parse.
+  List<MediaId>? get _songs => addToPlaylistSongsOf(songs);
 
   void setQuery(String query) => state = state.copyWith(query: query);
 
@@ -105,43 +118,68 @@ class AddToPlaylistController extends _$AddToPlaylistController {
     return words.every((w) => nameWords.any((n) => n.startsWith(w)));
   }
 
-  /// Adds the song to [playlistId], or takes back the addition made here.
-  /// Returns whether it is added now.
+  /// Adds the songs to [playlistId], or takes back the addition made here.
+  /// Returns whether they are added now.
   Future<bool> toggle(int playlistId) async {
-    final track = _track;
-    if (track == null) return false;
+    final songs = _songs;
+    if (songs == null) return false;
     final playlists = ref.read(playlistRepositoryProvider);
-    final entry = state.added[playlistId];
-    if (entry != null) {
+    final entries = state.added[playlistId];
+    if (entries != null) {
       state = state.copyWith(added: {...state.added}..remove(playlistId));
-      await playlists.removeEntry(entry);
+      for (final entry in entries) {
+        await playlists.removeEntry(entry);
+      }
       return false;
     }
-    final made = await playlists.insert(playlistId, [track]);
+    final made = await playlists.insert(playlistId, songs);
     if (!ref.mounted) return true;
-    state = state.copyWith(added: {...state.added, playlistId: made.first.id});
+    state = state.copyWith(
+      added: {
+        ...state.added,
+        playlistId: [for (final entry in made) entry.id],
+      },
+    );
     return true;
   }
 
-  /// Likes or unlikes the song (the Liked songs row); returns whether it
-  /// is liked now.
+  /// Likes or unlikes the song (the Liked songs row, shown for one song
+  /// only); returns whether it is liked now.
   Future<bool> toggleLiked() async {
-    final track = _track;
-    if (track == null) return false;
-    return ref.read(likeControlsProvider).toggle(track);
+    final songs = _songs;
+    if (songs == null || songs.length != 1) return false;
+    return ref.read(likeControlsProvider).toggle(songs.single);
   }
 
-  /// "New playlist": makes a playlist named [name] with the song in it.
+  /// "New playlist": makes a playlist named [name] with the songs in it.
   Future<void> createWith(String name) async {
-    final track = _track;
-    if (track == null) return;
+    final songs = _songs;
+    if (songs == null) return;
     final made = await ref.read(playlistEditingProvider).create(name: name);
-    final entries = await ref.read(playlistRepositoryProvider).insert(made.id, [
-      track,
-    ]);
+    final entries = await ref
+        .read(playlistRepositoryProvider)
+        .insert(made.id, songs);
     if (!ref.mounted) return;
-    state = state.copyWith(added: {...state.added, made.id: entries.first.id});
+    state = state.copyWith(
+      added: {
+        ...state.added,
+        made.id: [for (final entry in entries) entry.id],
+      },
+    );
   }
+}
+
+/// The songs a sheet key ([addToPlaylistSongsKey], or one route id) names;
+/// null when it is empty or an id does not parse.
+List<MediaId>? addToPlaylistSongsOf(String key) {
+  if (key.isEmpty) return null;
+  final songs = <MediaId>[];
+  for (final part in key.split(addToPlaylistSongSeparator)) {
+    final id = MediaId.tryParse(part);
+    if (id == null) return null;
+    songs.add(id);
+  }
+  return songs;
 }
 
 /// The page that shows [AddToPlaylistSheet] as a modal sheet above
@@ -176,11 +214,19 @@ class AddToPlaylistSheetPage extends Page<void> {
 /// playlist"; "New playlist"; Liked songs; the playlists, most recently
 /// changed first. A row's mark is a circle, ticked (in `text-1`: the
 /// accent is not allowed here, design-direction.md §2.2) once the song is
-/// in, and its line says "Added"; the change is read out.
+/// in, and its line says "Added"; the change is read out. With several
+/// songs ([AddToPlaylistSheet.songs]: an album's or an artist's) a tap adds
+/// them all, and Liked songs is not listed.
 class AddToPlaylistSheet extends ConsumerWidget {
-  const AddToPlaylistSheet({super.key, required this.trackId});
+  const AddToPlaylistSheet({super.key, required String trackId})
+    : songs = trackId;
 
-  final String trackId;
+  /// The sheet for several songs, in order.
+  AddToPlaylistSheet.songs({super.key, required List<MediaId> ids})
+    : songs = addToPlaylistSongsKey(ids);
+
+  /// One `MediaId` value, or several joined by [addToPlaylistSongsKey].
+  final String songs;
 
   /// The rows' height and their sleeve (`min-height: 60px`, 48).
   static const double rowHeight = 60;
@@ -193,12 +239,16 @@ class AddToPlaylistSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final c = Theme.of(context).extension<OffbeatColors>()!;
-    final provider = addToPlaylistControllerProvider(trackId);
+    final provider = addToPlaylistControllerProvider(songs);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
-    final track = MediaId.tryParse(trackId);
+    final found = addToPlaylistSongsOf(songs);
+    // Liked songs only for one song (likes are per song).
+    final track = found != null && found.length == 1 ? found.single : null;
     final playlists = ref.watch(libraryPlaylistsProvider(LibrarySort.recent));
-    final likedCount = ref.watch(likedSongsProvider).value?.length;
+    final likedCount = track == null
+        ? null
+        : ref.watch(likedSongsProvider).value?.length;
     final liked =
         track != null && (ref.watch(isLikedProvider(track)).value ?? false);
     final listed = playlists.hasValue
@@ -285,7 +335,7 @@ class AddToPlaylistSheet extends ConsumerWidget {
                   ],
                 ),
               ),
-              if (track != null)
+              if (found != null)
                 OffbeatTextField(
                   hintText: l10n.addToPlaylistFind,
                   textInputAction: TextInputAction.search,
@@ -295,7 +345,7 @@ class AddToPlaylistSheet extends ConsumerWidget {
             ],
           ),
           slivers: [
-            if (track == null)
+            if (found == null)
               SliverToBoxAdapter(
                 child: OffbeatEmptyState.error(
                   title: l10n.addToPlaylistGoneTitle,
@@ -305,7 +355,7 @@ class AddToPlaylistSheet extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: AddToPlaylistNewRow(onPressed: newPlaylist),
               ),
-              if (state.query.trim().isEmpty)
+              if (track != null && state.query.trim().isEmpty)
                 SliverToBoxAdapter(
                   child: AddToPlaylistRow(
                     title: l10n.likedSongs,

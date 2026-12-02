@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../tokens/radii.dart';
 import 'artwork.dart';
+import '../../theme/sleeve_shape.dart';
 
 /// The tag of the sleeve that grows from the dock into Now Playing
 /// (`design-direction.md` §6, move 2; WI-028). The docks' sleeves carry it
@@ -84,7 +85,7 @@ class _SleeveInFlight extends StatelessWidget {
     final widget = dockHero.widget;
     final child = widget is Hero ? widget.child : null;
     return child is OffbeatArtwork && child.shape == OffbeatArtworkShape.sleeve
-        ? OffbeatRadii.sleeveFor(child.size)
+        ? OffbeatSleeveShape.radiusOf(dockHero, child.size)
         : null;
   }
 
@@ -108,7 +109,7 @@ class _SleeveInFlight extends StatelessWidget {
             borderRadius: BorderRadius.circular(
               lerpDouble(
                 dockRadius ?? side / 2,
-                OffbeatRadii.sleeveLarge,
+                OffbeatRadii.sleeveLarge * OffbeatSleeveShape.scaleOf(context),
                 animation.value,
               )!,
             ),

@@ -25,6 +25,8 @@ import 'package:offbeat_music/features/player/presentation/shared/up_next_page.d
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/appearance_page.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/settings_page.dart';
 
 import 'support.dart';
 
@@ -93,7 +95,7 @@ void main() {
         // test's id 7 is no album or artist, so they show as gone), Playlist
         // (WI-035; no playlist 7 either), New and Edit playlist and Add to
         // playlist (a sheet; WI-035), Now Playing (WI-036), Track options and
-        // Sleep timer (sheets; WI-038); every other route is still a
+        // Sleep timer (sheets; WI-038), Settings and Appearance (WI-039); every other route is still a
         // placeholder.
         final searchTab = AppRoutes.tab(mode, ShellTab.search);
         final libraryTab = AppRoutes.tab(mode, ShellTab.library);
@@ -124,6 +126,11 @@ void main() {
             ? find.byType(SleepTimerSheet)
             : location.endsWith('/now-playing')
             ? find.byType(NowPlayingPage)
+            // WI-039: Settings, both modes.
+            : location.endsWith('/settings')
+            ? find.byType(SettingsPage)
+            : location.endsWith('/appearance')
+            ? find.byType(AppearancePage)
             : location.endsWith('/now-playing/up-next') ||
                   location.endsWith('/now-playing/lyrics')
             ? find.byType(UpNextSheet)

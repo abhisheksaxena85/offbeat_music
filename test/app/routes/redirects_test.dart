@@ -10,6 +10,7 @@ import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/app/routes/redirects.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/settings_page.dart';
 
 import 'support.dart';
 
@@ -257,9 +258,10 @@ void main() {
       router.go('/x/you/appearance');
       await tester.pumpAndSettle();
       expect(router.state.uri.path, '/s/home/settings');
+      // S-60 is built (WI-039).
       expect(
         find.byWidgetPredicate(
-          (w) => w is RoutePlaceholderPage && w.screen == 'S-60 Settings',
+          (w) => w is SettingsPage && w.mode == AppMode.simple,
         ),
         findsOneWidget,
       );

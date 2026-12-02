@@ -1187,4 +1187,214 @@ class AppLocalizationsEn extends AppLocalizations {
   String sleepTimerHoursMinutes(int hours, int minutes) {
     return '$hours hr $minutes min';
   }
+
+  @override
+  String get collectionMoreOptions => 'More options';
+
+  @override
+  String get collectionUnfollow => 'Unfollow';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeDark => 'Dark';
+
+  @override
+  String get settingsThemeLight => 'Light';
+
+  @override
+  String get settingsPlayback => 'Playback';
+
+  @override
+  String get settingsCrossfade => 'Crossfade between songs';
+
+  @override
+  String get settingsGapless => 'Gapless playback';
+
+  @override
+  String get settingsNormaliseVolume => 'Normalise volume';
+
+  @override
+  String get settingsNormaliseVolumeBody =>
+      'Keeps every song at a similar loudness';
+
+  @override
+  String get settingsLibrary => 'Library';
+
+  @override
+  String get settingsMusicFolders => 'Music folders';
+
+  @override
+  String get settingsAllFolders => 'All folders';
+
+  @override
+  String get settingsScan => 'Scan for new music';
+
+  @override
+  String get settingsScanning => 'Scanning…';
+
+  @override
+  String get settingsScanNever => 'Never';
+
+  @override
+  String get settingsScanNoAccess => 'No access to music';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicences => 'Open-source licences';
+
+  @override
+  String settingsFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsScanToday(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String settingsScanYesterday(String time) {
+    return 'Yesterday, $time';
+  }
+
+  @override
+  String settingsScanOn(String date, String time) {
+    return '$date, $time';
+  }
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsPlaybackRow => 'Playback';
+
+  @override
+  String get settingsPlaybackRowBody => 'Crossfade, gapless, speed';
+
+  @override
+  String get settingsEqualizer => 'Equalizer';
+
+  @override
+  String get settingsSleepTimer => 'Sleep timer';
+
+  @override
+  String get settingsOff => 'Off';
+
+  @override
+  String get settingsStorage => 'Storage';
+
+  @override
+  String get settingsMore => 'More';
+
+  @override
+  String get settingsCarMode => 'Car mode';
+
+  @override
+  String get settingsAboutOffbeat => 'About Offbeat';
+
+  @override
+  String get settingsStorageMusic => 'Music on this phone';
+
+  @override
+  String get settingsStorageCache => 'Artwork and waveforms';
+
+  @override
+  String get settingsStorageClear => 'Clear cache';
+
+  @override
+  String get settingsStorageClearBody =>
+      'Artwork comes back as your music is scanned again; waveforms when a song is opened.';
+
+  @override
+  String get settingsStorageCleared => 'Cache cleared';
+
+  @override
+  String settingsSizeGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String settingsSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String settingsSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get appearanceAccent => 'Accent colour';
+
+  @override
+  String get appearanceFromArtwork => 'From the artwork';
+
+  @override
+  String get appearanceFromArtworkBody =>
+      'The colour follows whatever is playing';
+
+  @override
+  String get appearanceFixed => 'One fixed colour';
+
+  @override
+  String get appearanceColour => 'Colour';
+
+  @override
+  String get appearanceBrass => 'Brass';
+
+  @override
+  String get appearancePeriwinkle => 'Periwinkle';
+
+  @override
+  String get appearanceCoral => 'Coral';
+
+  @override
+  String get appearanceMint => 'Mint';
+
+  @override
+  String get appearanceDisplay => 'Display';
+
+  @override
+  String get appearanceTrueBlack => 'True black background';
+
+  @override
+  String get appearanceTrueBlackBody => 'Saves power on OLED screens';
+
+  @override
+  String get appearanceReduceMotion => 'Reduce motion';
+
+  @override
+  String get appearanceReduceMotionBody =>
+      'Stops the turning sleeve and shape changes';
+
+  @override
+  String get appearanceSleeveCorners => 'Sleeve corners';
+
+  @override
+  String get appearanceSquare => 'Square';
+
+  @override
+  String get appearanceSoft => 'Soft';
+
+  @override
+  String get appearanceRound => 'Round';
 }

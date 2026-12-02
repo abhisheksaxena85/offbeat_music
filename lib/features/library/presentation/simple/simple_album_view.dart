@@ -15,8 +15,9 @@ import '../shared/album_parts.dart';
 /// numbered 52 px rows with each song's length, the current track in the
 /// accent with moving bars.
 ///
-/// Left out: the artboard's "More options" and album heart (no album
-/// options screen and no album likes in v1; WI-034 execution log).
+/// "More options" in the top bar opens the album's options (WI-039,
+/// `CollectionOptionsSheet`). Left out: the album heart (no album likes in
+/// v1: likes are per song; WI-034 / WI-039 execution logs).
 ///
 /// Given its content ([AlbumPage] feeds it; tests and the comparison
 /// screenshots build it with fictional data).
@@ -62,6 +63,7 @@ class SimpleAlbumView extends StatelessWidget {
     final content = album.value;
     return CollectionScaffold(
       onBack: actions.onBack,
+      onOptions: content == null ? null : actions.onOptions,
       dockClearance: look.dockClearance,
       slivers: [
         if (content != null) ...[

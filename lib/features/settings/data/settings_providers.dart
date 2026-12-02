@@ -267,6 +267,21 @@ class IncludedFoldersSetting extends _$IncludedFoldersSetting {
       !setEquals(previous, next);
 }
 
+/// When the last readable library scan finished (UTC); null before the
+/// first (S-60 "Scan for new music", WI-039). Written by the library
+/// scanner's provider when a scan finishes.
+@Riverpod(keepAlive: true)
+class LastScanAtSetting extends _$LastScanAtSetting {
+  @override
+  DateTime? build() => ref.watch(settingsRepositoryProvider).lastScanAt;
+
+  Future<void> set(DateTime at) async {
+    final repository = ref.read(settingsRepositoryProvider);
+    await repository.setLastScanAt(at);
+    state = repository.lastScanAt;
+  }
+}
+
 /// Folders left out of the library. As [IncludedFoldersSetting].
 @Riverpod(keepAlive: true)
 class ExcludedFoldersSetting extends _$ExcludedFoldersSetting {

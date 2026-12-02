@@ -2463,3 +2463,44 @@ final class FolderContentsFamily extends $Family
   @override
   String toString() => r'folderContentsProvider';
 }
+
+/// What the library's files take on the phone, in bytes: the scanned sizes
+/// added up (a file without one counts 0). Settings' Storage (WI-039).
+
+@ProviderFor(librarySizeBytes)
+final librarySizeBytesProvider = LibrarySizeBytesProvider._();
+
+/// What the library's files take on the phone, in bytes: the scanned sizes
+/// added up (a file without one counts 0). Settings' Storage (WI-039).
+
+final class LibrarySizeBytesProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
+    with $FutureModifier<int>, $StreamProvider<int> {
+  /// What the library's files take on the phone, in bytes: the scanned sizes
+  /// added up (a file without one counts 0). Settings' Storage (WI-039).
+  LibrarySizeBytesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'librarySizeBytesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$librarySizeBytesHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<int> create(Ref ref) {
+    return librarySizeBytes(ref);
+  }
+}
+
+String _$librarySizeBytesHash() => r'5ef3ee6477b5a30937af5c0b739bf42ada63643a';

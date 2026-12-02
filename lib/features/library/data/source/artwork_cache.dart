@@ -66,6 +66,28 @@ class ArtworkCache {
     }
   }
 
+  /// Bytes the files in the cache take (WI-039, Settings' Storage); 0 when
+  /// the folder does not exist.
+  Future<int> sizeBytes() async {
+    if (!await root.exists()) return 0;
+    var total = 0;
+    await for (final entity in root.list(recursive: true)) {
+      if (entity is File) {
+        try {
+          total += await entity.length();
+        } on FileSystemException {
+          // Removed meanwhile.
+        }
+      }
+    }
+    return total;
+  }
+
+  /// Empties the cache (WI-039, Settings' "Clear cache").
+  Future<void> clear() async {
+    if (await root.exists()) await root.delete(recursive: true);
+  }
+
   static final RegExp _unsafe = RegExp(r'[^A-Za-z0-9._-]');
 
   static String _key(MediaId albumId) => albumId.value.replaceAll(_unsafe, '_');

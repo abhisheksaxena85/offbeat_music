@@ -84,4 +84,16 @@ void main() {
       });
     });
   }
+
+  test('WI-039: each colour\'s palette is the swatch as drawn (Brass: the '
+      'fallback), with a glow made from it', () {
+    expect(FixedAccent.brass.palette, AccentPalette.fallback);
+    for (final accent in FixedAccent.values.skip(1)) {
+      final palette = accent.palette;
+      expect(palette.accentDark, accent.dark, reason: accent.name);
+      expect(palette.accentLight, accent.light, reason: accent.name);
+      expect(palette.glow, isNot(AccentPalette.fallback.glow));
+      expect(palette.onAccent, AccentPalette.fallback.onAccent);
+    }
+  });
 }

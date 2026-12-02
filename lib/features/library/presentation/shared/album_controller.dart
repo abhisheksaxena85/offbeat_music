@@ -1,11 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../history/domain/play_source.dart';
+import '../../../player/data/queue_providers.dart';
 import '../../data/library_providers.dart';
 import '../../domain/album.dart';
 import '../../domain/media_id.dart';
+import '../../domain/pin.dart';
 import '../../domain/track.dart';
 import 'collection_player.dart';
+import 'library_controller.dart';
 
 part 'album_controller.g.dart';
 
@@ -75,4 +78,23 @@ class AlbumController extends _$AlbumController {
   /// Plays the album from [track], keeping the shuffle setting.
   Future<void> playTrack(Track track) =>
       ref.read(collectionPlayerProvider).playFrom(_tracks, track, _source);
+
+  /// "More options" (WI-039): puts the album's songs right after the
+  /// current song, in album order (starts them when nothing is queued).
+  Future<void> playNext() async {
+    if (_tracks.isEmpty) return;
+    await ref.read(queueControlsProvider).playNext(_tracks);
+  }
+
+  /// "More options": puts the album's songs at the end of the queue.
+  Future<void> addToQueue() async {
+    if (_tracks.isEmpty) return;
+    await ref.read(queueControlsProvider).addToQueue(_tracks);
+  }
+
+  /// "More options": pins the album to the Library's Pinned row, or unpins
+  /// it; returns whether it is pinned now. Read the state from
+  /// `isPinnedProvider(AlbumPin(albumId))`.
+  Future<bool> togglePin() =>
+      ref.read(libraryControllerProvider.notifier).togglePin(AlbumPin(albumId));
 }

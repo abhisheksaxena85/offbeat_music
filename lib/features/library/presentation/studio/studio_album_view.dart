@@ -25,8 +25,10 @@ import '../shared/album_quality.dart';
 /// (Track options, S-34), and "Credits and details" under the tracklist
 /// (Track info, S-54, of the album's first song).
 ///
-/// Left out: the download button (ADR-008: no streaming, nothing to
-/// download), "More options" and the album heart (WI-034 execution log);
+/// "More options" in the top bar opens the album's options (WI-039,
+/// `CollectionOptionsSheet`). Left out: the download button (ADR-008: no
+/// streaming, nothing to download) and the album heart (no album likes in
+/// v1; WI-034 / WI-039 execution logs);
 /// the artboard's release date and record label (not in the files' tags
 /// the scan reads), so the credits line is the link alone.
 class StudioAlbumView extends StatelessWidget {
@@ -75,6 +77,7 @@ class StudioAlbumView extends StatelessWidget {
     final quality = content == null ? null : AudioQuality.of(content.tracks);
     return CollectionScaffold(
       onBack: actions.onBack,
+      onOptions: content == null ? null : actions.onOptions,
       dockClearance: look.dockClearance,
       slivers: [
         if (content != null) ...[

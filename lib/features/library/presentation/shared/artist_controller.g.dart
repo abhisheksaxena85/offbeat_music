@@ -59,7 +59,7 @@ final class ArtistControllerProvider
   }
 }
 
-String _$artistControllerHash() => r'668bd4eb540894784ddced05c5e94f8998e0cf60';
+String _$artistControllerHash() => r'dbafcb148da5d084cc7bcdbf55153e07615634ee';
 
 /// The artist [artistId] with its songs, popular songs and albums; null
 /// when the artist is not in the library. Play, Shuffle and a popular song

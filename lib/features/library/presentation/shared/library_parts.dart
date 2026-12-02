@@ -24,6 +24,7 @@ import '../../domain/playlist_summary.dart';
 import '../../domain/track.dart';
 import 'library_access_controller.dart';
 import 'library_controller.dart';
+import '../../../../design/theme/sleeve_shape.dart';
 
 // What both modes' Library draw (S-13; WI-033): the heading row, the type
 // chips, the Pinned row, the rows or tiles of the shown list, the
@@ -439,7 +440,11 @@ class LibraryTile extends StatelessWidget {
       builder: (context, states) => LayoutBuilder(
         builder: (context, constraints) {
           final size = constraints.maxWidth;
-          final radius = OffbeatArtwork.borderRadiusFor(size, shape);
+          final radius = OffbeatArtwork.borderRadiusFor(
+            size,
+            shape,
+            scale: OffbeatSleeveShape.scaleOf(context),
+          );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -880,9 +885,90 @@ class LibrarySortSheet extends StatelessWidget {
   }
 }
 
-/// A row's options (its "More options"): the item as Track options shows
-/// its track (48 px sleeve, title, sub-line, Close; `padding: 6px 12px 14px
-/// 20px`), then Pin or Unpin.
+/// The head of an options sheet, as Track options shows its track (48 px
+/// sleeve, or circle for an artist; title, sub-line, Close; `padding: 6px
+/// 12px 14px 20px`): the Library's entry sheet and WI-039's album and
+/// artist options.
+class LibraryOptionsHeader extends StatelessWidget {
+  const LibraryOptionsHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.artwork,
+    required this.onClose,
+    this.round = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final ImageProvider? artwork;
+  final VoidCallback onClose;
+
+  /// An artist: the picture is a circle.
+  final bool round;
+
+  static const double sleeveSize = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).extension<OffbeatColors>()!;
+    final l10n = AppLocalizations.of(context);
+    const inset = OffbeatListRow.targetInset;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OffbeatSpacing.screenMargin,
+        6 - inset,
+        OffbeatSpacing.s12 - inset,
+        14 - inset,
+      ),
+      child: Row(
+        children: [
+          OffbeatArtwork(
+            image: artwork,
+            size: sleeveSize,
+            shape: round
+                ? OffbeatArtworkShape.circle
+                : OffbeatArtworkShape.sleeve,
+          ),
+          const SizedBox(width: OffbeatSpacing.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: OffbeatType.bodyL.copyWith(color: c.text1),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: OffbeatType.label.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: c.text2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          OffbeatIconButton(
+            icon: OffbeatIcons.x,
+            semanticLabel: l10n.libraryClose,
+            iconSize: 20,
+            color: c.text2,
+            onPressed: onClose,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row's options (its "More options"): the item ([LibraryOptionsHeader]),
+/// then Pin or Unpin.
 class LibraryEntrySheet extends StatelessWidget {
   const LibraryEntrySheet({
     super.key,
@@ -895,64 +981,19 @@ class LibraryEntrySheet extends StatelessWidget {
   final VoidCallback onTogglePin;
   final VoidCallback onClose;
 
-  static const double sleeveSize = 48;
+  static const double sleeveSize = LibraryOptionsHeader.sleeveSize;
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).extension<OffbeatColors>()!;
     final l10n = AppLocalizations.of(context);
-    const inset = OffbeatListRow.targetInset;
     return OffbeatSheet(
       semanticLabel: l10n.libraryOptions,
-      header: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          OffbeatSpacing.screenMargin,
-          6 - inset,
-          OffbeatSpacing.s12 - inset,
-          14 - inset,
-        ),
-        child: Row(
-          children: [
-            OffbeatArtwork(
-              image: entry.artwork,
-              size: sleeveSize,
-              shape: entry.round
-                  ? OffbeatArtworkShape.circle
-                  : OffbeatArtworkShape.sleeve,
-            ),
-            const SizedBox(width: OffbeatSpacing.s12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: OffbeatType.bodyL.copyWith(color: c.text1),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    entry.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: OffbeatType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: c.text2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            OffbeatIconButton(
-              icon: OffbeatIcons.x,
-              semanticLabel: l10n.libraryClose,
-              iconSize: 20,
-              color: c.text2,
-              onPressed: onClose,
-            ),
-          ],
-        ),
+      header: LibraryOptionsHeader(
+        title: entry.title,
+        subtitle: entry.subtitle,
+        artwork: entry.artwork,
+        round: entry.round,
+        onClose: onClose,
       ),
       child: LibrarySheetItem(
         label: entry.pinned ? l10n.libraryUnpin : l10n.libraryPin,

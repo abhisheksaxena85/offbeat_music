@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/database/database_provider.dart';
+import '../../../settings/data/settings_providers.dart';
 import '../library_providers.dart';
 import 'library_scanner.dart';
 import 'media_store_music_source.dart';
@@ -21,10 +25,26 @@ part 'scan_providers.g.dart';
 MusicSource musicSource(Ref ref) => MediaStoreMusicSource();
 
 /// The app's one library scanner (one scan at a time; a second listener
-/// while a scan runs gets a `StateError`).
+/// while a scan runs gets a `StateError`). Every scan that reads the music
+/// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
+/// "Scan for new music"), whoever started it.
 @Riverpod(keepAlive: true)
 Future<LibraryScanner> libraryScanner(Ref ref) async => LibraryScanner(
   ref.watch(appDatabaseProvider),
   ref.watch(musicSourceProvider),
   artwork: await ref.watch(artworkCacheProvider.future),
+  onFinished: (_) => _recordScan(ref),
 );
+
+/// Stores the time a scan finished. Only a display (Settings), so a store
+/// that refuses it, or is not loaded (tests of the scanner alone), never
+/// fails the scan.
+void _recordScan(Ref ref) {
+  Future<void> record() =>
+      ref.read(lastScanAtSettingProvider.notifier).set(DateTime.now());
+  unawaited(
+    Future<void>.sync(record).catchError((Object error) {
+      debugPrint('Last scan time not stored: $error');
+    }),
+  );
+}

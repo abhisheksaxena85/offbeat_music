@@ -16,7 +16,12 @@ import 'package:offbeat_music/features/player/data/accent_providers.dart';
 import 'package:offbeat_music/features/player/data/audio_providers.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
+import 'package:offbeat_music/features/settings/data/settings_providers.dart';
+import 'package:offbeat_music/features/settings/domain/fixed_accent.dart';
+import 'package:offbeat_music/features/settings/domain/settings_repository.dart';
+import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
+import '../../settings/support.dart';
 import '../support/fake_audio_focus.dart';
 import '../support/fake_playback_engine.dart';
 import '../support/fake_source_availability.dart';
@@ -66,8 +71,11 @@ void main() {
   late List<int> computed;
   late AccentEngine accent;
   late ProviderContainer container;
+  late SettingsRepository settings;
 
-  setUp(() {
+  setUp(() async {
+    // WI-039: the accent source and fixed colour come from the store.
+    settings = await freshStore();
     engine = FakePlaybackEngine();
     handler = OffbeatAudioHandler(
       engine,
@@ -89,6 +97,7 @@ void main() {
         audioHandlerProvider.overrideWithValue(handler),
         accentEngineProvider.overrideWithValue(accent),
         artworkReaderProvider.overrideWithValue(artwork.read),
+        settingsRepositoryProvider.overrideWithValue(settings),
       ],
     );
     // Kept alive and listened to, as the app theme will.
@@ -207,6 +216,29 @@ void main() {
     expect(await palette(), paletteOf(22));
     await handler.skipToPrevious();
     expect(await palette(), paletteOf(11), reason: 'read again, now there');
+  });
+
+  test('WI-039: "One fixed colour" gives the chosen swatch whatever plays; '
+      'back to "From the artwork" gives the artwork\'s again', () async {
+    await handler.setQueue([track(1, album: 11), track(2, album: 22)]);
+    await handler.skipToNext();
+    expect(await palette(), paletteOf(22));
+
+    await container
+        .read(accentSourceSettingProvider.notifier)
+        .set(AccentSource.fixed);
+    expect(await palette(), AccentPalette.fallback, reason: 'Brass');
+    await container
+        .read(fixedAccentSettingProvider.notifier)
+        .set(FixedAccent.coral);
+    expect(await palette(), FixedAccent.coral.palette);
+    await handler.skipToPrevious();
+    expect(await palette(), FixedAccent.coral.palette);
+
+    await container
+        .read(accentSourceSettingProvider.notifier)
+        .set(AccentSource.artwork);
+    expect(await palette(), paletteOf(11));
   });
 
   group('readLocalArtwork', () {

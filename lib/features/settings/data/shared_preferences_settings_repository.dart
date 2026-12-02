@@ -36,6 +36,9 @@ abstract final class SettingsKeys {
   static const String sleepTimerFadeOut = 'settings.sleepTimerFadeOut';
   static const String includedFolders = 'settings.includedFolders';
   static const String excludedFolders = 'settings.excludedFolders';
+
+  /// ISO 8601 UTC text (WI-039).
+  static const String lastScanAt = 'settings.lastScanAt';
 }
 
 /// [SettingsRepository] on `shared_preferences` (ADR-004).
@@ -281,6 +284,17 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   @override
   Future<void> setExcludedFolders(Set<String> paths) =>
       _writeFolders(SettingsKeys.excludedFolders, paths);
+
+  @override
+  DateTime? get lastScanAt {
+    final raw = _prefs.get(SettingsKeys.lastScanAt);
+    if (raw is! String) return SettingsDefaults.lastScanAt;
+    return DateTime.tryParse(raw)?.toUtc() ?? SettingsDefaults.lastScanAt;
+  }
+
+  @override
+  Future<void> setLastScanAt(DateTime at) =>
+      _writeString(SettingsKeys.lastScanAt, at.toUtc().toIso8601String());
 
   // `get` instead of the typed getters: those throw on a value of another
   // type, and a getter here must fall back to its default instead.

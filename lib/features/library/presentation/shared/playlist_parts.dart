@@ -29,6 +29,7 @@ import '../../domain/track.dart';
 import 'album_parts.dart';
 import 'library_parts.dart';
 import 'playlist_controller.dart';
+import '../../../../design/theme/sleeve_shape.dart';
 
 // The Playlist screen's parts (S-21; WI-035), shared by Simple's and
 // Studio's layouts (`simple/simple_playlist_view.dart`, `studio/`); each
@@ -367,7 +368,9 @@ class PlaylistCover extends StatelessWidget {
       final cell = size / 2;
       Widget at(int i) => _MosaicCell(image: sleeves[i], size: cell);
       picture = ClipRRect(
-        borderRadius: BorderRadius.circular(OffbeatRadii.sleeveFor(size)),
+        borderRadius: BorderRadius.circular(
+          OffbeatSleeveShape.radiusOf(context, size),
+        ),
         child: SizedBox.square(
           dimension: size,
           child: Column(

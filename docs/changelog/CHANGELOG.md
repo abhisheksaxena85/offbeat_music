@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-039: Settings (with the Mode switch) and appearance
+- Settings (S-60) in both modes, with the Mode switch in the top bar at the same place: switching keeps you on Settings and the music plays on (the switch now also works from a Settings opened with a push, as Home's button does).
+- Simple: Theme (System, Dark, Light, live), Crossfade, Gapless and Normalise volume switches, Music folders, Scan for new music (shows when the library was last scanned, kept across launches), Version, Open-source licences (in the app's colours).
+- Studio: Appearance, Playback, Equalizer, Sleep timer, Music folders, Storage (music size, artwork and waveform caches, Clear cache; ADR-008), Scan for new music, Car mode, About Offbeat; Account hidden (ADR-008).
+- Appearance (S-61, Studio): theme, accent from the artwork or one of four fixed colours, true black background, reduce motion, sleeve corners; every change shows at once across the app.
+- Album and Artist "More options" (carried over from WI-034 / WI-038): Play next, Add to queue, Add to playlist for all the songs, Pin / Unpin (Studio artist: Follow / Unfollow), Go to artist. No album heart in v1.
+- BUG-011 logged (two unexplained navigation glitches, Deferred). 81 new tests (2358 in total). ARCHITECTURE.md v1.44 (snapshot `ARCH-046`). No package added.
+
 ### 2026-12-02 — WI-038: Track options and sleep timer
 - Track options (S-34) for every song, both modes: the song with Close; Like (filled heart in the accent once liked), Add to playlist (opens the Add to playlist sheet over it) and Share ("Title — Artist" to Android's share sheet); Play next and Add to queue (the sheet closes, the change is read out); Go to album and Go to artist (below the tab; from Now Playing they close the player); Sleep timer. Studio adds Track info and Edit tags (placeholders until WI-046); Download is hidden (ADR-008).
 - Sleep timer (S-36), both modes: 15, 30, 45 min, 1 hour, 90 min, 2 hours, or "When this track ends"; the running choice is filled and the summary says "Music stops in 24 min"; "Turn timer off". Studio adds a Custom length (5 min steps, remembered) and Fade out (lowers the volume over the last 30 seconds, remembered). The timer lives with the player, so it works with the app in the background or the screen off.

@@ -5,15 +5,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/routes/route_table.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../player/data/playback_providers.dart';
 import '../../../settings/domain/settings_values.dart';
 import '../../data/library_providers.dart';
 import '../../domain/media_id.dart';
+import '../../domain/pin.dart';
 import '../../domain/track.dart';
 import '../simple/simple_album_view.dart';
 import '../studio/studio_album_view.dart';
+import 'add_to_playlist.dart';
 import 'album_controller.dart';
 import 'album_parts.dart';
+import 'collection_options.dart';
+import 'library_parts.dart';
 
 // The Album's wiring, once for both modes (ADR-001; WI-034): what it
 // reads, where taps go. Each mode's layout draws it: `simple/` and
@@ -51,12 +56,31 @@ class AlbumPage extends ConsumerWidget {
       base,
       {'trackId': track.id.value},
     );
+    final artwork = id == null || files == null
+        ? null
+        : FileImage(files(id, large: true));
 
-    final actions = AlbumActions(
-      onBack: () => context.pop(),
-      onOpenArtist: (artistId) => context.push(
+    void openArtist(MediaId artistId) => unawaited(
+      context.push(
         ShellScreens.artist.locationUnder(base, {'artistId': artistId.value}),
       ),
+    );
+
+    final content = album.value;
+    final actions = AlbumActions(
+      onBack: () => context.pop(),
+      onOptions: content == null || controller == null
+          ? null
+          : () => unawaited(
+              openAlbumOptions(
+                context,
+                content: content,
+                artwork: artwork,
+                controller: controller,
+                onOpenArtist: openArtist,
+              ),
+            ),
+      onOpenArtist: openArtist,
       onPlay: () => unawaited(controller?.play()),
       onShuffle: () => unawaited(controller?.shuffle()),
       onPlayTrack: (track) => unawaited(controller?.playTrack(track)),
@@ -74,9 +98,6 @@ class AlbumPage extends ConsumerWidget {
           ..invalidate(albumControllerProvider(id));
       },
     );
-    final artwork = id == null || files == null
-        ? null
-        : FileImage(files(id, large: true));
     final currentId = current == null ? null : MediaId.tryParse(current);
     return switch (mode) {
       AppMode.simple => SimpleAlbumView(
@@ -95,4 +116,65 @@ class AlbumPage extends ConsumerWidget {
       ),
     };
   }
+}
+
+/// The album's "More options" (WI-039): its options sheet above the shell.
+/// Play next and Add to queue act on every song and are read out; Add to
+/// playlist opens above the sheet; Pin / Unpin is read out; Go to artist
+/// closes the sheet and opens the artist below the same tab.
+Future<void> openAlbumOptions(
+  BuildContext context, {
+  required AlbumContent content,
+  required ImageProvider? artwork,
+  required AlbumController controller,
+  required void Function(MediaId artistId) onOpenArtist,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final album = content.album;
+  return showLibrarySheet(context, (sheet) {
+    void close() => Navigator.of(sheet).pop();
+    return CollectionOptionsSheet(
+      title: album.title,
+      subtitle: l10n.libraryAlbumBy(album.artist),
+      artwork: artwork,
+      pin: AlbumPin(album.id),
+      hasSongs: content.tracks.isNotEmpty,
+      actions: CollectionOptionsActions(
+        close: close,
+        playNext: () {
+          unawaited(controller.playNext());
+          announceLibrary(context, l10n.trackOptionsPlayingNext(album.title));
+          close();
+        },
+        addToQueue: () {
+          unawaited(controller.addToQueue());
+          announceLibrary(context, l10n.trackOptionsAddedToQueue(album.title));
+          close();
+        },
+        addToPlaylist: () => unawaited(
+          showLibrarySheet(
+            sheet,
+            (_) => AddToPlaylistSheet.songs(
+              ids: [for (final track in content.tracks) track.id],
+            ),
+          ),
+        ),
+        togglePin: () async {
+          close();
+          final pinned = await controller.togglePin();
+          if (!context.mounted) return;
+          announceLibrary(
+            context,
+            pinned
+                ? l10n.libraryPinnedAnnouncement(album.title)
+                : l10n.libraryUnpinnedAnnouncement(album.title),
+          );
+        },
+        goToArtist: () {
+          close();
+          onOpenArtist(album.artistId);
+        },
+      ),
+    );
+  });
 }

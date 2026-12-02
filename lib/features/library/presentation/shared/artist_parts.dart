@@ -32,9 +32,14 @@ final class ArtistActions {
     required this.onOpenArtist,
     required this.onToggleFollow,
     required this.onRetry,
+    this.onOptions,
   });
 
   final VoidCallback onBack;
+
+  /// "More options" in the top bar (WI-039): the artist's options sheet.
+  /// Null while the artist is not loaded (no button).
+  final VoidCallback? onOptions;
   final VoidCallback onPlay;
   final VoidCallback onShuffle;
 

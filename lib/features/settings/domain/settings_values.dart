@@ -21,11 +21,22 @@ enum AccentSource {
 ///
 /// Stored by `name`, so the names must not change.
 enum SleeveCorners {
+  /// No rounding.
   square,
 
   /// The default: the radii of `design-direction.md` §4
   /// (`OffbeatRadii.sleeveFor`).
   soft,
 
-  round,
+  /// Twice the §4 radii.
+  round;
+
+  /// How many times the §4 sleeve radii the sleeves take
+  /// (`OffbeatSleeveShape.scale`, WI-039): 0, 1, 2. Not drawn anywhere; the
+  /// three settings only name the choice.
+  double get scale => switch (this) {
+    SleeveCorners.square => 0,
+    SleeveCorners.soft => 1,
+    SleeveCorners.round => 2,
+  };
 }

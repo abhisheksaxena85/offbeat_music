@@ -113,8 +113,10 @@ String _$artworkReaderHash() => r'dbd46af8c6f9dbe6ee714b92aed7b2b7dd2caa0c';
 ///   one as its value (`AsyncValue.value`), so the accent cross-fades from
 ///   it (`AnimatedAccent`); read it as `.value ?? AccentPalette.fallback`.
 ///
-/// The "One fixed colour" setting (S-61) is applied where the theme is
-/// built, not here.
+/// With "One fixed colour" chosen (S-61, WI-039), the chosen swatch's
+/// palette instead ([FixedAccent.palette]), whatever plays; changing either
+/// setting changes the accent at once (both shells and Now Playing read
+/// this provider).
 
 @ProviderFor(accentPalette)
 final accentPaletteProvider = AccentPaletteProvider._();
@@ -134,8 +136,10 @@ final accentPaletteProvider = AccentPaletteProvider._();
 ///   one as its value (`AsyncValue.value`), so the accent cross-fades from
 ///   it (`AnimatedAccent`); read it as `.value ?? AccentPalette.fallback`.
 ///
-/// The "One fixed colour" setting (S-61) is applied where the theme is
-/// built, not here.
+/// With "One fixed colour" chosen (S-61, WI-039), the chosen swatch's
+/// palette instead ([FixedAccent.palette]), whatever plays; changing either
+/// setting changes the accent at once (both shells and Now Playing read
+/// this provider).
 
 final class AccentPaletteProvider
     extends
@@ -160,8 +164,10 @@ final class AccentPaletteProvider
   ///   one as its value (`AsyncValue.value`), so the accent cross-fades from
   ///   it (`AnimatedAccent`); read it as `.value ?? AccentPalette.fallback`.
   ///
-  /// The "One fixed colour" setting (S-61) is applied where the theme is
-  /// built, not here.
+  /// With "One fixed colour" chosen (S-61, WI-039), the chosen swatch's
+  /// palette instead ([FixedAccent.palette]), whatever plays; changing either
+  /// setting changes the accent at once (both shells and Now Playing read
+  /// this provider).
   AccentPaletteProvider._()
     : super(
         from: null,
@@ -188,4 +194,4 @@ final class AccentPaletteProvider
   }
 }
 
-String _$accentPaletteHash() => r'852845f8b16eca9360dbd3401c81de5a1b9bf9fb';
+String _$accentPaletteHash() => r'd16835d2b4e7b15585597928f6d23e08e81243e2';

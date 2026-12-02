@@ -35,9 +35,14 @@ final class AlbumActions {
     required this.onTrackOptions,
     required this.onCredits,
     required this.onRetry,
+    this.onOptions,
   });
 
   final VoidCallback onBack;
+
+  /// "More options" in the top bar (WI-039): the album's options sheet.
+  /// Null while the album is not loaded (no button).
+  final VoidCallback? onOptions;
 
   /// The artist link under the title: the album's artist (S-22).
   final void Function(MediaId artistId) onOpenArtist;
@@ -141,17 +146,22 @@ String albumDetailsText(AlbumContent content, AppLocalizations l10n) {
 }
 
 /// The Album and Artist screens' frame: the glow behind everything (the
-/// playing track's, `OffbeatGlow`), the top bar under the status bar,
-/// [slivers], and [dockClearance] of room for the dock at the end.
+/// playing track's, `OffbeatGlow`), the top bar under the status bar (back;
+/// "More options" when [onOptions] is set, WI-039), [slivers], and
+/// [dockClearance] of room for the dock at the end.
 class CollectionScaffold extends StatelessWidget {
   const CollectionScaffold({
     super.key,
     required this.onBack,
     required this.dockClearance,
     required this.slivers,
+    this.onOptions,
   });
 
   final VoidCallback onBack;
+
+  /// The top bar's "More options" (`ellipsis`, `text-1`); none when null.
+  final VoidCallback? onOptions;
 
   /// Space between the content's end and the dock's margin (the
   /// artboard's bottom padding less the dock's 22 px margin).
@@ -165,7 +175,20 @@ class CollectionScaffold extends StatelessWidget {
         slivers: [
           SliverPadding(
             padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
-            sliver: SliverToBoxAdapter(child: OffbeatTopBar(onBack: onBack)),
+            sliver: SliverToBoxAdapter(
+              child: OffbeatTopBar(
+                onBack: onBack,
+                trailing: onOptions == null
+                    ? null
+                    : OffbeatIconButton(
+                        icon: OffbeatIcons.ellipsis,
+                        semanticLabel: AppLocalizations.of(context)
+                            .collectionMoreOptions,
+                        color: ControlColors.of(context).tokens.text1,
+                        onPressed: onOptions,
+                      ),
+              ),
+            ),
           ),
           ...slivers,
           SliverToBoxAdapter(

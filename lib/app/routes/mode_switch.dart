@@ -37,8 +37,7 @@ final class ModeSwitch {
   Future<void> switchTo(AppMode mode) async {
     final from = _currentMode();
     if (from == mode) return;
-    // Not `_router.state`: it throws on the error page (no match).
-    final location = _router.routerDelegate.currentConfiguration.uri;
+    final location = _location();
     await _storeMode(mode);
     if (from == null ||
         !location.path.startsWith('${AppRoutes.shell(from)}/')) {
@@ -46,6 +45,17 @@ final class ModeSwitch {
       return;
     }
     _router.go(locationInMode(location, mode) ?? AppRoutes.home(mode));
+  }
+
+  /// Where the person is: the top screen's location, including a screen
+  /// opened with `push` (Home's Settings button pushes Settings; WI-039).
+  /// `currentConfiguration.uri` leaves pushed screens out, so a switch from
+  /// a pushed Settings would land on Home. Not `_router.state`: it throws on
+  /// the error page (no match).
+  Uri _location() {
+    final config = _router.routerDelegate.currentConfiguration;
+    final top = config.lastOrNull;
+    return top is ImperativeRouteMatch ? top.matches.uri : config.uri;
   }
 }
 

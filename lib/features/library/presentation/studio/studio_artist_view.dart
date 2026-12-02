@@ -20,7 +20,8 @@ import '../shared/library_parts.dart';
 /// Shuffle as an icon button at the end, and "Fans also like": the
 /// artists sharing this one's genres on the phone.
 ///
-/// Left out: "More options" (no artist options screen in v1) and "About"
+/// "More options" in the top bar opens the artist's options (WI-039,
+/// `CollectionOptionsSheet`, Follow / Unfollow). Left out: "About"
 /// (ADR-008: no artist biographies offline; WI-034 execution log).
 class StudioArtistView extends StatelessWidget {
   const StudioArtistView({
@@ -67,6 +68,7 @@ class StudioArtistView extends StatelessWidget {
     final playable = content != null && content.tracks.isNotEmpty;
     return CollectionScaffold(
       onBack: actions.onBack,
+      onOptions: content == null ? null : actions.onOptions,
       dockClearance: look.dockClearance,
       slivers: [
         if (content != null) ...[

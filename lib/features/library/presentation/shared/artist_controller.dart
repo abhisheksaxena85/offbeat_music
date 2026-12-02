@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../history/domain/play_source.dart';
+import '../../../player/data/queue_providers.dart';
 import '../../data/library_providers.dart';
 import '../../domain/album.dart';
 import '../../domain/artist.dart';
@@ -118,6 +119,22 @@ class ArtistController extends _$ArtistController {
   Future<bool> toggleFollow() => ref
       .read(libraryControllerProvider.notifier)
       .togglePin(ArtistPin(artistId));
+
+  /// "More options" (WI-039): puts every song by the artist right after
+  /// the current song, in album order (starts them when nothing is
+  /// queued).
+  Future<void> playNext() async {
+    final tracks = _content?.tracks ?? const <Track>[];
+    if (tracks.isEmpty) return;
+    await ref.read(queueControlsProvider).playNext(tracks);
+  }
+
+  /// "More options": puts every song by the artist at the end of the queue.
+  Future<void> addToQueue() async {
+    final tracks = _content?.tracks ?? const <Track>[];
+    if (tracks.isEmpty) return;
+    await ref.read(queueControlsProvider).addToQueue(tracks);
+  }
 }
 
 /// One of "Fans also like": an artist and its newest album (its card's

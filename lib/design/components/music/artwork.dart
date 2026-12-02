@@ -4,6 +4,7 @@ import '../../icons/offbeat_icon.dart';
 import '../../icons/offbeat_icons.dart';
 import '../../tokens/colors.dart';
 import '../../tokens/radii.dart';
+import '../../theme/sleeve_shape.dart';
 
 /// Square sleeve (albums, playlists, tracks) or circle (artists):
 /// `design-direction.md` §4, "square is music, round is control".
@@ -74,13 +75,18 @@ class OffbeatArtwork extends StatelessWidget {
     image,
   );
 
-  /// Corner radius for [size] and [shape].
-  static BorderRadius borderRadiusFor(double size, OffbeatArtworkShape shape) =>
-      BorderRadius.circular(
-        shape == OffbeatArtworkShape.circle
-            ? size / 2
-            : OffbeatRadii.sleeveFor(size),
-      );
+  /// Corner radius for [size] and [shape]; a sleeve's is [scale] times the
+  /// §4 radius (the theme's `OffbeatSleeveShape`, S-61 "Sleeve corners";
+  /// pass `OffbeatSleeveShape.scaleOf(context)`).
+  static BorderRadius borderRadiusFor(
+    double size,
+    OffbeatArtworkShape shape, {
+    double scale = 1,
+  }) => BorderRadius.circular(
+    shape == OffbeatArtworkShape.circle
+        ? size / 2
+        : OffbeatRadii.sleeveFor(size) * scale,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +119,11 @@ class OffbeatArtwork extends StatelessWidget {
       );
     }
     final clipped = ClipRRect(
-      borderRadius: borderRadiusFor(size, shape),
+      borderRadius: borderRadiusFor(
+        size,
+        shape,
+        scale: OffbeatSleeveShape.scaleOf(context),
+      ),
       child: SizedBox.square(dimension: size, child: content),
     );
     final label = semanticLabel;

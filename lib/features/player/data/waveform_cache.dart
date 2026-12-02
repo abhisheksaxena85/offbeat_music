@@ -28,6 +28,28 @@ final class WaveformCache {
     );
   }
 
+  /// Bytes the files in the cache take (WI-039, Settings' Storage); 0 when
+  /// the folder does not exist.
+  Future<int> sizeBytes() async {
+    if (!await folder.exists()) return 0;
+    var total = 0;
+    await for (final entity in folder.list(recursive: true)) {
+      if (entity is File) {
+        try {
+          total += await entity.length();
+        } on FileSystemException {
+          // Removed meanwhile.
+        }
+      }
+    }
+    return total;
+  }
+
+  /// Empties the cache (WI-039, Settings' "Clear cache").
+  Future<void> clear() async {
+    if (await folder.exists()) await folder.delete(recursive: true);
+  }
+
   /// The stored levels, or null when there are none (or the file cannot be
   /// read).
   Future<List<double>?> read(String trackId, DateTime modified) async {

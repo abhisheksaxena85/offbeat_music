@@ -298,6 +298,9 @@ void main() {
 /// The sheet with "Monday, gently" just added, as the artboard shows it.
 class _JustAdded extends AddToPlaylistController {
   @override
-  AddToPlaylistState build(String trackId) =>
-      const AddToPlaylistState(added: {1: 1});
+  AddToPlaylistState build(String songs) => const AddToPlaylistState(
+    added: {
+      1: [1],
+    },
+  );
 }

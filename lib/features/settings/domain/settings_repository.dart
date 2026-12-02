@@ -120,6 +120,15 @@ abstract interface class SettingsRepository {
   /// sets is left out.
   Set<String> get excludedFolders;
   Future<void> setExcludedFolders(Set<String> paths);
+
+  // Library scan (S-60 "Scan for new music", WI-039) ----------------------
+
+  /// When the last scan that could read the music finished (UTC), or null
+  /// before the first one. Shown beside "Scan for new music"; not a choice
+  /// the person makes, but kept with the settings so it survives a
+  /// relaunch.
+  DateTime? get lastScanAt;
+  Future<void> setLastScanAt(DateTime at);
 }
 
 /// Values a setting has until the person changes it, as drawn on the
@@ -152,6 +161,8 @@ abstract final class SettingsDefaults {
 
   static const Set<String> includedFolders = {};
   static const Set<String> excludedFolders = {};
+
+  static const DateTime? lastScanAt = null;
 }
 
 /// Ranges of the settings that take a number.

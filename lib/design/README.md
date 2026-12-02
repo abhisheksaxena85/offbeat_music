@@ -5,7 +5,7 @@ engine and shared components. Filled from WI-015 onwards.
 
 | Folder | What |
 |---|---|
-| `tokens/`, `theme/` | Colours, type, spacing, radii, motion; dark and light themes (WI-015) |
+| `tokens/`, `theme/` | Colours, type, spacing, radii, motion; dark and light themes (WI-015); WI-039: `OffbeatTheme.darkWith` / `lightWith` (true black `bg`, sleeve corner scale) and `theme/sleeve_shape.dart` (`OffbeatSleeveShape`, the theme's sleeve radius scale, read by `OffbeatArtwork`, cards, the record sleeve, the sleeve Hero) |
 | `accent/` | Accent engine and cross-fade (WI-016) |
 | `icons/` | Lucide icons and the painted shapes (WI-017) |
 | `components/controls/` | Buttons, chips, rows, fields, top bar (WI-017); `OffbeatBadge`, the quality badge (WI-034) |

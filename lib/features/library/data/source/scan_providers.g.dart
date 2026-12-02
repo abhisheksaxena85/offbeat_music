@@ -58,13 +58,17 @@ final class MusicSourceProvider
 String _$musicSourceHash() => r'51fcd33f06d87b5e37bdf159239ee3207728e565';
 
 /// The app's one library scanner (one scan at a time; a second listener
-/// while a scan runs gets a `StateError`).
+/// while a scan runs gets a `StateError`). Every scan that reads the music
+/// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
+/// "Scan for new music"), whoever started it.
 
 @ProviderFor(libraryScanner)
 final libraryScannerProvider = LibraryScannerProvider._();
 
 /// The app's one library scanner (one scan at a time; a second listener
-/// while a scan runs gets a `StateError`).
+/// while a scan runs gets a `StateError`). Every scan that reads the music
+/// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
+/// "Scan for new music"), whoever started it.
 
 final class LibraryScannerProvider
     extends
@@ -75,7 +79,9 @@ final class LibraryScannerProvider
         >
     with $FutureModifier<LibraryScanner>, $FutureProvider<LibraryScanner> {
   /// The app's one library scanner (one scan at a time; a second listener
-  /// while a scan runs gets a `StateError`).
+  /// while a scan runs gets a `StateError`). Every scan that reads the music
+  /// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
+  /// "Scan for new music"), whoever started it.
   LibraryScannerProvider._()
     : super(
         from: null,
@@ -102,4 +108,4 @@ final class LibraryScannerProvider
   }
 }
 
-String _$libraryScannerHash() => r'20ea94a61145ccd12cecc3bdcc49bdce8609ad5f';
+String _$libraryScannerHash() => r'7b93373b49fd9c0132234e98ff12d1f4d191b81e';

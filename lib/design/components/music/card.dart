@@ -6,6 +6,7 @@ import '../controls/control_colors.dart';
 import '../controls/fit_text.dart';
 import '../controls/pressable.dart';
 import 'artwork.dart';
+import '../../theme/sleeve_shape.dart';
 
 /// Shelf card (`kit.js` `K.card`): a [size] sleeve with a title (body at
 /// weight 600) and an optional sub-line (label at weight 400, `text-2`)
@@ -81,7 +82,11 @@ class OffbeatCard extends StatelessWidget {
             children: [
               FocusRing(
                 visible: states.contains(WidgetState.focused),
-                radius: OffbeatArtwork.borderRadiusFor(size, shape).topLeft.x,
+                radius: OffbeatArtwork.borderRadiusFor(
+                  size,
+                  shape,
+                  scale: OffbeatSleeveShape.scaleOf(context),
+                ).topLeft.x,
                 child: Stack(
                   children: [
                     OffbeatArtwork(image: artwork, size: size, shape: shape),
@@ -97,6 +102,7 @@ class OffbeatCard extends StatelessWidget {
                             borderRadius: OffbeatArtwork.borderRadiusFor(
                               size,
                               shape,
+                              scale: OffbeatSleeveShape.scaleOf(context),
                             ),
                           ),
                         ),

@@ -14,6 +14,7 @@ import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/settings_page.dart';
 
 import '../startup/fake_startup.dart';
 import 'support.dart';
@@ -57,11 +58,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// S-60 at [location]: Settings' page (WI-039), or its placeholder in a
+  /// mode whose layout is not built yet.
   Finder settingsPage(String location) => find.byWidgetPredicate(
     (w) =>
-        w is RoutePlaceholderPage &&
-        w.screen == 'S-60 Settings' &&
-        w.location == location,
+        (w is SettingsPage &&
+            '${w.base}/settings' == location &&
+            location.startsWith(AppRoutes.shell(w.mode))) ||
+        (w is RoutePlaceholderPage &&
+            w.screen == 'S-60 Settings' &&
+            w.location == location),
   );
 
   group('AC3: Settings stays Settings', () {

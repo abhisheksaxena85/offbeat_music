@@ -2,8 +2,10 @@ import 'dart:ui' show Color;
 
 import 'package:material_color_utilities/material_color_utilities.dart';
 
-import '../../../design/accent/accent_extractor.dart' show AccentRules;
+import '../../../design/accent/accent_extractor.dart'
+    show AccentRules, paletteFromSeed;
 import '../../../design/accent/accent_palette.dart';
+import '../../../design/accent/data_tone.dart' show dataTone;
 
 /// The colour used when the accent source is "One fixed colour" (S-61): one
 /// of the four swatches drawn on `B-S61-Appearance` (owner decision
@@ -36,5 +38,15 @@ enum FixedAccent {
       AccentRules.maxChroma,
     );
     return Color(Hct.from(swatch.hue, chroma, AccentRules.lightTone).toInt());
+  }
+
+  /// The whole palette while this colour is the accent (WI-039): the swatch
+  /// itself as drawn ([dark], [light], their data tone), with the glow made
+  /// from it as from artwork. Brass is the fallback palette.
+  AccentPalette get palette {
+    if (this == brass) return AccentPalette.fallback;
+    return paletteFromSeed(
+      dark.toARGB32(),
+    ).copyWith(accentDark: dark, accentLight: light, dataTone: dataTone(dark));
   }
 }

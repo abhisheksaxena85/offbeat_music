@@ -7,6 +7,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../design/accent/accent_engine.dart';
 import '../../../design/accent/accent_palette.dart';
+import '../../settings/data/settings_providers.dart';
+import '../../settings/domain/settings_values.dart';
 import 'media_items.dart';
 import 'playback_providers.dart';
 
@@ -49,10 +51,15 @@ ArtworkReader artworkReader(Ref ref) => readLocalArtwork;
 ///   one as its value (`AsyncValue.value`), so the accent cross-fades from
 ///   it (`AnimatedAccent`); read it as `.value ?? AccentPalette.fallback`.
 ///
-/// The "One fixed colour" setting (S-61) is applied where the theme is
-/// built, not here.
+/// With "One fixed colour" chosen (S-61, WI-039), the chosen swatch's
+/// palette instead ([FixedAccent.palette]), whatever plays; changing either
+/// setting changes the accent at once (both shells and Now Playing read
+/// this provider).
 @Riverpod(keepAlive: true)
 Future<AccentPalette> accentPalette(Ref ref) async {
+  if (ref.watch(accentSourceSettingProvider) == AccentSource.fixed) {
+    return ref.watch(fixedAccentSettingProvider).palette;
+  }
   final artwork = ref.watch(
     currentTrackProvider.select(OffbeatMediaItems.artworkOf),
   );

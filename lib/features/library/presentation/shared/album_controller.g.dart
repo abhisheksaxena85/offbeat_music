@@ -59,7 +59,7 @@ final class AlbumControllerProvider
   }
 }
 
-String _$albumControllerHash() => r'c59f132b3b10d0329b90f9065851d7fddd1025af';
+String _$albumControllerHash() => r'fb9651d48ede53baee0e3c24979250037041f490';
 
 /// The album [albumId] and its tracks; null when the album is not in the
 /// library (removed by a rescan). Play, Shuffle and a tapped track start

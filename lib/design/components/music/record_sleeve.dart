@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../tokens/colors.dart';
 import 'artwork.dart';
+import '../../theme/sleeve_shape.dart';
 
 /// The Album header's art (`gen/s_shared.js` `albumBody`, S-20; WI-034,
 /// owner decision 2026-12-01): the sleeve with a record half out of it to
@@ -113,6 +114,7 @@ class OffbeatRecordSleeve extends StatelessWidget {
                 borderRadius: OffbeatArtwork.borderRadiusFor(
                   sleeveSize,
                   OffbeatArtworkShape.sleeve,
+                  scale: OffbeatSleeveShape.scaleOf(context),
                 ),
                 boxShadow: const [sleeveShadow],
               ),

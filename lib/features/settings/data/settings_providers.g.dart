@@ -1264,6 +1264,72 @@ abstract class _$IncludedFoldersSetting extends $Notifier<Set<String>> {
   }
 }
 
+/// When the last readable library scan finished (UTC); null before the
+/// first (S-60 "Scan for new music", WI-039). Written by the library
+/// scanner's provider when a scan finishes.
+
+@ProviderFor(LastScanAtSetting)
+final lastScanAtSettingProvider = LastScanAtSettingProvider._();
+
+/// When the last readable library scan finished (UTC); null before the
+/// first (S-60 "Scan for new music", WI-039). Written by the library
+/// scanner's provider when a scan finishes.
+final class LastScanAtSettingProvider
+    extends $NotifierProvider<LastScanAtSetting, DateTime?> {
+  /// When the last readable library scan finished (UTC); null before the
+  /// first (S-60 "Scan for new music", WI-039). Written by the library
+  /// scanner's provider when a scan finishes.
+  LastScanAtSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lastScanAtSettingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lastScanAtSettingHash();
+
+  @$internal
+  @override
+  LastScanAtSetting create() => LastScanAtSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DateTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DateTime?>(value),
+    );
+  }
+}
+
+String _$lastScanAtSettingHash() => r'aa805ca8afffce3e9f48fd73ae60fcf07390006b';
+
+/// When the last readable library scan finished (UTC); null before the
+/// first (S-60 "Scan for new music", WI-039). Written by the library
+/// scanner's provider when a scan finishes.
+
+abstract class _$LastScanAtSetting extends $Notifier<DateTime?> {
+  DateTime? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<DateTime?, DateTime?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<DateTime?, DateTime?>,
+              DateTime?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Folders left out of the library. As [IncludedFoldersSetting].
 
 @ProviderFor(ExcludedFoldersSetting)

@@ -1502,5 +1502,291 @@
         "type": "int"
       }
     }
+  },
+  "collectionMoreOptions": "More options",
+  "@collectionMoreOptions": {
+    "description": "Accessible name of the \"More options\" button in the Album and Artist top bars (S-20, S-22; WI-039); opens the album's or artist's options."
+  },
+  "collectionUnfollow": "Unfollow",
+  "@collectionUnfollow": {
+    "description": "Studio artist options (S-22 \"More options\", WI-039): stops following the artist (unpins it from the Library)."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Heading of Settings (S-60, WI-039), both modes."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "S-60 (Simple) / S-61 caption above the theme control, and its accessible name."
+  },
+  "settingsThemeSystem": "System",
+  "@settingsThemeSystem": {
+    "description": "Theme option: follow the phone's light or dark setting."
+  },
+  "settingsThemeDark": "Dark",
+  "@settingsThemeDark": {
+    "description": "Theme option."
+  },
+  "settingsThemeLight": "Light",
+  "@settingsThemeLight": {
+    "description": "Theme option."
+  },
+  "settingsPlayback": "Playback",
+  "@settingsPlayback": {
+    "description": "S-60 caption above the playback switches (Simple)."
+  },
+  "settingsCrossfade": "Crossfade between songs",
+  "@settingsCrossfade": {
+    "description": "S-60 switch (Simple)."
+  },
+  "settingsGapless": "Gapless playback",
+  "@settingsGapless": {
+    "description": "S-60 switch (Simple)."
+  },
+  "settingsNormaliseVolume": "Normalise volume",
+  "@settingsNormaliseVolume": {
+    "description": "S-60 switch (Simple)."
+  },
+  "settingsNormaliseVolumeBody": "Keeps every song at a similar loudness",
+  "@settingsNormaliseVolumeBody": {
+    "description": "Sub-line of the Normalise volume switch."
+  },
+  "settingsLibrary": "Library",
+  "@settingsLibrary": {
+    "description": "S-60 caption above Music folders and Scan for new music."
+  },
+  "settingsMusicFolders": "Music folders",
+  "@settingsMusicFolders": {
+    "description": "S-60 row: the folders the library reads."
+  },
+  "settingsAllFolders": "All folders",
+  "@settingsAllFolders": {
+    "description": "Value of Music folders while no folder is chosen (the library reads every folder)."
+  },
+  "settingsScan": "Scan for new music",
+  "@settingsScan": {
+    "description": "S-60 row: scans the phone for new or changed music."
+  },
+  "settingsScanning": "Scanning…",
+  "@settingsScanning": {
+    "description": "Value of Scan for new music while a scan runs."
+  },
+  "settingsScanNever": "Never",
+  "@settingsScanNever": {
+    "description": "Value of Scan for new music before the first scan."
+  },
+  "settingsScanNoAccess": "No access to music",
+  "@settingsScanNoAccess": {
+    "description": "Value of Scan for new music when the last scan could not read the music."
+  },
+  "settingsAbout": "About",
+  "@settingsAbout": {
+    "description": "S-60 caption above Version and Open-source licences (Simple)."
+  },
+  "settingsVersion": "Version",
+  "@settingsVersion": {
+    "description": "S-60 row (Simple): the app's version."
+  },
+  "settingsLicences": "Open-source licences",
+  "@settingsLicences": {
+    "description": "S-60 row (Simple): opens the licence page."
+  },
+  "settingsFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@settingsFolderCount": {
+    "description": "Value of Music folders: how many folders are chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsScanToday": "Today, {time}",
+  "@settingsScanToday": {
+    "description": "When the last scan finished today; time like \"6:40 pm\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanYesterday": "Yesterday, {time}",
+  "@settingsScanYesterday": {
+    "description": "When the last scan finished yesterday.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsScanOn": "{date}, {time}",
+  "@settingsScanOn": {
+    "description": "When the last scan finished, before yesterday: date like \"2 Dec\", time like \"6:40 pm\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearance": "Appearance",
+  "@settingsAppearance": {
+    "description": "B-S60 row (Studio): opens Appearance (S-61); its value is the theme."
+  },
+  "settingsPlaybackRow": "Playback",
+  "@settingsPlaybackRow": {
+    "description": "B-S60 row (Studio): opens Playback settings (S-51)."
+  },
+  "settingsPlaybackRowBody": "Crossfade, gapless, speed",
+  "@settingsPlaybackRowBody": {
+    "description": "Sub-line of Studio's Playback row."
+  },
+  "settingsEqualizer": "Equalizer",
+  "@settingsEqualizer": {
+    "description": "B-S60 row (Studio): opens the Equalizer (S-50)."
+  },
+  "settingsSleepTimer": "Sleep timer",
+  "@settingsSleepTimer": {
+    "description": "B-S60 row (Studio): opens the sleep timer (S-36)."
+  },
+  "settingsOff": "Off",
+  "@settingsOff": {
+    "description": "Value of Studio's Sleep timer row when no timer runs."
+  },
+  "settingsStorage": "Storage",
+  "@settingsStorage": {
+    "description": "B-S60 row (Studio; replaces \"Downloads and storage\", ADR-008): the music's size; opens Storage."
+  },
+  "settingsMore": "More",
+  "@settingsMore": {
+    "description": "B-S60 caption above Car mode and About Offbeat."
+  },
+  "settingsCarMode": "Car mode",
+  "@settingsCarMode": {
+    "description": "B-S60 row (Studio): opens Car mode (S-40)."
+  },
+  "settingsAboutOffbeat": "About Offbeat",
+  "@settingsAboutOffbeat": {
+    "description": "B-S60 row (Studio): the version; opens the licence page."
+  },
+  "settingsStorageMusic": "Music on this phone",
+  "@settingsStorageMusic": {
+    "description": "Storage sheet row: what the library's files take."
+  },
+  "settingsStorageCache": "Artwork and waveforms",
+  "@settingsStorageCache": {
+    "description": "Storage sheet row: what Offbeat's caches take."
+  },
+  "settingsStorageClear": "Clear cache",
+  "@settingsStorageClear": {
+    "description": "Storage sheet button: empties the artwork and waveform caches."
+  },
+  "settingsStorageClearBody": "Artwork comes back as your music is scanned again; waveforms when a song is opened.",
+  "@settingsStorageClearBody": {
+    "description": "Storage sheet: what Clear cache does."
+  },
+  "settingsStorageCleared": "Cache cleared",
+  "@settingsStorageCleared": {
+    "description": "Read out after Clear cache."
+  },
+  "settingsSizeGb": "{size} GB",
+  "@settingsSizeGb": {
+    "description": "A size in GB (Storage).",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSizeMb": "{size} MB",
+  "@settingsSizeMb": {
+    "description": "A size in MB (Storage).",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSizeKb": "{size} KB",
+  "@settingsSizeKb": {
+    "description": "A size in KB (Storage).",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceAccent": "Accent colour",
+  "@appearanceAccent": {
+    "description": "B-S61 caption above the colour source, and the group's accessible name."
+  },
+  "appearanceFromArtwork": "From the artwork",
+  "@appearanceFromArtwork": {
+    "description": "B-S61 choice: the accent follows the playing song's artwork."
+  },
+  "appearanceFromArtworkBody": "The colour follows whatever is playing",
+  "@appearanceFromArtworkBody": {
+    "description": "Sub-line of From the artwork."
+  },
+  "appearanceFixed": "One fixed colour",
+  "@appearanceFixed": {
+    "description": "B-S61 choice: one of four colours, whatever plays."
+  },
+  "appearanceColour": "Colour",
+  "@appearanceColour": {
+    "description": "B-S61 row shown while One fixed colour is chosen: the four colours to pick from."
+  },
+  "appearanceBrass": "Brass",
+  "@appearanceBrass": {
+    "description": "Fixed accent colour #F2C14E (accessible name of its swatch)."
+  },
+  "appearancePeriwinkle": "Periwinkle",
+  "@appearancePeriwinkle": {
+    "description": "Fixed accent colour #AEB8FF."
+  },
+  "appearanceCoral": "Coral",
+  "@appearanceCoral": {
+    "description": "Fixed accent colour #FF9F85."
+  },
+  "appearanceMint": "Mint",
+  "@appearanceMint": {
+    "description": "Fixed accent colour #A8DDB5."
+  },
+  "appearanceDisplay": "Display",
+  "@appearanceDisplay": {
+    "description": "B-S61 caption above True black and Reduce motion."
+  },
+  "appearanceTrueBlack": "True black background",
+  "@appearanceTrueBlack": {
+    "description": "B-S61 switch: black background in the dark theme."
+  },
+  "appearanceTrueBlackBody": "Saves power on OLED screens",
+  "@appearanceTrueBlackBody": {
+    "description": "Sub-line of True black background."
+  },
+  "appearanceReduceMotion": "Reduce motion",
+  "@appearanceReduceMotion": {
+    "description": "B-S61 switch."
+  },
+  "appearanceReduceMotionBody": "Stops the turning sleeve and shape changes",
+  "@appearanceReduceMotionBody": {
+    "description": "Sub-line of Reduce motion."
+  },
+  "appearanceSleeveCorners": "Sleeve corners",
+  "@appearanceSleeveCorners": {
+    "description": "B-S61 caption above the corner control, and its accessible name."
+  },
+  "appearanceSquare": "Square",
+  "@appearanceSquare": {
+    "description": "Sleeve corners option."
+  },
+  "appearanceSoft": "Soft",
+  "@appearanceSoft": {
+    "description": "Sleeve corners option (default)."
+  },
+  "appearanceRound": "Round",
+  "@appearanceRound": {
+    "description": "Sleeve corners option."
   }
 }

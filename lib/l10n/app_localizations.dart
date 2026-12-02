@@ -1869,6 +1869,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{hours} hr {minutes} min'**
   String sleepTimerHoursMinutes(int hours, int minutes);
+
+  /// Accessible name of the "More options" button in the Album and Artist top bars (S-20, S-22; WI-039); opens the album's or artist's options.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get collectionMoreOptions;
+
+  /// Studio artist options (S-22 "More options", WI-039): stops following the artist (unpins it from the Library).
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get collectionUnfollow;
+
+  /// Heading of Settings (S-60, WI-039), both modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// S-60 (Simple) / S-61 caption above the theme control, and its accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Theme option: follow the phone's light or dark setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get settingsThemeDark;
+
+  /// Theme option.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get settingsThemeLight;
+
+  /// S-60 caption above the playback switches (Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get settingsPlayback;
+
+  /// S-60 switch (Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade between songs'**
+  String get settingsCrossfade;
+
+  /// S-60 switch (Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'Gapless playback'**
+  String get settingsGapless;
+
+  /// S-60 switch (Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'Normalise volume'**
+  String get settingsNormaliseVolume;
+
+  /// Sub-line of the Normalise volume switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps every song at a similar loudness'**
+  String get settingsNormaliseVolumeBody;
+
+  /// S-60 caption above Music folders and Scan for new music.
+  ///
+  /// In en, this message translates to:
+  /// **'Library'**
+  String get settingsLibrary;
+
+  /// S-60 row: the folders the library reads.
+  ///
+  /// In en, this message translates to:
+  /// **'Music folders'**
+  String get settingsMusicFolders;
+
+  /// Value of Music folders while no folder is chosen (the library reads every folder).
+  ///
+  /// In en, this message translates to:
+  /// **'All folders'**
+  String get settingsAllFolders;
+
+  /// S-60 row: scans the phone for new or changed music.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for new music'**
+  String get settingsScan;
+
+  /// Value of Scan for new music while a scan runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get settingsScanning;
+
+  /// Value of Scan for new music before the first scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get settingsScanNever;
+
+  /// Value of Scan for new music when the last scan could not read the music.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to music'**
+  String get settingsScanNoAccess;
+
+  /// S-60 caption above Version and Open-source licences (Simple).
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// S-60 row (Simple): the app's version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// S-60 row (Simple): opens the licence page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licences'**
+  String get settingsLicences;
+
+  /// Value of Music folders: how many folders are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String settingsFolderCount(int count);
+
+  /// When the last scan finished today; time like "6:40 pm".
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String settingsScanToday(String time);
+
+  /// When the last scan finished yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday, {time}'**
+  String settingsScanYesterday(String time);
+
+  /// When the last scan finished, before yesterday: date like "2 Dec", time like "6:40 pm".
+  ///
+  /// In en, this message translates to:
+  /// **'{date}, {time}'**
+  String settingsScanOn(String date, String time);
+
+  /// B-S60 row (Studio): opens Appearance (S-61); its value is the theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// B-S60 row (Studio): opens Playback settings (S-51).
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get settingsPlaybackRow;
+
+  /// Sub-line of Studio's Playback row.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade, gapless, speed'**
+  String get settingsPlaybackRowBody;
+
+  /// B-S60 row (Studio): opens the Equalizer (S-50).
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get settingsEqualizer;
+
+  /// B-S60 row (Studio): opens the sleep timer (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get settingsSleepTimer;
+
+  /// Value of Studio's Sleep timer row when no timer runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsOff;
+
+  /// B-S60 row (Studio; replaces "Downloads and storage", ADR-008): the music's size; opens Storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get settingsStorage;
+
+  /// B-S60 caption above Car mode and About Offbeat.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get settingsMore;
+
+  /// B-S60 row (Studio): opens Car mode (S-40).
+  ///
+  /// In en, this message translates to:
+  /// **'Car mode'**
+  String get settingsCarMode;
+
+  /// B-S60 row (Studio): the version; opens the licence page.
+  ///
+  /// In en, this message translates to:
+  /// **'About Offbeat'**
+  String get settingsAboutOffbeat;
+
+  /// Storage sheet row: what the library's files take.
+  ///
+  /// In en, this message translates to:
+  /// **'Music on this phone'**
+  String get settingsStorageMusic;
+
+  /// Storage sheet row: what Offbeat's caches take.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork and waveforms'**
+  String get settingsStorageCache;
+
+  /// Storage sheet button: empties the artwork and waveform caches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get settingsStorageClear;
+
+  /// Storage sheet: what Clear cache does.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork comes back as your music is scanned again; waveforms when a song is opened.'**
+  String get settingsStorageClearBody;
+
+  /// Read out after Clear cache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache cleared'**
+  String get settingsStorageCleared;
+
+  /// A size in GB (Storage).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String settingsSizeGb(String size);
+
+  /// A size in MB (Storage).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String settingsSizeMb(String size);
+
+  /// A size in KB (Storage).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String settingsSizeKb(String size);
+
+  /// B-S61 caption above the colour source, and the group's accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get appearanceAccent;
+
+  /// B-S61 choice: the accent follows the playing song's artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'From the artwork'**
+  String get appearanceFromArtwork;
+
+  /// Sub-line of From the artwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The colour follows whatever is playing'**
+  String get appearanceFromArtworkBody;
+
+  /// B-S61 choice: one of four colours, whatever plays.
+  ///
+  /// In en, this message translates to:
+  /// **'One fixed colour'**
+  String get appearanceFixed;
+
+  /// B-S61 row shown while One fixed colour is chosen: the four colours to pick from.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get appearanceColour;
+
+  /// Fixed accent colour #F2C14E (accessible name of its swatch).
+  ///
+  /// In en, this message translates to:
+  /// **'Brass'**
+  String get appearanceBrass;
+
+  /// Fixed accent colour #AEB8FF.
+  ///
+  /// In en, this message translates to:
+  /// **'Periwinkle'**
+  String get appearancePeriwinkle;
+
+  /// Fixed accent colour #FF9F85.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get appearanceCoral;
+
+  /// Fixed accent colour #A8DDB5.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get appearanceMint;
+
+  /// B-S61 caption above True black and Reduce motion.
+  ///
+  /// In en, this message translates to:
+  /// **'Display'**
+  String get appearanceDisplay;
+
+  /// B-S61 switch: black background in the dark theme.
+  ///
+  /// In en, this message translates to:
+  /// **'True black background'**
+  String get appearanceTrueBlack;
+
+  /// Sub-line of True black background.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves power on OLED screens'**
+  String get appearanceTrueBlackBody;
+
+  /// B-S61 switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get appearanceReduceMotion;
+
+  /// Sub-line of Reduce motion.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the turning sleeve and shape changes'**
+  String get appearanceReduceMotionBody;
+
+  /// B-S61 caption above the corner control, and its accessible name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeve corners'**
+  String get appearanceSleeveCorners;
+
+  /// Sleeve corners option.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get appearanceSquare;
+
+  /// Sleeve corners option (default).
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get appearanceSoft;
+
+  /// Sleeve corners option.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get appearanceRound;
 }
 
 class _AppLocalizationsDelegate

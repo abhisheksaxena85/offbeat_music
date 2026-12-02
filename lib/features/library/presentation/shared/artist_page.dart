@@ -13,8 +13,10 @@ import '../../domain/media_id.dart';
 import '../../domain/pin.dart';
 import '../simple/simple_artist_view.dart';
 import '../studio/studio_artist_view.dart';
+import 'add_to_playlist.dart';
 import 'artist_controller.dart';
 import 'artist_parts.dart';
+import 'collection_options.dart';
 import 'library_parts.dart';
 
 // The Artist's wiring, once for both modes (ADR-001; WI-034): what it
@@ -65,8 +67,20 @@ class ArtistPage extends ConsumerWidget {
       );
     }
 
+    final content = artist.value;
     final actions = ArtistActions(
       onBack: () => context.pop(),
+      onOptions: content == null || controller == null
+          ? null
+          : () => unawaited(
+              openArtistOptions(
+                context,
+                mode: mode,
+                content: content,
+                controller: controller,
+                artworkOf: artworkOf,
+              ),
+            ),
       onPlay: () => unawaited(controller?.play()),
       onShuffle: () => unawaited(controller?.shuffle()),
       onPlayPopular: (track) => unawaited(controller?.playPopular(track)),
@@ -118,4 +132,68 @@ class ArtistPage extends ConsumerWidget {
       ),
     };
   }
+}
+
+/// The artist's "More options" (WI-039): its options sheet above the
+/// shell. Play next and Add to queue act on every song by the artist and
+/// are read out; Add to playlist opens above the sheet; Pin / Unpin (Studio:
+/// Follow / Unfollow, as the page's button) is read out.
+Future<void> openArtistOptions(
+  BuildContext context, {
+  required AppMode mode,
+  required ArtistContent content,
+  required ArtistController controller,
+  required LibraryArtworkOf artworkOf,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final artist = content.artist;
+  final sleeves = artistSleeves(content.albums, artworkOf);
+  final follow = mode == AppMode.studio;
+  return showLibrarySheet(context, (sheet) {
+    void close() => Navigator.of(sheet).pop();
+    return CollectionOptionsSheet(
+      title: artist.name,
+      subtitle: l10n.libraryArtistSongs(content.tracks.length),
+      artwork: sleeves.isEmpty ? null : sleeves.first,
+      pin: ArtistPin(artist.id),
+      pinStyle: follow ? CollectionPinStyle.follow : CollectionPinStyle.pin,
+      hasSongs: content.tracks.isNotEmpty,
+      actions: CollectionOptionsActions(
+        close: close,
+        playNext: () {
+          unawaited(controller.playNext());
+          announceLibrary(context, l10n.trackOptionsPlayingNext(artist.name));
+          close();
+        },
+        addToQueue: () {
+          unawaited(controller.addToQueue());
+          announceLibrary(context, l10n.trackOptionsAddedToQueue(artist.name));
+          close();
+        },
+        addToPlaylist: () => unawaited(
+          showLibrarySheet(
+            sheet,
+            (_) => AddToPlaylistSheet.songs(
+              ids: [for (final track in content.tracks) track.id],
+            ),
+          ),
+        ),
+        togglePin: () async {
+          close();
+          final pinned = await controller.toggleFollow();
+          if (!context.mounted) return;
+          announceLibrary(
+            context,
+            follow
+                ? (pinned
+                      ? l10n.artistFollowedAnnouncement(artist.name)
+                      : l10n.artistUnfollowedAnnouncement(artist.name))
+                : (pinned
+                      ? l10n.libraryPinnedAnnouncement(artist.name)
+                      : l10n.libraryUnpinnedAnnouncement(artist.name)),
+          );
+        },
+      ),
+    );
+  });
 }

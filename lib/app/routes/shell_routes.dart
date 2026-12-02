@@ -14,6 +14,8 @@ import '../../features/player/presentation/shared/sleep_timer_sheet.dart';
 import '../../features/player/presentation/shared/up_next_page.dart';
 import '../../features/player/presentation/shared/up_next_parts.dart';
 import '../../features/search/presentation/shared/search_page.dart';
+import '../../features/settings/presentation/shared/appearance_page.dart';
+import '../../features/settings/presentation/shared/settings_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
 import 'app_routes.dart';
@@ -38,7 +40,8 @@ typedef ShellBuilder = Widget Function(
 /// Edit playlist, and Add to playlist (a sheet, WI-035); Now Playing is its
 /// page (WI-036, above the shell); Up Next and Lyrics are one sheet over it
 /// (WI-037), opened on either tab; Track options and Sleep timer are sheets
-/// (WI-038); every other page is a
+/// (WI-038); Settings and Appearance are their pages (WI-039); every other
+/// page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -133,6 +136,11 @@ List<RouteBase> _screenRoutes(
                   base: _parentOf(state.uri.path),
                   playlistId: state.pathParameters['playlistId']!,
                 )
+              // WI-039: Settings (S-60), both modes.
+              : screen == ShellScreens.settings
+              ? SettingsPage(mode: mode, base: _parentOf(state.uri.path))
+              : screen == ShellScreens.appearance
+              ? const AppearancePage()
               : screen == ShellScreens.searchResults
               ? SearchResultsPage(
                   mode: mode,

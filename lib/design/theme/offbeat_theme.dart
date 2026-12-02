@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/colors.dart';
 import '../tokens/typography.dart';
+import 'sleeve_shape.dart';
 
 /// Dark and light [ThemeData] built from the Lamplight tokens (ADR-007:
 /// `ColorScheme` plus the [OffbeatColors] extension).
@@ -10,6 +11,27 @@ abstract final class OffbeatTheme {
   static final ThemeData dark = _build(OffbeatColors.dark, Brightness.dark);
 
   static final ThemeData light = _build(OffbeatColors.light, Brightness.light);
+
+  /// `bg` of "True black background" (S-61; `design-direction.md` §2.1:
+  /// `#000000`, other surfaces unchanged).
+  static const Color trueBlackBg = Color(0xFF000000);
+
+  /// The dark theme with the person's Appearance settings (WI-039): `bg`
+  /// black with [trueBlack], sleeves [sleeveScale] times the §4 radii
+  /// ([OffbeatSleeveShape]). The defaults give [dark].
+  static ThemeData darkWith({bool trueBlack = false, double sleeveScale = 1}) {
+    if (!trueBlack && sleeveScale == 1) return dark;
+    final colors = trueBlack
+        ? OffbeatColors.dark.copyWith(bg: trueBlackBg)
+        : OffbeatColors.dark;
+    return _build(colors, Brightness.dark, sleeveScale: sleeveScale);
+  }
+
+  /// The light theme with the sleeve corners setting (true black is a dark
+  /// theme option only). The default gives [light].
+  static ThemeData lightWith({double sleeveScale = 1}) => sleeveScale == 1
+      ? light
+      : _build(OffbeatColors.light, Brightness.light, sleeveScale: sleeveScale);
 
   /// The [ColorScheme] for [c]. `primary` is the accent as a foreground
   /// (brass until WI-016 supplies the artwork accent). Every foreground /
@@ -46,7 +68,11 @@ abstract final class OffbeatTheme {
     );
   }
 
-  static ThemeData _build(OffbeatColors c, Brightness brightness) {
+  static ThemeData _build(
+    OffbeatColors c,
+    Brightness brightness, {
+    double sleeveScale = 1,
+  }) {
     return ThemeData(
       brightness: brightness,
       colorScheme: colorSchemeFor(c, brightness),
@@ -58,7 +84,10 @@ abstract final class OffbeatTheme {
         bodyColor: c.text1,
         displayColor: c.text1,
       ),
-      extensions: [c],
+      extensions: [
+        c,
+        OffbeatSleeveShape(scale: sleeveScale),
+      ],
     );
   }
 }

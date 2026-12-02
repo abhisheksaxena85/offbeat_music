@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show ArithmeticAggregates;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -244,3 +245,14 @@ Stream<List<FolderRoot>> folderRoots(Ref ref) =>
 @riverpod
 Stream<FolderContents?> folderContents(Ref ref, String path) =>
     ref.watch(folderTreeProvider).contents(path);
+
+/// What the library's files take on the phone, in bytes: the scanned sizes
+/// added up (a file without one counts 0). Settings' Storage (WI-039).
+@riverpod
+Stream<int> librarySizeBytes(Ref ref) {
+  final db = ref.watch(appDatabaseProvider);
+  final total = db.tracks.sizeBytes.sum();
+  return (db.selectOnly(
+    db.tracks,
+  )..addColumns([total])).watchSingle().map((row) => row.read(total) ?? 0);
+}

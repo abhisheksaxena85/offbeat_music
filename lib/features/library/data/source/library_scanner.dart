@@ -122,7 +122,13 @@ class LibraryScanner {
     this._source, {
     required this._artwork,
     this.writeBatchSize = 250,
+    this.onFinished,
   }) : assert(writeBatchSize > 0);
+
+  /// Called once a scan that could read the music has written everything,
+  /// just before its [ScanFinished] (WI-039: Settings shows when the
+  /// library was last scanned). Not called without access or on failure.
+  final void Function(ScanResult result)? onFinished;
 
   final AppDatabase _db;
   final MusicSource _source;
@@ -214,19 +220,19 @@ class LibraryScanner {
             if (!tally.artworkAlbums.contains(id)) ?MediaId.tryParse(id),
       ]);
 
-      yield ScanFinished(
-        ScanResult(
-          access: access,
-          full: baseline.isEmpty,
-          elapsed: stopwatch.elapsed,
-          added: tally.added,
-          updated: tally.updated,
-          removed: gone.length,
-          unchanged: tally.unchanged,
-          skipped: tally.skipped,
-          artwork: tally.artworkAlbums.length,
-        ),
+      final result = ScanResult(
+        access: access,
+        full: baseline.isEmpty,
+        elapsed: stopwatch.elapsed,
+        added: tally.added,
+        updated: tally.updated,
+        removed: gone.length,
+        unchanged: tally.unchanged,
+        skipped: tally.skipped,
+        artwork: tally.artworkAlbums.length,
       );
+      onFinished?.call(result);
+      yield ScanFinished(result);
     } finally {
       _running = false;
     }

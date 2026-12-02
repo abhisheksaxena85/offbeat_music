@@ -19,8 +19,8 @@ import '../shared/library_parts.dart';
 /// (52 px), "Popular" (most played songs, 60 px rows with "more"), then
 /// the albums shelf.
 ///
-/// Left out: the artboard's "More options" (no artist options screen in
-/// v1; WI-034 execution log).
+/// "More options" in the top bar opens the artist's options (WI-039,
+/// `CollectionOptionsSheet`, Pin / Unpin).
 class SimpleArtistView extends StatelessWidget {
   const SimpleArtistView({
     super.key,
@@ -57,6 +57,7 @@ class SimpleArtistView extends StatelessWidget {
     final playable = content != null && content.tracks.isNotEmpty;
     return CollectionScaffold(
       onBack: actions.onBack,
+      onOptions: content == null ? null : actions.onOptions,
       dockClearance: look.dockClearance,
       slivers: [
         if (content != null) ...[
