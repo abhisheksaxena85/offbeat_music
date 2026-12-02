@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 
+import '../../library/domain/replay_gain.dart';
 import '../../library/domain/track.dart';
 
 /// How the app's queue items carry what the engine plays (WI-024).
@@ -20,9 +21,17 @@ abstract final class OffbeatMediaItems {
   /// album).
   static const artworkIdKey = 'artworkId';
 
+  /// Keys in `MediaItem.extras` of the track's ReplayGain values (WI-042),
+  /// present only when the track has them (numbers, dB and linear peak).
+  static const trackGainKey = 'rgTrackGain';
+  static const trackPeakKey = 'rgTrackPeak';
+  static const albumGainKey = 'rgAlbumGain';
+  static const albumPeakKey = 'rgAlbumPeak';
+
   /// The queue item for [track]: title, artist, album, genre and length as
   /// the notification, lock screen and headset controls show them (S-70),
-  /// and the artwork as a local file.
+  /// and the artwork as a local file; the extras carry the playable URI,
+  /// the artwork id and the track's ReplayGain values.
   ///
   /// Artwork: the picture chosen in the tag editor (`Track.artworkPath`),
   /// else [albumArtwork], the album's large cached thumbnail (1024 px,
@@ -48,6 +57,10 @@ abstract final class OffbeatMediaItems {
           artworkIdKey: artwork == chosen
               ? 'file:$artwork'
               : track.albumId.value,
+        trackGainKey: ?track.replayGain.trackGainDb,
+        trackPeakKey: ?track.replayGain.trackPeak,
+        albumGainKey: ?track.replayGain.albumGainDb,
+        albumPeakKey: ?track.replayGain.albumPeak,
       },
     );
   }
@@ -61,6 +74,24 @@ abstract final class OffbeatMediaItems {
     if (uri == null) return null;
     final id = item?.extras?[artworkIdKey];
     return (id: id is String && id.isNotEmpty ? id : uri.toString(), uri: uri);
+  }
+
+  /// The ReplayGain values [item] carries ([ReplayGain.none] for none, or
+  /// for an item built elsewhere).
+  static ReplayGain replayGainOf(MediaItem? item) {
+    final extras = item?.extras;
+    if (extras == null) return ReplayGain.none;
+    double? number(String key) => switch (extras[key]) {
+      final num value => value.toDouble(),
+      _ => null,
+    };
+    final gain = ReplayGain(
+      trackGainDb: number(trackGainKey),
+      trackPeak: number(trackPeakKey),
+      albumGainDb: number(albumGainKey),
+      albumPeak: number(albumPeakKey),
+    );
+    return gain == ReplayGain.none ? ReplayGain.none : gain;
   }
 
   /// The URI the engine plays for [item].

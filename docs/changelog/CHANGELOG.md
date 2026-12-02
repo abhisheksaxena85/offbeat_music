@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-042: Playback settings: gapless, speed, normalise volume
+- Playback settings (S-51, Studio): Gapless playback, Normalise volume, Speed (0.75×, Normal, 1.25×, 1.5×), Resume after a call and Pause when headphones disconnect; every change applies at once. Reached from Studio Settings' Playback row and the Studio tab's Crossfade and Speed tiles. The Crossfade slider comes with WI-043; Mono and Quality are not shown (ADR-008). Simple's three switches on Settings now drive playback too (crossfade from WI-043).
+- Normalise volume uses each song's ReplayGain tags, read during the library scan (MP3 ID3, FLAC, Ogg Vorbis, Opus, MP4/M4A): the album gain while an album plays in order, else the track gain; never louder than the song's peak allows (no clipping); songs that need to be louder go through Android's loudness enhancer. Songs without tags play as they are.
+- Speed 0.5–2.0 keeps the pitch; the notification and lock screen follow it.
+- Gapless off: a 2-second pause between songs that run into each other (not on a skip).
+- Database schema v6 (ReplayGain on tracks); after the update, the next scan reads the tags of every song once.
+
 ### 2026-12-02 — WI-041: Equalizer
 - Equalizer (S-50, Studio): five presets (Flat, Warm, Bass boost, Vocal, Bright), on / off, bands you drag or tap, "Reset to flat", and "Saved for <output>" (opens Output). It uses the phone's own equalizer bands, shown in the designed layout with the phone's frequencies; presets sound alike on phones with 5 or 10 bands (ADR-006). Bass boost and Wider stereo switches are not shown (ADR-008).
 - Each output keeps its own settings (the phone speaker, wired headphones, each Bluetooth or USB device), and they apply as soon as the output changes and again after a restart.

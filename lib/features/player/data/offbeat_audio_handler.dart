@@ -6,6 +6,7 @@ import '../../history/domain/play_source.dart';
 import '../../settings/domain/eq_settings.dart';
 import '../domain/audio_focus.dart';
 import '../domain/eq_band_mapping.dart';
+import '../domain/loudness.dart';
 import '../domain/playback_engine.dart';
 import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
@@ -82,6 +83,17 @@ import 'sleep_timer.dart';
 ///   `AndroidEqualizer` in the player's audio pipeline), read at the
 ///   device's band frequencies ([EqBandMapping]); [equalizerMapping] tells
 ///   the screen how the device's bands sit in the seven-slot layout.
+/// - Playback settings (WI-042, ADR-006), set by `playbackSettingsSync`:
+///   [setSpeed] (0.5–2.0, pitch kept; [playbackState] carries it, so
+///   positions move at that speed); [setNormaliseVolume]: each item's
+///   ReplayGain tags ([Loudness]: the album gain while an album plays in
+///   order, else the track gain; clipped at the peak) turn the volume down,
+///   or the device's loudness enhancer ([DeviceLoudness]) up; [setGapless]:
+///   off, the engine pauses for [songGap] when one item ends into the next
+///   (not on a skip, a jump or repeat one), while [playbackState] stays
+///   playing with speed 0; play, pause, stop, a seek, a skip, a new queue,
+///   an interruption or headphones going away end the pause (a seek or skip
+///   plays on at once).
 class OffbeatAudioHandler extends BaseAudioHandler {
   OffbeatAudioHandler(
     this._engine,
@@ -89,7 +101,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     required AudioFocus focus,
     required this._preferences,
     this._equalizer,
+    this._loudness,
     this.stallLimit = defaultStallLimit,
+    this.songGap = defaultSongGap,
     Timer Function(Duration duration, void Function() callback)? timer,
     DateTime Function()? now,
   }) : _startTimer = timer ?? Timer.new {
@@ -104,6 +118,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       now: now,
     );
     _subscription = _engine.snapshots.listen(_publish, onError: _onEngineError);
+    _autoAdvanceSubscription = _engine.autoAdvances.listen(_onAutoAdvance);
     _focusSubscriptions = [
       focus.interruptions.listen(_onInterruption),
       focus.becomingNoisy.listen((_) => _onBecomingNoisy()),
@@ -127,18 +142,51 @@ class OffbeatAudioHandler extends BaseAudioHandler {
 
   /// See [defaultStallLimit]; tests pass a fake timer instead of waiting.
   final Duration stallLimit;
+
+  /// The pause between songs with gapless off (WI-042): two seconds, the
+  /// usual pause between tracks on a CD.
+  static const defaultSongGap = Duration(seconds: 2);
+
+  /// See [defaultSongGap].
+  final Duration songGap;
+
+  /// Playback speed limits (S-51, WI-042); [setSpeed] keeps within them.
+  static const minSpeed = 0.5;
+  static const maxSpeed = 2.0;
   final Timer Function(Duration, void Function()) _startTimer;
 
   /// The sleep timer (WI-038): it lives with the handler, so it keeps
   /// running with the app in the background.
   late final SleepTimer sleepTimer;
 
-  /// The sleep timer's fade-out level and whether another app's sound is
-  /// ducking the music; the engine plays at their product.
+  /// The sleep timer's fade-out level, whether another app's sound is
+  /// ducking the music and the current item's normalised gain (WI-042);
+  /// the engine plays at their product.
   double _sleepVolume = 1;
   bool _ducked = false;
+  NormalisedGain _gain = NormalisedGain.unity;
 
-  double get _outputVolume => _sleepVolume * (_ducked ? duckedVolume : 1);
+  double get _outputVolume =>
+      _sleepVolume * (_ducked ? duckedVolume : 1) * _gain.volume;
+
+  /// The playback settings (WI-042) as last set.
+  double _speed = 1;
+  bool _normalise = false;
+  bool _gapless = true;
+
+  /// The device's loudness enhancer; null where there is none (tests that
+  /// do not need one).
+  final DeviceLoudness? _loudness;
+
+  /// The boost the loudness enhancer was last given.
+  double _boostDb = 0;
+
+  /// Runs while the engine pauses between songs (gapless off).
+  Timer? _gapTimer;
+
+  /// Whether the engine plays, or pauses between songs on its way to the
+  /// next (gapless off).
+  bool get _playing => _engine.snapshot.playing || _gapTimer != null;
 
   Future<void> _setSleepVolume(double volume) {
     _sleepVolume = volume.clamp(0, 1).toDouble();
@@ -164,6 +212,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   Future<void> _eqTail = Future<void>.value();
   final InterruptionPreferences _preferences;
   late final StreamSubscription<EngineSnapshot> _subscription;
+  late final StreamSubscription<int> _autoAdvanceSubscription;
   late final List<StreamSubscription<Object?>> _focusSubscriptions;
 
   /// Playback was paused by a short interruption and may resume at its end.
@@ -268,6 +317,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       RangeError.checkValidIndex(startIndex, items, 'startIndex');
     }
     _queueVersion++;
+    _endSongGap();
     await _serially(
       () async => _replaceQueue(
         items,
@@ -605,6 +655,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> play() async {
     _resumeAfterInterruption = false;
+    _endSongGap();
     if (queue.value.isEmpty) return;
     if (playbackState.value.processingState == AudioProcessingState.error) {
       _clearFailures();
@@ -621,6 +672,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> pause() async {
     _resumeAfterInterruption = false;
+    _endSongGap();
     await _engine.pause();
   }
 
@@ -629,6 +681,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> stop() async {
     _resumeAfterInterruption = false;
+    _endSongGap();
     final pendingSeeks = _detachPendingSeeks();
     try {
       await _engine.stop();
@@ -647,7 +700,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     var target = position < Duration.zero ? Duration.zero : position;
     final length = _engine.snapshot.duration ?? mediaItem.value?.duration;
     if (length != null && target > length) target = length;
+    final resume = _endSongGap();
     await _seekEngine(target);
+    if (resume) await _engine.play();
   }
 
   /// Goes to the start of the next item in play order. On the last one:
@@ -662,7 +717,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       wrap: TransportRules.skipsWrap(_repeat),
     );
     if (next == null) return;
+    final resume = _endSongGap();
     await _seekEngine(Duration.zero, index: next);
+    if (resume) await _engine.play();
   }
 
   /// Restarts the current item when more than 3 s have played, else goes to
@@ -672,16 +729,18 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   Future<void> skipToPrevious() async {
     final current = _engine.snapshot.index;
     if (current == null) return;
+    final resume = _endSongGap();
     if (TransportRules.previousRestarts(_engine.position)) {
       await _seekEngine(Duration.zero);
-      return;
+    } else {
+      final previous = TransportRules.previousIn(
+        _engine.playOrder,
+        current,
+        wrap: TransportRules.skipsWrap(_repeat),
+      );
+      await _seekEngine(Duration.zero, index: previous ?? current);
     }
-    final previous = TransportRules.previousIn(
-      _engine.playOrder,
-      current,
-      wrap: TransportRules.skipsWrap(_repeat),
-    );
-    await _seekEngine(Duration.zero, index: previous ?? current);
+    if (resume) await _engine.play();
   }
 
   /// Goes to the start of the queue item at [index], keeping play or pause.
@@ -690,7 +749,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> skipToQueueItem(int index) async {
     RangeError.checkValidIndex(index, queue.value, 'index');
+    final resume = _endSongGap();
     await _seekEngine(Duration.zero, index: index);
+    if (resume) await _engine.play();
   }
 
   /// Plays the queue from the start of the item at [index].
@@ -729,7 +790,88 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// goes on (the notification stays); otherwise the service stops.
   @override
   Future<void> onTaskRemoved() async {
-    if (!_engine.snapshot.playing) await stop();
+    if (!_playing) await stop();
+  }
+
+  /// Plays at [speed] (1.0 = normal), kept within [minSpeed]…[maxSpeed]
+  /// (WI-042); the pitch stays.
+  @override
+  Future<void> setSpeed(double speed) async {
+    final next = speed.isNaN ? 1.0 : speed.clamp(minSpeed, maxSpeed).toDouble();
+    if (next == _speed) return;
+    _speed = next;
+    await _engine.setSpeed(next);
+    _publish(_engine.snapshot);
+  }
+
+  /// "Normalise volume" (WI-042): on, each item plays at its ReplayGain
+  /// ([Loudness]); off, as recorded.
+  Future<void> setNormaliseVolume(bool enabled) async {
+    if (enabled == _normalise) return;
+    _normalise = enabled;
+    await _applyGain();
+  }
+
+  /// "Gapless playback" (WI-042): off, the engine pauses for [songGap]
+  /// when an item ends into the next. Turning it on ends a pause under way.
+  Future<void> setGapless(bool enabled) async {
+    if (enabled == _gapless) return;
+    _gapless = enabled;
+    if (enabled && _endSongGap()) await _engine.play();
+  }
+
+  /// The gain the current item plays at: its ReplayGain while normalise is
+  /// on (the album gain while an album plays in order), else none.
+  NormalisedGain get _wantedGain {
+    if (!_normalise) return NormalisedGain.unity;
+    return Loudness.of(
+      OffbeatMediaItems.replayGainOf(mediaItem.value),
+      preferAlbum: _queueSource.kind == PlaySourceKind.album && !_shuffle,
+    );
+  }
+
+  /// Sends the current item's gain to the engine's volume and the loudness
+  /// enhancer when it changed. A boost the device refuses is dropped (the
+  /// next change tries again).
+  Future<void> _applyGain() async {
+    final gain = _wantedGain;
+    if (gain == _gain) return;
+    final volumeChanged = gain.volume != _gain.volume;
+    _gain = gain;
+    final loudness = _loudness;
+    if (loudness != null && gain.boostDb != _boostDb) {
+      _boostDb = gain.boostDb;
+      try {
+        await loudness.setBoost(gain.boostDb);
+      } on Object {
+        _boostDb = -1; // Unknown: sent again with the next gain.
+      }
+    }
+    if (volumeChanged) await _engine.setVolume(_outputVolume);
+  }
+
+  /// The engine moved on by itself to [index]: with gapless off, it pauses
+  /// at the start of that item for [songGap], then plays.
+  void _onAutoAdvance(int index) {
+    if (_gapless || songGap <= Duration.zero) return;
+    if (_repeat == EngineRepeat.one) return;
+    _gapTimer?.cancel();
+    _gapTimer = _startTimer(songGap, () {
+      _gapTimer = null;
+      unawaited(_engine.play());
+    });
+    unawaited(_engine.pause());
+    unawaited(_seekEngine(Duration.zero, index: index));
+  }
+
+  /// Ends a pause between songs, if one is under way; true when there was
+  /// one (playback was on its way to the next song).
+  bool _endSongGap() {
+    final timer = _gapTimer;
+    if (timer == null) return false;
+    timer.cancel();
+    _gapTimer = null;
+    return true;
   }
 
   /// Whether there is a device equalizer to drive (none in tests that do
@@ -809,6 +951,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// Stops listening to the engine and releases it; a seek still waiting
   /// for the engine completes.
   Future<void> dispose() async {
+    _endSongGap();
+    await _autoAdvanceSubscription.cancel();
     await sleepTimer.dispose();
     _stopStallWatch();
     _detachPendingSeeks().complete();
@@ -849,7 +993,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
         snapshot.index != _failedIndex) {
       _clearFailures();
     }
-    final playing = snapshot.playing;
+    final inGap = _gapTimer != null;
+    final playing = snapshot.playing || inGap;
     final items = queue.value;
     final index = snapshot.index;
     final current = index != null && index >= 0 && index < items.length
@@ -867,6 +1012,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
           MediaControl.skipToNext,
         ],
         androidCompactActionIndices: const [0, 1, 2],
+        // Still between songs (gapless off): the position stands.
+        speed: inGap ? 0 : _speed,
         systemActions: const {MediaAction.seek},
         updatePosition: snapshot.updatePosition,
         updateTime: snapshot.updateTime,
@@ -884,6 +1031,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       ),
     );
     if (mediaItem.value != current) mediaItem.add(current);
+    unawaited(_applyGain());
     _watchForStall(snapshot);
   }
 
@@ -1075,7 +1223,10 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   }
 
   void _onInterruption(AudioInterruption interruption) {
-    final playing = _engine.snapshot.playing;
+    final playing = _playing;
+    if (interruption.begin && interruption.kind != InterruptionKind.duck) {
+      _endSongGap();
+    }
     if (interruption.begin) {
       switch (interruption.kind) {
         case InterruptionKind.duck:
@@ -1108,7 +1259,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   void _onBecomingNoisy() {
     if (!_preferences.pauseOnHeadphonesDisconnect) return;
     _resumeAfterInterruption = false;
-    if (_engine.snapshot.playing) unawaited(_engine.pause());
+    final playing = _playing;
+    _endSongGap();
+    if (playing) unawaited(_engine.pause());
   }
 
   void _clearFailures() {

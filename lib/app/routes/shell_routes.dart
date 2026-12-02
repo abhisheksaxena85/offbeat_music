@@ -18,6 +18,7 @@ import '../../features/player/presentation/shared/up_next_page.dart';
 import '../../features/player/presentation/shared/up_next_parts.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/presentation/shared/appearance_page.dart';
+import '../../features/settings/presentation/shared/playback_settings_page.dart';
 import '../../features/settings/presentation/shared/settings_page.dart';
 import '../../features/settings/domain/settings_values.dart';
 import '../placeholder_pages.dart';
@@ -149,6 +150,9 @@ List<RouteBase> _screenRoutes(
               ? SettingsPage(mode: mode, base: _parentOf(state.uri.path))
               : screen == ShellScreens.appearance
               ? const AppearancePage()
+              // WI-042: Playback settings (S-51), Studio only.
+              : screen == ShellScreens.playbackSettings
+              ? const PlaybackSettingsPage()
               // WI-041: Equalizer (S-50), Studio only.
               : screen == ShellScreens.equalizer
               ? EqualizerPage(base: _parentOf(state.uri.path))

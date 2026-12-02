@@ -1,4 +1,5 @@
 import 'media_id.dart';
+import 'replay_gain.dart';
 
 /// One playable song in the library (S-20, S-21, S-30, S-54).
 ///
@@ -30,6 +31,7 @@ final class Track {
     this.sampleRate,
     this.bitsPerSample,
     this.artworkPath,
+    this.replayGain = ReplayGain.none,
   });
 
   final MediaId id;
@@ -84,6 +86,10 @@ final class Track {
   /// the source.
   final String? artworkPath;
 
+  /// The file's ReplayGain tags (WI-042), read by the scan;
+  /// [ReplayGain.none] when it has none or they were not read yet.
+  final ReplayGain replayGain;
+
   /// A copy with the given values replaced. Null keeps the current value.
   Track copyWith({
     MediaId? id,
@@ -109,6 +115,7 @@ final class Track {
     DateTime? dateAdded,
     DateTime? dateModified,
     String? artworkPath,
+    ReplayGain? replayGain,
   }) {
     return Track(
       id: id ?? this.id,
@@ -134,6 +141,7 @@ final class Track {
       dateAdded: dateAdded ?? this.dateAdded,
       dateModified: dateModified ?? this.dateModified,
       artworkPath: artworkPath ?? this.artworkPath,
+      replayGain: replayGain ?? this.replayGain,
     );
   }
 
@@ -162,7 +170,8 @@ final class Track {
       other.bitsPerSample == bitsPerSample &&
       other.dateAdded == dateAdded &&
       other.dateModified == dateModified &&
-      other.artworkPath == artworkPath;
+      other.artworkPath == artworkPath &&
+      other.replayGain == replayGain;
 
   @override
   int get hashCode => Object.hashAll([
@@ -189,6 +198,7 @@ final class Track {
     dateAdded,
     dateModified,
     artworkPath,
+    replayGain,
   ]);
 
   @override

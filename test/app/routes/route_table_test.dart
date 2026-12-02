@@ -29,6 +29,7 @@ import 'package:offbeat_music/features/search/presentation/shared/search_page.da
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 import 'package:offbeat_music/features/settings/presentation/shared/appearance_page.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/playback_settings_page.dart';
 import 'package:offbeat_music/features/settings/presentation/shared/settings_page.dart';
 
 import 'support.dart';
@@ -141,6 +142,9 @@ void main() {
             // WI-041: the Equalizer, Studio only.
             : location.endsWith('/equalizer')
             ? find.byType(EqualizerPage)
+            // WI-042: Playback settings, Studio only.
+            : location.endsWith('/playback')
+            ? find.byType(PlaybackSettingsPage)
             : location.endsWith('/now-playing/up-next') ||
                   location.endsWith('/now-playing/lyrics')
             ? find.byType(UpNextSheet)

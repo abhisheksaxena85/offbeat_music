@@ -94,3 +94,16 @@ Screen (sessions 2–3):
 | `presentation/studio/studio_equalizer_view.dart` | `B-S50-Equalizer`: `StudioEqualizerView` (`EqualizerValues`, `EqualizerActions`), `EqualizerOutputLink`, `EqualizerBands` (scale, seven slots, 48 px targets centred on each slot), `EqualizerBandTarget` (tap / drag in whole dB; screen-reader slider, 1 dB steps), `EqualizerBandPainter`, `EqualizerResetButton`; no Bass boost / Wider stereo (ADR-008); fills `text-2` (§2.2) |
 
 The Studio tab's card and Studio Settings' Equalizer row show the current output's curve and name ("Warm, for Studio Buds"; "Warm" / "Off").
+
+## Playback settings — gapless, speed, normalise volume (WI-042)
+
+Engine (session 1):
+
+| File | Holds |
+|---|---|
+| `domain/loudness.dart` | `NormalisedGain` (player `volume` ≤ 1, loudness-enhancer `boostDb` ≥ 0), `Loudness.of(ReplayGain, preferAlbum:)`: album or track gain (the other when missing), clipping protection at the tag's peak, boost capped at 12 dB, volume at least 0.01; `DeviceLoudness` (port: `setBoost`) |
+| `data/android_device_loudness.dart` | `AndroidDeviceLoudness`: just_audio's `AndroidLoudnessEnhancer` (its `effect` sits in the player's `AudioPipeline` after the equalizer, `audio_startup.dart`); 0 dB turns it off |
+| `domain/playback_engine.dart`, `data/just_audio_engine.dart` | `setSpeed` (pitch kept), `autoAdvances` (the index the engine moved to because an item ended: just_audio's `autoAdvance` discontinuity) |
+| `data/media_items.dart` | `rgTrackGain`, `rgTrackPeak`, `rgAlbumGain`, `rgAlbumPeak` extras; `OffbeatMediaItems.replayGainOf` |
+| `data/offbeat_audio_handler.dart` | `setSpeed` (0.5–2.0; `playbackState.speed`), `setNormaliseVolume` (volume = sleep fade × duck × gain; the album gain while a queue started from an album plays unshuffled), `setGapless` (off: a `songGap` of 2 s when an item ends into the next; `playbackState` stays playing at speed 0; play, pause, stop, seek, skip, a new queue, an interruption end it) |
+| `data/playback_settings_providers.dart` (+ `.g.dart`) | `playbackSettingsSyncProvider` (read by start-up's `appReady`: the stored speed, normalise and gapless now and on every change) |

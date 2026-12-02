@@ -1,5 +1,6 @@
 import '../../../core/database/app_database.dart';
 import '../domain/media_id.dart';
+import '../domain/replay_gain.dart';
 import '../domain/tag_override.dart';
 import '../domain/track.dart';
 
@@ -32,7 +33,19 @@ Track trackFromRow(TrackRow row) => Track(
   dateAdded: row.dateAdded,
   dateModified: row.dateModified,
   artworkPath: row.artworkPath,
+  replayGain: replayGainOfRow(row),
 );
+
+/// The ReplayGain values stored in [row] ([ReplayGain.none] for none).
+ReplayGain replayGainOfRow(TrackRow row) {
+  final gain = ReplayGain(
+    trackGainDb: row.replayGainTrackDb,
+    trackPeak: row.replayGainTrackPeak,
+    albumGainDb: row.replayGainAlbumDb,
+    albumPeak: row.replayGainAlbumPeak,
+  );
+  return gain == ReplayGain.none ? ReplayGain.none : gain;
+}
 
 TagOverride overrideFromRow(TagOverrideRow row) => TagOverride(
   trackId: MediaId.parse(row.trackId),

@@ -128,6 +128,19 @@ void main() {
       markNow: generation == null ? null : markNow,
     );
 
+    test('a stored item whose ReplayGain tags were never read is read '
+        'once more, generations or not (WI-042)', () {
+      final unread = ScanBaseline(
+        dateModified: {id: modified},
+        marks: {volume: mark},
+        gainUnread: {id},
+      );
+      expect(needs(modified, base: unread), isTrue);
+      expect(needs(modified, base: unread, generation: 39), isTrue);
+      expect(needs(modified), isFalse);
+      expect(ScanBaseline.empty.gainUnread, isEmpty);
+    });
+
     test('an item that is not stored is read', () {
       expect(needs(modified, base: ScanBaseline.empty), isTrue);
       expect(ScanBaseline.empty.isEmpty, isTrue);

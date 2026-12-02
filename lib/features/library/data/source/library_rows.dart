@@ -9,6 +9,10 @@ import '../../domain/track.dart';
 
 /// [track] as a `tracks` row, in the form the database returns it (dates
 /// through [storedDateTime]), so it can be compared with a stored row by `==`.
+///
+/// The scan read the file's ReplayGain tags for every track it gives
+/// (WI-042), so the row says so (`replayGainRead`): a stored row from
+/// before schema v6 differs and is written again.
 TrackRow trackRowFor(Track track) => TrackRow(
   id: track.id.value,
   uri: track.uri,
@@ -33,6 +37,11 @@ TrackRow trackRowFor(Track track) => TrackRow(
   dateAdded: storedDateTime(track.dateAdded),
   dateModified: storedDateTime(track.dateModified),
   artworkPath: track.artworkPath,
+  replayGainTrackDb: track.replayGain.trackGainDb,
+  replayGainTrackPeak: track.replayGain.trackPeak,
+  replayGainAlbumDb: track.replayGain.albumGainDb,
+  replayGainAlbumPeak: track.replayGain.albumPeak,
+  replayGainRead: true,
 );
 
 /// The albums, artists, genres and folders a set of tracks makes up.

@@ -608,6 +608,67 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _replayGainTrackDbMeta = const VerificationMeta(
+    'replayGainTrackDb',
+  );
+  @override
+  late final GeneratedColumn<double> replayGainTrackDb =
+      GeneratedColumn<double>(
+        'replay_gain_track_db',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _replayGainTrackPeakMeta =
+      const VerificationMeta('replayGainTrackPeak');
+  @override
+  late final GeneratedColumn<double> replayGainTrackPeak =
+      GeneratedColumn<double>(
+        'replay_gain_track_peak',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _replayGainAlbumDbMeta = const VerificationMeta(
+    'replayGainAlbumDb',
+  );
+  @override
+  late final GeneratedColumn<double> replayGainAlbumDb =
+      GeneratedColumn<double>(
+        'replay_gain_album_db',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _replayGainAlbumPeakMeta =
+      const VerificationMeta('replayGainAlbumPeak');
+  @override
+  late final GeneratedColumn<double> replayGainAlbumPeak =
+      GeneratedColumn<double>(
+        'replay_gain_album_peak',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _replayGainReadMeta = const VerificationMeta(
+    'replayGainRead',
+  );
+  @override
+  late final GeneratedColumn<bool> replayGainRead = GeneratedColumn<bool>(
+    'replay_gain_read',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("replay_gain_read" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -633,6 +694,11 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
     dateAdded,
     dateModified,
     artworkPath,
+    replayGainTrackDb,
+    replayGainTrackPeak,
+    replayGainAlbumDb,
+    replayGainAlbumPeak,
+    replayGainRead,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -816,6 +882,51 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         ),
       );
     }
+    if (data.containsKey('replay_gain_track_db')) {
+      context.handle(
+        _replayGainTrackDbMeta,
+        replayGainTrackDb.isAcceptableOrUnknown(
+          data['replay_gain_track_db']!,
+          _replayGainTrackDbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('replay_gain_track_peak')) {
+      context.handle(
+        _replayGainTrackPeakMeta,
+        replayGainTrackPeak.isAcceptableOrUnknown(
+          data['replay_gain_track_peak']!,
+          _replayGainTrackPeakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('replay_gain_album_db')) {
+      context.handle(
+        _replayGainAlbumDbMeta,
+        replayGainAlbumDb.isAcceptableOrUnknown(
+          data['replay_gain_album_db']!,
+          _replayGainAlbumDbMeta,
+        ),
+      );
+    }
+    if (data.containsKey('replay_gain_album_peak')) {
+      context.handle(
+        _replayGainAlbumPeakMeta,
+        replayGainAlbumPeak.isAcceptableOrUnknown(
+          data['replay_gain_album_peak']!,
+          _replayGainAlbumPeakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('replay_gain_read')) {
+      context.handle(
+        _replayGainReadMeta,
+        replayGainRead.isAcceptableOrUnknown(
+          data['replay_gain_read']!,
+          _replayGainReadMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -917,6 +1028,26 @@ class $TracksTable extends Tracks with TableInfo<$TracksTable, TrackRow> {
         DriftSqlType.string,
         data['${effectivePrefix}artwork_path'],
       ),
+      replayGainTrackDb: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}replay_gain_track_db'],
+      ),
+      replayGainTrackPeak: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}replay_gain_track_peak'],
+      ),
+      replayGainAlbumDb: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}replay_gain_album_db'],
+      ),
+      replayGainAlbumPeak: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}replay_gain_album_peak'],
+      ),
+      replayGainRead: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}replay_gain_read'],
+      )!,
     );
   }
 
@@ -952,6 +1083,16 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
   final DateTime dateAdded;
   final DateTime dateModified;
   final String? artworkPath;
+  final double? replayGainTrackDb;
+  final double? replayGainTrackPeak;
+  final double? replayGainAlbumDb;
+  final double? replayGainAlbumPeak;
+
+  /// Whether the scan has read the file's ReplayGain tags. Every track the
+  /// scan writes has; the v6 migration clears it on the tracks stored
+  /// before, so the next scan reads their tags once, even when the file
+  /// did not change (`ScanBaseline.gainUnread`).
+  final bool replayGainRead;
   const TrackRow({
     required this.id,
     required this.uri,
@@ -976,6 +1117,11 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     required this.dateAdded,
     required this.dateModified,
     this.artworkPath,
+    this.replayGainTrackDb,
+    this.replayGainTrackPeak,
+    this.replayGainAlbumDb,
+    this.replayGainAlbumPeak,
+    required this.replayGainRead,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1029,6 +1175,19 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     if (!nullToAbsent || artworkPath != null) {
       map['artwork_path'] = Variable<String>(artworkPath);
     }
+    if (!nullToAbsent || replayGainTrackDb != null) {
+      map['replay_gain_track_db'] = Variable<double>(replayGainTrackDb);
+    }
+    if (!nullToAbsent || replayGainTrackPeak != null) {
+      map['replay_gain_track_peak'] = Variable<double>(replayGainTrackPeak);
+    }
+    if (!nullToAbsent || replayGainAlbumDb != null) {
+      map['replay_gain_album_db'] = Variable<double>(replayGainAlbumDb);
+    }
+    if (!nullToAbsent || replayGainAlbumPeak != null) {
+      map['replay_gain_album_peak'] = Variable<double>(replayGainAlbumPeak);
+    }
+    map['replay_gain_read'] = Variable<bool>(replayGainRead);
     return map;
   }
 
@@ -1081,6 +1240,19 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       artworkPath: artworkPath == null && nullToAbsent
           ? const Value.absent()
           : Value(artworkPath),
+      replayGainTrackDb: replayGainTrackDb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replayGainTrackDb),
+      replayGainTrackPeak: replayGainTrackPeak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replayGainTrackPeak),
+      replayGainAlbumDb: replayGainAlbumDb == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replayGainAlbumDb),
+      replayGainAlbumPeak: replayGainAlbumPeak == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replayGainAlbumPeak),
+      replayGainRead: Value(replayGainRead),
     );
   }
 
@@ -1113,6 +1285,19 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       dateAdded: serializer.fromJson<DateTime>(json['dateAdded']),
       dateModified: serializer.fromJson<DateTime>(json['dateModified']),
       artworkPath: serializer.fromJson<String?>(json['artworkPath']),
+      replayGainTrackDb: serializer.fromJson<double?>(
+        json['replayGainTrackDb'],
+      ),
+      replayGainTrackPeak: serializer.fromJson<double?>(
+        json['replayGainTrackPeak'],
+      ),
+      replayGainAlbumDb: serializer.fromJson<double?>(
+        json['replayGainAlbumDb'],
+      ),
+      replayGainAlbumPeak: serializer.fromJson<double?>(
+        json['replayGainAlbumPeak'],
+      ),
+      replayGainRead: serializer.fromJson<bool>(json['replayGainRead']),
     );
   }
   @override
@@ -1142,6 +1327,11 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       'dateAdded': serializer.toJson<DateTime>(dateAdded),
       'dateModified': serializer.toJson<DateTime>(dateModified),
       'artworkPath': serializer.toJson<String?>(artworkPath),
+      'replayGainTrackDb': serializer.toJson<double?>(replayGainTrackDb),
+      'replayGainTrackPeak': serializer.toJson<double?>(replayGainTrackPeak),
+      'replayGainAlbumDb': serializer.toJson<double?>(replayGainAlbumDb),
+      'replayGainAlbumPeak': serializer.toJson<double?>(replayGainAlbumPeak),
+      'replayGainRead': serializer.toJson<bool>(replayGainRead),
     };
   }
 
@@ -1169,6 +1359,11 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     DateTime? dateAdded,
     DateTime? dateModified,
     Value<String?> artworkPath = const Value.absent(),
+    Value<double?> replayGainTrackDb = const Value.absent(),
+    Value<double?> replayGainTrackPeak = const Value.absent(),
+    Value<double?> replayGainAlbumDb = const Value.absent(),
+    Value<double?> replayGainAlbumPeak = const Value.absent(),
+    bool? replayGainRead,
   }) => TrackRow(
     id: id ?? this.id,
     uri: uri ?? this.uri,
@@ -1195,6 +1390,19 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     dateAdded: dateAdded ?? this.dateAdded,
     dateModified: dateModified ?? this.dateModified,
     artworkPath: artworkPath.present ? artworkPath.value : this.artworkPath,
+    replayGainTrackDb: replayGainTrackDb.present
+        ? replayGainTrackDb.value
+        : this.replayGainTrackDb,
+    replayGainTrackPeak: replayGainTrackPeak.present
+        ? replayGainTrackPeak.value
+        : this.replayGainTrackPeak,
+    replayGainAlbumDb: replayGainAlbumDb.present
+        ? replayGainAlbumDb.value
+        : this.replayGainAlbumDb,
+    replayGainAlbumPeak: replayGainAlbumPeak.present
+        ? replayGainAlbumPeak.value
+        : this.replayGainAlbumPeak,
+    replayGainRead: replayGainRead ?? this.replayGainRead,
   );
   TrackRow copyWithCompanion(TracksCompanion data) {
     return TrackRow(
@@ -1239,6 +1447,21 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
       artworkPath: data.artworkPath.present
           ? data.artworkPath.value
           : this.artworkPath,
+      replayGainTrackDb: data.replayGainTrackDb.present
+          ? data.replayGainTrackDb.value
+          : this.replayGainTrackDb,
+      replayGainTrackPeak: data.replayGainTrackPeak.present
+          ? data.replayGainTrackPeak.value
+          : this.replayGainTrackPeak,
+      replayGainAlbumDb: data.replayGainAlbumDb.present
+          ? data.replayGainAlbumDb.value
+          : this.replayGainAlbumDb,
+      replayGainAlbumPeak: data.replayGainAlbumPeak.present
+          ? data.replayGainAlbumPeak.value
+          : this.replayGainAlbumPeak,
+      replayGainRead: data.replayGainRead.present
+          ? data.replayGainRead.value
+          : this.replayGainRead,
     );
   }
 
@@ -1267,7 +1490,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           ..write('bitsPerSample: $bitsPerSample, ')
           ..write('dateAdded: $dateAdded, ')
           ..write('dateModified: $dateModified, ')
-          ..write('artworkPath: $artworkPath')
+          ..write('artworkPath: $artworkPath, ')
+          ..write('replayGainTrackDb: $replayGainTrackDb, ')
+          ..write('replayGainTrackPeak: $replayGainTrackPeak, ')
+          ..write('replayGainAlbumDb: $replayGainAlbumDb, ')
+          ..write('replayGainAlbumPeak: $replayGainAlbumPeak, ')
+          ..write('replayGainRead: $replayGainRead')
           ..write(')'))
         .toString();
   }
@@ -1297,6 +1525,11 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
     dateAdded,
     dateModified,
     artworkPath,
+    replayGainTrackDb,
+    replayGainTrackPeak,
+    replayGainAlbumDb,
+    replayGainAlbumPeak,
+    replayGainRead,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -1324,7 +1557,12 @@ class TrackRow extends DataClass implements Insertable<TrackRow> {
           other.bitsPerSample == this.bitsPerSample &&
           other.dateAdded == this.dateAdded &&
           other.dateModified == this.dateModified &&
-          other.artworkPath == this.artworkPath);
+          other.artworkPath == this.artworkPath &&
+          other.replayGainTrackDb == this.replayGainTrackDb &&
+          other.replayGainTrackPeak == this.replayGainTrackPeak &&
+          other.replayGainAlbumDb == this.replayGainAlbumDb &&
+          other.replayGainAlbumPeak == this.replayGainAlbumPeak &&
+          other.replayGainRead == this.replayGainRead);
 }
 
 class TracksCompanion extends UpdateCompanion<TrackRow> {
@@ -1351,6 +1589,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
   final Value<DateTime> dateAdded;
   final Value<DateTime> dateModified;
   final Value<String?> artworkPath;
+  final Value<double?> replayGainTrackDb;
+  final Value<double?> replayGainTrackPeak;
+  final Value<double?> replayGainAlbumDb;
+  final Value<double?> replayGainAlbumPeak;
+  final Value<bool> replayGainRead;
   final Value<int> rowid;
   const TracksCompanion({
     this.id = const Value.absent(),
@@ -1376,6 +1619,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     this.dateAdded = const Value.absent(),
     this.dateModified = const Value.absent(),
     this.artworkPath = const Value.absent(),
+    this.replayGainTrackDb = const Value.absent(),
+    this.replayGainTrackPeak = const Value.absent(),
+    this.replayGainAlbumDb = const Value.absent(),
+    this.replayGainAlbumPeak = const Value.absent(),
+    this.replayGainRead = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TracksCompanion.insert({
@@ -1402,6 +1650,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     required DateTime dateAdded,
     required DateTime dateModified,
     this.artworkPath = const Value.absent(),
+    this.replayGainTrackDb = const Value.absent(),
+    this.replayGainTrackPeak = const Value.absent(),
+    this.replayGainAlbumDb = const Value.absent(),
+    this.replayGainAlbumPeak = const Value.absent(),
+    this.replayGainRead = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        uri = Value(uri),
@@ -1437,6 +1690,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Expression<DateTime>? dateAdded,
     Expression<DateTime>? dateModified,
     Expression<String>? artworkPath,
+    Expression<double>? replayGainTrackDb,
+    Expression<double>? replayGainTrackPeak,
+    Expression<double>? replayGainAlbumDb,
+    Expression<double>? replayGainAlbumPeak,
+    Expression<bool>? replayGainRead,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1463,6 +1721,13 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       if (dateAdded != null) 'date_added': dateAdded,
       if (dateModified != null) 'date_modified': dateModified,
       if (artworkPath != null) 'artwork_path': artworkPath,
+      if (replayGainTrackDb != null) 'replay_gain_track_db': replayGainTrackDb,
+      if (replayGainTrackPeak != null)
+        'replay_gain_track_peak': replayGainTrackPeak,
+      if (replayGainAlbumDb != null) 'replay_gain_album_db': replayGainAlbumDb,
+      if (replayGainAlbumPeak != null)
+        'replay_gain_album_peak': replayGainAlbumPeak,
+      if (replayGainRead != null) 'replay_gain_read': replayGainRead,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1491,6 +1756,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     Value<DateTime>? dateAdded,
     Value<DateTime>? dateModified,
     Value<String?>? artworkPath,
+    Value<double?>? replayGainTrackDb,
+    Value<double?>? replayGainTrackPeak,
+    Value<double?>? replayGainAlbumDb,
+    Value<double?>? replayGainAlbumPeak,
+    Value<bool>? replayGainRead,
     Value<int>? rowid,
   }) {
     return TracksCompanion(
@@ -1517,6 +1787,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
       dateAdded: dateAdded ?? this.dateAdded,
       dateModified: dateModified ?? this.dateModified,
       artworkPath: artworkPath ?? this.artworkPath,
+      replayGainTrackDb: replayGainTrackDb ?? this.replayGainTrackDb,
+      replayGainTrackPeak: replayGainTrackPeak ?? this.replayGainTrackPeak,
+      replayGainAlbumDb: replayGainAlbumDb ?? this.replayGainAlbumDb,
+      replayGainAlbumPeak: replayGainAlbumPeak ?? this.replayGainAlbumPeak,
+      replayGainRead: replayGainRead ?? this.replayGainRead,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1593,6 +1868,25 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
     if (artworkPath.present) {
       map['artwork_path'] = Variable<String>(artworkPath.value);
     }
+    if (replayGainTrackDb.present) {
+      map['replay_gain_track_db'] = Variable<double>(replayGainTrackDb.value);
+    }
+    if (replayGainTrackPeak.present) {
+      map['replay_gain_track_peak'] = Variable<double>(
+        replayGainTrackPeak.value,
+      );
+    }
+    if (replayGainAlbumDb.present) {
+      map['replay_gain_album_db'] = Variable<double>(replayGainAlbumDb.value);
+    }
+    if (replayGainAlbumPeak.present) {
+      map['replay_gain_album_peak'] = Variable<double>(
+        replayGainAlbumPeak.value,
+      );
+    }
+    if (replayGainRead.present) {
+      map['replay_gain_read'] = Variable<bool>(replayGainRead.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1625,6 +1919,11 @@ class TracksCompanion extends UpdateCompanion<TrackRow> {
           ..write('dateAdded: $dateAdded, ')
           ..write('dateModified: $dateModified, ')
           ..write('artworkPath: $artworkPath, ')
+          ..write('replayGainTrackDb: $replayGainTrackDb, ')
+          ..write('replayGainTrackPeak: $replayGainTrackPeak, ')
+          ..write('replayGainAlbumDb: $replayGainAlbumDb, ')
+          ..write('replayGainAlbumPeak: $replayGainAlbumPeak, ')
+          ..write('replayGainRead: $replayGainRead, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8452,6 +8751,11 @@ typedef $$TracksTableCreateCompanionBuilder = TracksCompanion Function({
   required DateTime dateAdded,
   required DateTime dateModified,
   Value<String?> artworkPath,
+  Value<double?> replayGainTrackDb,
+  Value<double?> replayGainTrackPeak,
+  Value<double?> replayGainAlbumDb,
+  Value<double?> replayGainAlbumPeak,
+  Value<bool> replayGainRead,
   Value<int> rowid,
 });
 typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
@@ -8478,6 +8782,11 @@ typedef $$TracksTableUpdateCompanionBuilder = TracksCompanion Function({
   Value<DateTime> dateAdded,
   Value<DateTime> dateModified,
   Value<String?> artworkPath,
+  Value<double?> replayGainTrackDb,
+  Value<double?> replayGainTrackPeak,
+  Value<double?> replayGainAlbumDb,
+  Value<double?> replayGainAlbumPeak,
+  Value<bool> replayGainRead,
   Value<int> rowid,
 });
 
@@ -8602,6 +8911,31 @@ class $$TracksTableFilterComposer
 
   ColumnFilters<String> get artworkPath => $composableBuilder(
     column: $table.artworkPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get replayGainTrackDb => $composableBuilder(
+    column: $table.replayGainTrackDb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get replayGainTrackPeak => $composableBuilder(
+    column: $table.replayGainTrackPeak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get replayGainAlbumDb => $composableBuilder(
+    column: $table.replayGainAlbumDb,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get replayGainAlbumPeak => $composableBuilder(
+    column: $table.replayGainAlbumPeak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get replayGainRead => $composableBuilder(
+    column: $table.replayGainRead,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8729,6 +9063,31 @@ class $$TracksTableOrderingComposer
     column: $table.artworkPath,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<double> get replayGainTrackDb => $composableBuilder(
+    column: $table.replayGainTrackDb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get replayGainTrackPeak => $composableBuilder(
+    column: $table.replayGainTrackPeak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get replayGainAlbumDb => $composableBuilder(
+    column: $table.replayGainAlbumDb,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get replayGainAlbumPeak => $composableBuilder(
+    column: $table.replayGainAlbumPeak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get replayGainRead => $composableBuilder(
+    column: $table.replayGainRead,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TracksTableAnnotationComposer
@@ -8826,6 +9185,31 @@ class $$TracksTableAnnotationComposer
     column: $table.artworkPath,
     builder: (column) => column,
   );
+
+  GeneratedColumn<double> get replayGainTrackDb => $composableBuilder(
+    column: $table.replayGainTrackDb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get replayGainTrackPeak => $composableBuilder(
+    column: $table.replayGainTrackPeak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get replayGainAlbumDb => $composableBuilder(
+    column: $table.replayGainAlbumDb,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get replayGainAlbumPeak => $composableBuilder(
+    column: $table.replayGainAlbumPeak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get replayGainRead => $composableBuilder(
+    column: $table.replayGainRead,
+    builder: (column) => column,
+  );
 }
 
 class $$TracksTableTableManager
@@ -8879,6 +9263,11 @@ class $$TracksTableTableManager
                 Value<DateTime> dateAdded = const Value.absent(),
                 Value<DateTime> dateModified = const Value.absent(),
                 Value<String?> artworkPath = const Value.absent(),
+                Value<double?> replayGainTrackDb = const Value.absent(),
+                Value<double?> replayGainTrackPeak = const Value.absent(),
+                Value<double?> replayGainAlbumDb = const Value.absent(),
+                Value<double?> replayGainAlbumPeak = const Value.absent(),
+                Value<bool> replayGainRead = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion(
                 id: id,
@@ -8904,6 +9293,11 @@ class $$TracksTableTableManager
                 dateAdded: dateAdded,
                 dateModified: dateModified,
                 artworkPath: artworkPath,
+                replayGainTrackDb: replayGainTrackDb,
+                replayGainTrackPeak: replayGainTrackPeak,
+                replayGainAlbumDb: replayGainAlbumDb,
+                replayGainAlbumPeak: replayGainAlbumPeak,
+                replayGainRead: replayGainRead,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8931,6 +9325,11 @@ class $$TracksTableTableManager
                 required DateTime dateAdded,
                 required DateTime dateModified,
                 Value<String?> artworkPath = const Value.absent(),
+                Value<double?> replayGainTrackDb = const Value.absent(),
+                Value<double?> replayGainTrackPeak = const Value.absent(),
+                Value<double?> replayGainAlbumDb = const Value.absent(),
+                Value<double?> replayGainAlbumPeak = const Value.absent(),
+                Value<bool> replayGainRead = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TracksCompanion.insert(
                 id: id,
@@ -8956,6 +9355,11 @@ class $$TracksTableTableManager
                 dateAdded: dateAdded,
                 dateModified: dateModified,
                 artworkPath: artworkPath,
+                replayGainTrackDb: replayGainTrackDb,
+                replayGainTrackPeak: replayGainTrackPeak,
+                replayGainAlbumDb: replayGainAlbumDb,
+                replayGainAlbumPeak: replayGainAlbumPeak,
+                replayGainRead: replayGainRead,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

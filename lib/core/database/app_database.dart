@@ -62,8 +62,11 @@ class AppDatabase extends _$AppDatabase {
   // v4: WI-025, `saved_queues`, `saved_queue_entries`, `playback_sessions`.
   // v5: WI-055, `source_kind` / `source_id` on `play_events` and
   // `playback_sessions` (where the queue was started from).
+  // v6: WI-042, ReplayGain on `tracks` (`replay_gain_*`), and
+  // `replay_gain_read` so the next scan reads the tags of tracks stored
+  // before.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -89,6 +92,16 @@ class AppDatabase extends _$AppDatabase {
           );
           await migrator.addColumn(playbackSessions, playbackSessions.sourceId);
         }
+      }
+      if (from < 6) {
+        await migrator.addColumn(tracks, tracks.replayGainTrackDb);
+        await migrator.addColumn(tracks, tracks.replayGainTrackPeak);
+        await migrator.addColumn(tracks, tracks.replayGainAlbumDb);
+        await migrator.addColumn(tracks, tracks.replayGainAlbumPeak);
+        await migrator.addColumn(tracks, tracks.replayGainRead);
+        // The column's default (read) suits tracks the scan writes from now
+        // on; the tracks stored before have not had their tags read.
+        await customStatement('UPDATE tracks SET replay_gain_read = 0');
       }
     },
     beforeOpen: (details) async {

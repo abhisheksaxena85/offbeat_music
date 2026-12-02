@@ -1226,6 +1226,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeps every song at a similar loudness';
 
   @override
+  String get playbackSettingsTitle => 'Playback';
+
+  @override
+  String get playbackSettingsSpeed => 'Speed';
+
+  @override
+  String get playbackSettingsInterruptions => 'When something interrupts';
+
+  @override
+  String get playbackSettingsResumeAfterCall => 'Resume after a call';
+
+  @override
+  String get playbackSettingsPauseOnDisconnect =>
+      'Pause when headphones disconnect';
+
+  @override
   String get settingsLibrary => 'Library';
 
   @override

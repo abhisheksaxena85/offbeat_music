@@ -14,6 +14,7 @@ import '../../features/player/data/audio_providers.dart';
 import '../../features/player/data/audio_startup.dart';
 import '../../features/player/data/equalizer_providers.dart';
 import '../../features/player/data/offbeat_audio_handler.dart';
+import '../../features/player/data/playback_settings_providers.dart';
 import '../../features/player/data/queue_providers.dart';
 import '../../features/player/data/settings_interruption_preferences.dart';
 import '../../features/settings/data/settings_providers.dart';
@@ -248,6 +249,8 @@ Future<void> appReady(Ref ref) async {
   ref.watch(playHistoryRecordingProvider);
   // WI-041: the current output's equalizer settings play from now on.
   ref.watch(equalizerSyncProvider);
+  // WI-042: speed, normalise volume and gapless play from now on.
+  ref.watch(playbackSettingsSyncProvider);
   try {
     await ref.watch(playbackSessionProvider.future);
   } catch (error, stack) {

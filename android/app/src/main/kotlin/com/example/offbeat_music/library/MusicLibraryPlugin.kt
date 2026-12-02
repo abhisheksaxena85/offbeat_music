@@ -89,6 +89,8 @@ class MusicLibraryPlugin :
                 val year = call.argument<LongArray>("year")
                 val groups = call.argument<LongArray>("artworkGroups")
                 val sizes = call.argument<IntArray>("sizes")
+                // WI-042: the ids whose ReplayGain tags are wanted (absent: none).
+                val gain = call.argument<LongArray>("gain") ?: LongArray(0)
                 if (ids == null || genre == null || year == null || groups == null ||
                     sizes == null || groups.size != ids.size || sizes.any { it <= 0 }
                 ) {
@@ -100,7 +102,10 @@ class MusicLibraryPlugin :
                 } else {
                     val genreIds = genre.toHashSet()
                     val yearIds = year.toHashSet()
-                    onWorker(result) { it.readFiles(ids, genreIds, yearIds, groups, sizes) }
+                    val gainIds = gain.toHashSet()
+                    onWorker(result) {
+                        it.readFiles(ids, genreIds, yearIds, gainIds, groups, sizes)
+                    }
                 }
             }
             "readLyrics" -> {

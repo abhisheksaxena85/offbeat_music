@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
+import 'package:offbeat_music/features/library/domain/replay_gain.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 
 import '../../library/domain/fixtures.dart';
@@ -99,6 +100,51 @@ void main() {
         id: 'file:///covers/9.jpg',
         uri: Uri.file('/covers/9.jpg'),
       ));
+    });
+  });
+
+  group('replayGainOf (WI-042)', () {
+    test('a track\'s ReplayGain travels in the extras', () {
+      const gain = ReplayGain(
+        trackGainDb: -6.5,
+        trackPeak: 0.95,
+        albumGainDb: -7.25,
+        albumPeak: 0.99,
+      );
+      final item = OffbeatMediaItems.fromTrack(
+        sampleTrack().copyWith(replayGain: gain),
+      );
+      expect(OffbeatMediaItems.replayGainOf(item), gain);
+    });
+
+    test('only the values the track has', () {
+      final item = OffbeatMediaItems.fromTrack(
+        sampleTrack().copyWith(replayGain: const ReplayGain(trackGainDb: 2)),
+      );
+      expect(
+        item.extras!.keys,
+        isNot(contains(OffbeatMediaItems.albumGainKey)),
+      );
+      expect(
+        OffbeatMediaItems.replayGainOf(item),
+        const ReplayGain(trackGainDb: 2),
+      );
+    });
+
+    test('none for an untagged track, no item or an item built elsewhere', () {
+      expect(
+        OffbeatMediaItems.replayGainOf(
+          OffbeatMediaItems.fromTrack(sampleTrack()),
+        ),
+        same(ReplayGain.none),
+      );
+      expect(OffbeatMediaItems.replayGainOf(null), same(ReplayGain.none));
+      expect(
+        OffbeatMediaItems.replayGainOf(
+          const MediaItem(id: 'x', title: 'x', extras: {'rgTrackGain': 'loud'}),
+        ),
+        same(ReplayGain.none),
+      );
     });
   });
 

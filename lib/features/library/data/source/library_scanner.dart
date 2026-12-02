@@ -94,7 +94,9 @@ final class ScanResult {
 /// - Reads the stored tracks and scan marks once and asks the source only
 ///   for items that are new or changed: a `DATE_MODIFIED` different from the
 ///   stored track's, or (Android 11+) a `GENERATION_MODIFIED` past the
-///   volume's mark ([ScanBaseline.needsRead]). Writes only tracks whose
+///   volume's mark ([ScanBaseline.needsRead]); also, once, the tracks
+///   stored before schema v6, whose ReplayGain tags were never read
+///   ([ScanBaseline.gainUnread], WI-042). Writes only tracks whose
 ///   values differ, in batches of [writeBatchSize] (one transaction each). A
 ///   rescan with no changes writes nothing.
 /// - Removes stored tracks the source no longer lists. Their tag edits,
@@ -192,6 +194,10 @@ class LibraryScanner {
                   ?MediaId.tryParse(row.id): row.dateModified,
               },
               marks: storedMarks,
+              gainUnread: {
+                for (final row in stored.values)
+                  if (!row.replayGainRead) ?MediaId.tryParse(row.id),
+              },
             );
       final tally = _Tally();
       final pass = _Pass();

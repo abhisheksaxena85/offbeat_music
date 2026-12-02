@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../../domain/folder_tree.dart';
 import '../../domain/media_id.dart';
+import '../../domain/replay_gain.dart';
 import '../../domain/track.dart';
 import 'music_source.dart';
 
@@ -20,7 +21,7 @@ import 'music_source.dart';
 /// | `openSettings` | — | `true` when the app's page in the phone's settings opened (WI-026) |
 /// | `listItems` | `maxSdk`? | every music item, cheap columns only: `ids`, `dateModified` (seconds) as `Int64List`; `volumes` (names) and `volumeIndex` (`Int32List`, per item) on API 29+; `generations` (`Int64List`, `GENERATION_MODIFIED`) and `marks` (volume → `{version, generation}`, read before the listing) on API 30+ |
 /// | `readItems` | `ids` (`Int64List`), `maxSdk`? | one map per item still present (keys in [trackFromMediaStore]) |
-/// | `readFiles` | `ids` (`Int64List`); `genre` and `year` (`Int64List`, the ids whose genre / year tag is wanted); `artworkGroups` (`Int64List`, per id: a group, here the album id, or -1 for no picture; once a file of a group gave a picture, the group's other files are not asked); `sizes` (`Int32List`, longest edges) | the per-file pass with `MediaMetadataRetriever`: one map per id that gave something, `{id, genre?, year?, artwork?}` (`year`: the year tag, else the date tag, as text), `artwork` one encoded image (`Uint8List`) per size, in order |
+/// | `readFiles` | `ids` (`Int64List`); `genre`, `year` and `gain` (`Int64List`, the ids whose genre / year / ReplayGain tags are wanted; `gain` WI-042); `artworkGroups` (`Int64List`, per id: a group, here the album id, or -1 for no picture; once a file of a group gave a picture, the group's other files are not asked); `sizes` (`Int32List`, longest edges) | the per-file pass with `MediaMetadataRetriever`: one map per id that gave something, `{id, genre?, year?, gain?, artwork?}` (`year`: the year tag, else the date tag, as text; `gain`: the ReplayGain tag texts keyed `trackGain`, `trackPeak`, `albumGain`, `albumPeak`, `r128TrackGain`, `r128AlbumGain`, read from the file's bytes), `artwork` one encoded image (`Uint8List`) per size, in order |
 /// | `readLyrics` | `id` | the text of the sidecar `.lrc` file next to the item's file, or null |
 ///
 /// `maxSdk` (only from [MediaStoreMusicSource.emulateSdk]) makes the plugin
@@ -156,8 +157,9 @@ class MediaStoreMusicSource implements MusicSource {
   }
 
   // The per-file pass over [tracks] (see `MusicSource.scan`): fills in the
-  // genre of the tracks in [genreFromFile] and the year of those in
-  // [yearFromFile] (in place), and returns the artwork of the albums not in
+  // genre of the tracks in [genreFromFile], the year of those in
+  // [yearFromFile] and the ReplayGain tags of every track (WI-042: no
+  // MediaStore column has them) in place, and returns the artwork of the albums not in
   // [artworkFound] yet, adding them to it.
   Future<Map<MediaId, SourceArtwork>> _readFiles(
     List<Track> tracks,
@@ -167,24 +169,14 @@ class MediaStoreMusicSource implements MusicSource {
   ) async {
     final albumArtwork = <MediaId, SourceArtwork>{};
     final indexOf = {for (var i = 0; i < tracks.length; i++) tracks[i].id: i};
-    bool needsFile(Track track) =>
-        genreFromFile.contains(track.id) ||
-        yearFromFile.contains(track.id) ||
-        !artworkFound.contains(track.albumId);
-    final wanted = [
-      for (final track in tracks)
-        if (needsFile(track)) track,
-    ];
+    // Every track is opened for its ReplayGain tags.
+    final wanted = tracks;
     for (var start = 0; start < wanted.length; start += fileChunk) {
       final end = start + fileChunk < wanted.length
           ? start + fileChunk
           : wanted.length;
-      // Albums found by an earlier chunk are not asked again.
-      final chunk = [
-        for (final track in wanted.sublist(start, end))
-          if (needsFile(track)) track,
-      ];
-      if (chunk.isEmpty) continue;
+      // Albums found by an earlier chunk are not asked again (below).
+      final chunk = wanted.sublist(start, end);
       final answers = await _invoke<List<Object?>>('readFiles', {
         'ids': Int64List.fromList([for (final t in chunk) _sourceId(t.id)]),
         'genre': Int64List.fromList([
@@ -195,6 +187,7 @@ class MediaStoreMusicSource implements MusicSource {
           for (final t in chunk)
             if (yearFromFile.contains(t.id)) _sourceId(t.id),
         ]),
+        'gain': Int64List.fromList([for (final t in chunk) _sourceId(t.id)]),
         'artworkGroups': Int64List.fromList([
           for (final t in chunk)
             artworkFound.contains(t.albumId) ? -1 : _sourceId(t.albumId),
@@ -211,6 +204,7 @@ class MediaStoreMusicSource implements MusicSource {
         tracks[index] = track.copyWith(
           genre: genreFromFile.contains(track.id) ? file.genre : null,
           year: yearFromFile.contains(track.id) ? file.year : null,
+          replayGain: file.gain,
         );
         final pictures = file.artwork;
         if (pictures != null && artworkFound.add(track.albumId)) {
@@ -231,6 +225,7 @@ class MediaStoreMusicSource implements MusicSource {
       'ids': Int64List.fromList([_sourceId(trackId)]),
       'genre': Int64List(0),
       'year': Int64List(0),
+      'gain': Int64List(0),
       'artworkGroups': Int64List.fromList([0]),
       'sizes': Int32List.fromList([size.maxEdge]),
     });
@@ -277,7 +272,7 @@ class MediaStoreMusicSource implements MusicSource {
 
 /// One `readFiles` answer.
 final class _FileAnswer {
-  _FileAnswer(this.id, this.genre, this.year, this.artwork);
+  _FileAnswer(this.id, this.genre, this.year, this.gain, this.artwork);
 
   /// [sizes]: how many pictures an `artwork` list must hold.
   factory _FileAnswer.parse(Object? answer, int sizes) {
@@ -288,10 +283,17 @@ final class _FileAnswer {
         throw const FormatException('Wrong number of pictures');
       }
       final year = _yearAtStart.firstMatch(_text(map, 'year') ?? '');
+      final gainTags = map['gain'] as Map<Object?, Object?>?;
       return _FileAnswer(
         map['id']! as int,
         _text(map, 'genre'),
         year == null ? null : int.parse(year.group(0)!),
+        gainTags == null
+            ? null
+            : ReplayGain.fromTags({
+                for (final MapEntry(:key, :value) in gainTags.entries)
+                  key! as String: value as String?,
+              }),
         pictures == null ? null : [for (final p in pictures) p! as Uint8List],
       );
     } on Object catch (error) {
@@ -309,6 +311,10 @@ final class _FileAnswer {
   /// The year tag, else the year a date tag starts with (`2001`,
   /// `20010101T000000.000Z`).
   final int? year;
+
+  /// The file's ReplayGain tags; null when the file gave none (copyWith
+  /// then keeps [ReplayGain.none]).
+  final ReplayGain? gain;
   final List<Uint8List>? artwork;
 }
 

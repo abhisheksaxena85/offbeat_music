@@ -16,6 +16,12 @@ abstract interface class PlaybackEngine {
   /// [EngineSnapshot.updatePosition]).
   Duration get position;
 
+  /// The index of the item the engine has just moved to by itself, because
+  /// the one before it ended (not a seek, skip or new playlist; WI-042: the
+  /// handler's pause between songs with gapless off). Repeat one restarting
+  /// an item is reported with that item's index.
+  Stream<int> get autoAdvances;
+
   /// Indices of the loaded sources in the order they play.
   List<int> get playOrder;
 
@@ -90,6 +96,9 @@ abstract interface class PlaybackEngine {
 
   /// Output level from 0 (silent) to 1 (full), e.g. for ducking.
   Future<void> setVolume(double volume);
+
+  /// Playback speed, 1.0 = normal; the pitch stays (WI-042).
+  Future<void> setSpeed(double speed);
 
   /// Stops playback and releases the decoder; the sources stay loaded.
   Future<void> stop();

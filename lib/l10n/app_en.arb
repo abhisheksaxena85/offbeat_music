@@ -1551,6 +1551,26 @@
   "@settingsNormaliseVolumeBody": {
     "description": "Sub-line of the Normalise volume switch."
   },
+  "playbackSettingsTitle": "Playback",
+  "@playbackSettingsTitle": {
+    "description": "B-S51 heading of Studio's Playback settings (S-51)."
+  },
+  "playbackSettingsSpeed": "Speed",
+  "@playbackSettingsSpeed": {
+    "description": "B-S51 caption above the speed steps; also how the steps are read out."
+  },
+  "playbackSettingsInterruptions": "When something interrupts",
+  "@playbackSettingsInterruptions": {
+    "description": "B-S51 caption above Resume after a call and Pause when headphones disconnect."
+  },
+  "playbackSettingsResumeAfterCall": "Resume after a call",
+  "@playbackSettingsResumeAfterCall": {
+    "description": "B-S51 switch: playback paused by a call plays again when it ends."
+  },
+  "playbackSettingsPauseOnDisconnect": "Pause when headphones disconnect",
+  "@playbackSettingsPauseOnDisconnect": {
+    "description": "B-S51 switch: playback pauses when headphones are unplugged or a headset goes away."
+  },
   "settingsLibrary": "Library",
   "@settingsLibrary": {
     "description": "S-60 caption above Music folders and Scan for new music."

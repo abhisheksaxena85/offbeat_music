@@ -13,6 +13,7 @@ import 'package:offbeat_music/features/library/data/source/media_store_music_sou
 import 'package:offbeat_music/features/library/data/source/music_source.dart';
 import 'package:offbeat_music/features/library/domain/lyrics_cache_entry.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
+import 'package:offbeat_music/features/library/domain/replay_gain.dart';
 import 'package:offbeat_music/features/library/domain/track.dart';
 
 import 'fake_music_source.dart' show WriteCounter;
@@ -48,6 +49,10 @@ class FakeMediaStorePlatform {
 
   /// The year (or date) tag MediaMetadataRetriever reads, by `_ID`.
   final Map<int, String> fileYears = {};
+
+  /// The ReplayGain tag texts read from each file's bytes, by `_ID`
+  /// (WI-042).
+  final Map<int, Map<String, String>> fileGains = {};
 
   /// Ids whose file has an embedded picture ([pictureBytes]).
   final Set<int> pictures = {};
@@ -116,6 +121,7 @@ class FakeMediaStorePlatform {
         final ids = arguments['ids'] as Int64List;
         final genre = (arguments['genre'] as Int64List).toSet();
         final year = (arguments['year'] as Int64List).toSet();
+        final gain = (arguments['gain'] as Int64List).toSet();
         final groups = arguments['artworkGroups'] as Int64List;
         final sizes = arguments['sizes'] as Int32List;
         final groupsDone = <int>{};
@@ -128,6 +134,8 @@ class FakeMediaStorePlatform {
               'genre': fileGenres[id],
             if (year.contains(id) && fileYears[id] != null)
               'year': fileYears[id],
+            if (gain.contains(id) && fileGains[id] != null)
+              'gain': fileGains[id],
             if (wantPicture && pictures.contains(id))
               'artwork': [for (final edge in sizes) pictureBytes(id, edge)],
           };
@@ -145,6 +153,13 @@ class FakeMediaStorePlatform {
     for (final call in calls)
       if (call.method == 'readItems')
         ((call.arguments as Map)['ids'] as Int64List).toList(),
+  ];
+
+  /// The ids whose ReplayGain tags each `readFiles` call asked for.
+  List<List<int>> get gainReads => [
+    for (final call in calls)
+      if (call.method == 'readFiles')
+        ((call.arguments as Map)['gain'] as Int64List).toList(),
   ];
 
   /// The `readFiles` calls, each as `[ids, genre ids, year ids, artwork
@@ -545,7 +560,8 @@ void main() {
       final art = batches.first.albumArtwork.values.single;
       expect(text(art.small), 'picture 2 @256');
       expect(text(art.large), 'picture 2 @1024');
-      // Page 2: track 3's album was found already, so it is not opened.
+      // Page 2: track 3's album was found already, so its picture is not
+      // asked for (-1); the file is still opened for its ReplayGain tags.
       expect(platform.fileReads, [
         [
           [1, 2],
@@ -554,10 +570,10 @@ void main() {
           [30, 30],
         ],
         [
-          [4],
+          [3, 4],
           <int>[],
           <int>[],
-          [31],
+          [-1, 31],
         ],
         [
           [5],
@@ -568,7 +584,8 @@ void main() {
       ]);
     });
 
-    test('files go in chunks; a later chunk skips albums already found', () {
+    test('files go in chunks; a later chunk does not ask for albums already '
+        'found', () {
       source = MediaStoreMusicSource(pageSize: 10, fileChunk: 2);
       for (var id = 1; id <= 5; id++) {
         platform.put(mediaStoreRow(id, albumId: id <= 4 ? 30 : 31));
@@ -578,13 +595,51 @@ void main() {
       return source.scan().toList().then((events) {
         expect(platform.fileReads.map((r) => r[0]), [
           [1, 2],
+          [3, 4],
           [5],
+        ]);
+        expect(platform.fileReads.map((r) => r[3]), [
+          [30, 30],
+          [-1, -1],
+          [31],
         ]);
         expect(events.whereType<SourceTracks>().single.albumArtwork.keys, [
           MediaId.mediaStore(30),
           MediaId.mediaStore(31),
         ]);
       });
+    });
+
+    test('ReplayGain: every file read is asked for its tags, which become '
+        'the track\'s replayGain (WI-042)', () async {
+      platform
+        ..put(mediaStoreRow(1))
+        ..put(mediaStoreRow(2))
+        ..put(mediaStoreRow(3))
+        ..fileGains.addAll({
+          1: {
+            'trackGain': '-6.5 dB',
+            'trackPeak': '0.95',
+            'albumGain': '-7.25 dB',
+            'albumPeak': '0.99',
+          },
+          2: {'r128TrackGain': '-1280'},
+          3: {'trackGain': 'not a number'},
+        });
+
+      final tracks = tracksOf(await source.scan().toList());
+
+      expect(platform.gainReads.expand((ids) => ids), [1, 2, 3]);
+      expect(tracks.map((t) => t.replayGain), [
+        const ReplayGain(
+          trackGainDb: -6.5,
+          trackPeak: 0.95,
+          albumGainDb: -7.25,
+          albumPeak: 0.99,
+        ),
+        const ReplayGain(trackGainDb: 0),
+        ReplayGain.none,
+      ]);
     });
 
     test('a malformed readFiles answer is a source error', () async {

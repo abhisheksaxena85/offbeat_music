@@ -2,7 +2,8 @@ package com.example.offbeat_music.library
 
 // WI-022: the MediaStore.Audio queries behind `listItems` and `readItems`,
 // the per-file pass behind `readFiles` (MediaMetadataRetriever: genre and
-// embedded picture) and the sidecar lyrics behind `readLyrics`. Runs on the
+// embedded picture; WI-042: ReplayGain tags read from the file's bytes,
+// [ReplayGainTags]) and the sidecar lyrics behind `readLyrics`. Runs on the
 // plugin's worker thread. Columns a platform level does not have are left
 // out of the projection and of the answer.
 //
@@ -15,16 +16,22 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
+import android.net.Uri
 import android.os.Build
+import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
+import java.util.Locale
 
 internal class MediaStoreReader(private val context: Context) {
 
@@ -144,14 +151,17 @@ internal class MediaStoreReader(private val context: Context) {
      * MediaMetadataRetriever when something is wanted from it: the genre tag
      * for ids in [genreIds], the year tag (else the date tag) for ids in
      * [yearIds], the embedded picture while its group in
-     * [artworkGroups] (parallel to [ids]; -1 for none) has none yet. The
-     * picture comes scaled to each of [sizes] (longest edge). A file that
-     * cannot be opened gives nothing. One map per id that gave something.
+     * [artworkGroups] (parallel to [ids]; -1 for none) has none yet, the
+     * ReplayGain tags for ids in [gainIds] (WI-042, [ReplayGainTags]: the
+     * retriever does not expose them). The picture comes scaled to each of
+     * [sizes] (longest edge). A file that cannot be opened gives nothing.
+     * One map per id that gave something.
      */
     fun readFiles(
         ids: LongArray,
         genreIds: Set<Long>,
         yearIds: Set<Long>,
+        gainIds: Set<Long>,
         artworkGroups: LongArray,
         sizes: IntArray,
     ): List<Map<String, Any?>> {
@@ -160,38 +170,18 @@ internal class MediaStoreReader(private val context: Context) {
         ids.forEachIndexed { i, id ->
             val wantGenre = id in genreIds
             val wantYear = id in yearIds
+            val wantGain = id in gainIds
             val group = artworkGroups.getOrElse(i) { -1L }
             val wantPicture = group >= 0 && group !in groupsDone
-            if (!wantGenre && !wantYear && !wantPicture) return@forEachIndexed
+            if (!wantGenre && !wantYear && !wantPicture && !wantGain) return@forEachIndexed
             val answer = HashMap<String, Any?>()
-            val retriever = MediaMetadataRetriever()
-            try {
-                retriever.setDataSource(context, ContentUris.withAppendedId(collection, id))
-                if (wantGenre) {
-                    retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE)
-                        ?.let { answer["genre"] = it }
-                }
-                if (wantYear) {
-                    (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
-                        ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))
-                        ?.let { answer["year"] = it }
-                }
-                if (wantPicture) {
-                    retriever.embeddedPicture?.let { scaledPictures(it, sizes) }?.let {
-                        answer["artwork"] = it
-                        groupsDone.add(group)
-                    }
-                }
-            } catch (e: SecurityException) {
-                throw e
-            } catch (e: RuntimeException) {
-                // Unreadable or malformed file: nothing from it.
-            } finally {
-                try {
-                    retriever.release()
-                } catch (e: Exception) {
-                    // Nothing left to free.
-                }
+            val uri = ContentUris.withAppendedId(collection, id)
+            if (wantGenre || wantYear || wantPicture) {
+                readWithRetriever(uri, wantGenre, wantYear, wantPicture, sizes, answer)
+                if (wantPicture && answer.containsKey("artwork")) groupsDone.add(group)
+            }
+            if (wantGain) {
+                readGain(uri)?.let { answer["gain"] = it }
             }
             if (answer.isNotEmpty()) {
                 answer["id"] = id
@@ -199,6 +189,64 @@ internal class MediaStoreReader(private val context: Context) {
             }
         }
         return answers
+    }
+
+    /** The ReplayGain tag texts of the file at [uri], or null for none. */
+    private fun readGain(uri: Uri): Map<String, String>? {
+        try {
+            val descriptor: ParcelFileDescriptor =
+                context.contentResolver.openFileDescriptor(uri, "r") ?: return null
+            descriptor.use { pfd ->
+                FileInputStream(pfd.fileDescriptor).use { input ->
+                    return ReplayGainTags.read(input.channel).ifEmpty { null }
+                }
+            }
+        } catch (e: SecurityException) {
+            throw e
+        } catch (e: IOException) {
+            // Unreadable file: no gain from it.
+        } catch (e: RuntimeException) {
+            // Malformed file: no gain from it.
+        }
+        return null
+    }
+
+    private fun readWithRetriever(
+        uri: Uri,
+        wantGenre: Boolean,
+        wantYear: Boolean,
+        wantPicture: Boolean,
+        sizes: IntArray,
+        answer: MutableMap<String, Any?>,
+    ) {
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            if (wantGenre) {
+                retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_GENRE)
+                    ?.let { answer["genre"] = it }
+            }
+            if (wantYear) {
+                (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_YEAR)
+                    ?: retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))
+                    ?.let { answer["year"] = it }
+            }
+            if (wantPicture) {
+                retriever.embeddedPicture?.let { scaledPictures(it, sizes) }?.let {
+                    answer["artwork"] = it
+                }
+            }
+        } catch (e: SecurityException) {
+            throw e
+        } catch (e: RuntimeException) {
+            // Unreadable or malformed file: nothing from it.
+        } finally {
+            try {
+                retriever.release()
+            } catch (e: Exception) {
+                // Nothing left to free.
+            }
+        }
     }
 
     /**
@@ -385,4 +433,435 @@ internal class MediaStoreReader(private val context: Context) {
         /** Ids per `IN (...)` list, well under SQLite's 999 arguments. */
         const val CHUNK = 500
     }
+}
+
+/**
+ * WI-042: the ReplayGain tags of one file, read from its bytes
+ * (MediaMetadataRetriever does not expose them): ID3v2.2–2.4 `TXXX` frames
+ * (MP3), FLAC's Vorbis comment block, the comment header of Ogg Vorbis and
+ * Opus files, and MP4 freeform atoms (`----:com.apple.iTunes:replaygain_*`).
+ * Big parts (pictures, audio) are skipped by seeking, never read.
+ *
+ * Answers the raw tag texts, keyed `trackGain`, `trackPeak`, `albumGain`,
+ * `albumPeak` (ReplayGain) and `r128TrackGain`, `r128AlbumGain` (Opus);
+ * Dart reads the numbers (`ReplayGain.fromTags`). The first value of a key
+ * wins. A malformed file gives what was read before the fault.
+ */
+internal object ReplayGainTags {
+
+    fun read(channel: FileChannel): Map<String, String> {
+        val found = HashMap<String, String>()
+        val file = Source { pos, n -> readAt(channel, pos, n) }
+        val size = channel.size()
+        var start = 0L
+        var head = file.read(0, 12) ?: return found
+        if (ascii(head, 0, 3) == "ID3") {
+            start = readId3(file, 0, found)
+            // A FLAC file may carry an ID3 tag in front of its own header.
+            head = file.read(start, 12) ?: return found
+        }
+        when {
+            ascii(head, 0, 4) == "fLaC" -> readFlac(file, start + 4, found)
+            ascii(head, 0, 4) == "OggS" -> readOgg(channel, start, found)
+            ascii(head, 4, 4) == "ftyp" -> readMp4(file, start, size, found, 0)
+        }
+        return found
+    }
+
+    /** Reads [n] bytes at [pos]; null when the source ends before. */
+    private fun interface Source {
+        fun read(pos: Long, n: Int): ByteArray?
+    }
+
+    private fun arraySource(bytes: ByteArray) = Source { pos, n ->
+        if (pos < 0 || n < 0 || pos + n > bytes.size) {
+            null
+        } else {
+            bytes.copyOfRange(pos.toInt(), pos.toInt() + n)
+        }
+    }
+
+    private fun readAt(channel: FileChannel, pos: Long, n: Int): ByteArray? {
+        if (pos < 0 || n < 0) return null
+        val buffer = ByteBuffer.allocate(n)
+        var at = pos
+        while (buffer.hasRemaining()) {
+            val read = channel.read(buffer, at)
+            if (read <= 0) return null
+            at += read
+        }
+        return buffer.array()
+    }
+
+    private fun keyOf(name: String): String? = when (name.trim().uppercase(Locale.ROOT)) {
+        "REPLAYGAIN_TRACK_GAIN" -> "trackGain"
+        "REPLAYGAIN_TRACK_PEAK" -> "trackPeak"
+        "REPLAYGAIN_ALBUM_GAIN" -> "albumGain"
+        "REPLAYGAIN_ALBUM_PEAK" -> "albumPeak"
+        "R128_TRACK_GAIN" -> "r128TrackGain"
+        "R128_ALBUM_GAIN" -> "r128AlbumGain"
+        else -> null
+    }
+
+    private fun put(found: MutableMap<String, String>, name: String, value: String) {
+        val key = keyOf(name) ?: return
+        val text = value.trim().trimEnd('\u0000')
+        if (text.isNotEmpty() && key !in found) found[key] = text
+    }
+
+    // ID3v2 -------------------------------------------------------------------
+
+    /** Reads the ID3v2 tag at [offset]; returns the offset after it. */
+    private fun readId3(src: Source, offset: Long, found: MutableMap<String, String>): Long {
+        val header = src.read(offset, 10) ?: return offset
+        val major = header[3].toInt() and 0xFF
+        val flags = header[5].toInt() and 0xFF
+        val size = syncsafe(header, 6)
+        val footer = if (major == 4 && flags and 0x10 != 0) 10 else 0
+        val end = offset + 10 + size + footer
+        if (major !in 2..4 || size <= 0) return end
+        if (flags and 0x80 != 0 && major < 4) {
+            // The whole tag is unsynchronised (v2.2 / v2.3): undone in memory.
+            if (size > MAX_UNSYNCHRONISED_TAG) return end
+            val bytes = src.read(offset + 10, size) ?: return end
+            val plain = resynchronised(bytes)
+            readId3Frames(arraySource(plain), 0, plain.size.toLong(), major, flags, found)
+        } else {
+            readId3Frames(src, offset + 10, offset + 10 + size, major, flags, found)
+        }
+        return end
+    }
+
+    private fun readId3Frames(
+        src: Source,
+        start: Long,
+        end: Long,
+        major: Int,
+        tagFlags: Int,
+        found: MutableMap<String, String>,
+    ) {
+        var pos = start
+        if (tagFlags and 0x40 != 0 && major >= 3) {
+            // Extended header: v2.4 counts itself (syncsafe), v2.3 does not.
+            val ext = src.read(pos, 4) ?: return
+            pos += if (major == 4) syncsafe(ext, 0).toLong() else int32(ext, 0) + 4L
+        }
+        val headerSize = if (major == 2) 6 else 10
+        while (pos + headerSize <= end) {
+            val h = src.read(pos, headerSize) ?: return
+            if (h[0].toInt() == 0) return // Padding.
+            val id: String
+            val size: Long
+            var frameFlags = 0
+            if (major == 2) {
+                id = ascii(h, 0, 3)
+                size = int24(h, 3).toLong()
+            } else {
+                id = ascii(h, 0, 4)
+                size = if (major == 4) syncsafe(h, 4).toLong() else int32(h, 4)
+                frameFlags = h[9].toInt() and 0xFF
+            }
+            if (size < 0 || pos + headerSize + size > end) return
+            if ((id == "TXXX" || id == "TXX") && size in 1..MAX_TEXT) {
+                src.read(pos + headerSize, size.toInt())
+                    ?.let { frameData(it, major, frameFlags) }
+                    ?.let { readTxxx(it, found) }
+            }
+            pos += headerSize + size
+        }
+    }
+
+    /** The frame's text bytes, or null when compressed or encrypted. */
+    private fun frameData(data: ByteArray, major: Int, flags: Int): ByteArray? {
+        var skip = 0
+        var unsynchronised = false
+        when (major) {
+            3 -> {
+                if (flags and 0xC0 != 0) return null // Compressed / encrypted.
+                if (flags and 0x20 != 0) skip += 1 // Group id.
+            }
+            4 -> {
+                if (flags and 0x0C != 0) return null // Compressed / encrypted.
+                if (flags and 0x40 != 0) skip += 1 // Group id.
+                if (flags and 0x01 != 0) skip += 4 // Data length indicator.
+                unsynchronised = flags and 0x02 != 0
+            }
+        }
+        if (skip >= data.size) return null
+        val bytes = data.copyOfRange(skip, data.size)
+        return if (unsynchronised) resynchronised(bytes) else bytes
+    }
+
+    /** `TXXX`: encoding, description, value. */
+    private fun readTxxx(data: ByteArray, found: MutableMap<String, String>) {
+        if (data.isEmpty()) return
+        val encoding = data[0].toInt()
+        val charset = when (encoding) {
+            0 -> Charsets.ISO_8859_1
+            1 -> Charsets.UTF_16
+            2 -> Charsets.UTF_16BE
+            3 -> Charsets.UTF_8
+            else -> return
+        }
+        val wide = encoding == 1 || encoding == 2
+        val descEnd = terminator(data, 1, wide)
+        if (descEnd < 0) return
+        val description = String(data, 1, descEnd - 1, charset)
+        val valueStart = descEnd + if (wide) 2 else 1
+        if (valueStart > data.size) return
+        val valueEnd = terminator(data, valueStart, wide).let { if (it < 0) data.size else it }
+        put(found, description, String(data, valueStart, valueEnd - valueStart, charset))
+    }
+
+    /** Index of the string end (0, or 00 00 aligned when [wide]); -1 when none. */
+    private fun terminator(data: ByteArray, from: Int, wide: Boolean): Int {
+        if (!wide) {
+            for (i in from until data.size) if (data[i].toInt() == 0) return i
+            return -1
+        }
+        var i = from
+        while (i + 1 < data.size) {
+            if (data[i].toInt() == 0 && data[i + 1].toInt() == 0) return i
+            i += 2
+        }
+        return -1
+    }
+
+    /** Undoes ID3 unsynchronisation: `FF 00` → `FF`. */
+    private fun resynchronised(bytes: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream(bytes.size)
+        var i = 0
+        while (i < bytes.size) {
+            val b = bytes[i]
+            out.write(b.toInt())
+            i += if (b == 0xFF.toByte() && i + 1 < bytes.size && bytes[i + 1].toInt() == 0) 2 else 1
+        }
+        return out.toByteArray()
+    }
+
+    // FLAC and Vorbis comments -------------------------------------------------
+
+    private fun readFlac(src: Source, start: Long, found: MutableMap<String, String>) {
+        var pos = start
+        repeat(MAX_FLAC_BLOCKS) {
+            val h = src.read(pos, 4) ?: return
+            val last = h[0].toInt() and 0x80 != 0
+            val type = h[0].toInt() and 0x7F
+            val length = int24(h, 1).toLong()
+            if (type == 4) {
+                readVorbisComments(src, pos + 4, found)
+                return
+            }
+            if (last || type == 127) return
+            pos += 4 + length
+        }
+    }
+
+    /** A Vorbis comment structure (little-endian lengths) at [start]. */
+    private fun readVorbisComments(src: Source, start: Long, found: MutableMap<String, String>) {
+        var pos = start
+        val vendor = uint32le(src.read(pos, 4) ?: return)
+        pos += 4 + vendor
+        val count = uint32le(src.read(pos, 4) ?: return)
+        pos += 4
+        var i = 0L
+        while (i < minOf(count, MAX_COMMENTS)) {
+            val length = uint32le(src.read(pos, 4) ?: return)
+            pos += 4
+            if (length in 1..MAX_TEXT) {
+                val text = String(src.read(pos, length.toInt()) ?: return, Charsets.UTF_8)
+                val eq = text.indexOf('=')
+                if (eq > 0) put(found, text.substring(0, eq), text.substring(eq + 1))
+            }
+            pos += length
+            i++
+        }
+    }
+
+    // Ogg (Vorbis, Opus) -------------------------------------------------------
+
+    /**
+     * The comment header is the second packet of the first logical stream
+     * and starts on its second page (Vorbis I §4.2, RFC 7845 §3). It is read
+     * through [OggPayload], the stream's page payloads joined up.
+     */
+    private fun readOgg(channel: FileChannel, start: Long, found: MutableMap<String, String>) {
+        val payload = OggPayload(channel, start)
+        val magic = payload.read(0, 8) ?: return
+        when {
+            magic[0].toInt() == 3 && ascii(magic, 1, 6) == "vorbis" ->
+                readVorbisComments(payload, 7, found)
+            ascii(magic, 0, 8) == "OpusTags" -> readVorbisComments(payload, 8, found)
+        }
+    }
+
+    /**
+     * The payloads of the pages after the first one of the stream that
+     * starts at [start], as one run of bytes; pages are mapped as reads
+     * reach them, reading only their headers.
+     */
+    private class OggPayload(private val channel: FileChannel, start: Long) : Source {
+        /** Mapped payload pieces: logical start, file position, length. */
+        private val pieces = ArrayList<LongArray>()
+        private var mapped = 0L
+        private var nextPage: Long = -1
+        private var serial = -1L
+        private var pages = 0
+
+        init {
+            readAt(channel, start, 27)?.let { first ->
+                if (ascii(first, 0, 4) == "OggS") {
+                    serial = uint32le(first.copyOfRange(14, 18))
+                    nextPage = pageEnd(start, first)
+                }
+            }
+        }
+
+        /** The position after the page at [pos] with [header] (27 bytes). */
+        private fun pageEnd(pos: Long, header: ByteArray): Long {
+            val segments = header[26].toInt() and 0xFF
+            val table = readAt(channel, pos + 27, segments) ?: return -1
+            val payload = table.sumOf { it.toInt() and 0xFF }
+            return pos + 27 + segments + payload
+        }
+
+        private fun mapUpTo(end: Long): Boolean {
+            while (mapped < end) {
+                if (nextPage < 0 || pages >= MAX_OGG_PAGES) return false
+                val pos = nextPage
+                val header = readAt(channel, pos, 27) ?: return false
+                if (ascii(header, 0, 4) != "OggS") return false
+                val segments = header[26].toInt() and 0xFF
+                val table = readAt(channel, pos + 27, segments) ?: return false
+                val length = table.sumOf { it.toInt() and 0xFF }.toLong()
+                nextPage = pos + 27 + segments + length
+                pages++
+                if (uint32le(header.copyOfRange(14, 18)) != serial) continue
+                pieces.add(longArrayOf(mapped, pos + 27 + segments, length))
+                mapped += length
+            }
+            return true
+        }
+
+        override fun read(pos: Long, n: Int): ByteArray? {
+            if (pos < 0 || n < 0 || !mapUpTo(pos + n)) return null
+            val out = ByteArray(n)
+            var done = 0
+            for (piece in pieces) {
+                if (done == n) break
+                val (logical, file, length) = Triple(piece[0], piece[1], piece[2])
+                val want = pos + done
+                if (want >= logical + length || want < logical) continue
+                val take = minOf((logical + length - want).toInt(), n - done)
+                val bytes = readAt(channel, file + (want - logical), take) ?: return null
+                bytes.copyInto(out, done)
+                done += take
+            }
+            return if (done == n) out else null
+        }
+    }
+
+    // MP4 ----------------------------------------------------------------------
+
+    /** Walks the atoms in [start, end); the path to the tags is moov/udta/meta/ilst. */
+    private fun readMp4(
+        src: Source,
+        start: Long,
+        end: Long,
+        found: MutableMap<String, String>,
+        depth: Int,
+    ) {
+        if (depth > MAX_MP4_DEPTH) return
+        var pos = start
+        while (pos + 8 <= end) {
+            val h = src.read(pos, 8) ?: return
+            var size = int32(h, 0)
+            val type = ascii(h, 4, 4)
+            var header = 8L
+            if (size == 1L) {
+                size = int64(src.read(pos + 8, 8) ?: return)
+                header = 16
+            } else if (size == 0L) {
+                size = end - pos
+            }
+            if (size < header || pos + size > end) return
+            val body = pos + header
+            val bodyEnd = pos + size
+            when (type) {
+                "moov", "udta", "ilst" -> readMp4(src, body, bodyEnd, found, depth + 1)
+                "meta" -> {
+                    // iTunes: a full box (4 bytes version and flags) before
+                    // the children; QuickTime: `hdlr` straight away.
+                    val next = src.read(body, 8) ?: return
+                    val children = if (ascii(next, 4, 4) == "hdlr") body else body + 4
+                    readMp4(src, children, bodyEnd, found, depth + 1)
+                }
+                "----" -> readFreeform(src, body, bodyEnd, found)
+            }
+            pos += size
+        }
+    }
+
+    /** A freeform item: `mean`, `name` and `data` children. */
+    private fun readFreeform(src: Source, start: Long, end: Long, found: MutableMap<String, String>) {
+        var name: String? = null
+        var value: String? = null
+        var pos = start
+        while (pos + 8 <= end) {
+            val h = src.read(pos, 8) ?: return
+            val size = int32(h, 0)
+            if (size < 8 || pos + size > end) return
+            when (ascii(h, 4, 4)) {
+                // Both after 4 bytes of version and flags; `data` then has
+                // 4 bytes of locale before the text.
+                "name" -> if (size - 12 in 1..MAX_TEXT) {
+                    name = src.read(pos + 12, (size - 12).toInt())?.let { String(it, Charsets.UTF_8) }
+                }
+                "data" -> if (size - 16 in 1..MAX_TEXT) {
+                    value = src.read(pos + 16, (size - 16).toInt())?.let { String(it, Charsets.UTF_8) }
+                }
+            }
+            pos += size
+        }
+        val itemName = name
+        val itemValue = value
+        if (itemName != null && itemValue != null) put(found, itemName, itemValue)
+    }
+
+    // Numbers ------------------------------------------------------------------
+
+    private fun ascii(b: ByteArray, from: Int, n: Int): String =
+        if (from + n > b.size) "" else String(b, from, n, Charsets.ISO_8859_1)
+
+    private fun u(b: ByteArray, i: Int) = b[i].toInt() and 0xFF
+
+    private fun syncsafe(b: ByteArray, i: Int): Int =
+        (u(b, i) and 0x7F shl 21) or (u(b, i + 1) and 0x7F shl 14) or
+            (u(b, i + 2) and 0x7F shl 7) or (u(b, i + 3) and 0x7F)
+
+    private fun int24(b: ByteArray, i: Int): Int =
+        (u(b, i) shl 16) or (u(b, i + 1) shl 8) or u(b, i + 2)
+
+    /** Unsigned 32-bit big-endian. */
+    private fun int32(b: ByteArray, i: Int): Long =
+        ((u(b, i).toLong() shl 24) or (u(b, i + 1).toLong() shl 16) or
+            (u(b, i + 2).toLong() shl 8) or u(b, i + 3).toLong())
+
+    private fun int64(b: ByteArray): Long = (int32(b, 0) shl 32) or int32(b, 4)
+
+    /** Unsigned 32-bit little-endian. */
+    private fun uint32le(b: ByteArray): Long =
+        (u(b, 0).toLong() or (u(b, 1).toLong() shl 8) or
+            (u(b, 2).toLong() shl 16) or (u(b, 3).toLong() shl 24))
+
+    /** A text frame or comment longer than this is not a gain tag. */
+    private const val MAX_TEXT = 4096L
+
+    /** Unsynchronised v2.2 / v2.3 tags read into memory up to this size. */
+    private const val MAX_UNSYNCHRONISED_TAG = 4 * 1024 * 1024
+
+    private const val MAX_FLAC_BLOCKS = 64
+    private const val MAX_COMMENTS = 1024L
+    private const val MAX_OGG_PAGES = 2048
+    private const val MAX_MP4_DEPTH = 6
 }

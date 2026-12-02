@@ -46,6 +46,19 @@ class Tracks extends Table {
   DateTimeColumn get dateModified => dateTime()();
   TextColumn get artworkPath => text().nullable()();
 
+  // ReplayGain (WI-042, schema v6): the file's tags, null when it has none.
+  RealColumn get replayGainTrackDb => real().nullable()();
+  RealColumn get replayGainTrackPeak => real().nullable()();
+  RealColumn get replayGainAlbumDb => real().nullable()();
+  RealColumn get replayGainAlbumPeak => real().nullable()();
+
+  /// Whether the scan has read the file's ReplayGain tags. Every track the
+  /// scan writes has; the v6 migration clears it on the tracks stored
+  /// before, so the next scan reads their tags once, even when the file
+  /// did not change (`ScanBaseline.gainUnread`).
+  BoolColumn get replayGainRead =>
+      boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

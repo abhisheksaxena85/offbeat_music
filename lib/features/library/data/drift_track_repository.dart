@@ -103,6 +103,10 @@ TracksCompanion _trackToRow(Track track) => TracksCompanion.insert(
   dateAdded: storedDateTime(track.dateAdded),
   dateModified: storedDateTime(track.dateModified),
   artworkPath: Value(track.artworkPath),
+  replayGainTrackDb: Value(track.replayGain.trackGainDb),
+  replayGainTrackPeak: Value(track.replayGain.trackPeak),
+  replayGainAlbumDb: Value(track.replayGain.albumGainDb),
+  replayGainAlbumPeak: Value(track.replayGain.albumPeak),
 );
 
 TagOverridesCompanion _overrideToRow(TagOverride override) =>

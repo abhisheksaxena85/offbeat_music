@@ -19,6 +19,7 @@ import 'package:offbeat_music/features/library/domain/folder.dart';
 import 'package:offbeat_music/features/library/domain/genre.dart';
 import 'package:offbeat_music/features/library/domain/lyrics_cache_entry.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
+import 'package:offbeat_music/features/library/domain/replay_gain.dart';
 import 'package:offbeat_music/features/library/domain/tag_override.dart';
 import 'package:offbeat_music/features/library/domain/track.dart';
 
@@ -495,6 +496,81 @@ void main() {
       await scan();
 
       expect(await marks(), isEmpty);
+    });
+  });
+
+  group('ReplayGain (WI-042)', () {
+    const gain = ReplayGain(
+      trackGainDb: -6.5,
+      trackPeak: 0.95,
+      albumGainDb: -7.25,
+      albumPeak: 0.99,
+    );
+
+    test('the gain a track comes with is stored and read back', () async {
+      final library = sourceLibrary(3);
+      source
+        ..put(library[0].copyWith(replayGain: gain))
+        ..put(library[1])
+        ..put(
+          library[2].copyWith(replayGain: const ReplayGain(trackGainDb: 2)),
+        );
+
+      await scan();
+
+      expect((await storedTracks()).map((t) => t.replayGain), [
+        gain,
+        ReplayGain.none,
+        const ReplayGain(trackGainDb: 2),
+      ]);
+      final rows = await db.select(db.tracks).get();
+      expect(rows.every((r) => r.replayGainRead), isTrue);
+    });
+
+    test('after the v6 migration, the next scan reads every unchanged track '
+        'once for its tags, then never again', () async {
+      final library = sourceLibrary(4);
+      library.forEach(source.put);
+      await scan();
+      // What the v6 migration leaves: the tracks stored before, tags unread.
+      await db.customStatement('UPDATE tracks SET replay_gain_read = 0');
+      // The files did not change; the scan now finds their tags.
+      for (final track in library) {
+        source.put(track.copyWith(replayGain: gain));
+      }
+
+      final first = await scanResult();
+
+      expect(source.delivered.last, [for (final t in library) t.id]);
+      expect(first.updated, 4);
+      expect(
+        (await storedTracks()).map((t) => t.replayGain),
+        List.filled(4, gain),
+      );
+      expect(
+        (await db.select(db.tracks).get()).every((r) => r.replayGainRead),
+        isTrue,
+      );
+
+      writes.reset();
+      final second = await scanResult();
+      expect(source.delivered.last, isEmpty);
+      expect(second.changed, isFalse);
+      expect(writes.statements, 0);
+    });
+
+    test('a track whose tags were read is not read again for them', () async {
+      final library = sourceLibrary(2);
+      library.forEach(source.put);
+      await scan();
+      await db.customStatement(
+        "UPDATE tracks SET replay_gain_read = 0 WHERE id = '${library[1].id.value}'",
+      );
+
+      await scan();
+
+      expect(source.delivered.last, [library[1].id]);
+      expect(source.baselines.last.gainUnread, {library[1].id});
     });
   });
 

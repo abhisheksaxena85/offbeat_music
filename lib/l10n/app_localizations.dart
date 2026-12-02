@@ -1942,6 +1942,36 @@ abstract class AppLocalizations {
   /// **'Keeps every song at a similar loudness'**
   String get settingsNormaliseVolumeBody;
 
+  /// B-S51 heading of Studio's Playback settings (S-51).
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get playbackSettingsTitle;
+
+  /// B-S51 caption above the speed steps; also how the steps are read out.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get playbackSettingsSpeed;
+
+  /// B-S51 caption above Resume after a call and Pause when headphones disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'When something interrupts'**
+  String get playbackSettingsInterruptions;
+
+  /// B-S51 switch: playback paused by a call plays again when it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume after a call'**
+  String get playbackSettingsResumeAfterCall;
+
+  /// B-S51 switch: playback pauses when headphones are unplugged or a headset goes away.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause when headphones disconnect'**
+  String get playbackSettingsPauseOnDisconnect;
+
   /// S-60 caption above Music folders and Scan for new music.
   ///
   /// In en, this message translates to:

@@ -29,7 +29,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -147,7 +147,7 @@ void main() {
     final db = AppDatabase(schema.newConnection());
     addTearDown(db.close);
 
-    await verifier.migrateAndValidate(db, 5);
+    await verifier.migrateAndValidate(db, db.schemaVersion);
 
     final plays = await (db.select(
       db.playEvents,
@@ -194,6 +194,66 @@ void main() {
       db.playEvents,
     )..where((e) => e.id.equals(3))).getSingle();
     expect((newest.sourceKind, newest.sourceId), ('playlist', '3'));
+  });
+
+  test('upgrade from v5 keeps the tracks, with no gain and their tags not '
+      'read yet (WI-042)', () async {
+    final schema = await verifier.schemaAt(5);
+    schema.rawDatabase.execute(
+      "INSERT INTO tracks (id, uri, title, artist, artist_id, album, "
+      "album_id, duration_ms, date_added, date_modified) VALUES ('ms:7', "
+      "'content://media/external/audio/media/7', 'Low Tide', 'Mira Solanke', "
+      "'ms:1', 'Harbour Lights', 'ms:10', 180000, "
+      "'2026-06-01T08:00:00.000Z', '2026-06-01T08:00:00.000Z')",
+    );
+    final db = AppDatabase(schema.newConnection());
+    addTearDown(db.close);
+
+    await verifier.migrateAndValidate(db, db.schemaVersion);
+
+    final old = await db.select(db.tracks).getSingle();
+    expect(
+      (
+        old.title,
+        old.replayGainTrackDb,
+        old.replayGainTrackPeak,
+        old.replayGainAlbumDb,
+        old.replayGainAlbumPeak,
+        old.replayGainRead,
+      ),
+      ('Low Tide', null, null, null, null, false),
+    );
+
+    // A track written from now on has had its tags read (the default).
+    await db
+        .into(db.tracks)
+        .insert(
+          TracksCompanion.insert(
+            id: 'ms:8',
+            uri: 'content://media/external/audio/media/8',
+            title: 'Salt Road',
+            artist: 'Mira Solanke',
+            artistId: 'ms:1',
+            album: 'Harbour Lights',
+            albumId: 'ms:10',
+            durationMs: 200000,
+            dateAdded: DateTime.utc(2026, 12, 2),
+            dateModified: DateTime.utc(2026, 12, 2),
+            replayGainTrackDb: const Value(-6.5),
+            replayGainTrackPeak: const Value(0.95),
+          ),
+        );
+    final added = await (db.select(
+      db.tracks,
+    )..where((t) => t.id.equals('ms:8'))).getSingle();
+    expect(
+      (
+        added.replayGainTrackDb,
+        added.replayGainTrackPeak,
+        added.replayGainRead,
+      ),
+      (-6.5, 0.95, true),
+    );
   });
 
   test('a fresh v5 database stores a play with its source and a session '

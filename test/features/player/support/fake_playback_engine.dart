@@ -56,6 +56,7 @@ final class FakePlaybackEngine implements PlaybackEngine {
 
   EngineRepeat repeat = EngineRepeat.off;
   double volume = 1;
+  double speed = 1;
   bool shuffle = false;
 
   /// The order made when shuffle was turned on (or a queue loaded with it
@@ -253,6 +254,12 @@ final class FakePlaybackEngine implements PlaybackEngine {
   }
 
   @override
+  Future<void> setSpeed(double speed) async {
+    calls.add('setSpeed($speed)');
+    this.speed = speed;
+  }
+
+  @override
   Future<void> stop() async {
     calls.add('stop');
     _emit(playing: false, processing: EngineProcessing.idle);
@@ -263,6 +270,21 @@ final class FakePlaybackEngine implements PlaybackEngine {
     calls.add('dispose');
     disposed = true;
     await _snapshots.close();
+    await _autoAdvances.close();
+  }
+
+  final _autoAdvances = StreamController<int>.broadcast(sync: true);
+
+  @override
+  Stream<int> get autoAdvances => _autoAdvances.stream;
+
+  /// The current item ended and the engine moved on to [index] by itself,
+  /// still playing, at its start (WI-042): the state, then the notice, as
+  /// just_audio sends them.
+  void autoAdvance(int index) {
+    position = Duration.zero;
+    _emit(index: index, processing: EngineProcessing.ready);
+    _autoAdvances.add(index);
   }
 
   /// Reports that the source at [index] cannot be played.

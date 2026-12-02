@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-041 — Equalizer, Done 2026-12-02. Next `Ready`: WI-042 — Playback settings: gapless, speed, normalise volume.
+None. Last closed: WI-042 — Playback settings: gapless, speed, normalise volume, Done 2026-12-02. Next `Ready`: WI-043 — Crossfade.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -20,6 +20,7 @@ Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after 
 | BUG-009 | Search results don't refresh while a scan changes the library | `docs/features/FEAT-002-flutter-app/work-items/BUG-009-search-results-stale-after-scan.md` |
 | BUG-010 | An album whose artist tag is missing reads "Album by" with nothing after it (Library, Search) | `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` |
 | BUG-011 | Two unexplained navigation glitches, each seen once on the emulator: a relaunch showed Settings (WI-031), Close on Track options then swipe up ended on Home (WI-038) | `docs/features/FEAT-002-flutter-app/work-items/BUG-011-unexplained-navigation-glitches.md` |
+| BUG-012 | The Storage sheet's "Clear cache" test fails on a loaded machine (fixed ~300 ms wait for real file deletes) | `docs/features/FEAT-002-flutter-app/work-items/BUG-012-storage-sheet-test-under-load.md` |
 
 BUG-005 is not in this list: it was already Done and committed (`2ddf996`, option A) when the rule came in; owner decision 2026-12-01: it stays Done, not reverted.
 
@@ -39,9 +40,9 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 |---|---|
 | FEAT | FEAT-004 |
 | WI | WI-056 |
-| BUG | BUG-012 |
+| BUG | BUG-013 |
 | ADR | ADR-010 |
-| ARCH snapshot | ARCH-047 |
+| ARCH snapshot | ARCH-050 |
 
 ## Open device checks (by work item)
 
@@ -61,6 +62,8 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 - [ ] **Click at the join** (WI-024 AC3): listen on headphones at 0:30 (A → B join) and 1:00 (the wrap with repeat all) → no click, gap or thump. (On the emulator: 0 underruns and one AudioTrack over 21 joins.)
 - [ ] **Equalizer by ear** (WI-041 AC2, added 2026-12-02, owner instruction: recommended option taken): in Studio, play a song, open Studio → Equalizer, pick Bass boost → the bass is clearly louder; Flat → back as before; the switch off → as before. (On the API 37 emulator: the NXP Equalizer on the player's audio session went from `Enabled n` to `y` and the five gains were stored; nobody listened.)
 - [ ] **Equalizer per output** (WI-041 AC2): with the speaker on Vocal, plug in headphones (or connect a Bluetooth headset) → the screen says "Saved for Headphones" (or the headset's name) and plays that output's own settings (off at first); pick Bass boost; unplug → "Saved for Phone speaker", Vocal again; plug in again → Bass boost; restart the app with headphones in → Bass boost. (The emulator connects no headphones: `adb emu event send EV_SW:2:1` was accepted but Android added no wired device; per-output switching and restart are unit-tested in `equalizer_providers_test.dart`.)
+- [ ] **Normalise volume by ear** (WI-042, added 2026-12-02, recommended option taken): with Normalise volume on, play a quiet-mastered and a loud-mastered tagged song one after the other → they sound about as loud; a song tagged above 0 dB is louder than with Normalise off and does not distort; an album played in order keeps its quiet and loud songs as mastered. (On the API 37 emulator: the tags of 11 test files were read and stored, the Loudness Enhancer on the player's session went `Enabled y` for a +1.5 dB song and `n` for an untagged one, speed 1.25 reached the media session; nobody listened.)
+- [ ] **Gapless by ear** (WI-042): a live or concept album that runs from one song into the next plays with no gap with Gapless on, and with a 2-second pause with it off. (On the emulator the pause was seen in the media session: speed 0 at the next song's start for about 2 s, then playing.)
 
 ## Features
 
@@ -117,7 +120,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-039 | FEAT-002 | Settings (with the Mode switch) and appearance | WI-038 | Done (Android only, ADR-009; owner decision 2026-12-01: Album / Artist "More options", option A for the button only; owner instruction 2026-12-02: recommended options taken — Appearance applied app-wide (`lib/app/app.dart`, `lib/design/theme/**`, four music components), `test/app/routes/*`; `ModeSwitch` fixed for pushed screens; BUG-011 logged) | 2026-12-02 | 2026-12-02 |
 | WI-040 | FEAT-002 | Studio tab and You tab | WI-039 | Done (Android only, ADR-009; carried WI-039's Library-choices row, owner decision 2026-12-01; owner instruction 2026-12-02: recommended options taken — `test/app/routes/route_table_test.dart`; You as drawn, without top artists / track count) | 2026-12-02 | 2026-12-02 |
 | WI-041 | FEAT-002 | Equalizer | WI-040 | Done (Android only, ADR-009; owner instruction 2026-12-02: recommended options taken — `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`, gains of a curve set by hand per slot, listening and headphones checks to WI-052) | 2026-12-02 | 2026-12-02 |
-| WI-042 | FEAT-002 | Playback settings: gapless, speed, normalise volume | WI-041 | Ready | — | — |
+| WI-042 | FEAT-002 | Playback settings: gapless, speed, normalise volume | WI-041 | Done (Android only, ADR-009; owner approvals 2026-12-02: the Kotlin plugin `MediaStoreReader.kt` / `MusicLibraryPlugin.kt`, `lib/core/database/**` with their tests, `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`; listening checks to WI-052; BUG-012 logged) | 2026-12-02 | 2026-12-02 |
 | WI-043 | FEAT-002 | Crossfade | WI-042 | Ready | — | — |
 | WI-044 | FEAT-002 | Output device and car mode | WI-043 | Ready | — | — |
 | WI-045 | FEAT-002 | Folders, genre and history | WI-044 | Ready | — | — |
@@ -139,6 +142,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | BUG-009 | FEAT-002 | Search results don't refresh while a scan changes the library (the controller searches once per query). Found in WI-032. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-009-search-results-stale-after-scan.md` | WI-032 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-010 | FEAT-002 | An album whose artist tag is missing reads "Album by" with nothing after it: the Library's album rows and tiles (WI-033) and Search's album rows and top result (WI-032) put the blank artist into "Album by {artist}"; WI-022 stores a missing artist blank and expects screens to show a placeholder. Found in WI-033 session 3 on the API 37 emulator. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` | WI-033 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-011 | FEAT-002 | Two unexplained navigation glitches, each seen once on the API 37 emulator and not reproduced: (1) WI-031 session 3: a relaunch showed the Settings placeholder before any tap (1 of 5 launches); (2) WI-038 session 1: on a just-booted emulator, Close on Track options then a swipe up on Now Playing ended on Home (1 of 5 runs). Logged in WI-039 session 1 (owner instruction). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-011-unexplained-navigation-glitches.md` | WI-031, WI-038 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
+| BUG-012 | FEAT-002 | The Storage sheet's "Clear cache" widget test (`storage_sheet_test.dart`, WI-039) fails under load: its `settle` gives the real cache-folder deletes a fixed ~300 ms, and the artwork folder was still there (failed in WI-042's Before run and session 2's full run; passes alone). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-012-storage-sheet-test-under-load.md` | WI-053 | Deferred (owner rule 2026-12-01) | 2026-12-02 | — |
 | BUG-001 | FEAT-001 | Playlist title "Rain on the window" is cut to "Rain on the windo…" by half a pixel on three Studio artboards (`B-S10-Home`, `B-S23-Genre`, `B-S76a-LightHome`), and so in the Studio preview on S-06; the automated truncation check misses overflow under one pixel. Found during WI-010. **Note 2026-12-01 (WI-031, AC3):** the Flutter app reproduces it (132.5 px in card type on a 132 px card) and now avoids it: one-line card titles narrow along the font's width axis by at most 3 % before they ellipsise (`OffbeatFitText`, used by `OffbeatCard`); the design canvas itself is unchanged | — | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 
 ## Proposed / parked requests

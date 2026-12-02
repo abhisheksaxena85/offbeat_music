@@ -3,6 +3,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../domain/audio_focus.dart';
 import 'android_device_equalizer.dart';
+import 'android_device_loudness.dart';
 import 'audio_session_focus.dart';
 import 'channel_source_availability.dart';
 import 'just_audio_engine.dart';
@@ -43,7 +44,8 @@ AudioServiceConfig offbeatAudioServiceConfig({
 
 /// Sets the audio session up for music and starts the background audio
 /// service with the app's handler (one just_audio player with the device's
-/// equalizer in its audio pipeline (WI-041), the source check, the audio
+/// equalizer (WI-041) and loudness enhancer (WI-042, "Normalise volume") in
+/// its audio pipeline, the source check, the audio
 /// focus and the user's interruption settings). Call once, before the first
 /// frame.
 Future<OffbeatAudioHandler> startOffbeatAudio({
@@ -54,12 +56,13 @@ Future<OffbeatAudioHandler> startOffbeatAudio({
   return AudioService.init(
     builder: () {
       final equalizer = AndroidDeviceEqualizer();
+      final loudness = AndroidDeviceLoudness();
       return OffbeatAudioHandler(
         JustAudioEngine(
           player: AudioPlayer(
             handleInterruptions: false,
             audioPipeline: AudioPipeline(
-              androidAudioEffects: [equalizer.effect],
+              androidAudioEffects: [equalizer.effect, loudness.effect],
             ),
           ),
         ),
@@ -67,6 +70,7 @@ Future<OffbeatAudioHandler> startOffbeatAudio({
         focus: focus,
         preferences: preferences,
         equalizer: equalizer,
+        loudness: loudness,
       );
     },
     config: config,

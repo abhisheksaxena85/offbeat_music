@@ -23,6 +23,14 @@ final class JustAudioEngine implements PlaybackEngine {
         onError: _forwardError,
       ),
       _player.errorStream.listen(_forwardError),
+      _player.positionDiscontinuityStream.listen((discontinuity) {
+        final index = discontinuity.event.currentIndex;
+        if (discontinuity.reason == PositionDiscontinuityReason.autoAdvance &&
+            index != null &&
+            !_autoAdvances.isClosed) {
+          _autoAdvances.add(index);
+        }
+      }),
     ];
   }
 
@@ -32,6 +40,7 @@ final class JustAudioEngine implements PlaybackEngine {
   /// [StartFirstShuffleOrder.next] to place items in the play order.
   StartFirstShuffleOrder _shuffleOrder = StartFirstShuffleOrder(0);
   final _snapshots = StreamController<EngineSnapshot>.broadcast();
+  final _autoAdvances = StreamController<int>.broadcast();
   late final List<StreamSubscription<Object?>> _subscriptions;
 
   @override
@@ -39,6 +48,9 @@ final class JustAudioEngine implements PlaybackEngine {
 
   @override
   Stream<EngineSnapshot> get snapshots => _snapshots.stream;
+
+  @override
+  Stream<int> get autoAdvances => _autoAdvances.stream;
 
   @override
   Duration get position => _player.position;
@@ -176,6 +188,9 @@ final class JustAudioEngine implements PlaybackEngine {
   Future<void> setVolume(double volume) => _player.setVolume(volume);
 
   @override
+  Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
+  @override
   Future<void> stop() => _player.stop();
 
   @override
@@ -184,6 +199,7 @@ final class JustAudioEngine implements PlaybackEngine {
       await subscription.cancel();
     }
     await _snapshots.close();
+    await _autoAdvances.close();
     await _player.dispose();
   }
 

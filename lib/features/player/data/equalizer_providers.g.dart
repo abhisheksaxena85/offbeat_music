@@ -158,6 +158,10 @@ String _$equalizerMappingHash() => r'e7c6311183e50688b6956ce5e45b8442e8b3f9c4';
 /// (headphones in, speaker again). Start-up reads it once; it then runs for
 /// the life of the app. A change the device refuses is logged; the next one
 /// tries again.
+///
+/// It listens through the container, not `ref.listen`: Riverpod pauses a
+/// provider's own listeners while nothing listens to it, and after S-01
+/// nothing listens to start-up's `appReady`.
 
 @ProviderFor(equalizerSync)
 final equalizerSyncProvider = EqualizerSyncProvider._();
@@ -167,6 +171,10 @@ final equalizerSyncProvider = EqualizerSyncProvider._();
 /// (headphones in, speaker again). Start-up reads it once; it then runs for
 /// the life of the app. A change the device refuses is logged; the next one
 /// tries again.
+///
+/// It listens through the container, not `ref.listen`: Riverpod pauses a
+/// provider's own listeners while nothing listens to it, and after S-01
+/// nothing listens to start-up's `appReady`.
 
 final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
@@ -175,6 +183,10 @@ final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
   /// (headphones in, speaker again). Start-up reads it once; it then runs for
   /// the life of the app. A change the device refuses is logged; the next one
   /// tries again.
+  ///
+  /// It listens through the container, not `ref.listen`: Riverpod pauses a
+  /// provider's own listeners while nothing listens to it, and after S-01
+  /// nothing listens to start-up's `appReady`.
   EqualizerSyncProvider._()
     : super(
         from: null,
@@ -208,4 +220,4 @@ final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$equalizerSyncHash() => r'042a689d584fc500df877d41734fa6d833a1975f';
+String _$equalizerSyncHash() => r'69f948549aa510bf69b3b481a1b541f8eb09a48b';

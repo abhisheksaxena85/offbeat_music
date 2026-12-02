@@ -198,8 +198,10 @@ final class ScanBaseline {
   ScanBaseline({
     Map<MediaId, DateTime> dateModified = const {},
     Map<String, VolumeMark> marks = const {},
+    Set<MediaId> gainUnread = const {},
   }) : dateModified = Map.unmodifiable(dateModified),
-       marks = Map.unmodifiable(marks);
+       marks = Map.unmodifiable(marks),
+       gainUnread = Set.unmodifiable(gainUnread);
 
   /// Nothing stored: every item is read.
   static final ScanBaseline empty = ScanBaseline();
@@ -210,6 +212,10 @@ final class ScanBaseline {
   /// The volume marks the last completed scan ended with.
   final Map<String, VolumeMark> marks;
 
+  /// Stored tracks whose ReplayGain tags were never read (stored before
+  /// schema v6, WI-042): read once more even when unchanged.
+  final Set<MediaId> gainUnread;
+
   /// True when nothing is stored.
   bool get isEmpty => dateModified.isEmpty;
 
@@ -218,8 +224,9 @@ final class ScanBaseline {
   /// its [generation] (`GENERATION_MODIFIED`) and that volume's mark now
   /// ([markNow]).
   ///
-  /// Read when the item is not stored, or its date differs from the stored
-  /// one (later or earlier: a file put back from a copy). Otherwise, when
+  /// Read when the item is not stored, its ReplayGain tags were never read
+  /// ([gainUnread]), or its date differs from the stored one (later or
+  /// earlier: a file put back from a copy). Otherwise, when
   /// the item has a generation: read when the last scan left no mark for its
   /// volume, the volume's version changed, or the item changed since the
   /// mark (catches edits that keep the file's date, and moves). Without
@@ -234,6 +241,7 @@ final class ScanBaseline {
   }) {
     final stored = dateModified[id];
     if (stored == null || !stored.isAtSameMomentAs(modified)) return true;
+    if (gainUnread.contains(id)) return true;
     if (volume == null || generation == null) return false;
     final mark = marks[volume];
     if (mark == null || markNow == null || markNow.version != mark.version) {
