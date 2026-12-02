@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -145,22 +146,28 @@ class _TagEditorPageState extends ConsumerState<TagEditorPage> {
       );
     }
 
-    return StudioTagEditorView(
-      fields: _fields,
-      form: form,
-      loading: song.isLoading,
-      failed: song.hasError,
-      onRetry: () => ref.invalidate(tagEditorSongProvider(widget.trackId)),
-      onClose: () => context.pop(),
-      onSave: () {
-        if (data != null) unawaited(_save(data));
-      },
-      onChangeArtwork: () => unawaited(_changeArtwork()),
-      onReset: () {
-        if (data == null) return;
-        setState(() => _fill(TagEditorValues.of(data.file)));
-      },
-      onChanged: () => setState(() {}),
+    // Above the shell, so the shell's status-bar style does not reach it:
+    // dark icons on Bone, light on Ink (WI-051, audit A5).
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: StudioTagEditorView(
+        fields: _fields,
+        form: form,
+        loading: song.isLoading,
+        failed: song.hasError,
+        onRetry: () => ref.invalidate(tagEditorSongProvider(widget.trackId)),
+        onClose: () => context.pop(),
+        onSave: () {
+          if (data != null) unawaited(_save(data));
+        },
+        onChangeArtwork: () => unawaited(_changeArtwork()),
+        onReset: () {
+          if (data == null) return;
+          setState(() => _fill(TagEditorValues.of(data.file)));
+        },
+        onChanged: () => setState(() {}),
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide RepeatMode;
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -432,6 +433,8 @@ class NowPlayingSleeveRow extends StatelessWidget {
 /// The artist's 48 px target reaches up over the title's lower part (the
 /// artboard's link reaches 11 px above and below its line, outside the
 /// block, where Flutter cannot take taps), so the block keeps its 62 px.
+/// A screen reader reads the title, then the artist (ordered by position
+/// alone, the higher-reaching target came first: WI-051 audit A8).
 class NowPlayingTitleBlock extends StatelessWidget {
   const NowPlayingTitleBlock({
     super.key,
@@ -467,65 +470,81 @@ class NowPlayingTitleBlock extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Stack(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        track.title,
-                        style: OffbeatType.displayL.copyWith(color: t.text1),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: OffbeatSpacing.s4),
-                      // Lays the line out; the link below draws it.
-                      ExcludeSemantics(
-                        child: Opacity(
-                          opacity: 0,
+              child: Semantics(
+                container: true,
+                explicitChildNodes: true,
+                child: Stack(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          container: true,
+                          sortKey: const OrdinalSortKey(0),
                           child: Text(
-                            track.artist,
-                            style: artistStyle,
+                            track.title,
+                            style: OffbeatType.displayL.copyWith(
+                              color: t.text1,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  if (track.artist.isNotEmpty)
-                    PositionedDirectional(
-                      start: 0,
-                      end: 0,
-                      bottom: 0,
-                      child: Align(
-                        alignment: AlignmentDirectional.bottomStart,
-                        child: OffbeatPressable(
-                          onPressed: onOpenArtist,
-                          isLink: true,
-                          semanticLabel: track.artist,
-                          excludeChildSemantics: true,
-                          builder: (context, states) => SizedBox(
-                            height: OffbeatPressable.minTarget,
-                            child: Align(
-                              alignment: AlignmentDirectional.bottomStart,
-                              widthFactor: 1,
-                              child: FocusRing(
-                                visible: states.contains(WidgetState.focused),
-                                child: Text(
-                                  track.artist,
-                                  style: artistStyle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                        const SizedBox(height: OffbeatSpacing.s4),
+                        // Lays the line out; the link below draws it.
+                        ExcludeSemantics(
+                          child: Opacity(
+                            opacity: 0,
+                            child: Text(
+                              track.artist,
+                              style: artistStyle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (track.artist.isNotEmpty)
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: 0,
+                        child: Semantics(
+                          container: true,
+                          sortKey: const OrdinalSortKey(1),
+                          child: Align(
+                            alignment: AlignmentDirectional.bottomStart,
+                            child: OffbeatPressable(
+                              onPressed: onOpenArtist,
+                              isLink: true,
+                              semanticLabel: track.artist,
+                              excludeChildSemantics: true,
+                              builder: (context, states) => SizedBox(
+                                height: OffbeatPressable.minTarget,
+                                child: Align(
+                                  alignment: AlignmentDirectional.bottomStart,
+                                  widthFactor: 1,
+                                  child: FocusRing(
+                                    visible: states.contains(
+                                      WidgetState.focused,
+                                    ),
+                                    child: Text(
+                                      track.artist,
+                                      style: artistStyle,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(width: OffbeatSpacing.s8),

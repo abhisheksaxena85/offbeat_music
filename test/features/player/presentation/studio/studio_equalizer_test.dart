@@ -145,6 +145,18 @@ void main() {
         setScreen(tester, size, scale);
         await _open(tester);
         expect(tester.takeException(), isNull);
+        // The frequencies never run into each other: at least 4 px apart
+        // (WI-051: at 2.0 on a 360 px phone "150" and "400" read
+        // "150400").
+        const bands = ['60', '150', '400', '1k', '2.4k', '6k', '15k'];
+        final names = [for (final hz in bands) tester.getRect(find.text(hz))];
+        for (var i = 1; i < names.length; i++) {
+          expect(
+            names[i].left - names[i - 1].right,
+            greaterThanOrEqualTo(4 - 1e-9),
+            reason: '${bands[i - 1]} | ${bands[i]}',
+          );
+        }
         final reset = find.text('Reset to flat');
         await tester.scrollUntilVisible(
           reset,

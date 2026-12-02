@@ -872,6 +872,22 @@ void main() {
               expect(text.left, greaterThanOrEqualTo(tab.left), reason: label);
               expect(text.right, lessThanOrEqualTo(tab.right), reason: label);
             }
+            // ... and never runs into the next one: at least 4 px apart
+            // (WI-051: at 2.0 on a 360 px phone they read
+            // "HomeSearchLibraryStudio").
+            final names = [
+              for (final label in _labels.values)
+                tester.getRect(find.text(label)),
+            ];
+            for (var i = 1; i < names.length; i++) {
+              expect(
+                names[i].left - names[i - 1].right,
+                greaterThanOrEqualTo(4 - 1e-9),
+                reason:
+                    '${_labels.values.elementAt(i - 1)} | '
+                    '${_labels.values.elementAt(i)}',
+              );
+            }
           });
         }
       }

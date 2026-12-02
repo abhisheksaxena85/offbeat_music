@@ -34,7 +34,7 @@ Each deferred item is logged in `docs/work-items/BACKLOG.md` under "Proposed / p
 
 ## 5. Assumptions
 
-- A1 — **Music source: files on the phone only** (open question Q1 from FEAT-001, still unanswered). All code reads music through a `MusicSource` interface so a streaming source can be added later without touching the screens (ADR-005).
+- A1 — **Music source: files on the phone only** (open question Q1 from FEAT-001; answered by the owner 2026-12-03: files on the phone only, see §6). All code reads music through a `MusicSource` interface so a streaming source can be added later without touching the screens (ADR-005).
 - A2 — Platforms: Android only (ADR-009, owner decision 2026-11-30; was "Android and iOS"). Phone portrait first; tablets get the phone layout centred.
 - A3 — Design pixels map 1:1 to Flutter logical pixels (artboards are 390 × 844, an iPhone-sized logical screen).
 - A4 — The app ships in English only. Strings go through Flutter's localisation files from the start so translation is possible later.
@@ -46,7 +46,7 @@ Each deferred item is logged in `docs/work-items/BACKLOG.md` under "Proposed / p
 
 | # | Question | Assumed default | Blocks | Answer | Date |
 |---|---|---|---|---|---|
-| Q1 | Where does the music come from: files on the phone, a streaming service, or both? | Files on the phone (A1) | Nothing now; a streaming answer adds a new feature later | — | — |
+| Q1 | Where does the music come from: files on the phone, a streaming service, or both? | Files on the phone (A1) | Nothing now; a streaming answer adds a new feature later | Files on the phone only, as built (ADR-008 hides streaming, accounts and downloads); answered by the owner, recorded in WI-051 session 1 | 2026-12-03 |
 | Q2 | Approve ADR-001 to ADR-008? | — | **WI-014 onwards** (CLAUDE.md §2.3) | Accepted, all eight, as written | 2026-11-30 |
 | Q3 | Final app name and identifier (for example `com.yourname.offbeat`)? | Offbeat, identifier chosen in WI-053 | WI-053 only | — | — |
 

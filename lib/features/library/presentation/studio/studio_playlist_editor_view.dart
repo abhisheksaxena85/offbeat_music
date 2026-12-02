@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/components/controls/buttons.dart';
 import '../../../../design/components/controls/control_colors.dart';
+import '../../../../design/components/controls/text_field.dart';
 import '../../../../design/components/music/dock_parts.dart';
 import '../../../../design/icons/offbeat_icons.dart';
 import '../../../../design/tokens/motion.dart';
@@ -291,10 +292,18 @@ class _PlaylistLabelledFieldState extends State<PlaylistLabelledField> {
               textInputAction: TextInputAction.next,
               cursorColor: t.text1,
               style: OffbeatType.bodyL.copyWith(color: t.text1),
-              decoration: InputDecoration.collapsed(
-                hintText: widget.hintText,
-                hintStyle: OffbeatType.bodyL.copyWith(color: t.text3),
-              ).copyWith(counterText: ''),
+              // The input fills the 52 px box, so the whole box takes the
+              // tap (WI-051, audit A1).
+              decoration:
+                  InputDecoration.collapsed(
+                    hintText: widget.hintText,
+                    hintStyle: OffbeatType.bodyL.copyWith(color: t.text3),
+                  ).copyWith(
+                    counterText: '',
+                    contentPadding: EdgeInsets.symmetric(
+                      vertical: OffbeatTextField.textPadding,
+                    ),
+                  ),
             ),
           ),
         ),

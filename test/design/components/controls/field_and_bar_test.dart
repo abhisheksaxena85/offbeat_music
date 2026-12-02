@@ -56,6 +56,45 @@ void main() {
       expect(find.text('Songs, artists or a lyric'), findsOneWidget);
     });
 
+    testWidgets('the input fills the box: a tap near its top edge focuses '
+        'it, and it meets the 48 × 48 tap-target guideline (WI-051 A1)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpControl(
+        tester,
+        const Column(
+          children: [
+            OffbeatTextField(
+              hintText: 'Songs, artists or a lyric',
+              semanticLabel: 'Search',
+            ),
+          ],
+        ),
+        theme: OffbeatTheme.dark,
+      );
+      final box = tester.getRect(
+        find.descendant(
+          of: find.byType(OffbeatTextField),
+          matching: find.byType(AnimatedContainer),
+        ),
+      );
+      // The box inside its 1 px hairline.
+      expect(tester.getSize(find.byType(TextField)).height, 50);
+      expect(box.height, 52);
+      await tester.tapAt(Offset(box.center.dx, box.top + 4));
+      await tester.pump();
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      handle.dispose();
+    });
+
     testWidgets('typing calls onChanged; it is a named text field', (
       tester,
     ) async {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,28 +39,34 @@ class TrackInfoPage extends ConsumerWidget {
     final files = ref.watch(albumArtworkFilesProvider);
     final song = track.value;
 
-    return StudioTrackInfoView(
-      info: track.whenData(
-        (track) => track == null
+    // Above the shell, so the shell's status-bar style does not reach it:
+    // dark icons on Bone, light on Ink (WI-051, audit A5).
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: StudioTrackInfoView(
+        info: track.whenData(
+          (track) => track == null
+              ? null
+              : TrackInfoViewData.of(
+                  track,
+                  plays: plays,
+                  lastPlayed: lastPlayed,
+                  today: today,
+                  l10n: l10n,
+                ),
+        ),
+        artwork: song == null
             ? null
-            : TrackInfoViewData.of(
-                track,
-                plays: plays,
-                lastPlayed: lastPlayed,
-                today: today,
-                l10n: l10n,
+            : songArtwork(
+                song,
+                (album) => files == null ? null : FileImage(files(album)),
               ),
-      ),
-      artwork: song == null
-          ? null
-          : songArtwork(
-              song,
-              (album) => files == null ? null : FileImage(files(album)),
-            ),
-      actions: TrackInfoActions(
-        onBack: () => context.pop(),
-        onEditTags: song == null ? null : openTagEditor,
-        onRetry: () => ref.invalidate(trackInfoTrackProvider(trackId)),
+        actions: TrackInfoActions(
+          onBack: () => context.pop(),
+          onEditTags: song == null ? null : openTagEditor,
+          onRetry: () => ref.invalidate(trackInfoTrackProvider(trackId)),
+        ),
       ),
     );
   }

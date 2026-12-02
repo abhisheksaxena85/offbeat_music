@@ -144,6 +144,11 @@ class StudioDock extends StatelessWidget {
   static const double tabHeight = 56;
   static const double tabPillWidth = 52;
   static const double tabPillHeight = 28;
+
+  /// Space kept clear on each side of a tab's name, so names scaled down to
+  /// fit a large text scale never run into each other (WI-051: at 2.0 on a
+  /// 360 px phone they read "HomeSearchLibraryStudio").
+  static const double tabLabelInset = 2;
   static const double tabIconSize = 20;
   static const double tabLabelGap = 3;
 
@@ -565,15 +570,20 @@ class _StudioTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: StudioDock.tabLabelGap),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: OffbeatType.micro.copyWith(
-                    color: content,
-                    fontWeight: FontWeight.w600,
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: StudioDock.tabLabelInset,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: OffbeatType.micro.copyWith(
+                      color: content,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

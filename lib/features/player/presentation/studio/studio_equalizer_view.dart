@@ -293,6 +293,11 @@ class EqualizerBands extends StatelessWidget {
   );
   static const double labelGap = 8;
 
+  /// Space kept clear on each side of a frequency, which scales down to
+  /// fit its slot rather than running into the next one at a large text
+  /// scale (WI-051: "150" and "400" read "150400" at 2.0 on a 360 px phone).
+  static const double labelInset = 2;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -364,13 +369,22 @@ class EqualizerBands extends StatelessWidget {
                                         ),
                                       ),
                                       const SizedBox(height: labelGap),
-                                      Text(
-                                        slot.label,
-                                        style: micro.copyWith(color: c.text2),
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        softWrap: false,
-                                        overflow: TextOverflow.visible,
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: labelInset,
+                                        ),
+                                        child: FittedBox(
+                                          fit: BoxFit.scaleDown,
+                                          child: Text(
+                                            slot.label,
+                                            style: micro.copyWith(
+                                              color: c.text2,
+                                            ),
+                                            textAlign: TextAlign.center,
+                                            maxLines: 1,
+                                            softWrap: false,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),

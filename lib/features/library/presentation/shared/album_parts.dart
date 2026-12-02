@@ -221,6 +221,16 @@ class AlbumHeader extends StatelessWidget {
   final AlbumActions actions;
   final List<Widget> extras;
 
+  /// Colour of the details line ("2010, 10 songs, 26 min"): `text-3`, as
+  /// drawn, on Ink; `text-2` on Bone, where the album's glow tints the page
+  /// under it and `text-3` falls below 4.5:1 (4.44–4.47; WI-051 audit A2).
+  /// `design-direction.md` §9 checks text over a glow only for `text-1`
+  /// and `text-2`.
+  static Color detailsColor(BuildContext context) {
+    final t = ControlColors.of(context).tokens;
+    return Theme.of(context).brightness == Brightness.light ? t.text2 : t.text3;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -277,7 +287,10 @@ class AlbumHeader extends StatelessWidget {
                   child: Text(
                     albumDetailsText(content, l10n),
                     style: OffbeatType.label
-                        .copyWith(fontWeight: FontWeight.w400, color: t.text3)
+                        .copyWith(
+                          fontWeight: FontWeight.w400,
+                          color: detailsColor(context),
+                        )
                         .withTabularFigures(),
                   ),
                 ),

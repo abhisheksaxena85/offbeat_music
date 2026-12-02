@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,23 +64,29 @@ class _LyricSharePageState extends ConsumerState<LyricSharePage> {
     final lines = track == null || lyrics == null
         ? const <String>[]
         : LyricShare.linesFor(lyrics, selected, current: _startLine);
-    return StudioLyricShareView(
-      cardKey: _cardKey,
-      values: LyricShareValues(
-        lines: lines,
-        title: track?.title ?? '',
-        artist: track?.artist ?? '',
-        image: track?.image,
-        palette: ref.watch(nowPlayingAccentProvider),
-        style: _style,
-        format: _format,
-        error: _error,
-      ),
-      actions: LyricShareActions(
-        onClose: () => context.pop(),
-        onShare: lines.isEmpty || _sharing ? null : () => unawaited(_share()),
-        onStyle: (style) => setState(() => _style = style),
-        onFormat: (format) => setState(() => _format = format),
+    // Above the shell, so the shell's status-bar style does not reach it:
+    // dark icons on Bone, light on Ink (WI-051, audit A5).
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: StudioLyricShareView(
+        cardKey: _cardKey,
+        values: LyricShareValues(
+          lines: lines,
+          title: track?.title ?? '',
+          artist: track?.artist ?? '',
+          image: track?.image,
+          palette: ref.watch(nowPlayingAccentProvider),
+          style: _style,
+          format: _format,
+          error: _error,
+        ),
+        actions: LyricShareActions(
+          onClose: () => context.pop(),
+          onShare: lines.isEmpty || _sharing ? null : () => unawaited(_share()),
+          onStyle: (style) => setState(() => _style = style),
+          onFormat: (format) => setState(() => _format = format),
+        ),
       ),
     );
   }

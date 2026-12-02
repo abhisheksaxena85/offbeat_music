@@ -55,6 +55,16 @@ class OffbeatTextField extends StatefulWidget {
   final EdgeInsets margin;
 
   static const double height = 52;
+
+  /// Space above and below the text line inside the input, so the input
+  /// (what takes the tap and what TalkBack outlines) fills the box inside
+  /// its hairline (50 of the 52 px) rather than the 22 px line (WI-051,
+  /// audit A1: at least 48 × 48). More lines or a larger text scale grow it.
+  static double get textPadding =>
+      (height -
+          2 * const BorderSide().width -
+          OffbeatType.bodyL.fontSize! * OffbeatType.bodyL.height!) /
+      2;
   static const double iconSize = 20;
   static const double iconGap = 10;
   static const double sidePadding = 16;
@@ -142,10 +152,15 @@ class _OffbeatTextFieldState extends State<OffbeatTextField> {
                   textInputAction: widget.textInputAction,
                   cursorColor: t.text1,
                   style: OffbeatType.bodyL.copyWith(color: t.text1),
-                  decoration: InputDecoration.collapsed(
-                    hintText: widget.hintText,
-                    hintStyle: OffbeatType.bodyL.copyWith(color: t.text2),
-                  ),
+                  decoration:
+                      InputDecoration.collapsed(
+                        hintText: widget.hintText,
+                        hintStyle: OffbeatType.bodyL.copyWith(color: t.text2),
+                      ).copyWith(
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: OffbeatTextField.textPadding,
+                        ),
+                      ),
                 ),
               ),
             ),

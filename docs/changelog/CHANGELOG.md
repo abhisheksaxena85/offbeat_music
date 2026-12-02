@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-051: Light theme and accessibility pass
+- Accessibility audit of every screen in both modes, dark and light, at text sizes 1.0 and 2.0 (`docs/features/FEAT-002-flutter-app/accessibility-audit.md`), kept as a test that runs with the suite: touch targets (48 × 48), contrast, labels, status-bar icons, layout errors.
+- Fixes: a tap anywhere in a text field's box now focuses it (search, playlist editor, Add to playlist, tag editor); the album details line is darker in the light theme; Track info, the tag editor and the lyric share card set the status-bar icons for the theme; at large text the Studio dock's tab names and the Equalizer's frequencies no longer run together; screen readers read Now Playing's title before the artist.
+- Checked, no change needed: reduce motion and high contrast; Devanagari and Tamil titles through Android's font fallback.
+- Every screen saved in light (62 renders) and compared with the light artboards on the Android emulator; the differences are intentional.
+- Logged: BUG-014 (Studio's Track info draws its text with a yellow double underline).
+- 21 new tests (3045 in total). No package added. ARCHITECTURE.md unchanged (no change of structure). iOS N/A (ADR-009).
+
 ### 2026-12-03 — WI-050: Home-screen widgets
 - Home-screen widgets (S-71, Android): Small in both modes (artwork, play / pause, title and artist); in Studio also Wide (artwork, progress bar, previous, play / pause, next) and Large (with the next three songs). They follow the song, play state, progress and the song's colour, and tapping one opens Now Playing.
 - Their buttons reach the player through the media session, so they work with the app's screen closed. After the app's process has ended they show the last song paused and open the app instead. Switching to Simple removes Wide and Large.
