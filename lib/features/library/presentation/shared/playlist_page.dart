@@ -102,6 +102,7 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
       (sheetContext) => PlaylistSortSheet(
         sorts: content.subject.sorts,
         sort: sort,
+        ruleSort: content.subject.ruleSort,
         onSort: (chosen) {
           ref.read(playlistSortChoiceProvider(_id).notifier).choose(chosen);
           Navigator.of(sheetContext).pop();

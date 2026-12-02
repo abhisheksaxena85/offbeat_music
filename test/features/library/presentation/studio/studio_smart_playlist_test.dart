@@ -270,6 +270,16 @@ void main() {
     );
     // Its four liked songs.
     expect(find.byType(OffbeatTrackRow), findsNWidgets(4));
+    // The sort row names the rule's sort, not "Custom order" (owner
+    // decision 2026-12-03), and so does the sort sheet.
+    expect(find.text('Newest first'), findsOneWidget);
+    expect(find.text('Custom order'), findsNothing);
+    await tester.tap(find.text('Newest first'));
+    await s.settleData();
+    expect(find.text('Newest first'), findsNWidgets(2));
+    expect(find.text('Custom order'), findsNothing);
+    await tester.tap(find.text('Newest first').last);
+    await s.settleData();
 
     // Back: the Library lists it, marked as smart.
     await tester.tap(find.bySemanticsLabel('Back'));

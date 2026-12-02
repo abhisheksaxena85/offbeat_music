@@ -3236,5 +3236,69 @@
   "smartPlaylistEmptyBody": "Songs that match its rules show up here.",
   "@smartPlaylistEmptyBody": {
     "description": "S-21 a smart playlist with no songs (WI-047)."
-  }
+  },
+  "statsAxisHours": "{hours} h",
+  "@statsAxisHours": {
+    "description": "S-62 Listening stats: a grid line's label in whole hours (WI-048).",
+    "placeholders": {
+      "hours": {"type": "int", "example": "2"}
+    }
+  },
+  "statsAxisMinutes": "{minutes} min",
+  "@statsAxisMinutes": {
+    "description": "S-62 Listening stats: a grid line's label under an hour (WI-048).",
+    "placeholders": {
+      "minutes": {"type": "int", "example": "30"}
+    }
+  },
+  "statsAxisZero": "0",
+  "@statsAxisZero": {
+    "description": "S-62 Listening stats: the zero line's label (WI-048)."
+  },
+  "statsTitle": "Listening stats",
+  "@statsTitle": {"description": "S-62 Listening stats (WI-048): the title."},
+  "statsPeriods": "Period",
+  "@statsPeriods": {"description": "S-62 Listening stats (WI-048): what the Week / Month / Year control is called to a screen reader."},
+  "statsPeriodWeek": "Week",
+  "@statsPeriodWeek": {"description": "S-62 Listening stats (WI-048): period option."},
+  "statsPeriodMonth": "Month",
+  "@statsPeriodMonth": {"description": "S-62 Listening stats (WI-048): period option."},
+  "statsPeriodYear": "Year",
+  "@statsPeriodYear": {"description": "S-62 Listening stats (WI-048): period option."},
+  "statsThisPeriod": "{period, select, week{This week} month{This month} other{This year}}",
+  "@statsThisPeriod": {"description": "S-62 Listening stats (WI-048): the caption over the total when no day is picked.", "placeholders": {"period": {"type": "String", "example": "week"}}},
+  "statsMoreThanLast": "{time} more than {period, select, week{last week} month{last month} other{last year}}",
+  "@statsMoreThanLast": {"description": "S-62 Listening stats (WI-048): the change against the period before, up.", "placeholders": {"time": {"type": "String", "example": "48 min"}, "period": {"type": "String", "example": "week"}}},
+  "statsLessThanLast": "{time} less than {period, select, week{last week} month{last month} other{last year}}",
+  "@statsLessThanLast": {"description": "S-62 Listening stats (WI-048): the change against the period before, down.", "placeholders": {"time": {"type": "String", "example": "48 min"}, "period": {"type": "String", "example": "week"}}},
+  "statsSameAsLast": "Same as {period, select, week{last week} month{last month} other{last year}}",
+  "@statsSameAsLast": {"description": "S-62 Listening stats (WI-048): no change against the period before (to the minute).", "placeholders": {"period": {"type": "String", "example": "week"}}},
+  "statsNothingYet": "Nothing played yet",
+  "@statsNothingYet": {"description": "S-62 Listening stats (WI-048): the line under the total when nothing was played in this period or the one before."},
+  "statsChart": "Listening per {period, select, year{month this year} week{day this week} other{day this month}}. {name} was the longest at {time}.",
+  "@statsChart": {"description": "S-62 Listening stats (WI-048): what the column chart says to a screen reader.", "placeholders": {"period": {"type": "String", "example": "week"}, "name": {"type": "String", "example": "Saturday"}, "time": {"type": "String", "example": "48 min"}}},
+  "statsChartNone": "Listening per {period, select, year{month this year} week{day this week} other{day this month}}. Nothing played yet.",
+  "@statsChartNone": {"description": "S-62 Listening stats (WI-048): what the column chart says before anything was played.", "placeholders": {"period": {"type": "String", "example": "week"}}},
+  "statsTopArtists": "Top artists",
+  "@statsTopArtists": {"description": "S-62 Listening stats (WI-048): section heading."},
+  "statsTopSongs": "Top songs",
+  "@statsTopSongs": {"description": "S-62 Listening stats (WI-048): section heading (the artboard draws no top tracks; the WI asks for them)."},
+  "statsSongsPlayed": "{count, plural, =1{1 song played} other{{count} songs played}}",
+  "@statsSongsPlayed": {"description": "S-62 Listening stats (WI-048): how many different songs were played in the period, beside Top songs.", "placeholders": {"count": {"type": "int", "example": "38"}}},
+  "statsPlays": "{count, plural, =1{1 play} other{{count} plays}}",
+  "@statsPlays": {"description": "S-62 Listening stats (WI-048): a top song's plays.", "placeholders": {"count": {"type": "int", "example": "12"}}},
+  "statsWhenYouListen": "When you listen",
+  "@statsWhenYouListen": {"description": "S-62 Listening stats (WI-048): section heading."},
+  "statsMorning": "Morning",
+  "@statsMorning": {"description": "S-62 Listening stats (WI-048): part of the day, 5 am to noon."},
+  "statsAfternoon": "Afternoon",
+  "@statsAfternoon": {"description": "S-62 Listening stats (WI-048): part of the day, noon to 5 pm."},
+  "statsEvening": "Evening",
+  "@statsEvening": {"description": "S-62 Listening stats (WI-048): part of the day, 5 pm to 10 pm."},
+  "statsNight": "Night",
+  "@statsNight": {"description": "S-62 Listening stats (WI-048): part of the day, 10 pm to 5 am."},
+  "statsPercent": "{percent}%",
+  "@statsPercent": {"description": "S-62 Listening stats (WI-048): a part of the day's share of the time.", "placeholders": {"percent": {"type": "int", "example": "51"}}},
+  "statsEmptyBody": "Play some music and your top artists, songs and times show up here.",
+  "@statsEmptyBody": {"description": "S-62 Listening stats (WI-048): under the chart when nothing was played in the period."}
 }

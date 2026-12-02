@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
 import '../../features/history/presentation/shared/history_page.dart';
+import '../../features/history/presentation/shared/listening_stats_page.dart';
 import '../../features/history/presentation/shared/you_page.dart';
 import '../../features/library/presentation/shared/add_to_playlist.dart';
 import '../../features/library/presentation/shared/album_page.dart';
@@ -171,6 +172,9 @@ List<RouteBase> _screenRoutes(
               // WI-045: History (S-26), Studio only.
               : screen == ShellScreens.history
               ? const HistoryPage()
+              // WI-048: Listening stats (S-62), Studio only.
+              : screen == ShellScreens.listeningStats
+              ? const ListeningStatsPage()
               // WI-045: Genre and mood (S-23), Studio only.
               : screen == ShellScreens.genre
               ? GenrePage(

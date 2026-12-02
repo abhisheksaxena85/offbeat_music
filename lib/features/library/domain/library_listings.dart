@@ -2,6 +2,7 @@ import 'album.dart';
 import 'artist.dart';
 import 'genre.dart';
 import 'library_sort.dart';
+import 'media_id.dart';
 import 'playlist_summary.dart';
 import 'track.dart';
 
@@ -92,6 +93,51 @@ abstract interface class LibraryListings {
   /// with a clock change still ends at midnight. Throws [ArgumentError]
   /// when [days] is not positive.
   Stream<List<Duration>> listeningPerDay(DateTime from, {required int days});
+
+  /// Every counted play that started from [from] (inclusive) to [until]
+  /// (exclusive), oldest first, with its track (tag overrides applied), or
+  /// no track when it is no longer in the library (Listening stats and
+  /// You's week, WI-048: they pick the plays by their local date). Throws
+  /// [ArgumentError] when [until] is before [from].
+  Stream<List<ListenedPlay>> listenedPlays({
+    required DateTime from,
+    required DateTime until,
+  });
+}
+
+/// One counted play for the stats ([LibraryListings.listenedPlays]).
+final class ListenedPlay {
+  const ListenedPlay({
+    required this.trackId,
+    required this.playedAt,
+    required this.listened,
+    this.track,
+  });
+
+  final MediaId trackId;
+
+  /// When the play started (UTC).
+  final DateTime playedAt;
+
+  /// How much of it was heard.
+  final Duration listened;
+
+  /// The track, or null when it is no longer in the library.
+  final Track? track;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ListenedPlay &&
+      other.trackId == trackId &&
+      other.playedAt == playedAt &&
+      other.listened == listened &&
+      other.track == track;
+
+  @override
+  int get hashCode => Object.hash(trackId, playedAt, listened, track);
+
+  @override
+  String toString() => 'ListenedPlay($trackId at $playedAt, $listened)';
 }
 
 /// What [LibraryListings.listeningSince] reports.

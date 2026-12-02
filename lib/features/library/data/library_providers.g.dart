@@ -1657,6 +1657,104 @@ final class ListeningPerDayFamily extends $Family
   String toString() => r'listeningPerDayProvider';
 }
 
+/// Listening stats and You's week (S-62, S-15; WI-048): every counted play
+/// from [from] to [until] with its track.
+
+@ProviderFor(listenedPlays)
+final listenedPlaysProvider = ListenedPlaysFamily._();
+
+/// Listening stats and You's week (S-62, S-15; WI-048): every counted play
+/// from [from] to [until] with its track.
+
+final class ListenedPlaysProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<ListenedPlay>>,
+          List<ListenedPlay>,
+          Stream<List<ListenedPlay>>
+        >
+    with
+        $FutureModifier<List<ListenedPlay>>,
+        $StreamProvider<List<ListenedPlay>> {
+  /// Listening stats and You's week (S-62, S-15; WI-048): every counted play
+  /// from [from] to [until] with its track.
+  ListenedPlaysProvider._({
+    required ListenedPlaysFamily super.from,
+    required ({DateTime from, DateTime until}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'listenedPlaysProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$listenedPlaysHash();
+
+  @override
+  String toString() {
+    return r'listenedPlaysProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<ListenedPlay>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<ListenedPlay>> create(Ref ref) {
+    final argument = this.argument as ({DateTime from, DateTime until});
+    return listenedPlays(ref, from: argument.from, until: argument.until);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ListenedPlaysProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$listenedPlaysHash() => r'21932922664d490f2fa135fa0e006d58ad7b5b19';
+
+/// Listening stats and You's week (S-62, S-15; WI-048): every counted play
+/// from [from] to [until] with its track.
+
+final class ListenedPlaysFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<ListenedPlay>>,
+          ({DateTime from, DateTime until})
+        > {
+  ListenedPlaysFamily._()
+    : super(
+        retry: null,
+        name: r'listenedPlaysProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Listening stats and You's week (S-62, S-15; WI-048): every counted play
+  /// from [from] to [until] with its track.
+
+  ListenedPlaysProvider call({
+    required DateTime from,
+    required DateTime until,
+  }) =>
+      ListenedPlaysProvider._(argument: (from: from, until: until), from: this);
+
+  @override
+  String toString() => r'listenedPlaysProvider';
+}
+
 /// The Library's Pinned row (S-13).
 
 @ProviderFor(pinnedItems)

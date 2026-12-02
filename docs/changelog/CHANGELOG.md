@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-048: Listening stats
+- Listening stats (S-62, Studio; from You's week card and row and Studio Home's teaser): Week, Month or Year; the time listened and how it compares with the period before ("48 min more than last week"); a column per day (per month for a year) in the sleeve's data tone, tap or drag to see a day's time; top artists, top songs with how many songs were played, and when you listen (morning, afternoon, evening, night).
+- Plays count on the local day and hour they started, across time zones and clock changes; You's "This week" now comes from the same numbers, so both screens always agree; clearing History empties the stats.
+- Screen readers hear each chart as a table (each day with its time).
+- A smart playlist's sort row and sort sheet now name its rule's order ("Newest first") instead of "Custom order" (owner decision 2026-12-03).
+- 26 strings. 64 new tests (2942 in total). Checked on the Android emulator.
+
 ### 2026-12-03 — WI-047: Smart playlists
 - Smart playlists (S-52, Studio): from the Library's Playlists list ("New smart playlist") or a smart playlist's options ("Edit rules"), build a playlist from rules: genre is / is not, year between, plays fewer / more than, added within, liked yes / no; match all or any; a limit and a sort (newest / oldest first, title, artist, most / least played, random). The count of matching songs and the songs themselves update live as you change the rules, and the playlist keeps updating as you listen. Year rules use your tag edits; plays follow Clear history.
 - A smart playlist's page lists the songs its rules give; playing it records the playlist as where the plays came from.

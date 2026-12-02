@@ -24,11 +24,13 @@ import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../home/presentation/shared/daily_mixes.dart';
+import '../../../playlists/domain/smart_playlist_rule.dart';
 import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'album_parts.dart';
 import 'library_parts.dart';
 import 'playlist_controller.dart';
+import 'smart_playlist_form.dart' show smartSortLabel;
 import '../../../../design/theme/sleeve_shape.dart';
 import 'song_artwork.dart';
 
@@ -165,15 +167,21 @@ String playlistDetailsText(PlaylistContent content, AppLocalizations l10n) =>
       albumLengthText(content.length, l10n),
     );
 
-/// A sort's name ("Custom order", "A to Z", …).
-String playlistSortLabel(PlaylistSort sort, AppLocalizations l10n) =>
-    switch (sort) {
-      PlaylistSort.custom => l10n.playlistSortCustom,
-      PlaylistSort.alphabetical => l10n.librarySortAlphabetical,
-      PlaylistSort.artist => l10n.librarySortArtist,
-      PlaylistSort.album => l10n.playlistSortAlbum,
-      PlaylistSort.dateAdded => l10n.librarySortDateAdded,
-    };
+/// A sort's name ("Custom order", "A to Z", …). A smart playlist's own
+/// order is its rule's sort ([ruleSort], "Newest first"; owner decision
+/// 2026-12-03), not "Custom order".
+String playlistSortLabel(
+  PlaylistSort sort,
+  AppLocalizations l10n, {
+  SmartSort? ruleSort,
+}) => switch (sort) {
+  PlaylistSort.custom when ruleSort != null => smartSortLabel(ruleSort, l10n),
+  PlaylistSort.custom => l10n.playlistSortCustom,
+  PlaylistSort.alphabetical => l10n.librarySortAlphabetical,
+  PlaylistSort.artist => l10n.librarySortArtist,
+  PlaylistSort.album => l10n.playlistSortAlbum,
+  PlaylistSort.dateAdded => l10n.librarySortDateAdded,
+};
 
 /// The Playlist screen's frame on `bg`: the top bar under the status bar,
 /// [slivers], and [dockClearance] of room for the dock at the end. No glow:
@@ -301,6 +309,7 @@ class PlaylistBody extends StatelessWidget {
                     ),
                     child: PlaylistSortRow(
                       sort: sort,
+                      ruleSort: value.subject.ruleSort,
                       onSort: actions.onSort,
                       onSelect: items.isEmpty ? null : actions.onSelect,
                     ),
@@ -597,11 +606,15 @@ class PlaylistSortRow extends StatelessWidget {
     super.key,
     required this.sort,
     required this.onSort,
+    this.ruleSort,
     this.onSelect,
   });
 
   final PlaylistSort sort;
   final VoidCallback onSort;
+
+  /// A smart playlist's rule sort, named for its own order.
+  final SmartSort? ruleSort;
 
   /// "Select" at the row's end (`list-checks`, 20 px, `text-2`; WI-046):
   /// Select mode on the songs; null hides it.
@@ -621,7 +634,7 @@ class PlaylistSortRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = ControlColors.of(context);
-    final label = playlistSortLabel(sort, l10n);
+    final label = playlistSortLabel(sort, l10n, ruleSort: ruleSort);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         OffbeatSpacing.screenMargin,
@@ -952,11 +965,15 @@ class PlaylistSortSheet extends StatelessWidget {
     required this.sorts,
     required this.sort,
     required this.onSort,
+    this.ruleSort,
   });
 
   final List<PlaylistSort> sorts;
   final PlaylistSort sort;
   final ValueChanged<PlaylistSort> onSort;
+
+  /// A smart playlist's rule sort, named for its own order.
+  final SmartSort? ruleSort;
 
   @override
   Widget build(BuildContext context) {
@@ -979,7 +996,7 @@ class PlaylistSortSheet extends StatelessWidget {
         children: [
           for (final option in sorts)
             LibrarySheetItem(
-              label: playlistSortLabel(option, l10n),
+              label: playlistSortLabel(option, l10n, ruleSort: ruleSort),
               selected: option == sort,
               onPressed: () => onSort(option),
               trailing: option == sort

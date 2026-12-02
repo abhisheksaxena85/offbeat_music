@@ -9,6 +9,7 @@ import '../domain/artist.dart';
 import '../domain/genre.dart';
 import '../domain/library_listings.dart';
 import '../domain/library_sort.dart';
+import '../domain/media_id.dart';
 import '../domain/playlist_summary.dart';
 import '../domain/track.dart';
 import 'drift_album_repository.dart';
@@ -520,6 +521,48 @@ SELECT
       }
       return [for (final value in ms) Duration(milliseconds: value)];
     });
+  }
+
+  @override
+  Stream<List<ListenedPlay>> listenedPlays({
+    required DateTime from,
+    required DateTime until,
+  }) {
+    if (until.isBefore(from)) {
+      throw ArgumentError.value(until, 'until', 'Must not be before from');
+    }
+    return _db
+        .customSelect(
+          '''
+SELECT e.track_id AS play_track_id, e.played_at AS play_played_at,
+  e.listened_ms AS play_listened_ms, $trackColumnsSql
+FROM play_events e
+  LEFT JOIN tracks t ON t.id = e.track_id
+  LEFT JOIN tag_overrides o ON o.track_id = t.id
+WHERE e.played_at >= ?1 AND e.played_at < ?2
+ORDER BY e.played_at, e.id''',
+          variables: [
+            Variable<DateTime>(storedDateTime(from)),
+            Variable<DateTime>(storedDateTime(until)),
+          ],
+          readsFrom: {_db.playEvents, _db.tracks, _db.tagOverrides},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              ListenedPlay(
+                trackId: MediaId.parse(row.read<String>('play_track_id')),
+                playedAt: row.read<DateTime>('play_played_at'),
+                listened: Duration(
+                  milliseconds: row.read<int>('play_listened_ms'),
+                ),
+                track: row.data['id'] == null
+                    ? null
+                    : readSelectedTrack(_db, row),
+              ),
+          ],
+        );
   }
 }
 

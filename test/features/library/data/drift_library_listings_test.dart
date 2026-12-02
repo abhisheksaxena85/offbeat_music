@@ -888,4 +888,77 @@ void main() {
       );
     });
   });
+
+  // WI-048: the plays Listening stats and You's week add up.
+  group('listened plays', () {
+    final from = DateTime.utc(2026, 9, 7);
+    final until = DateTime.utc(2026, 9, 14);
+
+    Future<void> listenAt(DateTime at, int ms, String trackId) => db
+        .into(db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: trackId,
+            playedAt: storedDateTime(at),
+            listenedMs: ms,
+          ),
+        );
+
+    test('the plays from [from] up to [until], oldest first, with their '
+        'tracks (overrides applied) or none when removed', () async {
+      await listenAt(from.subtract(const Duration(milliseconds: 1)), 1, 'ms:1');
+      await listenAt(from.add(const Duration(days: 2)), 3000, 'ms:99999');
+      await listenAt(from, 2000, seedTrackId(10, 9).value);
+      await listenAt(
+        until.subtract(const Duration(seconds: 1)),
+        4000,
+        seedTrackId(0, 0).value,
+      );
+      await listenAt(until, 5000, seedTrackId(0, 0).value);
+
+      final plays = await listings
+          .listenedPlays(from: from, until: until)
+          .first;
+      expect(
+        [for (final p in plays) p.playedAt],
+        [
+          from,
+          from.add(const Duration(days: 2)),
+          until.subtract(const Duration(seconds: 1)),
+        ],
+      );
+      expect(plays.first.trackId, seedTrackId(10, 9));
+      expect(plays.first.track?.title, seedOverrideTitle);
+      expect(plays.first.listened, const Duration(seconds: 2));
+      expect(plays[1].trackId, MediaId.parse('ms:99999'));
+      expect(plays[1].track, isNull);
+      expect(plays[1].listened, const Duration(seconds: 3));
+      expect(plays[2].track?.id, seedTrackId(0, 0));
+      expect(plays.every((p) => p.playedAt.isUtc), isTrue);
+    });
+
+    test('follows new plays and a cleared history', () async {
+      final emitted = listings
+          .listenedPlays(from: from, until: until)
+          .take(3)
+          .toList();
+      await pumpEventQueue();
+      await listenAt(
+        from.add(const Duration(hours: 9)),
+        45000,
+        seedTrackId(0, 0).value,
+      );
+      await pumpEventQueue();
+      await db.delete(db.playEvents).go();
+      final lists = await emitted;
+      expect([for (final list in lists) list.length], [0, 1, 0]);
+    });
+
+    test('a span that ends before it starts is refused', () {
+      expect(
+        () => listings.listenedPlays(from: until, until: from),
+        throwsArgumentError,
+      );
+    });
+  });
 }

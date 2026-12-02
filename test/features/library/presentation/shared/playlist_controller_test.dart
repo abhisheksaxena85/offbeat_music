@@ -166,6 +166,7 @@ void main() {
       expect(late.items, isEmpty);
       expect(late.subject.canReorder, isFalse);
       expect(late.subject.canRemove, isFalse);
+      expect(late.subject.ruleSort, isNull);
     });
 
     test(
@@ -188,6 +189,8 @@ void main() {
         expect(late.items.first.addedAt, late.items.first.track.dateAdded);
         expect(late.subject.source, const PlaylistPlaySource(4));
         expect(late.subject.canRemove, isFalse);
+        // Owner decision 2026-12-03: its own order is named by its rule.
+        expect(late.subject.ruleSort, SmartSort.title);
 
         await controller('4').play(null);
         expect(played.single.source, const PlaylistPlaySource(4));

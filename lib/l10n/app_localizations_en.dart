@@ -2390,4 +2390,147 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get smartPlaylistEmptyBody =>
       'Songs that match its rules show up here.';
+
+  @override
+  String statsAxisHours(int hours) {
+    return '$hours h';
+  }
+
+  @override
+  String statsAxisMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get statsAxisZero => '0';
+
+  @override
+  String get statsTitle => 'Listening stats';
+
+  @override
+  String get statsPeriods => 'Period';
+
+  @override
+  String get statsPeriodWeek => 'Week';
+
+  @override
+  String get statsPeriodMonth => 'Month';
+
+  @override
+  String get statsPeriodYear => 'Year';
+
+  @override
+  String statsThisPeriod(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'This week',
+      'month': 'This month',
+      'other': 'This year',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String statsMoreThanLast(String time, String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'last week',
+      'month': 'last month',
+      'other': 'last year',
+    });
+    return '$time more than $_temp0';
+  }
+
+  @override
+  String statsLessThanLast(String time, String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'last week',
+      'month': 'last month',
+      'other': 'last year',
+    });
+    return '$time less than $_temp0';
+  }
+
+  @override
+  String statsSameAsLast(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'week': 'last week',
+      'month': 'last month',
+      'other': 'last year',
+    });
+    return 'Same as $_temp0';
+  }
+
+  @override
+  String get statsNothingYet => 'Nothing played yet';
+
+  @override
+  String statsChart(String period, String name, String time) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'year': 'month this year',
+      'week': 'day this week',
+      'other': 'day this month',
+    });
+    return 'Listening per $_temp0. $name was the longest at $time.';
+  }
+
+  @override
+  String statsChartNone(String period) {
+    String _temp0 = intl.Intl.selectLogic(period, {
+      'year': 'month this year',
+      'week': 'day this week',
+      'other': 'day this month',
+    });
+    return 'Listening per $_temp0. Nothing played yet.';
+  }
+
+  @override
+  String get statsTopArtists => 'Top artists';
+
+  @override
+  String get statsTopSongs => 'Top songs';
+
+  @override
+  String statsSongsPlayed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs played',
+      one: '1 song played',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statsPlays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plays',
+      one: '1 play',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statsWhenYouListen => 'When you listen';
+
+  @override
+  String get statsMorning => 'Morning';
+
+  @override
+  String get statsAfternoon => 'Afternoon';
+
+  @override
+  String get statsEvening => 'Evening';
+
+  @override
+  String get statsNight => 'Night';
+
+  @override
+  String statsPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get statsEmptyBody =>
+      'Play some music and your top artists, songs and times show up here.';
 }

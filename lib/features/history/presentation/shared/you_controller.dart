@@ -1,15 +1,16 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../home/presentation/shared/home_sections_controller.dart';
-import '../../../library/data/library_providers.dart';
+import '../../domain/listening_stats.dart';
+import 'listening_stats_controller.dart';
 
 part 'you_controller.g.dart';
 
 // You's data (S-15, Studio only; WI-040): this week's listening, day by
 // day. The week starts Monday 00:00 local time, as Studio Home's stats
 // teaser counts it (`startOfWeek`), and moves on at midnight with Home's
-// day (`homeDayProvider`).
+// day (`homeDayProvider`). WI-048: read from Listening stats' week
+// (`listeningStatsProvider`), one source for both screens.
 
 /// This week's listening (You's "This week" card).
 final class YouWeek {
@@ -50,12 +51,11 @@ final class YouWeek {
   String toString() => 'YouWeek($start, $days)';
 }
 
-/// This week's listening, day by day; follows new plays.
+/// This week's listening, day by day; follows new plays. The same week,
+/// the same totals as Listening stats' "Week" (WI-048).
 @riverpod
 Future<YouWeek> youWeek(Ref ref) async {
-  final start = startOfWeek(ref.watch(homeDayProvider));
-  final days = await ref.watch(
-    listeningPerDayProvider(start, DateTime.daysPerWeek).future,
-  );
-  return YouWeek(start, days);
+  final week = await ref.watch(listeningStatsProvider(StatsPeriod.week).future);
+  final monday = week.range.start;
+  return YouWeek(DateTime(monday.year, monday.month, monday.day), week.columns);
 }

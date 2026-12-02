@@ -189,7 +189,7 @@ final class PlaylistControllerProvider
 }
 
 String _$playlistControllerHash() =>
-    r'9cf3ab712ea6e09cf9f6e4a93e82c828bf622800';
+    r'5c9030f0220ad88528500aae1df477cfb6caa509';
 
 /// The list a route's [playlistId] names, and what its screen does:
 /// Play, Shuffle and a tapped song start it as the queue with its source

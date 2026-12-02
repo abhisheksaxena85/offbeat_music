@@ -10,6 +10,7 @@ import '../../../playlists/domain/like_repository.dart';
 import '../../../playlists/domain/playlist.dart';
 import '../../../playlists/domain/playlist_entry.dart';
 import '../../../playlists/domain/playlist_repository.dart';
+import '../../../playlists/domain/smart_playlist_rule.dart';
 import '../../domain/library_sort.dart';
 import '../../domain/track.dart';
 import 'collection_player.dart';
@@ -60,13 +61,20 @@ sealed class PlaylistSubject {
   /// The orders Studio's sort offers, the first the default; empty (no
   /// sort) for a daily mix, whose order is the mix.
   List<PlaylistSort> get sorts;
+
+  /// A smart playlist's own order: its rule's sort, which Studio names in
+  /// place of "Custom order" (owner decision 2026-12-03); null otherwise.
+  SmartSort? get ruleSort => null;
 }
 
 /// A playlist made in the app.
 final class AppPlaylistSubject extends PlaylistSubject {
-  const AppPlaylistSubject(this.playlist);
+  const AppPlaylistSubject(this.playlist, {this.ruleSort});
 
   final Playlist playlist;
+
+  @override
+  final SmartSort? ruleSort;
 
   @override
   PlaySource get source => PlaylistPlaySource(playlist.id);
@@ -88,10 +96,12 @@ final class AppPlaylistSubject extends PlaylistSubject {
 
   @override
   bool operator ==(Object other) =>
-      other is AppPlaylistSubject && other.playlist == playlist;
+      other is AppPlaylistSubject &&
+      other.playlist == playlist &&
+      other.ruleSort == ruleSort;
 
   @override
-  int get hashCode => playlist.hashCode;
+  int get hashCode => Object.hash(playlist, ruleSort);
 }
 
 /// "Liked songs": every liked song still in the library, newest like
@@ -354,9 +364,10 @@ class PlaylistController extends _$PlaylistController {
           // WI-047: a smart playlist's songs come from its rule (sorted and
           // cut to its limit), not from entries; its queue still carries
           // the playlist as its source.
+          final rule = ref.watch(smartPlaylistRuleProvider(id).future);
           final smart = await ref.watch(smartPlaylistTracksProvider(id).future);
           return PlaylistContent(
-            subject: AppPlaylistSubject(found),
+            subject: AppPlaylistSubject(found, ruleSort: (await rule)?.sort),
             items: [
               for (final track in smart.tracks)
                 PlaylistItem(track: track, addedAt: track.dateAdded),

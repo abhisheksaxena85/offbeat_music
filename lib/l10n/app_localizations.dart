@@ -3723,6 +3723,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Songs that match its rules show up here.'**
   String get smartPlaylistEmptyBody;
+
+  /// S-62 Listening stats: a grid line's label in whole hours (WI-048).
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String statsAxisHours(int hours);
+
+  /// S-62 Listening stats: a grid line's label under an hour (WI-048).
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String statsAxisMinutes(int minutes);
+
+  /// S-62 Listening stats: the zero line's label (WI-048).
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get statsAxisZero;
+
+  /// S-62 Listening stats (WI-048): the title.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening stats'**
+  String get statsTitle;
+
+  /// S-62 Listening stats (WI-048): what the Week / Month / Year control is called to a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get statsPeriods;
+
+  /// S-62 Listening stats (WI-048): period option.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get statsPeriodWeek;
+
+  /// S-62 Listening stats (WI-048): period option.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get statsPeriodMonth;
+
+  /// S-62 Listening stats (WI-048): period option.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get statsPeriodYear;
+
+  /// S-62 Listening stats (WI-048): the caption over the total when no day is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'{period, select, week{This week} month{This month} other{This year}}'**
+  String statsThisPeriod(String period);
+
+  /// S-62 Listening stats (WI-048): the change against the period before, up.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} more than {period, select, week{last week} month{last month} other{last year}}'**
+  String statsMoreThanLast(String time, String period);
+
+  /// S-62 Listening stats (WI-048): the change against the period before, down.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} less than {period, select, week{last week} month{last month} other{last year}}'**
+  String statsLessThanLast(String time, String period);
+
+  /// S-62 Listening stats (WI-048): no change against the period before (to the minute).
+  ///
+  /// In en, this message translates to:
+  /// **'Same as {period, select, week{last week} month{last month} other{last year}}'**
+  String statsSameAsLast(String period);
+
+  /// S-62 Listening stats (WI-048): the line under the total when nothing was played in this period or the one before.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing played yet'**
+  String get statsNothingYet;
+
+  /// S-62 Listening stats (WI-048): what the column chart says to a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening per {period, select, year{month this year} week{day this week} other{day this month}}. {name} was the longest at {time}.'**
+  String statsChart(String period, String name, String time);
+
+  /// S-62 Listening stats (WI-048): what the column chart says before anything was played.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening per {period, select, year{month this year} week{day this week} other{day this month}}. Nothing played yet.'**
+  String statsChartNone(String period);
+
+  /// S-62 Listening stats (WI-048): section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Top artists'**
+  String get statsTopArtists;
+
+  /// S-62 Listening stats (WI-048): section heading (the artboard draws no top tracks; the WI asks for them).
+  ///
+  /// In en, this message translates to:
+  /// **'Top songs'**
+  String get statsTopSongs;
+
+  /// S-62 Listening stats (WI-048): how many different songs were played in the period, beside Top songs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song played} other{{count} songs played}}'**
+  String statsSongsPlayed(int count);
+
+  /// S-62 Listening stats (WI-048): a top song's plays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 play} other{{count} plays}}'**
+  String statsPlays(int count);
+
+  /// S-62 Listening stats (WI-048): section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'When you listen'**
+  String get statsWhenYouListen;
+
+  /// S-62 Listening stats (WI-048): part of the day, 5 am to noon.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get statsMorning;
+
+  /// S-62 Listening stats (WI-048): part of the day, noon to 5 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get statsAfternoon;
+
+  /// S-62 Listening stats (WI-048): part of the day, 5 pm to 10 pm.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get statsEvening;
+
+  /// S-62 Listening stats (WI-048): part of the day, 10 pm to 5 am.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get statsNight;
+
+  /// S-62 Listening stats (WI-048): a part of the day's share of the time.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String statsPercent(int percent);
+
+  /// S-62 Listening stats (WI-048): under the chart when nothing was played in the period.
+  ///
+  /// In en, this message translates to:
+  /// **'Play some music and your top artists, songs and times show up here.'**
+  String get statsEmptyBody;
 }
 
 class _AppLocalizationsDelegate

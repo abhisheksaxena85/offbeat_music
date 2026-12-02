@@ -26,6 +26,7 @@ import 'package:offbeat_music/features/library/presentation/shared/folders_page.
 import 'package:offbeat_music/features/library/presentation/shared/genre_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/smart_playlist_page.dart';
 import 'package:offbeat_music/features/history/presentation/shared/history_page.dart';
+import 'package:offbeat_music/features/history/presentation/shared/listening_stats_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/car_mode_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/output_sheet.dart';
@@ -169,6 +170,9 @@ void main() {
             // WI-045: History, Studio only.
             : location.endsWith('/history')
             ? find.byType(HistoryPage)
+            // WI-048: Listening stats, Studio only.
+            : location.endsWith('/stats')
+            ? find.byType(ListeningStatsPage)
             // WI-045: Genre and mood, Studio only.
             : location.endsWith('/genre/7')
             ? find.byType(GenrePage)
