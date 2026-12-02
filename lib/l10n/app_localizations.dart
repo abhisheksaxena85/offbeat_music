@@ -2260,12 +2260,6 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get studioHubOff;
 
-  /// B-S14 value of the Equalizer while it is on (WI-041 names the preset and the output).
-  ///
-  /// In en, this message translates to:
-  /// **'On'**
-  String get studioHubOn;
-
   /// B-S14 tile: opens Playback settings (S-51).
   ///
   /// In en, this message translates to:
@@ -2379,6 +2373,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get youSettings;
+
+  /// B-S50 heading (S-50, Studio).
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get equalizerTitle;
+
+  /// B-S50 top bar switch, read by screen readers: turns the equalizer on or off.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer on'**
+  String get equalizerOnSwitch;
+
+  /// B-S50 line under the heading: the output these settings are kept for; opens Output (S-37).
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for {output}'**
+  String equalizerSavedFor(String output);
+
+  /// B-S50 preset chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get equalizerPresetFlat;
+
+  /// B-S50 preset chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm'**
+  String get equalizerPresetWarm;
+
+  /// B-S50 preset chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass boost'**
+  String get equalizerPresetBassBoost;
+
+  /// B-S50 preset chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Vocal'**
+  String get equalizerPresetVocal;
+
+  /// B-S50 preset chip.
+  ///
+  /// In en, this message translates to:
+  /// **'Bright'**
+  String get equalizerPresetBright;
+
+  /// B-S50: the name of a curve set band by band (no preset chip selected); also on the Studio tab and in Settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get equalizerCustom;
+
+  /// B-S50 line under the bands: the biggest boost of the curve.
+  ///
+  /// In en, this message translates to:
+  /// **'{preset}: up to +{db} dB'**
+  String equalizerSummaryUpTo(String preset, int db);
+
+  /// B-S50 line under the bands when the curve only cuts (WI-041; not on the artboard).
+  ///
+  /// In en, this message translates to:
+  /// **'{preset}: cuts up to −{db} dB'**
+  String equalizerSummaryCuts(String preset, int db);
+
+  /// B-S50 line under the bands for a flat curve.
+  ///
+  /// In en, this message translates to:
+  /// **'{preset}: no change to the sound'**
+  String equalizerSummaryFlat(String preset);
+
+  /// B-S50 line under the bands while the equalizer is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer is off'**
+  String get equalizerSummaryOff;
+
+  /// B-S50 button: sets every band to 0 dB (the Flat preset).
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to flat'**
+  String get equalizerReset;
+
+  /// B-S50 scale beside the bands: the top (+12 dB).
+  ///
+  /// In en, this message translates to:
+  /// **'+12'**
+  String get equalizerScalePlus;
+
+  /// B-S50 scale beside the bands: the middle (0 dB).
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get equalizerScaleZero;
+
+  /// B-S50 scale beside the bands: the bottom (−12 dB).
+  ///
+  /// In en, this message translates to:
+  /// **'-12'**
+  String get equalizerScaleMinus;
+
+  /// B-S50 band slider, read by screen readers: the band's frequency as shown under it ("230", "3.6k", "31–63").
+  ///
+  /// In en, this message translates to:
+  /// **'{frequency} hertz'**
+  String equalizerBandLabel(String frequency);
+
+  /// B-S50 band slider's value, read by screen readers: the gain with its sign ("+4", "0", "-2").
+  ///
+  /// In en, this message translates to:
+  /// **'{db} decibels'**
+  String equalizerBandValue(String db);
+
+  /// B-S14 equalizer card's line while the equalizer is on: the preset and the output it is kept for.
+  ///
+  /// In en, this message translates to:
+  /// **'{preset}, for {output}'**
+  String studioHubEqualizerFor(String preset, String output);
 }
 
 class _AppLocalizationsDelegate

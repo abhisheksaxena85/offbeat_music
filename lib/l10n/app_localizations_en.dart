@@ -1408,9 +1408,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioHubOff => 'Off';
 
   @override
-  String get studioHubOn => 'On';
-
-  @override
   String get studioHubCrossfade => 'Crossfade';
 
   @override
@@ -1479,4 +1476,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youSettings => 'Settings';
+
+  @override
+  String get equalizerTitle => 'Equalizer';
+
+  @override
+  String get equalizerOnSwitch => 'Equalizer on';
+
+  @override
+  String equalizerSavedFor(String output) {
+    return 'Saved for $output';
+  }
+
+  @override
+  String get equalizerPresetFlat => 'Flat';
+
+  @override
+  String get equalizerPresetWarm => 'Warm';
+
+  @override
+  String get equalizerPresetBassBoost => 'Bass boost';
+
+  @override
+  String get equalizerPresetVocal => 'Vocal';
+
+  @override
+  String get equalizerPresetBright => 'Bright';
+
+  @override
+  String get equalizerCustom => 'Custom';
+
+  @override
+  String equalizerSummaryUpTo(String preset, int db) {
+    return '$preset: up to +$db dB';
+  }
+
+  @override
+  String equalizerSummaryCuts(String preset, int db) {
+    return '$preset: cuts up to −$db dB';
+  }
+
+  @override
+  String equalizerSummaryFlat(String preset) {
+    return '$preset: no change to the sound';
+  }
+
+  @override
+  String get equalizerSummaryOff => 'Equalizer is off';
+
+  @override
+  String get equalizerReset => 'Reset to flat';
+
+  @override
+  String get equalizerScalePlus => '+12';
+
+  @override
+  String get equalizerScaleZero => '0';
+
+  @override
+  String get equalizerScaleMinus => '-12';
+
+  @override
+  String equalizerBandLabel(String frequency) {
+    return '$frequency hertz';
+  }
+
+  @override
+  String equalizerBandValue(String db) {
+    return '$db decibels';
+  }
+
+  @override
+  String studioHubEqualizerFor(String preset, String output) {
+    return '$preset, for $output';
+  }
 }

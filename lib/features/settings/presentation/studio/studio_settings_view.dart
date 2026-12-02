@@ -16,8 +16,8 @@ import '../shared/settings_parts.dart';
 ///
 /// Left out: Account (ADR-008, no accounts in v1); "Downloads and storage"
 /// is Storage (ADR-008: the music's size and the caches, Clear cache).
-/// Equalizer shows no value until WI-041 decides which output's settings
-/// it reads (the artboard's "Warm" is sample data).
+/// Equalizer shows the preset of the output music plays to now, or "Off"
+/// (WI-041).
 class StudioSettingsView extends StatelessWidget {
   const StudioSettingsView({
     super.key,
@@ -59,6 +59,7 @@ class StudioSettingsView extends StatelessWidget {
             OffbeatNavRow(
               icon: OffbeatIcons.slidersVertical,
               label: l10n.settingsEqualizer,
+              value: values.equalizer,
               onTap: actions.onEqualizer,
             ),
             OffbeatNavRow(

@@ -232,14 +232,30 @@ void main() {
   }
 
   group('values as text', () {
-    test('equalizer: Off, or On', () {
-      expect(studioHubEqualizerText(EqSettings.initial, l10n), 'Off');
+    test('equalizer: "Warm, for Studio Buds" while on, else Off (WI-041)', () {
+      EqSettings preset(String id, {bool on = true}) => EqSettings.preset(
+        EqPreset.builtIns.firstWhere((p) => p.id == id),
+        enabled: on,
+      );
+      expect(
+        studioHubEqualizerText(EqSettings.initial, 'Phone speaker', l10n),
+        'Off',
+      );
+      expect(
+        studioHubEqualizerText(preset('warm'), 'Studio Buds', l10n),
+        'Warm, for Studio Buds',
+      );
+      expect(
+        studioHubEqualizerText(preset('bass-boost', on: false), 'X', l10n),
+        'Off',
+      );
       expect(
         studioHubEqualizerText(
-          EqSettings.preset(EqPreset.builtIns.first, enabled: true),
+          EqSettings(enabled: true, presetId: null, gainsDb: List.filled(7, 1)),
+          'Headphones',
           l10n,
         ),
-        'On',
+        'Custom, for Headphones',
       );
     });
 

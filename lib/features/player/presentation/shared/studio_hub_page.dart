@@ -11,10 +11,12 @@ import '../../../settings/data/settings_providers.dart';
 import '../../../settings/domain/eq_settings.dart';
 import '../../../settings/domain/settings_values.dart';
 import '../../data/audio_output_providers.dart';
+import '../../data/equalizer_providers.dart';
 import '../../data/sleep_timer_providers.dart';
 import '../../domain/sleep_timer_state.dart';
 import '../studio/studio_hub_view.dart';
 import '../studio/studio_now_playing_view.dart';
+import 'equalizer_controller.dart';
 import 'sleep_timer_controller.dart';
 
 // The Studio tab's wiring (S-14, Studio only; WI-040): each tool's live
@@ -26,10 +28,9 @@ import 'sleep_timer_controller.dart';
 /// - Equalizer → S-50; Crossfade and Speed → Playback settings (S-51);
 ///   Sleep timer → its sheet (S-36); Output → Output device (S-37); Car
 ///   mode → S-40.
-/// - The equalizer is kept per output route (WI-021) and WI-041 decides
-///   which route's applies; until then no route can be changed from its
-///   initial state, so the card shows that state ([EqSettings.initial]:
-///   off, flat).
+/// - The equalizer card shows the settings of the output music plays to
+///   now (kept per output, WI-021; WI-041): their curve, and "Warm, for
+///   Studio Buds" or "Off".
 /// - Output names the output music goes to as Now Playing's output chip
 ///   does ([StudioNowPlayingChips.outputLabel]); no line until it is known.
 class StudioHubPage extends ConsumerWidget {
@@ -41,7 +42,7 @@ class StudioHubPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final eq = EqSettings.initial;
+    final eq = ref.watch(currentEqProvider);
     final output = ref.watch(currentAudioOutputProvider).value;
     void push(ShellScreen screen) =>
         unawaited(context.push(screen.locationUnder(location)));
@@ -49,7 +50,14 @@ class StudioHubPage extends ConsumerWidget {
     return StudioHubView(
       values: StudioHubValues(
         eqGainsDb: eq.gainsDb,
-        equalizer: studioHubEqualizerText(eq, l10n),
+        equalizer: studioHubEqualizerText(
+          eq,
+          StudioNowPlayingChips.outputLabel(
+            l10n,
+            ref.watch(equalizerOutputProvider),
+          ),
+          l10n,
+        ),
         crossfade: studioHubCrossfadeText(
           enabled: ref.watch(crossfadeEnabledSettingProvider),
           seconds: ref.watch(crossfadeSecondsSettingProvider),
@@ -81,10 +89,16 @@ class StudioHubPage extends ConsumerWidget {
   }
 }
 
-/// The Equalizer card's line: "Off", or "On" while it is on (WI-041 names
-/// the preset and the output, `B-S14-Studio`: "Warm, for Studio Buds").
-String studioHubEqualizerText(EqSettings eq, AppLocalizations l10n) =>
-    eq.enabled ? l10n.studioHubOn : l10n.studioHubOff;
+/// The Equalizer card's line (`B-S14-Studio`): "Warm, for Studio Buds"
+/// (the curve's name and the [output] it is kept for) while it is on,
+/// else "Off".
+String studioHubEqualizerText(
+  EqSettings eq,
+  String output,
+  AppLocalizations l10n,
+) => eq.enabled
+    ? l10n.studioHubEqualizerFor(eqName(eq, l10n), output)
+    : l10n.studioHubOff;
 
 /// The Crossfade tile's line: "6 seconds", or "Off".
 String studioHubCrossfadeText({

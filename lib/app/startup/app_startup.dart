@@ -12,6 +12,7 @@ import '../../features/library/data/source/library_scanner.dart';
 import '../../features/library/data/source/scan_providers.dart';
 import '../../features/player/data/audio_providers.dart';
 import '../../features/player/data/audio_startup.dart';
+import '../../features/player/data/equalizer_providers.dart';
 import '../../features/player/data/offbeat_audio_handler.dart';
 import '../../features/player/data/queue_providers.dart';
 import '../../features/player/data/settings_interruption_preferences.dart';
@@ -245,6 +246,8 @@ final List<Override> startedServiceOverrides = [
 Future<void> appReady(Ref ref) async {
   await ref.watch(appServicesProvider.future);
   ref.watch(playHistoryRecordingProvider);
+  // WI-041: the current output's equalizer settings play from now on.
+  ref.watch(equalizerSyncProvider);
   try {
     await ref.watch(playbackSessionProvider.future);
   } catch (error, stack) {

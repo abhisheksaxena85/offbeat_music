@@ -6,10 +6,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:offbeat_music/app/placeholder_pages.dart';
 import 'package:offbeat_music/design/components/music/seek_bar.dart';
 import 'package:offbeat_music/features/library/presentation/shared/album_quality.dart';
 import 'package:offbeat_music/features/player/domain/audio_output.dart';
+import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_controller.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_parts.dart';
 import 'package:offbeat_music/features/player/presentation/studio/studio_now_playing_view.dart';
@@ -188,12 +188,7 @@ void main() {
     await tester.tap(find.widgetWithText(StudioTool, 'Equalizer'));
     await app.settleAll();
     expect(app.location(), '/x/home/equalizer');
-    expect(
-      find.byWidgetPredicate(
-        (w) => w is RoutePlaceholderPage && w.screen == 'S-50 Equalizer',
-      ),
-      findsOneWidget,
-    );
+    expect(find.byType(EqualizerPage), findsOneWidget);
   });
 
   test('the quality chip\'s words', () {

@@ -33,6 +33,16 @@ final class AudioOutput {
   /// useful one; null for the speaker and wired headphones.
   final String? name;
 
+  /// The key settings kept per output are stored under (WI-041: the
+  /// equalizer, "Saved for …"): the kind, and for a named Bluetooth or USB
+  /// device its name too (`bluetooth:Studio Buds`), so each pair of
+  /// headphones keeps its own; `speaker`, `wired`, `other` otherwise.
+  String get routeId => switch (kind) {
+    AudioOutputKind.bluetooth ||
+    AudioOutputKind.usb when name != null => '${kind.name}:$name',
+    _ => kind.name,
+  };
+
   /// The output music goes to among [connected] outputs (kind and name),
   /// as Android routes media: a Bluetooth device, else USB audio, else wired
   /// headphones, else another output, else the speaker.

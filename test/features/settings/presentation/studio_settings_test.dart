@@ -50,7 +50,7 @@ void main() {
     expect(rows, [
       ('Appearance', OffbeatIcons.palette, 'Dark'),
       ('Playback', OffbeatIcons.gauge, null),
-      ('Equalizer', OffbeatIcons.slidersVertical, null),
+      ('Equalizer', OffbeatIcons.slidersVertical, 'Off'),
       ('Sleep timer', OffbeatIcons.moon, 'Off'),
       ('Music folders', OffbeatIcons.folder, 'All folders'),
       ('Storage', OffbeatIcons.smartphone, '0 KB'),

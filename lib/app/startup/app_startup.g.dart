@@ -203,7 +203,7 @@ final class AppReadyProvider
   }
 }
 
-String _$appReadyHash() => r'3c3015bf8068059f7fa8be2247c73fd32410bdf1';
+String _$appReadyHash() => r'f2bb3c8ea6691b683de8692b8f1d2dfd1d26b6bc';
 
 /// The rescan start-up runs after [appReadyProvider]: only when access to the
 /// music library is already granted (start-up never asks; S-03 does). Null

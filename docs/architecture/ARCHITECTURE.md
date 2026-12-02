@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.45 (Studio and You tabs built, Library choices stored, WI-040 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-040
+**Version:** 1.46 (Equalizer: device equalizer in the handler, band mapping, S-50 screen, per-output memory; WI-041 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-041
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -122,7 +122,8 @@ lib/
                             (keepSuccess); afterFirstFrame), StartupTimeline (marks from main: first frame, database, settings, audio,
                             ready, rescan; printed outside release); providers appStartupSteps, startupTimeline, appServices (after the
                             first frame; database ∥ settings → audio; no retry), startedServiceOverrides (appDatabase, settingsRepository,
-                            audioHandler ← appServices), appReady (play recorder, session restore (a failure is logged), ready, then
+                            audioHandler ← appServices), appReady (play recorder, WI-041: equalizer sync, session restore (a failure is
+                            logged), ready, then
                             startupRescan), startupRescan (only when access already granted; never asks)
       app_startup.g.dart    generated
     first_run/              first run (WI-026; README)
@@ -440,8 +441,19 @@ lib/
                             Drift{PlaybackSession,SavedQueue}Repository; queue_providers.dart: playbackSessionRepository,
                             savedQueueRepository, savedQueues, queueControls, playbackSession (restore, then keep),
                             playHistoryRecording
+      domain/ + data/       WI-041 (Equalizer, ADR-006): domain/eq_band_mapping.dart (DeviceEqBand, DeviceEqualizerInfo, DeviceEqualizer
+                            port, EqBandMapping: device bands in the seven slots (own slot up to 7 bands, nearest slot above), presets
+                            read at the device frequencies on a log axis, a curve set by hand slot by slot, curveFor, design mapping);
+                            AudioOutput.routeId; data/android_device_equalizer.dart (AndroidDeviceEqualizer: just_audio AndroidEqualizer
+                            in the player's AudioPipeline, built in audio_startup.dart); OffbeatAudioHandler.hasEqualizer /
+                            equalizerMapping / applyEqualizer (one change at a time, off at once, on after the bands are known);
+                            equalizer_providers.dart (+ .g.dart): equalizerOutput, currentEq (eqSettingProvider of that output's route
+                            id), equalizerMapping, equalizerSync (read by appReady; a container listener, so never paused)
+      presentation/         WI-041: S-50 Equalizer (Studio only): shared/equalizer_controller.dart (slots, labels, edits, summary),
+                            shared/equalizer_page.dart (EqualizerPage, route S-50 in shell_routes.dart), studio/studio_equalizer_view.dart
+                            (B-S50-Equalizer; no Bass boost / Wider stereo, ADR-008; band fills text-2, §2.2)
       presentation/         WI-040: S-14 Studio tab (Studio only): shared/studio_hub_page.dart (StudioHubPage: live crossfade, speed,
-                            sleep timer and output; equalizer shown as EqSettings.initial until WI-041; links below /x/studio to S-50,
+                            sleep timer and output; WI-041: the current output's equalizer curve and "<preset>, for <output>"; links below /x/studio to S-50,
                             S-51, S-36, S-37, S-40), studio/studio_hub_view.dart (B-S14-Studio: StudioHubView, StudioHubEqCard,
                             StudioHubEqBands, StudioHubTile; no Visualizer, ADR-008)
       presentation/         S-30 Now Playing, WI-036 (README in features/player): one route above the shell, one controller set, two layouts
@@ -736,3 +748,4 @@ spikes/
 | 1.43 | 2026-12-02 | `history/ARCH-045-2026-12-02.md` (v1.42, as it was before this change) | WI-038 (WI-038 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-02 (swipe up → Up Next \| Lyrics); owner instruction 2026-12-02 (recommended options: `route_table_test.dart`, plugin registrants) | Track options sheet (`track_options.dart`), Sleep timer sheet and controller, `SleepTimer` owned by `OffbeatAudioHandler` (fade level × duck level), `SleepTimerState`, sleep timer providers, swipe up on Now Playing, time left on Now Playing; package `share_plus` 13.3.1 |
 | 1.44 | 2026-12-02 | `history/ARCH-046-2026-12-02.md` (v1.43, as it was before this change) | WI-039 (WI-039 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-01 (Album / Artist "More options", option A for the button only); owner instruction 2026-12-02 (recommended options: `lib/app/app.dart`, `lib/design/theme/**`, four `lib/design/components/music/*` files, `test/app/routes/*`, `test/design/sleeve_shape_test.dart`) | `features/settings/presentation/` (Settings both modes, Appearance, Storage); `ModeSwitch` reads pushed screens; Appearance applied live (`OffbeatTheme.darkWith` / `lightWith`, `OffbeatSleeveShape`, reduce-motion `MediaQuery`, `FixedAccent.palette` in `accentPaletteProvider`); `lastScanAt` setting and `LibraryScanner.onFinished`; cache sizes / clear; `librarySizeBytesProvider`; `CollectionOptionsSheet`, `AddToPlaylistSheet.songs`. No package added |
 | 1.45 | 2026-12-02 | `history/ARCH-047-2026-12-02.md` (v1.44, as it was before this change) | WI-040 (WI-040 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-01 (Library choices stored, carried from WI-033 / WI-039); owner instruction 2026-12-02 (recommended options taken: `test/app/routes/route_table_test.dart`; You without top artists / track count) | Studio tab (`features/player`: StudioHubPage / StudioHubView), You tab (new `features/history/presentation/`: YouPage, YouView, youWeekProvider), `LibraryListings.listeningPerDay`; the Library's choices stored per mode in the settings store (`LibraryLayout` moved to the library domain; `LibraryController` per mode); shell routes no longer placeholders for the Studio and You tabs. No package added |
+| 1.46 | 2026-12-02 | `history/ARCH-048-2026-12-02.md` (v1.45, as it was before this change) | WI-041 (WI-041 closed); ADR-006, ADR-008, ADR-009; owner instruction 2026-12-02 (recommended options taken: `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`; per-output gain rule; phone-only checks to WI-052) | Device equalizer in the player's audio pipeline (`AndroidDeviceEqualizer`), `EqBandMapping` and `OffbeatAudioHandler.applyEqualizer`, `equalizer_providers.dart` (per-output settings by `AudioOutput.routeId`, sync started by `appReady`), S-50 Equalizer screen and route; Studio tab card and Studio Settings row show the current output's equalizer. No package added (`AndroidEqualizer` is part of just_audio 0.10.6) |

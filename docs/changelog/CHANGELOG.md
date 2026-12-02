@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-041: Equalizer
+- Equalizer (S-50, Studio): five presets (Flat, Warm, Bass boost, Vocal, Bright), on / off, bands you drag or tap, "Reset to flat", and "Saved for <output>" (opens Output). It uses the phone's own equalizer bands, shown in the designed layout with the phone's frequencies; presets sound alike on phones with 5 or 10 bands (ADR-006). Bass boost and Wider stereo switches are not shown (ADR-008).
+- Each output keeps its own settings (the phone speaker, wired headphones, each Bluetooth or USB device), and they apply as soon as the output changes and again after a restart.
+- The Studio tab's equalizer card shows the current curve and "Warm, for Studio Buds"; Studio Settings' Equalizer row shows the preset or Off.
+- Hearing the change and plugging headphones in are left for a phone (added to WI-052's checks). 20 strings (one removed). 53 new tests (2464 in total). ARCHITECTURE.md v1.46 (snapshot `ARCH-048`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-040: Studio tab and You tab
 - Studio tab (S-14): the equalizer card with its seven bands, and tiles for Crossfade ("6 seconds" or Off), Sleep timer (Off, the time left or Track end), Output (where the music goes, as on Now Playing), Speed (Normal or "1.25×") and Car mode, each opening its screen (placeholders until WI-041 to WI-044). The equalizer card shows Off until WI-041 knows each output's settings. No Visualizer (ADR-008).
 - You tab (S-15): "This week" with the time listened and a bar per day in the colour of the playing music (updates as you listen), and links to Listening stats, History, Appearance (with the theme) and Settings. No Sign in (ADR-008).

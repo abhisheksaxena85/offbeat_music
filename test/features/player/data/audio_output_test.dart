@@ -81,4 +81,19 @@ void main() {
       expect(AudioOutput.choose([]), AudioOutput.speaker);
     });
   });
+
+  test('route ids: kind, and the name of a Bluetooth or USB device', () {
+    expect(AudioOutput.speaker.routeId, 'speaker');
+    expect(const AudioOutput(AudioOutputKind.wired).routeId, 'wired');
+    expect(
+      const AudioOutput(AudioOutputKind.bluetooth, name: 'Studio Buds').routeId,
+      'bluetooth:Studio Buds',
+    );
+    expect(const AudioOutput(AudioOutputKind.bluetooth).routeId, 'bluetooth');
+    expect(
+      const AudioOutput(AudioOutputKind.usb, name: 'Desk DAC').routeId,
+      'usb:Desk DAC',
+    );
+    expect(const AudioOutput(AudioOutputKind.other).routeId, 'other');
+  });
 }

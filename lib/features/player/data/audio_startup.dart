@@ -1,6 +1,8 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:just_audio/just_audio.dart';
 
 import '../domain/audio_focus.dart';
+import 'android_device_equalizer.dart';
 import 'audio_session_focus.dart';
 import 'channel_source_availability.dart';
 import 'just_audio_engine.dart';
@@ -40,21 +42,33 @@ AudioServiceConfig offbeatAudioServiceConfig({
 );
 
 /// Sets the audio session up for music and starts the background audio
-/// service with the app's handler (one just_audio player, the source check,
-/// the audio focus and the user's interruption settings). Call once, before
-/// the first frame.
+/// service with the app's handler (one just_audio player with the device's
+/// equalizer in its audio pipeline (WI-041), the source check, the audio
+/// focus and the user's interruption settings). Call once, before the first
+/// frame.
 Future<OffbeatAudioHandler> startOffbeatAudio({
   required InterruptionPreferences preferences,
   required AudioServiceConfig config,
 }) async {
   final focus = await AudioSessionFocus.configure();
   return AudioService.init(
-    builder: () => OffbeatAudioHandler(
-      JustAudioEngine(),
-      ChannelSourceAvailability(),
-      focus: focus,
-      preferences: preferences,
-    ),
+    builder: () {
+      final equalizer = AndroidDeviceEqualizer();
+      return OffbeatAudioHandler(
+        JustAudioEngine(
+          player: AudioPlayer(
+            handleInterruptions: false,
+            audioPipeline: AudioPipeline(
+              androidAudioEffects: [equalizer.effect],
+            ),
+          ),
+        ),
+        ChannelSourceAvailability(),
+        focus: focus,
+        preferences: preferences,
+        equalizer: equalizer,
+      );
+    },
     config: config,
   );
 }

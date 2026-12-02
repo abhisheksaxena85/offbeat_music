@@ -1801,10 +1801,6 @@
   "@studioHubOff": {
     "description": "B-S14 value of a tool that is off (Equalizer, Crossfade, Sleep timer)."
   },
-  "studioHubOn": "On",
-  "@studioHubOn": {
-    "description": "B-S14 value of the Equalizer while it is on (WI-041 names the preset and the output)."
-  },
   "studioHubCrossfade": "Crossfade",
   "@studioHubCrossfade": {
     "description": "B-S14 tile: opens Playback settings (S-51)."
@@ -1902,5 +1898,139 @@
   "youSettings": "Settings",
   "@youSettings": {
     "description": "B-S15 row: opens Settings (S-60)."
+  },
+  "equalizerTitle": "Equalizer",
+  "@equalizerTitle": {
+    "description": "B-S50 heading (S-50, Studio)."
+  },
+  "equalizerOnSwitch": "Equalizer on",
+  "@equalizerOnSwitch": {
+    "description": "B-S50 top bar switch, read by screen readers: turns the equalizer on or off."
+  },
+  "equalizerSavedFor": "Saved for {output}",
+  "@equalizerSavedFor": {
+    "description": "B-S50 line under the heading: the output these settings are kept for; opens Output (S-37).",
+    "placeholders": {
+      "output": {
+        "type": "String",
+        "example": "Studio Buds"
+      }
+    }
+  },
+  "equalizerPresetFlat": "Flat",
+  "@equalizerPresetFlat": {
+    "description": "B-S50 preset chip."
+  },
+  "equalizerPresetWarm": "Warm",
+  "@equalizerPresetWarm": {
+    "description": "B-S50 preset chip."
+  },
+  "equalizerPresetBassBoost": "Bass boost",
+  "@equalizerPresetBassBoost": {
+    "description": "B-S50 preset chip."
+  },
+  "equalizerPresetVocal": "Vocal",
+  "@equalizerPresetVocal": {
+    "description": "B-S50 preset chip."
+  },
+  "equalizerPresetBright": "Bright",
+  "@equalizerPresetBright": {
+    "description": "B-S50 preset chip."
+  },
+  "equalizerCustom": "Custom",
+  "@equalizerCustom": {
+    "description": "B-S50: the name of a curve set band by band (no preset chip selected); also on the Studio tab and in Settings."
+  },
+  "equalizerSummaryUpTo": "{preset}: up to +{db} dB",
+  "@equalizerSummaryUpTo": {
+    "description": "B-S50 line under the bands: the biggest boost of the curve.",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Warm"
+      },
+      "db": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "equalizerSummaryCuts": "{preset}: cuts up to −{db} dB",
+  "@equalizerSummaryCuts": {
+    "description": "B-S50 line under the bands when the curve only cuts (WI-041; not on the artboard).",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Custom"
+      },
+      "db": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "equalizerSummaryFlat": "{preset}: no change to the sound",
+  "@equalizerSummaryFlat": {
+    "description": "B-S50 line under the bands for a flat curve.",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Flat"
+      }
+    }
+  },
+  "equalizerSummaryOff": "Equalizer is off",
+  "@equalizerSummaryOff": {
+    "description": "B-S50 line under the bands while the equalizer is off."
+  },
+  "equalizerReset": "Reset to flat",
+  "@equalizerReset": {
+    "description": "B-S50 button: sets every band to 0 dB (the Flat preset)."
+  },
+  "equalizerScalePlus": "+12",
+  "@equalizerScalePlus": {
+    "description": "B-S50 scale beside the bands: the top (+12 dB)."
+  },
+  "equalizerScaleZero": "0",
+  "@equalizerScaleZero": {
+    "description": "B-S50 scale beside the bands: the middle (0 dB)."
+  },
+  "equalizerScaleMinus": "-12",
+  "@equalizerScaleMinus": {
+    "description": "B-S50 scale beside the bands: the bottom (−12 dB)."
+  },
+  "equalizerBandLabel": "{frequency} hertz",
+  "@equalizerBandLabel": {
+    "description": "B-S50 band slider, read by screen readers: the band's frequency as shown under it (\"230\", \"3.6k\", \"31–63\").",
+    "placeholders": {
+      "frequency": {
+        "type": "String",
+        "example": "230"
+      }
+    }
+  },
+  "equalizerBandValue": "{db} decibels",
+  "@equalizerBandValue": {
+    "description": "B-S50 band slider's value, read by screen readers: the gain with its sign (\"+4\", \"0\", \"-2\").",
+    "placeholders": {
+      "db": {
+        "type": "String",
+        "example": "+4"
+      }
+    }
+  },
+  "studioHubEqualizerFor": "{preset}, for {output}",
+  "@studioHubEqualizerFor": {
+    "description": "B-S14 equalizer card's line while the equalizer is on: the preset and the output it is kept for.",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Warm"
+      },
+      "output": {
+        "type": "String",
+        "example": "Studio Buds"
+      }
+    }
   }
 }

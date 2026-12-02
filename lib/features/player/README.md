@@ -72,3 +72,25 @@ Studio only: one page, one layout (`presentation/studio/`).
 |---|---|
 | `presentation/shared/studio_hub_page.dart` | `StudioHubPage` (the `/x/studio` tab): live values from the settings (crossfade, speed), the sleep timer and `currentAudioOutputProvider` (Now Playing's output words, `StudioNowPlayingChips.outputLabel`); the equalizer card shows `EqSettings.initial` (Off, flat) until WI-041 exposes the current route's EQ. Links below the tab: Equalizer (S-50), Crossfade and Speed (S-51), Sleep timer (S-36 sheet), Output (S-37), Car mode (S-40). `studioHubEqualizerText`, `studioHubCrossfadeText`, `studioHubSleepTimerText`, `studioHubSpeedText` ("Normal", "1.25×") |
 | `presentation/studio/studio_hub_view.dart` | `B-S14-Studio`: `StudioHubValues`, `StudioHubActions`, `StudioHubView` (display-m heading, the card, a two-column grid whose rows share the taller tile's height), `StudioHubEqCard` (one link), `StudioHubEqBands` (seven bands, ±12 dB over 56 px; `text-2` fills, not the accent, §2.2), `StudioHubTile` (92 px minimum, one link reading "Title. Value"). No Visualizer tile (ADR-008) |
+
+## Equalizer — S-50 (WI-041)
+
+Engine and band mapping (session 1):
+
+| File | Holds |
+|---|---|
+| `domain/eq_band_mapping.dart` | `DeviceEqBand`, `DeviceEqualizerInfo` (the device's bands, low to high, and gain range), `DeviceEqualizer` (port: `info`, `setEnabled`, `setGains`), `EqBandMapping`: where each device band sits in the layout (`slotOfBand`, `bandsInSlot`: up to seven bands get a slot each, nearest in pitch and in order; more than seven go to their nearest slot) and what each band plays (`playedGains`: a preset's curve read at the device's frequencies, `deviceGains` / `presetGains` / `curveAt`, straight lines between 60 Hz … 15 kHz on a log-frequency axis, flat beyond; a curve set by hand slot by slot, `directGains`, and back, `curveFor`), within the device range and ±12 dB; `EqBandMapping.design` (the seven slots themselves, until the device's bands are known) |
+| `data/android_device_equalizer.dart` | `AndroidDeviceEqualizer`: just_audio's `AndroidEqualizer` (its `effect` sits in the player's `AudioPipeline`, `audio_startup.dart`) |
+| `data/offbeat_audio_handler.dart` | `hasEqualizer`, `equalizerMapping` (once the player first loaded audio; a failure is asked again), `applyEqualizer(EqSettings)`: on → `playedGains` on the device bands, then on; off → off at once; one change at a time, a replaced change dropped, a refused one fails and the next tries again |
+| `domain/audio_output.dart` | `AudioOutput.routeId`: the key the equalizer is kept under (`speaker`, `wired`, `bluetooth:<name>`, `usb:<name>`, `other`) |
+| `data/equalizer_providers.dart` (+ `.g.dart`) | `equalizerOutputProvider` (where music plays now; the speaker until known), `currentEqProvider` (that output's `eqSettingProvider`), `equalizerMappingProvider`, `equalizerSyncProvider` (read by start-up's `appReady`: plays the current output's settings now and on every change of settings or output; listens through the container so it is never paused) |
+
+Screen (sessions 2–3):
+
+| File | Holds |
+|---|---|
+| `presentation/shared/equalizer_controller.dart` | `EqualizerSlot`, `eqFrequencyLabel` ("230", "3.6k"), `equalizerSlots` (null for an empty slot; "31–63" for a shared one), `eqWithSlot` / `eqWithPreset` / `eqWithEnabled` / `eqReset`, `eqPresetName`, `eqName` ("Custom"), `equalizerSummary`, `eqGainText` |
+| `presentation/shared/equalizer_page.dart` | `EqualizerPage(base)`: the current output's settings on the device's bands; every change stored at once; "Saved for …" opens Output below [base] |
+| `presentation/studio/studio_equalizer_view.dart` | `B-S50-Equalizer`: `StudioEqualizerView` (`EqualizerValues`, `EqualizerActions`), `EqualizerOutputLink`, `EqualizerBands` (scale, seven slots, 48 px targets centred on each slot), `EqualizerBandTarget` (tap / drag in whole dB; screen-reader slider, 1 dB steps), `EqualizerBandPainter`, `EqualizerResetButton`; no Bass boost / Wider stereo (ADR-008); fills `text-2` (§2.2) |
+
+The Studio tab's card and Studio Settings' Equalizer row show the current output's curve and name ("Warm, for Studio Buds"; "Warm" / "Off").

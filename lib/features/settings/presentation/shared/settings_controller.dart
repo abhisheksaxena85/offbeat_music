@@ -10,7 +10,9 @@ import '../../../library/data/source/library_scanner.dart';
 import '../../../library/data/source/scan_providers.dart';
 import '../../../player/data/waveform_providers.dart';
 import '../../../player/domain/sleep_timer_state.dart';
+import '../../../player/presentation/shared/equalizer_controller.dart';
 import '../../../player/presentation/shared/sleep_timer_controller.dart';
+import '../../domain/eq_settings.dart';
 
 part 'settings_controller.g.dart';
 
@@ -163,5 +165,10 @@ String settingsSleepTimerText(
 ) => state is SleepTimerOff
     ? l10n.settingsOff
     : sleepTimerToolLabel(state, left, l10n);
+
+/// Studio's "Equalizer" value (WI-041): the current output's preset name
+/// ("Warm"; "Custom" for a curve set by hand), or "Off".
+String settingsEqualizerText(EqSettings eq, AppLocalizations l10n) =>
+    eq.enabled ? eqName(eq, l10n) : l10n.settingsOff;
 
 Duration? _noRetry(int retryCount, Object error) => null;

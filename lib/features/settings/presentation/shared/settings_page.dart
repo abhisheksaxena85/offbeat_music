@@ -12,6 +12,7 @@ import '../../domain/settings_repository.dart';
 import '../../domain/settings_values.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/presentation/shared/library_parts.dart';
+import '../../../player/data/equalizer_providers.dart';
 import '../../../player/data/sleep_timer_providers.dart';
 import '../simple/simple_settings_view.dart';
 import '../studio/studio_settings_view.dart';
@@ -64,6 +65,9 @@ class SettingsPage extends ConsumerWidget {
               ref.watch(sleepTimerRemainingProvider).value,
               l10n,
             )
+          : '',
+      equalizer: studio
+          ? settingsEqualizerText(ref.watch(currentEqProvider), l10n)
           : '',
       storage: studio
           ? settingsSizeText(

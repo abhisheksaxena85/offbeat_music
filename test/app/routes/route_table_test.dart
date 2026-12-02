@@ -20,6 +20,7 @@ import 'package:offbeat_music/features/library/presentation/shared/add_to_playli
 import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
+import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/sleep_timer_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/studio_hub_page.dart';
@@ -137,6 +138,9 @@ void main() {
             ? find.byType(SettingsPage)
             : location.endsWith('/appearance')
             ? find.byType(AppearancePage)
+            // WI-041: the Equalizer, Studio only.
+            : location.endsWith('/equalizer')
+            ? find.byType(EqualizerPage)
             : location.endsWith('/now-playing/up-next') ||
                   location.endsWith('/now-playing/lyrics')
             ? find.byType(UpNextSheet)

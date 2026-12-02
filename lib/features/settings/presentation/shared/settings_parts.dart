@@ -29,6 +29,7 @@ final class SettingsValues {
     this.scanning = false,
     this.version = offbeatVersion,
     this.sleepTimer = '',
+    this.equalizer = '',
     this.storage = '',
   });
 
@@ -52,6 +53,10 @@ final class SettingsValues {
 
   /// Studio's "Sleep timer" value ("Off", "24 min", "Track end").
   final String sleepTimer;
+
+  /// Studio's "Equalizer" value (WI-041): the current output's preset
+  /// ("Warm", "Custom"), or "Off".
+  final String equalizer;
 
   /// Studio's "Storage" value: what the music takes ("4.2 GB").
   final String storage;

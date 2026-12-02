@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:audio_service/audio_service.dart';
 
 import '../../history/domain/play_source.dart';
+import '../../settings/domain/eq_settings.dart';
 import '../domain/audio_focus.dart';
+import '../domain/eq_band_mapping.dart';
 import '../domain/playback_engine.dart';
 import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
@@ -75,12 +77,18 @@ import 'sleep_timer.dart';
 ///   ends; headphones going away pause, with "Pause when headphones
 ///   disconnect" on. Play, pause or stop by the user cancel a pending
 ///   resume.
+/// - Equalizer (WI-041, ADR-006): [applyEqualizer] plays an [EqSettings]
+///   curve on the device's own equalizer ([DeviceEqualizer], Android's
+///   `AndroidEqualizer` in the player's audio pipeline), read at the
+///   device's band frequencies ([EqBandMapping]); [equalizerMapping] tells
+///   the screen how the device's bands sit in the seven-slot layout.
 class OffbeatAudioHandler extends BaseAudioHandler {
   OffbeatAudioHandler(
     this._engine,
     this._availability, {
     required AudioFocus focus,
     required this._preferences,
+    this._equalizer,
     this.stallLimit = defaultStallLimit,
     Timer Function(Duration duration, void Function() callback)? timer,
     DateTime Function()? now,
@@ -139,6 +147,21 @@ class OffbeatAudioHandler extends BaseAudioHandler {
 
   final PlaybackEngine _engine;
   final SourceAvailability _availability;
+
+  /// The device's equalizer; null where there is none (tests that do not
+  /// need one).
+  final DeviceEqualizer? _equalizer;
+
+  /// The mapping for [_equalizer], made once its bands are known.
+  Future<EqBandMapping>? _equalizerMapping;
+
+  /// The equalizer state asked for last, and the one the device has (null
+  /// while unknown).
+  EqSettings? _eqWanted;
+  EqSettings? _eqApplied;
+
+  /// The last equalizer change sent to the device; the next runs after it.
+  Future<void> _eqTail = Future<void>.value();
   final InterruptionPreferences _preferences;
   late final StreamSubscription<EngineSnapshot> _subscription;
   late final List<StreamSubscription<Object?>> _focusSubscriptions;
@@ -707,6 +730,80 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   @override
   Future<void> onTaskRemoved() async {
     if (!_engine.snapshot.playing) await stop();
+  }
+
+  /// Whether there is a device equalizer to drive (none in tests that do
+  /// not give one).
+  bool get hasEqualizer => _equalizer != null;
+
+  /// How the device's equalizer bands sit in the seven-slot layout (WI-041),
+  /// once the player has loaded audio for the first time (Android makes its
+  /// equalizer with the audio session); null when there is no device
+  /// equalizer. Fails when the device has none to give; the next read asks
+  /// again.
+  Future<EqBandMapping>? get equalizerMapping {
+    final equalizer = _equalizer;
+    if (equalizer == null) return null;
+    return _equalizerMapping ??= _mappingOf(equalizer);
+  }
+
+  Future<EqBandMapping> _mappingOf(DeviceEqualizer equalizer) {
+    final mapping = equalizer.info.then(EqBandMapping.new);
+    mapping
+        .then<void>(
+          (_) {},
+          onError: (Object _) {
+            if (identical(_equalizerMapping, mapping)) _equalizerMapping = null;
+          },
+        )
+        .ignore();
+    return mapping;
+  }
+
+  /// Plays [settings] on the device's equalizer (WI-041): when it is on,
+  /// its seven-slot curve on the device's bands
+  /// ([EqBandMapping.playedGains]: a preset read at the device's
+  /// frequencies, a curve set by hand slot by slot), then the equalizer
+  /// turned on; when it is
+  /// off, the equalizer is turned off (the device keeps its gains).
+  ///
+  /// Turning it on waits until the device's bands are known
+  /// ([equalizerMapping]); turning it off does not. Changes reach the device
+  /// one at a time, in the order asked; a change replaced by a later one
+  /// before it got there is dropped. Completes when this change is applied
+  /// or dropped; fails when the device refuses it (the next change tries
+  /// again). Does nothing without a device equalizer.
+  Future<void> applyEqualizer(EqSettings settings) async {
+    final equalizer = _equalizer;
+    if (equalizer == null) return;
+    _eqWanted = settings;
+    final mapping = settings.enabled ? await equalizerMapping! : null;
+    if (!identical(settings, _eqWanted)) return;
+    final change = _eqTail.then(
+      (_) => _applyEqualizer(equalizer, settings, mapping),
+    );
+    _eqTail = change.catchError((Object _) {});
+    await change;
+  }
+
+  Future<void> _applyEqualizer(
+    DeviceEqualizer equalizer,
+    EqSettings settings,
+    EqBandMapping? mapping,
+  ) async {
+    if (!identical(settings, _eqWanted) || settings == _eqApplied) return;
+    // Until this change is done, the device's state is not known.
+    _eqApplied = null;
+    if (mapping != null) {
+      await equalizer.setGains(
+        mapping.playedGains(
+          settings.gainsDb,
+          preset: settings.presetId != null,
+        ),
+      );
+    }
+    await equalizer.setEnabled(settings.enabled);
+    _eqApplied = settings;
   }
 
   /// Stops listening to the engine and releases it; a seek still waiting
