@@ -24,6 +24,7 @@ import 'package:offbeat_music/features/library/presentation/shared/track_info_pa
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/library/presentation/shared/folders_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/genre_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/smart_playlist_page.dart';
 import 'package:offbeat_music/features/history/presentation/shared/history_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/car_mode_page.dart';
@@ -177,6 +178,11 @@ void main() {
             // WI-046: the tag editor, Studio only, above the shell.
             : location.endsWith('/track/7/tags')
             ? find.byType(TagEditorPage)
+            // WI-047: Smart playlist (S-52), Studio only: new, and the
+            // rules of a playlist (no playlist 7: shown as gone).
+            : location.endsWith('/new-smart-playlist') ||
+                  location.endsWith('/playlist/7/rules')
+            ? find.byType(SmartPlaylistPage)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

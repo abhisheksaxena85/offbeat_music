@@ -2143,6 +2143,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get selectRemove => 'Remove';
+
+  @override
+  String selectRemoved(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count songs from $name',
+      one: 'Removed 1 song from $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get selectActionFailed => 'Couldn\'t do that. Try again.';
 
   @override
@@ -2168,4 +2182,212 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get smartTitle => 'Smart playlist';
+
+  @override
+  String get smartClose => 'Close without saving';
+
+  @override
+  String get smartSave => 'Save';
+
+  @override
+  String get smartNameLabel => 'Name';
+
+  @override
+  String get smartMatchLabel => 'Include songs that match';
+
+  @override
+  String get smartMatchAll => 'All';
+
+  @override
+  String get smartMatchAny => 'Any';
+
+  @override
+  String get smartAddRule => 'Add a rule';
+
+  @override
+  String smartRemoveRule(String rule) {
+    return 'Remove rule: $rule';
+  }
+
+  @override
+  String smartRule(String field, String operator, String value) {
+    return '$field $operator $value';
+  }
+
+  @override
+  String get smartFieldGenre => 'Genre';
+
+  @override
+  String get smartFieldYear => 'Year';
+
+  @override
+  String get smartFieldPlays => 'Plays';
+
+  @override
+  String get smartFieldAdded => 'Added';
+
+  @override
+  String get smartFieldLiked => 'Liked';
+
+  @override
+  String get smartOperatorIs => 'is';
+
+  @override
+  String get smartOperatorIsNot => 'is not';
+
+  @override
+  String get smartOperatorBetween => 'between';
+
+  @override
+  String get smartOperatorFewerThan => 'fewer than';
+
+  @override
+  String get smartOperatorMoreThan => 'more than';
+
+  @override
+  String get smartOperatorWithin => 'within';
+
+  @override
+  String smartYearRange(String from, String to) {
+    return '$from–$to';
+  }
+
+  @override
+  String smartDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String smartWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weeks',
+      one: '1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String smartMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartLikedYes => 'Yes';
+
+  @override
+  String get smartLikedNo => 'No';
+
+  @override
+  String smartLimit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Up to $count songs',
+      one: 'Up to 1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartNoLimit => 'No limit';
+
+  @override
+  String get smartSortNewestFirst => 'Newest first';
+
+  @override
+  String get smartSortOldestFirst => 'Oldest first';
+
+  @override
+  String get smartSortTitle => 'Title';
+
+  @override
+  String get smartSortArtist => 'Artist';
+
+  @override
+  String get smartSortMostPlayed => 'Most played';
+
+  @override
+  String get smartSortLeastPlayed => 'Least played';
+
+  @override
+  String get smartSortRandom => 'Random';
+
+  @override
+  String smartMatchCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs match',
+      one: '1 song matches',
+      zero: 'No songs match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get smartUpdates => 'Updates as you listen';
+
+  @override
+  String get smartChooseRule => 'Rule';
+
+  @override
+  String get smartChooseAdded => 'Added within';
+
+  @override
+  String get smartChooseYears => 'Years';
+
+  @override
+  String get smartYearFrom => 'From';
+
+  @override
+  String get smartYearTo => 'To';
+
+  @override
+  String get smartYearError =>
+      'Enter years from 1 to 9999, the first not after the second';
+
+  @override
+  String get smartPlaysError => 'Enter a number from 0 to 99999';
+
+  @override
+  String get smartChooseLimit => 'Limit';
+
+  @override
+  String get smartChooseSort => 'Sort by';
+
+  @override
+  String get smartDone => 'Done';
+
+  @override
+  String get smartCancel => 'Cancel';
+
+  @override
+  String get smartSaveFailed => 'Couldn\'t save the playlist. Try again.';
+
+  @override
+  String get smartEditRules => 'Edit rules';
+
+  @override
+  String get libraryNewSmartPlaylist => 'New smart playlist';
+
+  @override
+  String get smartPlaylistEmptyBody =>
+      'Songs that match its rules show up here.';
 }

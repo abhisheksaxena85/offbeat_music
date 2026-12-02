@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-047: Smart playlists
+- Smart playlists (S-52, Studio): from the Library's Playlists list ("New smart playlist") or a smart playlist's options ("Edit rules"), build a playlist from rules: genre is / is not, year between, plays fewer / more than, added within, liked yes / no; match all or any; a limit and a sort (newest / oldest first, title, artist, most / least played, random). The count of matching songs and the songs themselves update live as you change the rules, and the playlist keeps updating as you listen. Year rules use your tag edits; plays follow Clear history.
+- A smart playlist's page lists the songs its rules give; playing it records the playlist as where the plays came from.
+- Select mode: on a playlist (not smart) and on Liked songs, the bar adds Remove (in red), with Undo; Liked songs are unliked.
+- 55 strings. 58 new tests (2878 in total), including every rule type and every combination of up to three rules in All and Any against a seeded library. Checked on the Android emulator. No schema change. ARCHITECTURE.md v1.52 (snapshot `ARCH-054`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-046: Track info, tag editor and select mode
 - Track info (S-54, Studio; from Track options, Studio Album's "Credits and details" and Now Playing's quality chip): format, bitrate and sample rate, size, where the file is, date added, plays and last played, ReplayGain when the file has it, and the credits the tags give (album artist, genre, track, year).
 - Tag editor (S-53, Studio; from Track options' "Edit tags" and Track info): title, artist, album, year, track number and a picture of your own for the song. Edits show at once in lists, search, Now Playing and the media notification; a song edited into another album or artist moves there, or forms a new one (ADR-010). Edits stay after a rescan, and "Reset to file tags" brings the file's own tags back. Disc and genre are not editable yet.

@@ -4,6 +4,7 @@ import '../../../history/domain/play_source.dart';
 import '../../../home/presentation/shared/daily_mixes.dart';
 import '../../../home/presentation/shared/home_sections_controller.dart';
 import '../../../playlists/data/like_providers.dart';
+import '../../../playlists/data/smart_playlist_providers.dart';
 import '../../../playlists/domain/like.dart';
 import '../../../playlists/domain/like_repository.dart';
 import '../../../playlists/domain/playlist.dart';
@@ -20,7 +21,8 @@ part 'playlist_controller.g.dart';
 // differ (ADR-001). One route opens three kinds of list: an app playlist
 // (`playlist/7`), "Liked songs" (`playlist/liked`, WI-030) and one of
 // Studio Home's daily mixes (`playlist/mix:genre:jazz`, WI-031). Every
-// queue it starts carries its source (WI-055).
+// queue it starts carries its source (WI-055). A smart app playlist lists
+// the songs its rule gives (WI-047), kept current.
 
 /// What the Playlist screen shows, as the route names it.
 sealed class PlaylistSubject {
@@ -348,6 +350,19 @@ class PlaylistController extends _$PlaylistController {
         await Future.wait([playlist, tracks]);
         final found = await playlist;
         if (found == null) return null;
+        if (found.isSmart) {
+          // WI-047: a smart playlist's songs come from its rule (sorted and
+          // cut to its limit), not from entries; its queue still carries
+          // the playlist as its source.
+          final smart = await ref.watch(smartPlaylistTracksProvider(id).future);
+          return PlaylistContent(
+            subject: AppPlaylistSubject(found),
+            items: [
+              for (final track in smart.tracks)
+                PlaylistItem(track: track, addedAt: track.dateAdded),
+            ],
+          );
+        }
         return PlaylistContent(
           subject: AppPlaylistSubject(found),
           items: [
@@ -496,12 +511,73 @@ class PlaylistController extends _$PlaylistController {
     }
   }
 
+  /// Takes several songs out at once (Select mode's "Remove", owner
+  /// decision 2026-12-02): [items] of the list, each as [remove] would.
+  /// The screen drops them at once. Returns what [undoRemovals] needs
+  /// (empty when nothing was taken out: a list that cannot lose songs).
+  Future<List<PlaylistRemoval>> removeItems(List<PlaylistItem> items) async {
+    final content = _content;
+    if (content == null || !content.subject.canRemove) return const [];
+    final taking = {
+      for (final item in items)
+        if (content.items.contains(item)) item,
+    };
+    if (taking.isEmpty) return const [];
+    state = AsyncData(
+      content.withItems([
+        for (final item in content.items)
+          if (!taking.contains(item)) item,
+      ]),
+    );
+    final removals = <PlaylistRemoval>[];
+    switch (content.subject) {
+      case AppPlaylistSubject():
+        final playlists = ref.read(playlistRepositoryProvider);
+        for (final item in taking) {
+          final entry = item.entry!;
+          if (await playlists.removeEntry(entry.id)) {
+            removals.add(EntryRemoval(item.track, entry));
+          }
+        }
+      case LikedSongsSubject():
+        final likes = ref.read(likeRepositoryProvider);
+        for (final item in taking) {
+          final like = await likes.forTrack(item.track.id);
+          if (like == null) continue;
+          await likes.delete(item.track.id);
+          removals.add(LikeRemoval(item.track, like));
+        }
+      case DailyMixSubject():
+        break;
+    }
+    return removals;
+  }
+
   /// Puts back what [remove] took out ([undoRemoval]).
   Future<void> undo(PlaylistRemoval removal) => undoRemoval(
     ref.read(playlistRepositoryProvider),
     ref.read(likeRepositoryProvider),
     removal,
   );
+}
+
+/// Puts back what [PlaylistController.removeItems] took out: entries in
+/// the order of their old places, so each lands where it was; likes with
+/// their times.
+Future<void> undoRemovals(
+  PlaylistRepository playlists,
+  LikeRepository likes,
+  List<PlaylistRemoval> removals,
+) async {
+  int placeOf(PlaylistRemoval removal) => switch (removal) {
+    EntryRemoval(:final entry) => entry.position,
+    LikeRemoval() => 0,
+  };
+  final ordered = [...removals]
+    ..sort((a, b) => placeOf(a).compareTo(placeOf(b)));
+  for (final removal in ordered) {
+    await undoRemoval(playlists, likes, removal);
+  }
 }
 
 /// Puts back what [PlaylistController.remove] took out: the entry at its

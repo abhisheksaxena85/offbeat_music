@@ -12,6 +12,7 @@ import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/library/presentation/shared/playlist_editor_page.dart';
 import '../../features/library/presentation/shared/playlist_page.dart';
+import '../../features/library/presentation/shared/smart_playlist_page.dart';
 import '../../features/library/presentation/shared/tag_editor_page.dart';
 import '../../features/library/presentation/shared/track_info_page.dart';
 import '../../features/library/presentation/shared/track_options.dart';
@@ -55,6 +56,7 @@ typedef ShellBuilder = Widget Function(
 /// and You tabs are their pages (WI-040); the Equalizer is its page
 /// (WI-041); Output is a sheet and Car mode is its page (WI-044), with
 /// Up Next over it; Track info and the tag editor are their pages (WI-046);
+/// New smart playlist and a smart playlist's rules are S-52 (WI-047);
 /// every other page is a [RoutePlaceholderPage] until its screen's work
 /// item.
 StatefulShellRoute shellRoute(
@@ -151,6 +153,15 @@ List<RouteBase> _screenRoutes(
               : screen == ShellScreens.playlistEdit
               ? PlaylistEditorPage(
                   mode: mode,
+                  base: _parentOf(state.uri.path),
+                  playlistId: state.pathParameters['playlistId']!,
+                )
+              // WI-047: Smart playlist (S-52), Studio only: new, and a
+              // smart playlist's rules below it.
+              : screen == ShellScreens.newSmartPlaylist
+              ? SmartPlaylistPage(base: _baseOf(state.uri.path, screen))
+              : screen == ShellScreens.smartPlaylistRules
+              ? SmartPlaylistPage(
                   base: _parentOf(state.uri.path),
                   playlistId: state.pathParameters['playlistId']!,
                 )

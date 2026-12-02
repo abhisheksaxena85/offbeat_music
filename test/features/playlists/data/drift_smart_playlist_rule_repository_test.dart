@@ -70,6 +70,30 @@ void main() {
     expect(await repository.forPlaylist(playlistId), updated);
   });
 
+  test('watchForPlaylist: null, then each save, then null after a delete '
+      '(WI-047)', () async {
+    final seen = <SmartPlaylistRule?>[];
+    final sub = repository.watchForPlaylist(playlistId).listen(seen.add);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    final first = SmartPlaylistRule(
+      playlistId: playlistId,
+      conditions: const [LikedCondition()],
+    );
+    await repository.save(first);
+    await pumpEventQueue();
+    final second = SmartPlaylistRule(
+      playlistId: playlistId,
+      conditions: const [GenreCondition('Folk')],
+      limit: 10,
+    );
+    await repository.save(second);
+    await pumpEventQueue();
+    await repository.delete(playlistId);
+    await pumpEventQueue();
+    expect(seen, [null, first, second, null]);
+  });
+
   test('an empty rule (every track) round-trips', () async {
     final rule = SmartPlaylistRule(
       playlistId: playlistId,

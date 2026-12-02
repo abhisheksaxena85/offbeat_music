@@ -22,6 +22,7 @@ import 'playlist_controller.dart';
 import 'playlist_parts.dart';
 import 'select_mode.dart';
 import 'select_parts.dart';
+import 'undo_bar.dart';
 
 // Select mode's wiring, once for both modes (S-75; WI-046): what it lists,
 // what is selected, what the bar does. Each mode's layout draws it:
@@ -96,7 +97,9 @@ Future<void> openSelectMode(
 /// Select mode (S-75): checkboxes on [source]'s songs, the count and
 /// length, Select all, and the bulk bar: Add to playlist (S-35 for the
 /// selected songs), Play next, Add to queue, Like (Unlike when every
-/// selected song is liked). With [addTo] the bar has one action, "Add to
+/// selected song is liked) and, on a playlist whose songs can be taken out
+/// (an app playlist that is not smart, Liked songs), Remove in `danger`
+/// with Undo (owner decision 2026-12-02). With [addTo] the bar has one action, "Add to
 /// `playlist`". Play next, Add to queue, Like and Add to leave Select
 /// mode once done, and say what they did to screen readers.
 class SelectModePage extends ConsumerStatefulWidget {
@@ -152,8 +155,37 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
     }
   }
 
-  /// The rows and the list's name; null rows while they load.
-  (String, List<SelectItem>?) _list(AppLocalizations l10n) {
+  /// "Remove": takes [items] out of the playlist (unlikes them in Liked
+  /// songs) and offers Undo over the playlist once Select mode has gone.
+  Future<void> _remove(String name, List<PlaylistItem> items) async {
+    final source = widget.source;
+    if (source is! SelectPlaylistSongs || items.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
+    final overlay = Overlay.of(context, rootOverlay: true);
+    final removals = await ref
+        .read(playlistControllerProvider(source.playlistId).notifier)
+        .removeItems(items);
+    if (removals.isEmpty) return;
+    UndoBar.show(
+      overlay,
+      mode: widget.mode,
+      message: l10n.selectRemoved(removals.length, name),
+      onUndo: () => undoRemovals(
+        container.read(playlistRepositoryProvider),
+        container.read(likeRepositoryProvider),
+        removals,
+      ),
+    );
+  }
+
+  /// The rows and the list's name; null rows while they load. For a
+  /// playlist whose songs can be taken out (an app playlist that is not
+  /// smart, Liked songs), also each row's song of the playlist, by key, for
+  /// "Remove" (owner decision 2026-12-02); null for every other list.
+  (String, List<SelectItem>?, Map<String, PlaylistItem>?) _list(
+    AppLocalizations l10n,
+  ) {
     switch (widget.source) {
       case SelectLibrarySongs():
         final sort = ref.watch(
@@ -170,25 +202,28 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
                   for (final track in songs)
                     SelectItem(key: selectSongKey(track), track: track),
                 ],
+          null,
         );
       case SelectPlaylistSongs(:final playlistId):
         final content = ref.watch(playlistControllerProvider(playlistId)).value;
-        if (content == null) return ('', null);
+        if (content == null) return ('', null, null);
         final chosen = widget.mode == AppMode.studio
             ? ref.watch(playlistSortChoiceProvider(playlistId))
             : null;
         final sort = playlistSortShown(content, chosen);
+        String keyOf(PlaylistItem item) => item.entry == null
+            ? selectSongKey(item.track)
+            : 'entry:${item.entry!.id}';
+        final shown = content.itemsIn(sort);
         return (
           playlistTitle(content.subject, l10n),
           [
-            for (final item in content.itemsIn(sort))
-              SelectItem(
-                key: item.entry == null
-                    ? selectSongKey(item.track)
-                    : 'entry:${item.entry!.id}',
-                track: item.track,
-              ),
+            for (final item in shown)
+              SelectItem(key: keyOf(item), track: item.track),
           ],
+          content.subject.canRemove
+              ? {for (final item in shown) keyOf(item): item}
+              : null,
         );
     }
   }
@@ -196,7 +231,7 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (title, items) = _list(l10n);
+    final (title, items, removable) = _list(l10n);
     final files = ref.watch(albumArtworkFilesProvider);
     final liked = <MediaId>{
       for (final track in ref.watch(likedSongsProvider).value ?? const [])
@@ -287,6 +322,23 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
                     )
                   : null,
             ),
+            if (removable != null)
+              SelectBarAction(
+                icon: OffbeatIcons.trash,
+                label: l10n.selectRemove,
+                danger: true,
+                onPressed: on
+                    ? () => unawaited(
+                        _run(() async {
+                          await _remove(title, [
+                            for (final item in _selection.selectedIn(rows))
+                              ?removable[item.key],
+                          ]);
+                          return l10n.selectRemoved(count, title);
+                        }),
+                      )
+                    : null,
+              ),
           ];
 
     final data = SelectModeData(

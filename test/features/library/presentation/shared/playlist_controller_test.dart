@@ -4,6 +4,8 @@
 // orders Studio offers, Play / Shuffle / a row in the order shown with the
 // list as the queue's source (WI-055), reorder (also past an entry whose
 // song left the library), remove and undo for a playlist and Liked songs.
+// WI-047: a smart playlist's songs from its rule; Select mode's bulk
+// remove and undo.
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +21,9 @@ import 'package:offbeat_music/features/library/presentation/shared/playlist_cont
 import 'package:offbeat_music/features/library/presentation/shared/playlist_parts.dart';
 import 'package:offbeat_music/features/playlists/data/drift_like_repository.dart';
 import 'package:offbeat_music/features/playlists/data/drift_playlist_repository.dart';
+import 'package:offbeat_music/features/playlists/data/drift_smart_playlist_rule_repository.dart';
+import 'package:offbeat_music/features/playlists/domain/like.dart';
+import 'package:offbeat_music/features/playlists/domain/smart_playlist_rule.dart';
 
 import '../../data/seeded_library.dart';
 
@@ -155,16 +160,109 @@ void main() {
       expect(subject.canRemove, isTrue);
     });
 
+    test('a smart playlist without a rule: no songs, read-only', () async {
+      final late = (await content('4'))!;
+      expect((late.subject as AppPlaylistSubject).playlist.isSmart, isTrue);
+      expect(late.items, isEmpty);
+      expect(late.subject.canReorder, isFalse);
+      expect(late.subject.canRemove, isFalse);
+    });
+
     test(
-      'a smart playlist: read-only for now (no songs until WI-047)',
+      'a smart playlist (WI-047): the songs its rule gives, in its sort '
+      'and limit, kept current; plays carry the playlist as source',
       () async {
-        final late = (await content('4'))!;
-        expect((late.subject as AppPlaylistSubject).playlist.isSmart, isTrue);
-        expect(late.items, isEmpty);
-        expect(late.subject.canReorder, isFalse);
+        await DriftSmartPlaylistRuleRepository(db).save(
+          SmartPlaylistRule(
+            playlistId: 4,
+            conditions: const [LikedCondition()],
+            sort: SmartSort.title,
+            limit: 3,
+          ),
+        );
+        final late = (await content('4', where: (c) => c!.items.isNotEmpty))!;
+        expect(late.items, hasLength(3));
+        final titles = [for (final item in late.items) item.track.title];
+        expect([...titles]..sort(compareText), titles);
+        expect(late.items.first.entry, isNull);
+        expect(late.items.first.addedAt, late.items.first.track.dateAdded);
+        expect(late.subject.source, const PlaylistPlaySource(4));
         expect(late.subject.canRemove, isFalse);
+
+        await controller('4').play(null);
+        expect(played.single.source, const PlaylistPlaySource(4));
+        expect(played.single.ids, ids(late));
+
+        // A fourth and fifth like: still three (the limit), but the list
+        // follows the new likes.
+        await DriftSmartPlaylistRuleRepository(db).save(
+          SmartPlaylistRule(
+            playlistId: 4,
+            conditions: const [LikedCondition()],
+            sort: SmartSort.title,
+          ),
+        );
+        final all = (await content('4', where: (c) => c!.items.length == 4))!;
+        expect(all.items, hasLength(4));
+        await DriftLikeRepository(
+          db,
+        ).save(Like(trackId: seedTrackId(2, 2), likedAt: DateTime.utc(2026)));
+        final more = (await content('4', where: (c) => c!.items.length == 5))!;
+        expect(ids(more), contains(seedTrackId(2, 2)));
       },
     );
+
+    test('removeItems (Select mode\'s Remove): several entries go at once; '
+        'undo puts each back at its place', () async {
+      final monday = (await content('$_monday'))!;
+      final taking = [monday.items[1], monday.items[3]];
+      final removals = await controller('$_monday').removeItems(taking);
+      expect(removals, hasLength(2));
+      expect(removals, everyElement(isA<EntryRemoval>()));
+      expect(await stored(_monday), [
+        seedTrackId(0, 0).value,
+        seedTrackId(0, 2).value,
+      ]);
+      expect(ids(controller('$_monday').state.value!), [
+        seedTrackId(0, 0),
+        seedTrackId(0, 2),
+      ]);
+
+      await undoRemovals(
+        DriftPlaylistRepository(db),
+        DriftLikeRepository(db),
+        removals.reversed.toList(),
+      );
+      expect(await stored(_monday), [
+        for (var n = 0; n < 4; n++) seedTrackId(0, n).value,
+      ]);
+    });
+
+    test('removeItems in Liked songs unlikes; undo likes again with the '
+        'times; a smart playlist or a mix takes nothing out', () async {
+      final liked = (await content('liked'))!;
+      final likes = DriftLikeRepository(db);
+      final before = [
+        for (final item in liked.items) await likes.forTrack(item.track.id),
+      ];
+      final removals = await controller('liked')
+          .removeItems(liked.items.take(2).toList());
+      expect(removals, hasLength(2));
+      expect(await likes.forTrack(liked.items[0].track.id), isNull);
+      expect(await likes.forTrack(liked.items[1].track.id), isNull);
+
+      await undoRemovals(DriftPlaylistRepository(db), likes, removals);
+      expect([
+        for (final item in liked.items) await likes.forTrack(item.track.id),
+      ], before);
+
+      await DriftSmartPlaylistRuleRepository(db).save(
+        SmartPlaylistRule(playlistId: 4, conditions: const [LikedCondition()]),
+      );
+      final smart = (await content('4', where: (c) => c!.items.isNotEmpty))!;
+      expect(await controller('4').removeItems(smart.items), isEmpty);
+      expect(await likes.forTrack(smart.items.first.track.id), isNotNull);
+    });
 
     test('orders: A to Z by title, artist then title, album then disc and '
         'number; ties keep the playlist order', () async {

@@ -117,6 +117,16 @@ class StudioLibraryView extends StatelessWidget {
                           color: c.text2,
                           onPressed: () => select(null),
                         ),
+                    if (list == LibraryList.playlists)
+                      if (actions.onNewSmartPlaylist case final smart?)
+                        OffbeatIconButton(
+                          icon: OffbeatIcons.slidersVertical,
+                          semanticLabel: l10n.libraryNewSmartPlaylist,
+                          iconSize: toolIconSize,
+                          color: c.text2,
+                          isLink: true,
+                          onPressed: smart,
+                        ),
                     OffbeatIconButton(
                       icon: OffbeatIcons.plus,
                       semanticLabel: l10n.libraryNewPlaylist,

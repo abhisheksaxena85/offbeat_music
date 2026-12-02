@@ -61,7 +61,12 @@ final class LibraryActions {
     required this.onOpenSettings,
     required this.onScan,
     this.onSelectSongs,
+    this.onNewSmartPlaylist,
   });
+
+  /// Studio's "New smart playlist" on the Playlists list (S-52, WI-047);
+  /// null: none (Simple; S-52 is Studio only).
+  final VoidCallback? onNewSmartPlaylist;
 
   /// Studio's Select mode on the Songs list (S-75, WI-046): the heading's
   /// "Select" (no song) or a song row's long-press (that song selected);
@@ -140,6 +145,8 @@ LibraryEntry _playlistEntry(
 ) {
   final count = summary.trackCount;
   final target = PlaylistPin(summary.playlist.id);
+  // A smart playlist is marked "Smart playlist" in place of a song count
+  // (WI-033); its songs come from its rules (WI-047).
   return LibraryEntry(
     target: target,
     title: summary.playlist.name,

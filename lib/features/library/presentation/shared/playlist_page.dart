@@ -155,6 +155,20 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
               },
             ),
           },
+          // WI-047: a smart playlist's rules (S-52, Studio only).
+          if (widget.mode == AppMode.studio && subject.playlist.isSmart)
+            LibrarySheetItem(
+              label: l10n.smartEditRules,
+              icon: OffbeatIcons.slidersVertical,
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                unawaited(
+                  context.push(
+                    ShellScreens.smartPlaylistRules.locationUnder(location),
+                  ),
+                );
+              },
+            ),
           LibrarySheetItem(
             label: l10n.playlistDelete,
             icon: OffbeatIcons.trash,

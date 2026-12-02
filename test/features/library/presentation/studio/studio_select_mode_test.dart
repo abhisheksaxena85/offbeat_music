@@ -5,11 +5,15 @@
 // playlist's Select), checkboxes, the count and length, Select all / none,
 // the bulk bar (Add to playlist, Play next, Add to queue, Like / Unlike),
 // a playlist's "Add songs" in both modes, what Simple does not have, and
-// the layout at two phone sizes and two text sizes.
+// the layout at two phone sizes and two text sizes. WI-047 (owner decision
+// 2026-12-02): Remove on a playlist and Liked songs, with Undo; none on a
+// smart playlist or the Library's Songs.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/design/components/controls/buttons.dart';
+import 'package:offbeat_music/design/components/controls/control_colors.dart';
+import 'package:offbeat_music/design/icons/offbeat_icon.dart';
 import 'package:offbeat_music/design/components/music/list_row.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/library/presentation/shared/add_to_playlist.dart';
@@ -20,6 +24,8 @@ import 'package:offbeat_music/features/library/presentation/simple/simple_select
 import 'package:offbeat_music/features/library/presentation/studio/studio_select_view.dart';
 import 'package:offbeat_music/features/playlists/data/drift_like_repository.dart';
 import 'package:offbeat_music/features/playlists/data/drift_playlist_repository.dart';
+import 'package:offbeat_music/features/playlists/data/drift_smart_playlist_rule_repository.dart';
+import 'package:offbeat_music/features/playlists/domain/smart_playlist_rule.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import '../../data/seeded_library.dart';
@@ -342,6 +348,108 @@ void main() {
     await s.settleData();
     expect(find.byType(PlaylistPage), findsOneWidget);
     expect(find.bySemanticsLabel('Add songs'), findsNothing);
+  });
+
+  testWidgets('a playlist\'s Select adds Remove in danger (owner decision '
+      '2026-12-02): it takes the selected songs out, leaves, and Undo puts '
+      'them back at their places', (tester) async {
+    setScreen(tester, const Size(390, 844), 1);
+    final s = await LibraryApp.launch(tester, AppMode.studio);
+    s.router.go(_playlist(s, 1));
+    await s.settleData();
+    await tester.tap(find.bySemanticsLabel('Select'));
+    await s.settleData();
+
+    final bar = tester.widget<SelectBar>(find.byType(SelectBar));
+    expect(
+      [for (final a in bar.actions) a.label],
+      ['Add to playlist', 'Play next', 'Add to queue', 'Like', 'Remove'],
+    );
+    final remove = bar.actions.last;
+    expect(remove.danger, isTrue);
+    expect(_actionOn(tester, 'Remove'), isFalse);
+    final context = tester.element(find.byType(SelectBar));
+    final danger = ControlColors.of(context).tokens.danger;
+    await tester.tap(_rows().at(1));
+    await tester.tap(_rows().at(3));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<OffbeatIcon>(
+            find.descendant(
+              of: _action('Remove'),
+              matching: find.byType(OffbeatIcon),
+            ),
+          )
+          .color,
+      danger,
+    );
+
+    await tester.tap(_action('Remove'));
+    await s.settleData();
+    expect(find.byType(SelectModePage), findsNothing);
+    expect(find.byType(PlaylistPage), findsOneWidget);
+    expect(await _entries(s, 1), [seedTracks[0].id, seedTracks[2].id]);
+    expect(find.text('Removed 2 songs from Monday, gently'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await s.settleData();
+    expect(await _entries(s, 1), [for (final t in seedTracks.take(4)) t.id]);
+  });
+
+  testWidgets('Liked songs\' Select: Remove unlikes the selected songs', (
+    tester,
+  ) async {
+    setScreen(tester, const Size(390, 844), 1);
+    final s = await LibraryApp.launch(tester, AppMode.studio);
+    s.router.go(
+      ShellScreens.playlist.locationUnder(s.library, {
+        'playlistId': ShellScreens.likedSongsId,
+      }),
+    );
+    await s.settleData();
+    await tester.tap(find.bySemanticsLabel('Select'));
+    await s.settleData();
+    final first = _row(tester, 0).item.track.id;
+    await tester.tap(_rows().at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(_action('Remove'));
+    await s.settleData();
+    expect(await _likes(s), isNot(contains(first)));
+    expect(find.text('Removed 1 song from Liked songs'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await s.settleData();
+    expect(await _likes(s), contains(first));
+  });
+
+  testWidgets('no Remove on a smart playlist (its songs come from its rule) '
+      'or on the Library\'s Songs (that would delete files)', (tester) async {
+    setScreen(tester, const Size(390, 844), 1);
+    final s = await LibraryApp.launch(tester, AppMode.studio);
+    await s.tester.runAsync(
+      () => DriftSmartPlaylistRuleRepository(s.db).save(
+        SmartPlaylistRule(playlistId: 4, conditions: const [LikedCondition()]),
+      ),
+    );
+    s.router.go(_playlist(s, 4));
+    await s.settleData();
+    await tester.tap(find.bySemanticsLabel('Select'));
+    await s.settleData();
+    expect(_rows(), findsWidgets);
+    expect(_action('Remove'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Leave select mode'));
+    await s.settleData();
+
+    s.router.go(s.library);
+    await s.settleData();
+    await s.showChip('Songs');
+    await tester.tap(find.bySemanticsLabel('Select'));
+    await s.settleData();
+    expect(_action('Remove'), findsNothing);
+    expect(
+      tester.widget<SelectBar>(find.byType(SelectBar)).actions,
+      hasLength(4),
+    );
   });
 
   testWidgets('Simple: no Select mode on the Library\'s songs or a '

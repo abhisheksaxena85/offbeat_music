@@ -41,18 +41,28 @@ class DriftSmartPlaylistRuleRepository implements SmartPlaylistRuleRepository {
 
   @override
   Future<SmartPlaylistRule?> forPlaylist(int playlistId) async {
-    final row = await (_db.select(
-      _db.smartPlaylistRules,
-    )..where((r) => r.playlistId.equals(playlistId))).getSingleOrNull();
-    if (row == null) return null;
-    return SmartPlaylistRule(
-      playlistId: row.playlistId,
-      match: SmartMatch.values.byName(row.match),
-      conditions: decodeSmartConditions(jsonDecode(row.conditionsJson)),
-      limit: row.songLimit,
-      sort: SmartSort.values.byName(row.sort),
-    );
+    final row = await _byPlaylist(playlistId).getSingleOrNull();
+    return row == null ? null : _read(row);
   }
+
+  @override
+  Stream<SmartPlaylistRule?> watchForPlaylist(int playlistId) =>
+      _byPlaylist(playlistId)
+          .watchSingleOrNull()
+          .map((row) => row == null ? null : _read(row));
+
+  SimpleSelectStatement<$SmartPlaylistRulesTable, SmartPlaylistRuleRow>
+  _byPlaylist(int playlistId) =>
+      _db.select(_db.smartPlaylistRules)
+        ..where((r) => r.playlistId.equals(playlistId));
+
+  static SmartPlaylistRule _read(SmartPlaylistRuleRow row) => SmartPlaylistRule(
+    playlistId: row.playlistId,
+    match: SmartMatch.values.byName(row.match),
+    conditions: decodeSmartConditions(jsonDecode(row.conditionsJson)),
+    limit: row.songLimit,
+    sort: SmartSort.values.byName(row.sort),
+  );
 
   @override
   Future<bool> delete(int playlistId) async {

@@ -81,7 +81,8 @@ final class SelectModeData {
 
 /// One action of the bulk bar: an icon over its name (`micro` at 600),
 /// off ([onPressed] null) while nothing is selected. [selected]: drawn
-/// liked (the heart in the accent, `design-direction.md` §2.2).
+/// liked (the heart in the accent, `design-direction.md` §2.2). [danger]:
+/// drawn in `danger` (`B-S75`'s Remove).
 final class SelectBarAction {
   const SelectBarAction({
     required this.icon,
@@ -89,6 +90,7 @@ final class SelectBarAction {
     required this.onPressed,
     this.selected = false,
     this.isLink = false,
+    this.danger = false,
   });
 
   final IconData icon;
@@ -98,6 +100,9 @@ final class SelectBarAction {
 
   /// Opens another screen (Add to playlist's sheet).
   final bool isLink;
+
+  /// Takes something away (Remove): icon and name in `danger`.
+  final bool danger;
 }
 
 /// The top bar (`height: 48px; padding: 0 12px 0 8px`): "Leave select
@@ -416,6 +421,8 @@ class _SelectBarButton extends StatelessWidget {
         ? t.text3
         : action.selected
         ? colors.accent
+        : action.danger
+        ? t.danger
         : t.text1;
     return OffbeatPressable(
       onPressed: action.onPressed,

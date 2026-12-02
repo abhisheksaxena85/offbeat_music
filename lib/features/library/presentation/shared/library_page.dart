@@ -151,6 +151,10 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         ),
         AppMode.studio => push(ShellScreens.newPlaylist.locationUnder(base)),
       },
+      // WI-047: S-52 is Studio only.
+      onNewSmartPlaylist: mode == AppMode.studio
+          ? () => push(ShellScreens.newSmartPlaylist.locationUnder(base))
+          : null,
       onSort: () => showLibrarySheet(
         context,
         (sheet) => LibrarySortSheet(

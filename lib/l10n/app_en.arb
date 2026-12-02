@@ -2908,6 +2908,23 @@
       }
     }
   },
+  "selectRemove": "Remove",
+  "@selectRemove": {
+    "description": "B-S75 bulk bar on a playlist (not smart) and Liked songs: takes the selected songs out (unlikes them in Liked songs), with Undo. Owner decision 2026-12-02."
+  },
+  "selectRemoved": "{count, plural, =1{Removed 1 song from {name}} other{Removed {count} songs from {name}}}",
+  "@selectRemoved": {
+    "description": "B-S75 after Remove, with Undo (and read out).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String",
+        "example": "Monday, gently"
+      }
+    }
+  },
   "selectActionFailed": "Couldn't do that. Try again.",
   "@selectActionFailed": {
     "description": "B-S75 when a bulk action failed."
@@ -2952,5 +2969,272 @@
         "example": "Monday, gently"
       }
     }
+  },
+  "smartTitle": "Smart playlist",
+  "@smartTitle": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the screen's name in its top bar."
+  },
+  "smartClose": "Close without saving",
+  "@smartClose": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the x in the top bar."
+  },
+  "smartSave": "Save",
+  "@smartSave": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): saves the playlist and its rules."
+  },
+  "smartNameLabel": "Name",
+  "@smartNameLabel": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the name field's label."
+  },
+  "smartMatchLabel": "Include songs that match",
+  "@smartMatchLabel": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): before the All / Any switch."
+  },
+  "smartMatchAll": "All",
+  "@smartMatchAll": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): every rule must hold."
+  },
+  "smartMatchAny": "Any",
+  "@smartMatchAny": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): one rule is enough."
+  },
+  "smartAddRule": "Add a rule",
+  "@smartAddRule": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the dashed button under the rules."
+  },
+  "smartRemoveRule": "Remove rule: {rule}",
+  "@smartRemoveRule": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the x at the end of a rule row.",
+    "placeholders": {
+      "rule": {
+        "type": "String",
+        "example": "Genre is Indie"
+      }
+    }
+  },
+  "smartRule": "{field} {operator} {value}",
+  "@smartRule": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule read as one line (screen readers).",
+    "placeholders": {
+      "field": {
+        "type": "String",
+        "example": "Genre"
+      },
+      "operator": {
+        "type": "String",
+        "example": "is"
+      },
+      "value": {
+        "type": "String",
+        "example": "Indie"
+      }
+    }
+  },
+  "smartFieldGenre": "Genre",
+  "@smartFieldGenre": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's first part."
+  },
+  "smartFieldYear": "Year",
+  "@smartFieldYear": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's first part."
+  },
+  "smartFieldPlays": "Plays",
+  "@smartFieldPlays": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's first part."
+  },
+  "smartFieldAdded": "Added",
+  "@smartFieldAdded": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's first part."
+  },
+  "smartFieldLiked": "Liked",
+  "@smartFieldLiked": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's first part."
+  },
+  "smartOperatorIs": "is",
+  "@smartOperatorIs": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartOperatorIsNot": "is not",
+  "@smartOperatorIsNot": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartOperatorBetween": "between",
+  "@smartOperatorBetween": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartOperatorFewerThan": "fewer than",
+  "@smartOperatorFewerThan": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartOperatorMoreThan": "more than",
+  "@smartOperatorMoreThan": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartOperatorWithin": "within",
+  "@smartOperatorWithin": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a rule's second part."
+  },
+  "smartYearRange": "{from}–{to}",
+  "@smartYearRange": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): a Year rule's years.",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "2010"
+      },
+      "to": {
+        "type": "String",
+        "example": "2019"
+      }
+    }
+  },
+  "smartDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@smartDays": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartWeeks": "{count, plural, =1{1 week} other{{count} weeks}}",
+  "@smartWeeks": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@smartMonths": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartLikedYes": "Yes",
+  "@smartLikedYes": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): Liked is Yes."
+  },
+  "smartLikedNo": "No",
+  "@smartLikedNo": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): Liked is No (not liked)."
+  },
+  "smartLimit": "{count, plural, =1{Up to 1 song} other{Up to {count} songs}}",
+  "@smartLimit": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the limit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartNoLimit": "No limit",
+  "@smartNoLimit": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): no limit."
+  },
+  "smartSortNewestFirst": "Newest first",
+  "@smartSortNewestFirst": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortOldestFirst": "Oldest first",
+  "@smartSortOldestFirst": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortTitle": "Title",
+  "@smartSortTitle": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortArtist": "Artist",
+  "@smartSortArtist": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortMostPlayed": "Most played",
+  "@smartSortMostPlayed": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortLeastPlayed": "Least played",
+  "@smartSortLeastPlayed": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartSortRandom": "Random",
+  "@smartSortRandom": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs."
+  },
+  "smartMatchCount": "{count, plural, =0{No songs match} =1{1 song matches} other{{count} songs match}}",
+  "@smartMatchCount": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the live count over the songs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "smartUpdates": "Updates as you listen",
+  "@smartUpdates": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): beside the live count."
+  },
+  "smartChooseRule": "Rule",
+  "@smartChooseRule": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the sheet of a rule's first part."
+  },
+  "smartChooseAdded": "Added within",
+  "@smartChooseAdded": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the sheet of an Added rule's period."
+  },
+  "smartChooseYears": "Years",
+  "@smartChooseYears": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the sheet of a Year rule's years."
+  },
+  "smartYearFrom": "From",
+  "@smartYearFrom": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the first year's field."
+  },
+  "smartYearTo": "To",
+  "@smartYearTo": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the last year's field."
+  },
+  "smartYearError": "Enter years from 1 to 9999, the first not after the second",
+  "@smartYearError": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): under the year fields."
+  },
+  "smartPlaysError": "Enter a number from 0 to 99999",
+  "@smartPlaysError": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): under the plays field."
+  },
+  "smartChooseLimit": "Limit",
+  "@smartChooseLimit": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the limit's sheet."
+  },
+  "smartChooseSort": "Sort by",
+  "@smartChooseSort": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): the order's sheet."
+  },
+  "smartDone": "Done",
+  "@smartDone": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): confirms a sheet."
+  },
+  "smartCancel": "Cancel",
+  "@smartCancel": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): closes a sheet without a change."
+  },
+  "smartSaveFailed": "Couldn't save the playlist. Try again.",
+  "@smartSaveFailed": {
+    "description": "S-52 Smart playlist (B-S52; WI-047): when saving failed."
+  },
+  "smartEditRules": "Edit rules",
+  "@smartEditRules": {
+    "description": "S-21 a smart playlist's options (Studio): opens S-52 (WI-047)."
+  },
+  "libraryNewSmartPlaylist": "New smart playlist",
+  "@libraryNewSmartPlaylist": {
+    "description": "Studio Library, Playlists list: opens S-52 (WI-047)."
+  },
+  "smartPlaylistEmptyBody": "Songs that match its rules show up here.",
+  "@smartPlaylistEmptyBody": {
+    "description": "S-21 a smart playlist with no songs (WI-047)."
   }
 }

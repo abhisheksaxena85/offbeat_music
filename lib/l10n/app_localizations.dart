@@ -3364,6 +3364,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 song unliked} other{{count} songs unliked}}'**
   String selectUnliked(int count);
 
+  /// B-S75 bulk bar on a playlist (not smart) and Liked songs: takes the selected songs out (unlikes them in Liked songs), with Undo. Owner decision 2026-12-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get selectRemove;
+
+  /// B-S75 after Remove, with Undo (and read out).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Removed 1 song from {name}} other{Removed {count} songs from {name}}}'**
+  String selectRemoved(int count, String name);
+
   /// B-S75 when a bulk action failed.
   ///
   /// In en, this message translates to:
@@ -3393,6 +3405,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 song added to {playlist}} other{{count} songs added to {playlist}}}'**
   String addSongsAdded(int count, String playlist);
+
+  /// S-52 Smart playlist (B-S52; WI-047): the screen's name in its top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart playlist'**
+  String get smartTitle;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the x in the top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Close without saving'**
+  String get smartClose;
+
+  /// S-52 Smart playlist (B-S52; WI-047): saves the playlist and its rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get smartSave;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the name field's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get smartNameLabel;
+
+  /// S-52 Smart playlist (B-S52; WI-047): before the All / Any switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Include songs that match'**
+  String get smartMatchLabel;
+
+  /// S-52 Smart playlist (B-S52; WI-047): every rule must hold.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get smartMatchAll;
+
+  /// S-52 Smart playlist (B-S52; WI-047): one rule is enough.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get smartMatchAny;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the dashed button under the rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a rule'**
+  String get smartAddRule;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the x at the end of a rule row.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove rule: {rule}'**
+  String smartRemoveRule(String rule);
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule read as one line (screen readers).
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {operator} {value}'**
+  String smartRule(String field, String operator, String value);
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Genre'**
+  String get smartFieldGenre;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get smartFieldYear;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Plays'**
+  String get smartFieldPlays;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get smartFieldAdded;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get smartFieldLiked;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'is'**
+  String get smartOperatorIs;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'is not'**
+  String get smartOperatorIsNot;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'between'**
+  String get smartOperatorBetween;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'fewer than'**
+  String get smartOperatorFewerThan;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'more than'**
+  String get smartOperatorMoreThan;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a rule's second part.
+  ///
+  /// In en, this message translates to:
+  /// **'within'**
+  String get smartOperatorWithin;
+
+  /// S-52 Smart playlist (B-S52; WI-047): a Year rule's years.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to}'**
+  String smartYearRange(String from, String to);
+
+  /// S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String smartDays(int count);
+
+  /// S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 week} other{{count} weeks}}'**
+  String smartWeeks(int count);
+
+  /// S-52 Smart playlist (B-S52; WI-047): an Added within rule's period.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String smartMonths(int count);
+
+  /// S-52 Smart playlist (B-S52; WI-047): Liked is Yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get smartLikedYes;
+
+  /// S-52 Smart playlist (B-S52; WI-047): Liked is No (not liked).
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get smartLikedNo;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Up to 1 song} other{Up to {count} songs}}'**
+  String smartLimit(int count);
+
+  /// S-52 Smart playlist (B-S52; WI-047): no limit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get smartNoLimit;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get smartSortNewestFirst;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get smartSortOldestFirst;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get smartSortTitle;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Artist'**
+  String get smartSortArtist;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Most played'**
+  String get smartSortMostPlayed;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Least played'**
+  String get smartSortLeastPlayed;
+
+  /// S-52 Smart playlist (B-S52; WI-047): an order of the playlist's songs.
+  ///
+  /// In en, this message translates to:
+  /// **'Random'**
+  String get smartSortRandom;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the live count over the songs.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No songs match} =1{1 song matches} other{{count} songs match}}'**
+  String smartMatchCount(int count);
+
+  /// S-52 Smart playlist (B-S52; WI-047): beside the live count.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates as you listen'**
+  String get smartUpdates;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the sheet of a rule's first part.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get smartChooseRule;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the sheet of an Added rule's period.
+  ///
+  /// In en, this message translates to:
+  /// **'Added within'**
+  String get smartChooseAdded;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the sheet of a Year rule's years.
+  ///
+  /// In en, this message translates to:
+  /// **'Years'**
+  String get smartChooseYears;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the first year's field.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get smartYearFrom;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the last year's field.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get smartYearTo;
+
+  /// S-52 Smart playlist (B-S52; WI-047): under the year fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter years from 1 to 9999, the first not after the second'**
+  String get smartYearError;
+
+  /// S-52 Smart playlist (B-S52; WI-047): under the plays field.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from 0 to 99999'**
+  String get smartPlaysError;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the limit's sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get smartChooseLimit;
+
+  /// S-52 Smart playlist (B-S52; WI-047): the order's sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get smartChooseSort;
+
+  /// S-52 Smart playlist (B-S52; WI-047): confirms a sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get smartDone;
+
+  /// S-52 Smart playlist (B-S52; WI-047): closes a sheet without a change.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get smartCancel;
+
+  /// S-52 Smart playlist (B-S52; WI-047): when saving failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the playlist. Try again.'**
+  String get smartSaveFailed;
+
+  /// S-21 a smart playlist's options (Studio): opens S-52 (WI-047).
+  ///
+  /// In en, this message translates to:
+  /// **'Edit rules'**
+  String get smartEditRules;
+
+  /// Studio Library, Playlists list: opens S-52 (WI-047).
+  ///
+  /// In en, this message translates to:
+  /// **'New smart playlist'**
+  String get libraryNewSmartPlaylist;
+
+  /// S-21 a smart playlist with no songs (WI-047).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs that match its rules show up here.'**
+  String get smartPlaylistEmptyBody;
 }
 
 class _AppLocalizationsDelegate

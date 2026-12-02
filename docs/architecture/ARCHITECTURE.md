@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.51 (Track info, tag editor with tag edits that regroup albums and artists (ADR-010), Select mode; WI-046 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-046
+**Version:** 1.52 (Smart playlists: rules engine, S-52 screen; Select mode's Remove; WI-047 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-047
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -342,6 +342,17 @@ lib/
                             a page on the root navigator, no route (a state of a list, WI-027), covering the dock with its bulk bar;
                             sources: the Library's Songs, a playlist; AddSongsTarget for a playlist's "Add songs"), select_parts.dart
                             (top bar, title, checkbox rows, bulk bar, SelectModeScaffold)
+                            WI-047: select mode's Remove (`SelectBarAction.danger`; an app playlist that is not smart and Liked
+                            songs; `PlaylistController.removeItems` + `undoRemovals`, UndoBar); PlaylistController lists a smart
+                            playlist's songs from `smartPlaylistTracksProvider` (source PlaylistPlaySource(id)); S-52 Smart playlist
+                            (Studio): smart_playlist_form.dart (SmartDraft, SmartField / SmartOperator, a rule's three parts, defaults,
+                            labels, the Year / Plays sheets' parsing), smart_playlist_sheets.dart (SmartChoiceSheet, SmartNumbersSheet),
+                            smart_playlist_page.dart (SmartPlaylistPage at `new-smart-playlist` and `playlist/:id/rules`: the draft, the
+                            live preview, Save through SmartPlaylistEditing); ways in: the Studio Library's Playlists tool
+                            (`sliders-vertical`) and a smart playlist's options ("Edit rules")
+      presentation/studio/  (besides the earlier views) WI-047: StudioSmartPlaylistView (B-S52: bar, Name, All / Any, rule rows of
+                            three menus that go two lines when narrow and stack at large text, Add a rule (dashed), limit and sort,
+                            the live count, the songs with lengths)
       presentation/simple/  WI-033: SimpleLibraryView (A-S13: display-l, New playlist, four chips, 60 px rows); WI-046: SimpleSelectView
                             (Select mode from "Add songs" only)
       presentation/studio/  WI-033: StudioLibraryView (B-S13: display-m, Sort, Show as grid, New playlist, Folders chip, 52 px rows with
@@ -440,7 +451,14 @@ lib/
     playlists/
       domain/               Playlist, PlaylistEntry, SmartPlaylistRule (+ sealed SmartCondition), Like; Playlist (with ordered entries),
                             SmartPlaylistRule and Like repository interfaces
-      data/                 Drift…Repository for each (likes watched, WI-025); smart_condition_json.dart (conditions ↔ JSON);
+      data/                 Drift…Repository for each (likes watched, WI-025; WI-047: SmartPlaylistRuleRepository.watchForPlaylist);
+                            smart_condition_json.dart (conditions ↔ JSON); WI-047: smart_playlist_engine.dart (smartWhereSql: the
+                            conditions as one WHERE over tracks + tag_overrides, All AND / Any OR, values bound; addedSince;
+                            sortSmartTracks: seven orders, random stable per playlist id; watchSmartPlaylist / …Rule: SmartPlaylistResult
+                            (songs after the limit, matched before it), re-run on tracks, tag edits, plays and likes);
+                            smart_playlist_providers.dart (+ .g.dart: smartPlaylistClockProvider, smartPlaylistRuleRepositoryProvider,
+                            smartPlaylistRuleProvider(id), smartPlaylistTracksProvider(id), smartPlaylistPreviewProvider(rule),
+                            SmartPlaylistEditing: create / update a smart playlist with its rule in one transaction);
                             like_providers.dart (+ .g.dart, WI-025): likeRepositoryProvider, isLikedProvider(trackId), likedSongsProvider
                             (liked tracks still in the library, newest like first), likeControlsProvider (LikeControls: like, unlike, toggle);
                             WI-035: PlaylistRepository.watchById / watchEntries, PlaylistTrack (entry + track), playlistRepositoryProvider,
@@ -791,9 +809,10 @@ spikes/
 - Database (ADR-004): built in WI-020; `appDatabaseProvider` since WI-023 (the app overrides it from WI-026). Tag edits of album and artist regroup albums and artists (WI-046, ADR-010); Disc and Genre are not editable (no `tag_overrides` columns; BACKLOG `Proposed`). Not yet done: storing the built-in EQ presets (WI-041). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
 - Playback layer (WI-025): "Liked songs" looks each liked track up by id (one query per like on each change of the likes); fine for hundreds, to be measured with WI-052's large library. A play's heard time is written when the play ends, so a kill mid-play keeps the time heard up to the count (30 s or half). The session keeper writes the position every 10 s while playing, so a kill loses up to 10 s.
 - "Reduce transparency" is not passed to apps by Flutter 3.47; frosted surfaces turn solid on `MediaQuery.highContrast` instead (Android "High-contrast text"). The Proposed native reading of the iOS setting (BACKLOG) no longer applies under ADR-009.
-- Library queries and search (WI-023): smart playlists list without a track count until WI-047 evaluates rules; the folder roots' display names ("Internal storage", "SD card", "SD card 2") come with the Folders screen (WI-045); the top result rule was defined in WI-023 (no document had one) and approved by the owner as built (2026-11-30); search results are read once per query (not watched); pins have no cap and no reordering (none drawn). Search benchmark (desktop, 10 000 tracks): median 3.7–32 ms per query, broadest one letter.
+- Library queries and search (WI-023): smart playlists list "Smart playlist" in place of a track count (WI-047 evaluates rules on S-21 and S-52, not in the Library list); the folder roots' display names ("Internal storage", "SD card", "SD card 2") come with the Folders screen (WI-045); the top result rule was defined in WI-023 (no document had one) and approved by the owner as built (2026-11-30); search results are read once per query (not watched); pins have no cap and no reordering (none drawn). Search benchmark (desktop, 10 000 tracks): median 3.7–32 ms per query, broadest one letter.
 - Home (WI-030): "Jump back in" shows albums and "Liked songs" only, since a play does not record where it was started from (owner decision 2026-12-01; recording the source is logged `Proposed`). S-06's previews render the real Home layouts (`SimpleHomeView`, `StudioHomeView`) with fixed sample content (`ModePreviewSamples`, WI-054), so on first run, with the library still empty, they show a filled Home; the pages feed the same views the real library. `features/home` imports `lib/app/routes` (locations) and, for its layout, `SimpleDock`'s / `StudioDock`'s geometry (bottom clearance); logged `Proposed` (WI-054: owner narrowed its AC3 to the sample sleeves). The "Liked songs" cover and the mix covers are the design's sample sleeves (`SampleSleeve`, in `lib/design/components/sleeves/` since WI-054). A mix opens `playlist/mix:<id>` and a mood `genre/mood:<mood>`; S-21 and S-23 are still placeholders (logged `Proposed`). Daily mixes are recomputed on the UI isolate whenever `trackPlays` emits (about 25 ms for 10 000 tracks on the development Mac; logged `Proposed`).
-- Select mode (S-75, WI-046) has no route: it opens on the root navigator from the Studio Library's Songs list (Select, or a song's long-press), a Studio playlist's Select, and a playlist's "Add songs" (both modes; in Simple the only way in). Its bar holds the actions WI-046 scopes (Add to playlist, Play next, Add to queue, Like); the artboard's Download is hidden (ADR-008) and Remove is logged `Proposed`. Other song lists (album, artist, search, genre, history) have no Select mode.
+- Select mode (S-75, WI-046) has no route: it opens on the root navigator from the Studio Library's Songs list (Select, or a song's long-press), a Studio playlist's Select, and a playlist's "Add songs" (both modes; in Simple the only way in). Its bar holds the actions WI-046 scopes (Add to playlist, Play next, Add to queue, Like) and, since WI-047 (owner decision 2026-12-02), Remove on an app playlist that is not smart and on Liked songs; the artboard's Download is hidden (ADR-008). Other song lists (album, artist, search, genre, history) have no Select mode (owner: not in v1).
+- Smart playlists (WI-047): "Added within" counts from the moment a list starts watching (a screen opened again counts from then); genres have no tag edit (WI-046), so Genre rules read the file's genre; S-52 is Studio only (Simple lists and plays smart playlists but cannot edit rules).
 - Sheets are a scaffold only; the modal presentation (route, scrim, slide or 120 ms fade with reduce motion) comes with the first screen that opens one (WI-038).
 
 ## Revision history
@@ -854,3 +873,4 @@ spikes/
 | 1.49 | 2026-12-02 | `history/ARCH-051-2026-12-02.md` (v1.48, as it was before this change) | WI-044 (WI-044 closed); ADR-006, ADR-008, ADR-009; owner guidance 2026-12-02 (output switcher per Android version, Kotlin plugins registered in `MainActivity.kt`); owner decision 2026-12-02 (Car mode's Up Next as a route, route totals updated) | S-37 Output sheet and S-40 Car mode in `features/player`; Kotlin `OutputPlugin` (media volume, output switcher) and `ScreenPlugin` (keep the screen on); `OutputVolumeControl`, `OutputSwitcher`, `ScreenAwake` ports with channel adapters; `ShellScreens.carMode` gains Up Next as a child. No package added |
 | 1.50 | 2026-12-02 | `history/ARCH-052-2026-12-02.md` (v1.49, as it was before this change) | WI-045 (WI-045 closed); ADR-001, ADR-008, ADR-009; owner decisions 2026-12-02 (Simple's Music folders sheet, option A; take the recommended option) | S-24 Folders (folder rules applied at scan time by the scanner, FolderChoices, Simple's Music folders sheet), S-23 Genre and mood (GenreGroup queries, mood = genres that fit it, glow from the genre's newest album), S-26 History (playHistory listing, PlayEventRepository.clear); routes folders, genre/:genre, history now real pages. No package added |
 | 1.51 | 2026-12-02 | `history/ARCH-053-2026-12-02.md` (v1.50, as it was before this change) | WI-046 (WI-046 closed); ADR-005, ADR-008, ADR-009, ADR-010 (new, owner 2026-12-02); owner decisions 2026-12-02 (Credits not in v1; take the recommended option) | S-54 Track info, S-53 Tag editor (tag edits regroup albums and artists through effective ids computed in SQL, app-made `tag:<n>` albums and artists, collections rebuilt after scans and edits, a picked picture per song, new tags pushed to the queued song) and S-75 Select mode (a page on the root navigator, no route) with a playlist's Add songs. No package added |
+| 1.52 | 2026-12-03 | `history/ARCH-054-2026-12-03.md` (v1.51, as it was before this change) | WI-047 (WI-047 closed); ADR-001, ADR-004; owner decisions 2026-12-02 (Select mode Remove, option A; Select mode on other lists not in v1; take the recommended option) | Smart playlist rules engine in `features/playlists/data` (SQL translation, sort, limit, live stream, providers, editing in one transaction; no schema change: `smart_playlist_rules` since v1); S-21 lists a smart playlist's songs; S-52 Smart playlist (Studio) at `new-smart-playlist` and `playlist/:id/rules`; Select mode's Remove with Undo. No package added |

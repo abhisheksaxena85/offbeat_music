@@ -861,7 +861,7 @@ class PlaylistEmptyBlock extends StatelessWidget {
       ),
       AppPlaylistSubject(:final playlist) when playlist.isSmart => (
         l10n.playlistEmptyTitle,
-        null,
+        l10n.smartPlaylistEmptyBody,
       ),
       _ => (l10n.playlistEmptyTitle, l10n.playlistEmptyBody),
     };
