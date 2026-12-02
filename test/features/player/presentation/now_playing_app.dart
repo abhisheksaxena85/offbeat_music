@@ -13,6 +13,8 @@ import 'package:offbeat_music/app/router.dart';
 import 'package:offbeat_music/app/routes/app_routes.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/features/player/data/audio_output_providers.dart';
+import 'package:offbeat_music/features/player/data/output_volume_providers.dart';
+import 'package:offbeat_music/features/player/data/screen_awake_providers.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
@@ -30,6 +32,9 @@ final class NowPlayingApp {
     this.container,
     this.outputs,
     this.waveforms,
+    this.volume,
+    this.switcher,
+    this.screen,
   );
 
   /// Starts the app in [mode] on the seeded library (dark, or [theme]) and
@@ -53,10 +58,16 @@ final class NowPlayingApp {
     );
     final outputs = FakeOutputs();
     final waveforms = FakeWaveforms();
+    final volume = FakeOutputVolume();
+    final switcher = FakeOutputSwitcher();
+    final screen = FakeScreenAwake();
     final container = ProviderContainer(
       overrides: [
         ...app.overrides,
         audioOutputsSourceProvider.overrideWithValue(outputs.stream),
+        outputVolumeControlProvider.overrideWithValue(volume),
+        outputSwitcherProvider.overrideWithValue(switcher),
+        screenAwakeProvider.overrideWithValue(screen),
         ...waveforms.overrides,
       ],
     );
@@ -86,6 +97,9 @@ final class NowPlayingApp {
       container,
       outputs,
       waveforms,
+      volume,
+      switcher,
+      screen,
     );
   }
 
@@ -100,6 +114,15 @@ final class NowPlayingApp {
 
   /// Makes the waveforms (Studio's seek).
   final FakeWaveforms waveforms;
+
+  /// The phone's media volume (the Output sheet, WI-044).
+  final FakeOutputVolume volume;
+
+  /// Android's output switcher ("Choose another device", WI-044).
+  final FakeOutputSwitcher switcher;
+
+  /// Whether the screen is kept on (Car mode, WI-044).
+  final FakeScreenAwake screen;
 
   String location() => Uri.decodeComponent(router.state.uri.toString());
 

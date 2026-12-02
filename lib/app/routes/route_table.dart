@@ -260,12 +260,16 @@ abstract final class ShellScreens {
     studioOnly: true,
     aboveShell: true,
   );
+
+  /// S-40, full screen above the shell; its Up next tile opens Up Next
+  /// over it (WI-044).
   static const carMode = ShellScreen(
     'S-40',
     'Car mode',
     'car-mode',
     studioOnly: true,
     aboveShell: true,
+    children: [upNext],
   );
   static const upNext = ShellScreen(
     'S-32',

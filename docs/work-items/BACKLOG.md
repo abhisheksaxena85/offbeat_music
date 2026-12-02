@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-043 — Crossfade, Done 2026-12-02. Next Ready: WI-044 — Output device and car mode.
+None. Last closed: WI-044 — Output device and car mode, Done 2026-12-02.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -65,6 +65,8 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 - [ ] **Normalise volume by ear** (WI-042, added 2026-12-02, recommended option taken): with Normalise volume on, play a quiet-mastered and a loud-mastered tagged song one after the other → they sound about as loud; a song tagged above 0 dB is louder than with Normalise off and does not distort; an album played in order keeps its quiet and loud songs as mastered. (On the API 37 emulator: the tags of 11 test files were read and stored, the Loudness Enhancer on the player's session went `Enabled y` for a +1.5 dB song and `n` for an untagged one, speed 1.25 reached the media session; nobody listened.)
 - [ ] **Crossfade by ear** (WI-043, added 2026-12-02, recommended option taken): in Studio, Playback settings, Crossfade 6 s; play two songs of different albums → the first fades out as the second fades in over about 6 s, with no dip or bump in loudness in the middle and no click at either end; skip during a fade → the old song goes quiet at once without a click; pause and play during a fade → it carries on; two consecutive tracks of one album with Gapless on → no fade, no gap; Crossfade Off → no gap between songs. (On the API 37 emulator, `crossfade_harness.dart` with two real just_audio players: hand-over 2.99 s after the start for a planned 2.9 s, v1² + v2² = 1.000 through the fade, the skip cut in 150 ms, pause held both levels, all 6 checks passed; nobody listened.)
 - [ ] **Gapless by ear** (WI-042): a live or concept album that runs from one song into the next plays with no gap with Gapless on, and with a 2-second pause with it off. (On the emulator the pause was seen in the media session: speed 0 at the next song's start for about 2 s, then playing.)
+- [ ] **Output with headphones** (WI-044 AC1, added 2026-12-02, recommended option taken): in Studio, open Output from Now Playing's output chip; plug in wired headphones → a "Headphones · Wired" row appears and takes the check; unplug → "This phone" checked again; connect a Bluetooth headset → its name with "Bluetooth", checked; the volume slider moves the headset's volume, and its own buttons move the slider. (The emulator cannot connect headphones, WI-041 note.)
+- [ ] **Output switcher on Android 12–13 and below 11** (WI-044): "Choose another device" on an Android 12 or 13 phone → System UI's media output dialog (logcat tag `OffbeatOutput`: `systemUi`; if it says `settingsPanel` or `bluetoothSettings`, the app could not see System UI's receiver: log a BUG); on Android 10 or older → Bluetooth settings (`bluetoothSettings`). Pick the headset there → the Output sheet's check moves to it. (Checked on emulators: API 37 → `mediaRouter`, API 30 → `settingsPanel`; no API 31–33 or < 30 image here.)
 
 ## Features
 
@@ -123,7 +125,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-041 | FEAT-002 | Equalizer | WI-040 | Done (Android only, ADR-009; owner instruction 2026-12-02: recommended options taken — `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`, gains of a curve set by hand per slot, listening and headphones checks to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-042 | FEAT-002 | Playback settings: gapless, speed, normalise volume | WI-041 | Done (Android only, ADR-009; owner approvals 2026-12-02: the Kotlin plugin `MediaStoreReader.kt` / `MusicLibraryPlugin.kt`, `lib/core/database/**` with their tests, `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`; listening checks to WI-052; BUG-012 logged) | 2026-12-02 | 2026-12-02 |
 | WI-043 | FEAT-002 | Crossfade | WI-042 | Done (Android only, ADR-009; owner decisions 2026-12-02: behaviour during a fade, same-album rule; recommended options taken: crossfade off by default per ADR-006, `OffbeatSliderRow` in `lib/design/components/controls/` + test, by-ear check to WI-052) | 2026-12-02 | 2026-12-02 |
-| WI-044 | FEAT-002 | Output device and car mode | WI-043 | Ready | — | — |
+| WI-044 | FEAT-002 | Output device and car mode | WI-043 | Done (Android only, ADR-009; owner guidance 2026-12-02: output switcher per Android version, Kotlin `OutputPlugin` / `ScreenPlugin` in `MainActivity.kt`; owner decision 2026-12-02: Car mode's Up Next as a route, `test/app/routes/redirects_test.dart` totals updated; recommended options taken: "Choose another device" row, no cast or voice search (ADR-008), headphone checks to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-045 | FEAT-002 | Folders, genre and history | WI-044 | Ready | — | — |
 | WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Ready | — | — |
 | WI-047 | FEAT-002 | Smart playlists | WI-046 | Ready | — | — |

@@ -7,6 +7,7 @@ import 'package:offbeat_music/features/library/domain/replay_gain.dart';
 import 'package:offbeat_music/features/player/data/crossfade_engine.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
+import 'package:offbeat_music/features/player/domain/audio_focus.dart';
 import 'package:offbeat_music/features/player/domain/eq_band_mapping.dart';
 import 'package:offbeat_music/features/player/domain/eq_preset.dart';
 import 'package:offbeat_music/features/player/domain/loudness.dart';
@@ -58,6 +59,7 @@ void main() {
   late FakeDeviceEqualizer eqB;
   late FakeDeviceLoudness loudA;
   late FakeDeviceLoudness loudB;
+  late FakeAudioFocus focus;
   late OffbeatAudioHandler handler;
 
   DateTime clock() => start.add(timers.now);
@@ -70,10 +72,11 @@ void main() {
     eqB = FakeDeviceEqualizer();
     loudA = FakeDeviceLoudness();
     loudB = FakeDeviceLoudness();
+    focus = FakeAudioFocus();
     handler = OffbeatAudioHandler(
       a,
       FakeSourceAvailability(),
-      focus: FakeAudioFocus(),
+      focus: focus,
       preferences: FakeInterruptionPreferences(),
       equalizer: eqA,
       loudness: loudA,
@@ -277,6 +280,44 @@ void main() {
       expect(a.volume, closeTo(0.96593, 1e-5));
       await timers.elapse(s * 5);
       expect(a.snapshot.playing, isFalse);
+      expect(handler.mediaItem.value, items[1]);
+    });
+
+    // WI-044 session 1: the follow-up from WI-043 (output and audio focus).
+    test('a call (transient focus loss) pauses both players; the fade goes '
+        'on after it', () async {
+      await fading();
+      expect(a.snapshot.playing, isTrue, reason: 'song 1 is fading out');
+      focus.interrupt(InterruptionKind.pause, begin: true);
+      await pumpEventQueue();
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(a.snapshot.playing, isFalse, reason: 'the outgoing song');
+      expect(b.snapshot.playing, isFalse, reason: 'the incoming song');
+      await timers.elapse(s * 10);
+      expect(a.snapshot.playing, isFalse);
+      expect(b.snapshot.playing, isFalse);
+
+      focus.interrupt(InterruptionKind.pause, begin: false);
+      await pumpEventQueue();
+      expect(handler.playbackState.value.playing, isTrue);
+      expect(handler.mediaItem.value, items[1]);
+      expect(a.snapshot.playing, isTrue, reason: 'the fade resumes');
+      await timers.elapse(s * 5);
+      expect(a.snapshot.playing, isFalse, reason: 'the fade is over');
+      expect(b.volume, 1);
+    });
+
+    test('headphones unplugged or Bluetooth gone (becoming noisy) pauses '
+        'both players', () async {
+      await fading();
+      focus.unplug();
+      await pumpEventQueue();
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(a.snapshot.playing, isFalse, reason: 'the outgoing song');
+      expect(b.snapshot.playing, isFalse, reason: 'the incoming song');
+      await timers.elapse(s * 10);
+      expect(a.snapshot.playing, isFalse);
+      expect(b.snapshot.playing, isFalse);
       expect(handler.mediaItem.value, items[1]);
     });
 

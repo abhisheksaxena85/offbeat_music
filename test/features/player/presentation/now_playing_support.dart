@@ -9,6 +9,7 @@ import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -23,10 +24,15 @@ import 'package:offbeat_music/features/player/data/audio_output_providers.dart';
 import 'package:offbeat_music/features/player/data/audio_providers.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
+import 'package:offbeat_music/features/player/data/output_volume_providers.dart';
+import 'package:offbeat_music/features/player/data/screen_awake_providers.dart';
 import 'package:offbeat_music/features/player/data/playback_providers.dart';
 import 'package:offbeat_music/features/player/data/waveform_cache.dart';
 import 'package:offbeat_music/features/player/data/waveform_providers.dart';
 import 'package:offbeat_music/features/player/domain/audio_output.dart';
+import 'package:offbeat_music/features/player/domain/output_switcher.dart';
+import 'package:offbeat_music/features/player/domain/output_volume.dart';
+import 'package:offbeat_music/features/player/domain/screen_awake.dart';
 import 'package:offbeat_music/features/player/domain/waveform.dart';
 import 'package:offbeat_music/l10n/app_localizations.dart';
 
@@ -101,6 +107,11 @@ final class NowPlayingFakes {
   /// Makes waveforms (fictional levels); [FakeWaveforms.hold] keeps them
   /// waiting.
   final FakeWaveforms waveforms = FakeWaveforms();
+
+  /// The phone's media volume (the Output sheet, WI-044).
+  final FakeOutputVolume volume = FakeOutputVolume();
+  final FakeOutputSwitcher switcher = FakeOutputSwitcher();
+  final FakeScreenAwake screen = FakeScreenAwake();
   final FakePlaybackEngine engine;
   final OffbeatAudioHandler handler;
   final FakePlaybackClock clock;
@@ -113,6 +124,9 @@ final class NowPlayingFakes {
     appDatabaseProvider.overrideWithValue(db),
     musicSourceProvider.overrideWithValue(source),
     audioOutputsSourceProvider.overrideWithValue(outputs.stream),
+    outputVolumeControlProvider.overrideWithValue(volume),
+    outputSwitcherProvider.overrideWithValue(switcher),
+    screenAwakeProvider.overrideWithValue(screen),
     ...waveforms.overrides,
     playbackClockProvider.overrideWithValue(clock.clock),
     accentPaletteProvider.overrideWith((ref) async {
@@ -194,6 +208,59 @@ final class FakeOutputs {
     now = outputs;
     _changes.add(outputs);
   }
+}
+
+/// The phone's media volume (WI-044): [now] of 15 steps at first; [set]
+/// records each step asked and moves the volume there, as Android does;
+/// [press] is the phone's own buttons.
+final class FakeOutputVolume implements OutputVolumeControl {
+  OutputVolume now = const OutputVolume(9, 15);
+  final asked = <int>[];
+  final _changes = StreamController<OutputVolume>.broadcast();
+
+  @override
+  Stream<OutputVolume> watch() async* {
+    yield now;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> set(int step) async {
+    asked.add(step);
+    press(step);
+  }
+
+  void press(int step) {
+    now = OutputVolume(step.clamp(0, now.maxStep), now.maxStep);
+    _changes.add(now);
+  }
+}
+
+/// Android's output switcher (WI-044 session 2): counts each [show] and
+/// answers [path]; [fail] makes it throw as the plugin's `unavailable`.
+final class FakeOutputSwitcher implements OutputSwitcher {
+  int shown = 0;
+  OutputSwitcherPath path = OutputSwitcherPath.mediaRouter;
+  bool fail = false;
+
+  @override
+  Future<OutputSwitcherPath> show() async {
+    shown++;
+    if (fail) {
+      throw PlatformException(code: 'unavailable');
+    }
+    return path;
+  }
+}
+
+/// Keeping the screen on (WI-044, Car mode): [asked] records each call;
+/// [on] is the screen's state now.
+final class FakeScreenAwake implements ScreenAwake {
+  final asked = <bool>[];
+  bool get on => asked.lastOrNull ?? false;
+
+  @override
+  Future<void> keepOn(bool on) async => asked.add(on);
 }
 
 /// A [WaveformSource] with fictional levels (a ramp), counting what it is

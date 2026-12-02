@@ -2069,5 +2069,76 @@
         "example": "Studio Buds"
       }
     }
+  },
+  "outputTitle": "Play on",
+  "@outputTitle": {
+    "description": "B-S37 Output sheet heading (S-37, Studio)."
+  },
+  "outputSheetLabel": "Output device",
+  "@outputSheetLabel": {
+    "description": "B-S37 Output sheet's name for screen readers."
+  },
+  "outputThisPhone": "This phone",
+  "@outputThisPhone": {
+    "description": "B-S37 row: the phone's own speaker."
+  },
+  "outputBluetoothDevice": "Bluetooth device",
+  "@outputBluetoothDevice": {
+    "description": "B-S37 row: a Bluetooth output that has no name."
+  },
+  "outputKindSpeaker": "Speaker",
+  "@outputKindSpeaker": {
+    "description": "B-S37 row's second line: the phone's speaker."
+  },
+  "outputKindWired": "Wired",
+  "@outputKindWired": {
+    "description": "B-S37 row's second line: wired headphones or a headset."
+  },
+  "outputKindBluetooth": "Bluetooth",
+  "@outputKindBluetooth": {
+    "description": "B-S37 row's second line: a Bluetooth device."
+  },
+  "outputKindUsb": "USB",
+  "@outputKindUsb": {
+    "description": "B-S37 row's second line: a USB audio device."
+  },
+  "outputKindOther": "Connected",
+  "@outputKindOther": {
+    "description": "B-S37 row's second line: any other output (HDMI, a dock, a line out)."
+  },
+  "outputChooseAnother": "Choose another device",
+  "@outputChooseAnother": {
+    "description": "B-S37 row under the outputs: opens Android's output switcher, where sound is moved to another device (S-37)."
+  },
+  "carModeTitle": "Car mode",
+  "@carModeTitle": {
+    "description": "B-S40 Car mode's label at the top of the screen (S-40, Studio)."
+  },
+  "carModeLeave": "Leave car mode",
+  "@carModeLeave": {
+    "description": "B-S40 Car mode's close button, read by screen readers."
+  },
+  "carModeUpNextLabel": "Up next: {title}",
+  "@carModeUpNextLabel": {
+    "description": "Accessible name of Car mode's Up next tile: opens Up next; {title} is the song that plays next (B-S40).",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "outputVolume": "Volume",
+  "@outputVolume": {
+    "description": "B-S37 volume slider, read by screen readers."
+  },
+  "outputVolumeValue": "{percent}%",
+  "@outputVolumeValue": {
+    "description": "B-S37 volume slider's value, read by screen readers.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "example": "62"
+      }
+    }
   }
 }

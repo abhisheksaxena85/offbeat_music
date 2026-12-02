@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-044: Output device and car mode
+- Output (S-37, Studio; a sheet from Now Playing's output chip and Output tool, the Studio tab and the Equalizer's "Saved for …"): "Play on" lists the outputs connected now (this phone's speaker, wired headphones, Bluetooth and USB devices by name) with the one in use checked, live as devices connect and go; a slider sets the phone's media volume as it moves and follows the phone's own buttons. No cast targets (ADR-008).
+- "Choose another device" opens Android's output switcher, the supported way for each version: MediaRouter2's system output switcher on Android 14+, System UI's media output dialog on 12–13, Settings' media output panel on 11, and Bluetooth settings otherwise. Checked on the Android 17 (API 37) and Android 11 (API 30) emulators.
+- Car mode (S-40, Studio; from the Studio tab and Settings): the song's title very large over the artist, its progress, very large previous / play-pause / next buttons, Like, and Up next with the next song (opens Up Next). The screen stays on while Car mode is open and turns off normally again after Leave. No voice search (ADR-008).
+- Two small Kotlin plugins (`OutputPlugin`, `ScreenPlugin`), no package added. 15 strings.
+
 ### 2026-12-02 — WI-043: Crossfade
 - Crossfade between songs: the end of one song blends into the next over 1–12 seconds (Studio: the Crossfade slider on Playback settings, S-51, from Off to 12 s; Simple: the "Crossfade between songs" switch, 6 seconds). Off by default (ADR-006); with it off, songs still run into each other with no gap, exactly as before.
 - The next song becomes the current one as its fade starts: the player, notification and lock screen show it from then on. Both songs keep their own normalised volume through the fade; speed and the equalizer apply to both.

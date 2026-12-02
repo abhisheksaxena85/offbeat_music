@@ -122,3 +122,48 @@ default (ADR-006). Device check: `test/features/player/device/crossfade_harness.
 | `data/offbeat_audio_handler.dart` | `secondPlayer:` builds the `CrossfadeEngine`; `hasCrossfade`, `crossfade`, `setCrossfade(Duration?)`; `removeQueueItemAt` accepts the current (incoming) item while a fade can be cancelled; the same-album rule (`_playsGapless`, asked again on `setGapless`) |
 | `data/media_items.dart` | `albumId`, `discNumber`, `trackNumber` extras; `OffbeatMediaItems.albumPlaceOf` |
 | `data/audio_startup.dart` | A second just_audio player with its own `AndroidDeviceEqualizer` and `AndroidDeviceLoudness` |
+
+## Output — S-37 (WI-044)
+
+Studio only: a sheet at `…/output` below Now Playing (output chip and
+tool), the Studio tab and the Equalizer's "Saved for …". Android lets no
+app send its music to another output; the sheet shows where it goes, and
+"Choose another device" opens the system's output switcher, which changes
+it (session 2). No cast targets (ADR-008).
+
+| File | Holds |
+|---|---|
+| `domain/output_volume.dart` | `OutputVolume` (step of max, `fraction`, `percent`), `OutputVolumeControl` (port: `watch`, `set`) |
+| `data/channel_output_volume.dart` | `ChannelOutputVolume`: the Kotlin `OutputPlugin` (channel `offbeat/output`, events `offbeat/output_volume`; protocol in its doc comment); `watch` asks `volume()` first, then follows the events |
+| `domain/output_switcher.dart` | `OutputSwitcher` (port: `show`), `OutputSwitcherPath` (`mediaRouter` API 34+, `systemUi` API 31+, `settingsPanel` API 30, `bluetoothSettings` last fallback) |
+| `data/channel_output_switcher.dart` | `ChannelOutputSwitcher`: `showSwitcher` on the same `offbeat/output` channel; answers the path it opened (protocol in its doc comment) |
+| `data/output_volume_providers.dart` (+ `.g.dart`) | `outputVolumeControlProvider`, `outputVolumeProvider` (the phone's media volume, live; not retried), `outputSwitcherProvider` |
+| `presentation/shared/output_controller.dart` (+ `.g.dart`) | `OutputRow`, `outputRowsOf` (the speaker first, each connected output once, the one in use by `AudioOutput.choose`), `outputRowsProvider`, `outputName` / `outputKindText` / `outputIcon`, `OutputActions.setVolume`, `OutputActions.chooseAnotherDevice` (null when the phone has no switcher) |
+| `presentation/shared/output_sheet.dart` | `OutputSheetPage` (modal sheet route), `OutputSheet` (the wiring; the current track's accent through `UpNextAccent`) |
+| `presentation/studio/studio_output_view.dart` | `B-S37-OutputDevice`: `StudioOutputView`, `StudioOutputHeader`, `OutputDeviceRow` (in use: check and `text-1` icon, not the accent, §2.2), `OutputChooseAnotherRow` ("Choose another device", drawn as an output row with a plus; not on the artboard), `OutputVolumeRow`, `OutputVolumeSlider` (live while dragging, 48 px target, screen-reader steps), `OutputVolumePainter` |
+
+Kotlin: `android/.../player/OutputPlugin.kt` (`AudioManager` `STREAM_MUSIC`;
+a `Settings.System` content observer sends changes; `showSwitcher` tries
+MediaRouter2's `showSystemOutputSwitcher()` on API 34+, System UI's media
+output dialog broadcast on 31+, Settings' media output panel on 30, then
+Bluetooth settings, and logs the path under tag `OffbeatOutput`), added by
+`MainActivity`.
+
+## Car mode — S-40 (WI-044)
+
+Studio only: a page above the shell at `…/car-mode` (from the Studio tab
+and Settings), on Now Playing's frame (accent, glow) and controller. The
+screen stays on while it is open (`ScreenAwake`, Kotlin `ScreenPlugin`).
+Its Up next tile opens Up Next over it (`…/car-mode/up-next`, without the
+Sleep timer and Share lines links). No voice search (ADR-008).
+
+| File | Holds |
+|---|---|
+| `domain/screen_awake.dart` | `ScreenAwake` (port: `keepOn`) |
+| `data/channel_screen_awake.dart` | `ChannelScreenAwake`: channel `offbeat/screen`, `keepOn({on})` (protocol in its doc comment) |
+| `data/screen_awake_providers.dart` (+ `.g.dart`) | `screenAwakeProvider` |
+| `presentation/shared/car_mode_page.dart` | `CarModePage(base)`: keeps the screen on from `initState` to `dispose` (a refusal is ignored), Leave (pop, else `base`), the Now Playing providers and actions, Up next |
+| `presentation/studio/studio_car_mode_view.dart` | `B-S40-CarMode`: `StudioCarModeView` (`CarModeValues`, `CarModeActions`; scrolls with large text), `CarModeMetrics`, `CarModeHeader`, `CarModeTitle`, `CarModeProgress` (accent played part; read as "1:24 of 3:42"), `CarModeTransport` (96 / 136 / 96, shrinking together on narrow phones), `CarModeSkipButton`, `CarModeTiles`, `CarModeTile`; "Nothing playing" when nothing is queued |
+
+Kotlin: `android/.../player/ScreenPlugin.kt` (`FLAG_KEEP_SCREEN_ON` on the
+activity's window), added by `MainActivity`.

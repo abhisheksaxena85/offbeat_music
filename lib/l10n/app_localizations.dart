@@ -2541,6 +2541,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{preset}, for {output}'**
   String studioHubEqualizerFor(String preset, String output);
+
+  /// B-S37 Output sheet heading (S-37, Studio).
+  ///
+  /// In en, this message translates to:
+  /// **'Play on'**
+  String get outputTitle;
+
+  /// B-S37 Output sheet's name for screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Output device'**
+  String get outputSheetLabel;
+
+  /// B-S37 row: the phone's own speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get outputThisPhone;
+
+  /// B-S37 row: a Bluetooth output that has no name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth device'**
+  String get outputBluetoothDevice;
+
+  /// B-S37 row's second line: the phone's speaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get outputKindSpeaker;
+
+  /// B-S37 row's second line: wired headphones or a headset.
+  ///
+  /// In en, this message translates to:
+  /// **'Wired'**
+  String get outputKindWired;
+
+  /// B-S37 row's second line: a Bluetooth device.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get outputKindBluetooth;
+
+  /// B-S37 row's second line: a USB audio device.
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get outputKindUsb;
+
+  /// B-S37 row's second line: any other output (HDMI, a dock, a line out).
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get outputKindOther;
+
+  /// B-S37 row under the outputs: opens Android's output switcher, where sound is moved to another device (S-37).
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another device'**
+  String get outputChooseAnother;
+
+  /// B-S40 Car mode's label at the top of the screen (S-40, Studio).
+  ///
+  /// In en, this message translates to:
+  /// **'Car mode'**
+  String get carModeTitle;
+
+  /// B-S40 Car mode's close button, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave car mode'**
+  String get carModeLeave;
+
+  /// Accessible name of Car mode's Up next tile: opens Up next; {title} is the song that plays next (B-S40).
+  ///
+  /// In en, this message translates to:
+  /// **'Up next: {title}'**
+  String carModeUpNextLabel(String title);
+
+  /// B-S37 volume slider, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get outputVolume;
+
+  /// B-S37 volume slider's value, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String outputVolumeValue(int percent);
 }
 
 class _AppLocalizationsDelegate

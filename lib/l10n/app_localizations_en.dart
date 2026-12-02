@@ -1577,4 +1577,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String studioHubEqualizerFor(String preset, String output) {
     return '$preset, for $output';
   }
+
+  @override
+  String get outputTitle => 'Play on';
+
+  @override
+  String get outputSheetLabel => 'Output device';
+
+  @override
+  String get outputThisPhone => 'This phone';
+
+  @override
+  String get outputBluetoothDevice => 'Bluetooth device';
+
+  @override
+  String get outputKindSpeaker => 'Speaker';
+
+  @override
+  String get outputKindWired => 'Wired';
+
+  @override
+  String get outputKindBluetooth => 'Bluetooth';
+
+  @override
+  String get outputKindUsb => 'USB';
+
+  @override
+  String get outputKindOther => 'Connected';
+
+  @override
+  String get outputChooseAnother => 'Choose another device';
+
+  @override
+  String get carModeTitle => 'Car mode';
+
+  @override
+  String get carModeLeave => 'Leave car mode';
+
+  @override
+  String carModeUpNextLabel(String title) {
+    return 'Up next: $title';
+  }
+
+  @override
+  String get outputVolume => 'Volume';
+
+  @override
+  String outputVolumeValue(int percent) {
+    return '$percent%';
+  }
 }

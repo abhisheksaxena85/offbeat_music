@@ -3,6 +3,8 @@ package com.example.offbeat_music
 import android.content.Intent
 import android.os.Bundle
 import com.example.offbeat_music.library.MusicLibraryPlugin
+import com.example.offbeat_music.player.OutputPlugin
+import com.example.offbeat_music.player.ScreenPlugin
 import com.example.offbeat_music.player.SourceCheckPlugin
 import com.example.offbeat_music.player.WaveformPlugin
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -51,6 +53,10 @@ class MainActivity : AudioServiceActivity() {
         flutterEngine.plugins.add(MusicLibraryPlugin())
         flutterEngine.plugins.add(SourceCheckPlugin())
         flutterEngine.plugins.add(WaveformPlugin())
+        // WI-044: the Output sheet's media volume and output switcher.
+        flutterEngine.plugins.add(OutputPlugin())
+        // WI-044: Car mode keeps the screen on.
+        flutterEngine.plugins.add(ScreenPlugin())
     }
 
     /**

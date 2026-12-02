@@ -21,6 +21,8 @@ import 'package:offbeat_music/features/library/presentation/shared/playlist_edit
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/car_mode_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/output_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/sleep_timer_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/studio_hub_page.dart';
@@ -132,6 +134,9 @@ void main() {
             ? find.byType(TrackOptionsSheet)
             : location.endsWith('/sleep-timer')
             ? find.byType(SleepTimerSheet)
+            // WI-044: Output, Studio only, a sheet.
+            : location.endsWith('/output')
+            ? find.byType(OutputSheet)
             : location.endsWith('/now-playing')
             ? find.byType(NowPlayingPage)
             // WI-039: Settings, both modes.
@@ -146,8 +151,12 @@ void main() {
             : location.endsWith('/playback')
             ? find.byType(PlaybackSettingsPage)
             : location.endsWith('/now-playing/up-next') ||
-                  location.endsWith('/now-playing/lyrics')
+                  location.endsWith('/now-playing/lyrics') ||
+                  location.endsWith('/car-mode/up-next')
             ? find.byType(UpNextSheet)
+            // WI-044: Car mode, Studio only (Up Next opens over it).
+            : location.endsWith('/car-mode')
+            ? find.byType(CarModePage)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );
@@ -172,12 +181,16 @@ void main() {
   });
 
   test('every screen sits below every tab of its shell', () {
-    int perTab(AppMode mode) =>
-        1 + allScreens(ShellScreens.all).where((s) => s.isIn(mode)).length;
+    // The screens of [mode] and, below each, its own (WI-044: Up Next
+    // below Car mode exists in Studio only, as Car mode does).
+    int count(List<ShellScreen> screens, AppMode mode) => screens
+        .where((s) => s.isIn(mode))
+        .fold(0, (n, s) => n + 1 + count(s.children, mode));
+    int perTab(AppMode mode) => 1 + count(ShellScreens.all, mode);
 
-    // 16 screens below each of 3 tabs; 33 below each of 5.
+    // 16 screens below each of 3 tabs; 34 below each of 5.
     expect(perTab(AppMode.simple), 17);
-    expect(perTab(AppMode.studio), 34);
+    expect(perTab(AppMode.studio), 35);
     expect(ShellTab.of(AppMode.simple), [
       ShellTab.home,
       ShellTab.search,
@@ -186,12 +199,12 @@ void main() {
     expect(ShellTab.of(AppMode.studio), ShellTab.values);
   });
 
-  testWidgets('the router has 3 × 17 Simple and 5 × 34 Studio locations', (
+  testWidgets('the router has 3 × 17 Simple and 5 × 35 Studio locations', (
     tester,
   ) async {
     await launch(tester);
     expect(locationsOf(AppMode.simple), hasLength(3 * 17));
-    expect(locationsOf(AppMode.studio), hasLength(5 * 34));
+    expect(locationsOf(AppMode.studio), hasLength(5 * 35));
     // The same screen has the same path below the same tab in both shells.
     final simple = {for (final l in locationsOf(AppMode.simple)) l.location};
     final studio = {for (final l in locationsOf(AppMode.studio)) l.location};

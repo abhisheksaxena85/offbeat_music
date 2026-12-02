@@ -71,7 +71,7 @@ void main() {
         mode: AppMode.simple,
       );
       final locations = shellLocations(router);
-      expect(locations, hasLength(51 + 170));
+      expect(locations, hasLength(51 + 175)); // WI-044: + Car mode's Up Next
 
       for (final (:location, aboveShell: _) in [
         ...locations,
@@ -239,8 +239,8 @@ void main() {
       }
       // 51 shared locations, plus Studio's and You's tab roots (→ Home)
       // and the 16 shared screens below each, keep their screen; the other
-      // 85 go to Simple Home or Settings.
-      expect(studio, hasLength(170));
+      // 90 go to Simple Home or Settings (WI-044: + Car mode's Up Next ×5).
+      expect(studio, hasLength(175));
       expect(keptScreen, 51 + 2 * 17);
     });
 

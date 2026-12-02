@@ -11,6 +11,8 @@ import '../../features/library/presentation/shared/playlist_editor_page.dart';
 import '../../features/library/presentation/shared/playlist_page.dart';
 import '../../features/library/presentation/shared/track_options.dart';
 import '../../features/player/presentation/shared/equalizer_page.dart';
+import '../../features/player/presentation/shared/car_mode_page.dart';
+import '../../features/player/presentation/shared/output_sheet.dart';
 import '../../features/player/presentation/shared/now_playing_page.dart';
 import '../../features/player/presentation/shared/sleep_timer_sheet.dart';
 import '../../features/player/presentation/shared/studio_hub_page.dart';
@@ -46,7 +48,8 @@ typedef ShellBuilder = Widget Function(
 /// (WI-037), opened on either tab; Track options and Sleep timer are sheets
 /// (WI-038); Settings and Appearance are their pages (WI-039); the Studio
 /// and You tabs are their pages (WI-040); the Equalizer is its page
-/// (WI-041); every other page is a
+/// (WI-041); Output is a sheet and Car mode is its page (WI-044), with
+/// Up Next over it; every other page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -153,6 +156,9 @@ List<RouteBase> _screenRoutes(
               // WI-042: Playback settings (S-51), Studio only.
               : screen == ShellScreens.playbackSettings
               ? const PlaybackSettingsPage()
+              // WI-044: Car mode (S-40), Studio only.
+              : screen == ShellScreens.carMode
+              ? CarModePage(base: _parentOf(state.uri.path))
               // WI-041: Equalizer (S-50), Studio only.
               : screen == ShellScreens.equalizer
               ? EqualizerPage(base: _parentOf(state.uri.path))
@@ -186,6 +192,9 @@ List<RouteBase> _screenRoutes(
               : screen == ShellScreens.sleepTimer
               ? (context, state) =>
                     SleepTimerSheetPage(key: state.pageKey, mode: mode)
+              // WI-044: Output (S-37), Studio only, a sheet.
+              : screen == ShellScreens.outputDevice
+              ? (context, state) => OutputSheetPage(key: state.pageKey)
               : screen == ShellScreens.addToPlaylist
               ? (context, state) => AddToPlaylistSheetPage(
                   key: state.pageKey,
@@ -194,6 +203,10 @@ List<RouteBase> _screenRoutes(
               : screen == ShellScreens.upNext || screen == ShellScreens.lyrics
               ? (context, state) {
                   final nowPlaying = _parentOf(state.uri.path);
+                  // WI-044: over Car mode, Up Next opens nothing further.
+                  final overCarMode = nowPlaying.endsWith(
+                    '/${ShellScreens.carMode.path}',
+                  );
                   return UpNextSheetPage(
                     key: state.pageKey,
                     builder: (context) => UpNextSheet(
@@ -201,18 +214,24 @@ List<RouteBase> _screenRoutes(
                       tab: screen == ShellScreens.upNext
                           ? UpNextTab.upNext
                           : UpNextTab.lyrics,
-                      navigation: UpNextNavigation(
-                        openSleepTimer: () => context.push(
-                          ShellScreens.sleepTimer.locationUnder(nowPlaying),
-                        ),
-                        openLyricShare: mode != AppMode.studio
-                            ? null
-                            : () => context.push(
-                                ShellScreens.lyricShareCard.locationUnder(
-                                  ShellScreens.lyrics.locationUnder(nowPlaying),
+                      navigation: overCarMode
+                          ? const UpNextNavigation()
+                          : UpNextNavigation(
+                              openSleepTimer: () => context.push(
+                                ShellScreens.sleepTimer.locationUnder(
+                                  nowPlaying,
                                 ),
                               ),
-                      ),
+                              openLyricShare: mode != AppMode.studio
+                                  ? null
+                                  : () => context.push(
+                                      ShellScreens.lyricShareCard.locationUnder(
+                                        ShellScreens.lyrics.locationUnder(
+                                          nowPlaying,
+                                        ),
+                                      ),
+                                    ),
+                            ),
                     ),
                   );
                 }
