@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-049: Lyric share card
+- Lyric share card (S-38, Studio; from "Share lines" in the Lyrics tab): the picked lines (or three from the line sung now) on a card with the song's title, artist and sleeve, in four styles (Sleeve and Reversed in the song's colours, Night, Paper) and three shapes (Portrait, Square, Wide); Share sends it as a picture (1080 × 1350, 1080 × 1080 or 1920 × 1080) to the phone's share sheet. Plain lyrics can be shared too.
+- Lyrics tab (Studio): long-press a line to pick it for the card, then tap to pick more or unpick; the button counts them ("Share 2 lines"). Screen readers get a "pick" action.
+- Removed `listeningPerDay`, which no screen used since WI-048 (owner decision 2026-12-03).
+- 16 strings. 59 new tests, 5 removed (2996 in total). Checked on the Android emulator, including the real share sheet. ARCHITECTURE.md v1.54 (snapshot `ARCH-056`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-03 — WI-048: Listening stats
 - Listening stats (S-62, Studio; from You's week card and row and Studio Home's teaser): Week, Month or Year; the time listened and how it compares with the period before ("48 min more than last week"); a column per day (per month for a year) in the sleeve's data tone, tap or drag to see a day's time; top artists, top songs with how many songs were played, and when you listen (morning, afternoon, evening, night).
 - Plays count on the local day and hour they started, across time zones and clock changes; You's "This week" now comes from the same numbers, so both screens always agree; clearing History empties the stats.

@@ -2533,4 +2533,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsEmptyBody =>
       'Play some music and your top artists, songs and times show up here.';
+
+  @override
+  String lyricsShareSelected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return 'Share $_temp0';
+  }
+
+  @override
+  String get lyricsSelectLine => 'Picks this line for a share card';
+
+  @override
+  String get lyricsLineSelected => 'Picked for sharing';
+
+  @override
+  String get lyricShareTitle => 'Share lines';
+
+  @override
+  String get lyricShareClose => 'Close';
+
+  @override
+  String get lyricShareShare => 'Share';
+
+  @override
+  String get lyricShareCardPreview => 'Card preview';
+
+  @override
+  String get lyricShareStyleGroup => 'Card style';
+
+  @override
+  String get lyricShareStyleSleeve => 'Sleeve';
+
+  @override
+  String get lyricShareStyleReversed => 'Reversed';
+
+  @override
+  String get lyricShareStyleNight => 'Night';
+
+  @override
+  String get lyricShareStylePaper => 'Paper';
+
+  @override
+  String get lyricShareFormatPortrait => 'Portrait';
+
+  @override
+  String get lyricShareFormatSquare => 'Square';
+
+  @override
+  String get lyricShareFormatWide => 'Wide';
+
+  @override
+  String get lyricShareFailed => 'Couldn\'t share the card. Try again.';
 }

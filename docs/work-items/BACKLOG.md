@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-048 — Listening stats, Done 2026-12-03.
+None. Last closed: WI-049 — Lyric share card, Done 2026-12-03.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -130,7 +130,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Done (Android only, ADR-009; ADR-010 tag edits regroup albums / artists; recommended options taken: Disc / Genre and Credits out, Select mode without a route, bar as scoped) | 2026-12-02 | 2026-12-02 |
 | WI-047 | FEAT-002 | Smart playlists | WI-046 | Done (Android only, ADR-009; owner decisions 2026-12-02: Select mode Remove (option A), other lists not in v1; no schema change needed (rules table since v1); recommended options taken: S-52 Studio only, ways in from the Library's Playlists tool and a smart playlist's options, live count before the limit) | 2026-12-02 | 2026-12-03 |
 | WI-048 | FEAT-002 | Listening stats | WI-047 | Done (Android only, ADR-009; owner decisions: S-21 smart playlist sort label option A (2026-12-03), top artists and track count on S-62 (2026-12-02); recommended options taken: top songs by plays, year by months, placeholder artist faces, chart cells without tap action) | 2026-12-03 | 2026-12-03 |
-| WI-049 | FEAT-002 | Lyric share card | WI-048 | Ready | — | — |
+| WI-049 | FEAT-002 | Lyric share card | WI-048 | Done (Android only, ADR-009; owner decision 2026-12-03: `listeningPerDay` removed; recommended options taken: long press to pick lines, three lines from the current one when none picked, 4:5 / 1:1 / 16:9 at 3×, Reversed in on-accent ink, at most 6 lines) | 2026-12-03 | 2026-12-03 |
 | WI-050 | FEAT-002 | Home-screen widgets | WI-049 | Ready | — | — |
 | WI-051 | FEAT-002 | Light theme and accessibility pass | WI-050 | Ready | — | — |
 | WI-052 | FEAT-002 | Large-library performance, error states and integration tests | WI-051 | Ready | — | — |

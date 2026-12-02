@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:offbeat_music/app/app.dart';
@@ -44,6 +45,7 @@ final class NowPlayingApp {
     AppMode mode, {
     List<(int, int)> queue = const [(0, 0), (1, 0), (2, 0)],
     ThemeMode theme = ThemeMode.dark,
+    List<Override> overrides = const [],
   }) async {
     final AppDatabase db = (await tester.runAsync(
       () => openSeededLibrary(closeStreamsSynchronously: true),
@@ -69,6 +71,7 @@ final class NowPlayingApp {
         outputSwitcherProvider.overrideWithValue(switcher),
         screenAwakeProvider.overrideWithValue(screen),
         ...waveforms.overrides,
+        ...overrides,
       ],
     );
     addTearDown(() async {

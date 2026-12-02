@@ -149,6 +149,23 @@ output dialog broadcast on 31+, Settings' media output panel on 30, then
 Bluetooth settings, and logs the path under tag `OffbeatOutput`), added by
 `MainActivity`.
 
+## Lyric share card — S-38 (WI-049)
+
+Studio only: a page above the shell at `…/now-playing/lyrics/share`, from
+the Lyrics tab's "Share lines". Lines are picked in the Lyrics tab (a long
+press picks a line; while one is picked, taps pick and unpick; plain lines
+by tap; at most 6); with none picked the card takes three lines from the
+line sung now. Share renders the card through its `RepaintBoundary` at 3×
+and hands the PNG to the system share sheet.
+
+| File | Holds |
+|---|---|
+| `presentation/shared/lyrics_controller.dart` (+ `.g.dart`) | also `lyricsSelectionProvider` (`LyricsSelection`: picked indexes, `toggle`, `clear`, `maxLines` 6; empty again when the lyrics change) |
+| `presentation/shared/lyric_share_controller.dart` (+ `.g.dart`) | `LyricCardStyle`, `LyricCardFormat` (logical size, `pixelRatio` 3, `pixels`), `LyricCardColors.of` (Sleeve: glow + accent; Reversed: accent + on-accent; Night; Paper), `LyricShare` (`linesFor`, `render`, `fileName`), `imageSharerProvider` (share_plus) |
+| `presentation/shared/lyric_share_page.dart` | `LyricSharePage`: style / format state, the lines fixed when it opens, Share (render + share sheet), the inline error |
+| `presentation/studio/lyric_share_card.dart` | `LyricShareCard` (`B-S38` card at its format's size; own text style, no text scaling, lines scaled to fit), `LyricShareCardPreview` margins |
+| `presentation/studio/studio_lyric_share_view.dart` | `B-S38-LyricShare`: `StudioLyricShareView` (`LyricShareValues`, `LyricShareActions`; on its own `Material`), the scaled rounded preview, the style swatches (radio group), the format chips |
+
 ## Car mode — S-40 (WI-044)
 
 Studio only: a page above the shell at `…/car-mode` (from the Studio tab

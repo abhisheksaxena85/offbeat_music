@@ -28,6 +28,7 @@ import 'package:offbeat_music/features/library/presentation/shared/smart_playlis
 import 'package:offbeat_music/features/history/presentation/shared/history_page.dart';
 import 'package:offbeat_music/features/history/presentation/shared/listening_stats_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/lyric_share_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/car_mode_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/output_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
@@ -173,6 +174,9 @@ void main() {
             // WI-048: Listening stats, Studio only.
             : location.endsWith('/stats')
             ? find.byType(ListeningStatsPage)
+            // WI-049: the Lyric share card, Studio only, above the shell.
+            : location.endsWith('/lyrics/share')
+            ? find.byType(LyricSharePage)
             // WI-045: Genre and mood, Studio only.
             : location.endsWith('/genre/7')
             ? find.byType(GenrePage)

@@ -146,3 +146,73 @@ final class LyricsActionsProvider
 }
 
 String _$lyricsActionsHash() => r'a5a311b845301b947b1a1e6499946499acf7e735';
+
+/// The lines picked for the lyric share card (Studio's Lyrics tab, WI-049),
+/// by index: a long press picks or unpicks a line, and once one is picked a
+/// tap does too. Empty again when the lyrics change (another song).
+/// At most [LyricsSelection.maxLines]; a pick beyond that is refused.
+
+@ProviderFor(LyricsSelection)
+final lyricsSelectionProvider = LyricsSelectionProvider._();
+
+/// The lines picked for the lyric share card (Studio's Lyrics tab, WI-049),
+/// by index: a long press picks or unpicks a line, and once one is picked a
+/// tap does too. Empty again when the lyrics change (another song).
+/// At most [LyricsSelection.maxLines]; a pick beyond that is refused.
+final class LyricsSelectionProvider
+    extends $NotifierProvider<LyricsSelection, Set<int>> {
+  /// The lines picked for the lyric share card (Studio's Lyrics tab, WI-049),
+  /// by index: a long press picks or unpicks a line, and once one is picked a
+  /// tap does too. Empty again when the lyrics change (another song).
+  /// At most [LyricsSelection.maxLines]; a pick beyond that is refused.
+  LyricsSelectionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lyricsSelectionProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lyricsSelectionHash();
+
+  @$internal
+  @override
+  LyricsSelection create() => LyricsSelection();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Set<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<int>>(value),
+    );
+  }
+}
+
+String _$lyricsSelectionHash() => r'd5f5c8e2aa60440f0dc701616cfee78f2db0500a';
+
+/// The lines picked for the lyric share card (Studio's Lyrics tab, WI-049),
+/// by index: a long press picks or unpicks a line, and once one is picked a
+/// tap does too. Empty again when the lyrics change (another song).
+/// At most [LyricsSelection.maxLines]; a pick beyond that is refused.
+
+abstract class _$LyricsSelection extends $Notifier<Set<int>> {
+  Set<int> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<int>, Set<int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<int>, Set<int>>,
+              Set<int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

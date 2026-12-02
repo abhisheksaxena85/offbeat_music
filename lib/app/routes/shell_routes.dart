@@ -18,6 +18,7 @@ import '../../features/library/presentation/shared/tag_editor_page.dart';
 import '../../features/library/presentation/shared/track_info_page.dart';
 import '../../features/library/presentation/shared/track_options.dart';
 import '../../features/player/presentation/shared/equalizer_page.dart';
+import '../../features/player/presentation/shared/lyric_share_page.dart';
 import '../../features/player/presentation/shared/car_mode_page.dart';
 import '../../features/player/presentation/shared/output_sheet.dart';
 import '../../features/player/presentation/shared/now_playing_page.dart';
@@ -192,6 +193,10 @@ List<RouteBase> _screenRoutes(
               // WI-044: Car mode (S-40), Studio only.
               : screen == ShellScreens.carMode
               ? CarModePage(base: _parentOf(state.uri.path))
+              // WI-049: Lyric share card (S-38), Studio only, above the
+              // shell, from the Lyrics tab's "Share lines".
+              : screen == ShellScreens.lyricShareCard
+              ? const LyricSharePage()
               // WI-041: Equalizer (S-50), Studio only.
               : screen == ShellScreens.equalizer
               ? EqualizerPage(base: _parentOf(state.uri.path))

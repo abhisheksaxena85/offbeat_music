@@ -175,12 +175,6 @@ Stream<List<TrackPlays>> trackPlays(Ref ref, {required DateTime before}) =>
 Stream<ListeningSummary> listeningSince(Ref ref, DateTime since) =>
     ref.watch(libraryListingsProvider).listeningSince(since);
 
-/// You's "This week" bars (S-15, WI-040): listening on each of [days] days
-/// from [from].
-@riverpod
-Stream<List<Duration>> listeningPerDay(Ref ref, DateTime from, int days) =>
-    ref.watch(libraryListingsProvider).listeningPerDay(from, days: days);
-
 /// Listening stats and You's week (S-62, S-15; WI-048): every counted play
 /// from [from] to [until] with its track.
 @riverpod

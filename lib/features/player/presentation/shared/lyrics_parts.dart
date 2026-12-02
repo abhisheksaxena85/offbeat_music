@@ -9,6 +9,7 @@ import '../../../../design/components/controls/control_colors.dart';
 import '../../../../design/components/controls/pressable.dart';
 import '../../../../design/icons/offbeat_icons.dart';
 import '../../../../design/tokens/motion.dart';
+import '../../../../design/tokens/radii.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -33,6 +34,11 @@ import 'lyrics_controller.dart';
 /// - None: "No lyrics for this song".
 ///
 /// [onShare] (Studio): "Share lines" under the lines (→ S-38, WI-049).
+/// With it, lines can be picked for the share card
+/// ([lyricsSelectionProvider]): a long press picks or unpicks a line; while
+/// a line is picked, a tap does too (instead of seeking); plain lines are
+/// picked with a tap. A picked line sits on `surface-3` (no accent: §2.2)
+/// and the button reads "Share 2 lines".
 /// Translation is hidden (ADR-008).
 class LyricsView extends ConsumerStatefulWidget {
   const LyricsView({super.key, this.onShare});
@@ -53,6 +59,9 @@ class LyricsView extends ConsumerStatefulWidget {
 
   /// Key of line [i]'s row.
   static Key lineKey(int i) => ValueKey('LyricsView.line$i');
+
+  /// How far a picked line's background reaches past its words, each side.
+  static const double pickedInset = OffbeatSpacing.s8;
 
   @override
   ConsumerState<LyricsView> createState() => _LyricsViewState();
@@ -132,6 +141,11 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
     final current = ref.watch(lyricsCurrentLineProvider);
     final actions = ref.watch(lyricsActionsProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final selectable = widget.onShare != null;
+    final picked = selectable
+        ? ref.watch(lyricsSelectionProvider)
+        : const <int>{};
+    void toggle(int i) => ref.read(lyricsSelectionProvider.notifier).toggle(i);
 
     if (lines == null) return const SliverToBoxAdapter();
     if (lines.isEmpty) {
@@ -154,7 +168,9 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
 
     final keys = _keysFor(lines);
     Color colourOf(int i) {
-      if (!lines.synced) return t.text1;
+      if (!lines.synced || (picked.contains(i) && i != current)) {
+        return t.text1;
+      }
       if (current == null || i > current) return t.text2;
       return i == current ? colors.accent : t.text3;
     }
@@ -166,10 +182,48 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
         style: OffbeatType.displayM.copyWith(color: colourOf(i)),
         child: Text(lyric.text),
       );
+      final isPicked = picked.contains(i);
       final padded = Padding(
         padding: const EdgeInsets.symmetric(vertical: LyricsView.lineGap),
         child: SizedBox(width: double.infinity, child: text),
       );
+      // A picked line: `surface-3` behind it, reaching past the words
+      // without moving them.
+      final shown = !isPicked
+          ? padded
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: -LyricsView.pickedInset,
+                  right: -LyricsView.pickedInset,
+                  top: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: t.surface3,
+                      borderRadius: BorderRadius.circular(OffbeatRadii.card),
+                    ),
+                  ),
+                ),
+                padded,
+              ],
+            );
+      // Studio: the line can be picked for the share card.
+      Widget pickable(Widget pressable) => !selectable
+          ? pressable
+          : MergeSemantics(
+              child: Semantics(
+                value: isPicked ? l10n.lyricsLineSelected : null,
+                onLongPressHint: l10n.lyricsSelectLine,
+                onLongPress: () => toggle(i),
+                child: GestureDetector(
+                  onLongPress: () => toggle(i),
+                  child: pressable,
+                ),
+              ),
+            );
+      final tapPicks = selectable && (picked.isNotEmpty || !lines.synced);
       return KeyedSubtree(
         key: keys[i],
         child: KeyedSubtree(
@@ -177,21 +231,27 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
           child: lyric.text.isEmpty
               // An instrumental break: no words, no target.
               ? const SizedBox(height: LyricsView.lineGap * 2)
-              : !lines.synced
+              : !lines.synced && !selectable
               ? padded
-              : OffbeatPressable(
-                  onPressed: () => unawaited(actions.seekTo(lyric)),
-                  selected: i == current,
-                  semanticLabel: lyric.text,
-                  semanticHint: l10n.lyricsPlayFromLine,
-                  excludeChildSemantics: true,
-                  minSize: const Size(
-                    OffbeatPressable.minTarget,
-                    OffbeatPressable.minTarget,
-                  ),
-                  builder: (context, states) => FocusRing(
-                    visible: states.contains(WidgetState.focused),
-                    child: padded,
+              : pickable(
+                  OffbeatPressable(
+                    onPressed: tapPicks
+                        ? () => toggle(i)
+                        : () => unawaited(actions.seekTo(lyric)),
+                    selected: lines.synced && i == current,
+                    semanticLabel: lyric.text,
+                    semanticHint: tapPicks
+                        ? l10n.lyricsSelectLine
+                        : l10n.lyricsPlayFromLine,
+                    excludeChildSemantics: true,
+                    minSize: const Size(
+                      OffbeatPressable.minTarget,
+                      OffbeatPressable.minTarget,
+                    ),
+                    builder: (context, states) => FocusRing(
+                      visible: states.contains(WidgetState.focused),
+                      child: shown,
+                    ),
                   ),
                 ),
         ),
@@ -220,7 +280,9 @@ class _LyricsViewState extends ConsumerState<LyricsView> {
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: OffbeatPillButton(
-                      label: l10n.lyricsShareLines,
+                      label: picked.isEmpty
+                          ? l10n.lyricsShareLines
+                          : l10n.lyricsShareSelected(picked.length),
                       icon: OffbeatIcons.share2,
                       size: OffbeatPillSize.small,
                       variant: OffbeatPillVariant.secondaryOnSheet,

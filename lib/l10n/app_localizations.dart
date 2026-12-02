@@ -3879,6 +3879,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play some music and your top artists, songs and times show up here.'**
   String get statsEmptyBody;
+
+  /// Studio Lyrics tab (WI-049): the Share lines button once lines are picked; opens the lyric share card (S-38) with them.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {count, plural, =1{1 line} other{{count} lines}}'**
+  String lyricsShareSelected(int count);
+
+  /// Screen reader hint for the long-press action on a lyric line in Studio's Lyrics tab (WI-049): picks or unpicks the line for the lyric share card (S-38).
+  ///
+  /// In en, this message translates to:
+  /// **'Picks this line for a share card'**
+  String get lyricsSelectLine;
+
+  /// Screen reader value of a lyric line picked for the share card in Studio's Lyrics tab (WI-049).
+  ///
+  /// In en, this message translates to:
+  /// **'Picked for sharing'**
+  String get lyricsLineSelected;
+
+  /// S-38 Lyric share card (WI-049): the title in the top bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Share lines'**
+  String get lyricShareTitle;
+
+  /// S-38 Lyric share card (WI-049): accessible name of the close button (back to the lyrics).
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get lyricShareClose;
+
+  /// S-38 Lyric share card (WI-049): the primary button that shares the card as an image.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get lyricShareShare;
+
+  /// S-38 Lyric share card (WI-049): accessible name of the card's preview (its lines, title and artist are read inside it).
+  ///
+  /// In en, this message translates to:
+  /// **'Card preview'**
+  String get lyricShareCardPreview;
+
+  /// S-38 Lyric share card (WI-049): accessible name of the group of four style swatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Card style'**
+  String get lyricShareStyleGroup;
+
+  /// S-38 Lyric share card (WI-049): style in the song's colours.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleeve'**
+  String get lyricShareStyleSleeve;
+
+  /// S-38 Lyric share card (WI-049): style in the song's colours, swapped.
+  ///
+  /// In en, this message translates to:
+  /// **'Reversed'**
+  String get lyricShareStyleReversed;
+
+  /// S-38 Lyric share card (WI-049): dark style.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get lyricShareStyleNight;
+
+  /// S-38 Lyric share card (WI-049): light style.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper'**
+  String get lyricShareStylePaper;
+
+  /// S-38 Lyric share card (WI-049): card format chip (4:5).
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait'**
+  String get lyricShareFormatPortrait;
+
+  /// S-38 Lyric share card (WI-049): card format chip (1:1).
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get lyricShareFormatSquare;
+
+  /// S-38 Lyric share card (WI-049): card format chip (16:9).
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get lyricShareFormatWide;
+
+  /// S-38 Lyric share card (WI-049): shown under the options when the card could not be made or handed to the share sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t share the card. Try again.'**
+  String get lyricShareFailed;
 }
 
 class _AppLocalizationsDelegate

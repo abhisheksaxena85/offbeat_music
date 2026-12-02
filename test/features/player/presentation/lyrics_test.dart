@@ -5,9 +5,11 @@
 // lyrics; Studio's "Share lines" (→ S-38) and no Translate (ADR-008);
 // layout at two sizes × two text scales. Fictional lyrics.
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/design/tokens/colors.dart';
 import 'package:offbeat_music/features/player/data/playback_providers.dart';
+import 'package:offbeat_music/features/player/presentation/shared/lyrics_controller.dart';
 import 'package:offbeat_music/features/player/presentation/shared/lyrics_parts.dart';
 import 'package:offbeat_music/features/player/presentation/shared/up_next_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/up_next_parts.dart';
@@ -187,5 +189,144 @@ void main() {
     await tester.tap(find.text('Share lines'));
     await app.settleAll();
     expect(app.location(), '/x/home/now-playing/lyrics/share');
+  });
+
+  // WI-049: picking lines for the lyric share card (Studio).
+  group('picking lines', () {
+    Set<int> picked(NowPlayingApp app) =>
+        app.container.read(lyricsSelectionProvider);
+
+    /// The `surface-3` box behind line [i], if it is drawn.
+    Finder pickedBox(int i) => find.descendant(
+      of: find.byKey(LyricsView.lineKey(i)),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).color ==
+                OffbeatColors.dark.surface3,
+      ),
+    );
+
+    testWidgets('studio: a long press picks a line; then a tap picks or '
+        'unpicks instead of seeking; the button counts them', (tester) async {
+      final app = await openLyrics(tester, AppMode.studio, lyrics: _synced);
+      await tester.longPress(inSheet('Line 2 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), {1});
+      expect(pickedBox(1), findsOneWidget);
+      expect(
+        colourOf(tester, 'Line 2 of the night bus'),
+        OffbeatColors.dark.text1,
+      );
+      expect(find.text('Share 1 line'), findsOneWidget);
+
+      await tester.tap(inSheet('Line 4 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), {1, 3});
+      expect(find.text('Share 2 lines'), findsOneWidget);
+      // Picking does not seek.
+      expect(
+        app.container.read(playbackPositionProvider).position,
+        Duration.zero,
+      );
+
+      await tester.tap(inSheet('Line 2 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), {3});
+      expect(pickedBox(1), findsNothing);
+
+      await tester.longPress(inSheet('Line 4 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), isEmpty);
+      expect(find.text('Share lines'), findsOneWidget);
+      // Nothing picked: a tap seeks again.
+      await tester.tap(inSheet('Line 4 of the night bus'));
+      await app.settleAll();
+      expect(
+        app.container.read(playbackPositionProvider).position,
+        const Duration(seconds: 20),
+      );
+    });
+
+    testWidgets('studio: plain lines are picked with a tap', (tester) async {
+      final app = await openLyrics(
+        tester,
+        AppMode.studio,
+        lyrics: 'Plain first line\nPlain second line',
+      );
+      await tester.tap(inSheet('Plain second line'));
+      await app.settleAll();
+      expect(picked(app), {1});
+      expect(find.text('Share 1 line'), findsOneWidget);
+    });
+
+    testWidgets('studio: at most six lines; a break cannot be picked', (
+      tester,
+    ) async {
+      final app = await openLyrics(tester, AppMode.studio, lyrics: _synced);
+      final notifier = app.container.read(lyricsSelectionProvider.notifier);
+      // Line 10 (index 9) is an instrumental break.
+      expect(notifier.toggle(9), isFalse);
+      for (var i = 0; i < LyricsSelection.maxLines; i++) {
+        expect(notifier.toggle(i), isTrue);
+      }
+      expect(notifier.toggle(12), isFalse);
+      expect(picked(app), {0, 1, 2, 3, 4, 5});
+    });
+
+    testWidgets('studio: the picks are dropped when the song changes', (
+      tester,
+    ) async {
+      final app = await openLyrics(tester, AppMode.studio, lyrics: _synced);
+      await tester.longPress(inSheet('Line 2 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), {1});
+      await app.container.read(playerControlsProvider).skipToNext();
+      await app.settleAll();
+      expect(picked(app), isEmpty);
+    });
+
+    testWidgets('studio: a screen reader can pick a line (long-press '
+        'action) and hears it is picked', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final app = await openLyrics(tester, AppMode.studio, lyrics: _synced);
+      final line = find.byKey(LyricsView.lineKey(1));
+      expect(
+        tester.getSemantics(line),
+        matchesSemantics(
+          label: 'Line 2 of the night bus',
+          hint: 'Plays the song from this line',
+          isButton: true,
+          hasTapAction: true,
+          hasLongPressAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasSelectedState: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          onLongPressHint: 'Picks this line for a share card',
+        ),
+      );
+      tester.semantics.longPress(
+        find.semantics.byPredicate((node) {
+          final data = node.getSemanticsData();
+          return data.label == 'Line 2 of the night bus' &&
+              data.hasAction(SemanticsAction.longPress);
+        }),
+      );
+      await app.settleAll();
+      expect(picked(app), {1});
+      expect(tester.getSemantics(line).value, 'Picked for sharing');
+      semantics.dispose();
+    });
+
+    testWidgets('simple: no picking', (tester) async {
+      final app = await openLyrics(tester, AppMode.simple, lyrics: _synced);
+      await tester.longPress(inSheet('Line 2 of the night bus'));
+      await app.settleAll();
+      expect(picked(app), isEmpty);
+      expect(pickedBox(1), findsNothing);
+    });
   });
 }

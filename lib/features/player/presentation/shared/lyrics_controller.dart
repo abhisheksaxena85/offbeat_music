@@ -46,3 +46,41 @@ final class LyricsActions {
 
 @Riverpod(keepAlive: true)
 LyricsActions lyricsActions(Ref ref) => LyricsActions(ref);
+
+/// The lines picked for the lyric share card (Studio's Lyrics tab, WI-049),
+/// by index: a long press picks or unpicks a line, and once one is picked a
+/// tap does too. Empty again when the lyrics change (another song).
+/// At most [LyricsSelection.maxLines]; a pick beyond that is refused.
+@riverpod
+class LyricsSelection extends _$LyricsSelection {
+  /// The most lines a share card holds.
+  static const int maxLines = 6;
+
+  @override
+  Set<int> build() {
+    ref.watch(lyricsLinesProvider);
+    return const {};
+  }
+
+  /// Picks line [i], or unpicks it when it is picked. Returns false when
+  /// the pick was refused (already [maxLines] picked, or a break).
+  bool toggle(int i) {
+    final lines = ref.read(lyricsLinesProvider);
+    if (state.contains(i)) {
+      state = {...state}..remove(i);
+      return true;
+    }
+    if (lines == null ||
+        i < 0 ||
+        i >= lines.lines.length ||
+        lines.lines[i].text.isEmpty ||
+        state.length >= maxLines) {
+      return false;
+    }
+    state = {...state, i};
+    return true;
+  }
+
+  /// Unpicks every line.
+  void clear() => state = const {};
+}
