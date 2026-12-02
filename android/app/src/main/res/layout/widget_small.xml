@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-050: A-S71-Widget / B-S71-Widget "Small" (both modes): card 170 x 170,
+     padding 14; sleeve 64 (corners 6) and the play / pause disc at the top,
+     title (13, 600, text-1) and artist (11, 500, text-2) at the bottom. The
+     disc is 48, not 44 (the app's touch-target floor). Filled in by
+     OffbeatWidgetViews.small; these defaults are what the widget gallery
+     and a widget added before the app ever ran show. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_card"
+    android:contentDescription="@string/widget_open_nothing"
+    android:padding="14dp">
+
+    <ImageView
+        android:id="@+id/widget_art"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="top|start"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:src="@drawable/widget_sleeve_empty" />
+
+    <FrameLayout
+        android:id="@+id/widget_play_pause"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:contentDescription="@string/widget_play">
+
+        <ImageView
+            android:id="@+id/widget_play_pause_disc"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_circle"
+            android:tint="@color/offbeat_brass" />
+
+        <ImageView
+            android:id="@+id/widget_play_pause_icon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/widget_ic_play"
+            android:tint="@color/offbeat_on_accent" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="@string/widget_nothing_playing"
+            android:textColor="@color/offbeat_text1"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/widget_artist"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@color/offbeat_text2"
+            android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>

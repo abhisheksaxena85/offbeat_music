@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-050: the widgets' card: surface-2, corners 28 (S-71). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/offbeat_surface2" />
+    <corners android:radius="28dp" />
+</shape>

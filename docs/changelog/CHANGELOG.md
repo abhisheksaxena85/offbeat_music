@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-050: Home-screen widgets
+- Home-screen widgets (S-71, Android): Small in both modes (artwork, play / pause, title and artist); in Studio also Wide (artwork, progress bar, previous, play / pause, next) and Large (with the next three songs). They follow the song, play state, progress and the song's colour, and tapping one opens Now Playing.
+- Their buttons reach the player through the media session, so they work with the app's screen closed. After the app's process has ended they show the last song paused and open the app instead. Switching to Simple removes Wide and Large.
+- Not built: the Like button drawn on Wide. Logged: BUG-013 (a widget tap after the app's process ended opens where the app was, not Now Playing).
+- Package `home_widget` 0.10.0. 28 new tests (3024 in total). Checked on the Android emulator. ARCHITECTURE.md v1.55 (snapshot `ARCH-057`). iOS N/A (ADR-009).
+
 ### 2026-12-03 — WI-049: Lyric share card
 - Lyric share card (S-38, Studio; from "Share lines" in the Lyrics tab): the picked lines (or three from the line sung now) on a card with the song's title, artist and sleeve, in four styles (Sleeve and Reversed in the song's colours, Night, Paper) and three shapes (Portrait, Square, Wide); Share sends it as a picture (1080 × 1350, 1080 × 1080 or 1920 × 1080) to the phone's share sheet. Plain lyrics can be shared too.
 - Lyrics tab (Studio): long-press a line to pick it for the card, then tap to pick more or unpick; the button counts them ("Share 2 lines"). Screen readers get a "pick" action.

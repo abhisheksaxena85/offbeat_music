@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WI-050: where a song has no artwork: surface-3, corners 6. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/offbeat_surface3" />
+    <corners android:radius="6dp" />
+</shape>

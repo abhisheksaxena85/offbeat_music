@@ -20,6 +20,7 @@ import '../../features/player/data/settings_interruption_preferences.dart';
 import '../../features/settings/data/settings_providers.dart';
 import '../../features/settings/data/shared_preferences_settings_repository.dart';
 import '../../features/settings/domain/settings_repository.dart';
+import '../../features/widgets/data/widget_providers.dart';
 import '../../l10n/app_localizations.dart';
 
 part 'app_startup.g.dart';
@@ -238,7 +239,8 @@ final List<Override> startedServiceOverrides = [
 ];
 
 /// Done when the app can leave S-01: the services are open, plays are
-/// recorded and the last session is restored (paused). Then starts the
+/// recorded, the last session is restored (paused) and the home-screen
+/// widgets follow playback (WI-050). Then starts the
 /// background rescan ([startupRescanProvider]).
 ///
 /// A session that cannot be restored is logged and skipped: the app still
@@ -257,6 +259,9 @@ Future<void> appReady(Ref ref) async {
     debugPrint('Offbeat start-up: the last session was not restored: $error');
     debugPrintStack(stackTrace: stack, maxFrames: 8);
   }
+  // WI-050: the home-screen widgets follow playback from now on, starting
+  // with the restored session (paused) or "Nothing playing".
+  ref.watch(homeWidgetSyncProvider);
   ref.read(startupTimelineProvider).mark(StartupTimeline.ready);
   ref.read(startupRescanProvider);
 }

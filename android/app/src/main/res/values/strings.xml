@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WI-050: home-screen widgets (S-71). The launcher draws them before
+         Flutter runs (added before the first launch, or after the app's
+         process ended), so their words are Android resources. Same words as
+         the app (lib/l10n/app_en.arb: controlPlay, controlPause,
+         controlNextTrack, controlPreviousTrack, nowPlayingUpNext,
+         nowPlayingNothingPlaying) and the artboards' labels and names
+         (A-S71-Widget, B-S71-Widget). -->
+    <string name="widget_small_label">Small</string>
+    <string name="widget_wide_label">Wide</string>
+    <string name="widget_large_label">Large, with the queue</string>
+    <string name="widget_small_description">The song playing, with play and pause</string>
+    <string name="widget_wide_description">The song playing, how far it has played, previous, play and pause, next</string>
+    <string name="widget_large_description">The song playing, play and pause, next, and what plays after it</string>
+    <string name="widget_nothing_playing">Nothing playing</string>
+    <string name="widget_up_next">Up next</string>
+    <string name="widget_play">Play</string>
+    <string name="widget_pause">Pause</string>
+    <string name="widget_next_track">Next track</string>
+    <string name="widget_previous_track">Previous track</string>
+    <string name="widget_open_song">Offbeat widget. %1$s by %2$s</string>
+    <string name="widget_open_title">Offbeat widget. %1$s</string>
+    <string name="widget_open_nothing">Offbeat widget. Nothing playing</string>
+</resources>

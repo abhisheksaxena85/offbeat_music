@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-049 — Lyric share card, Done 2026-12-03.
+None. Last closed: WI-050 — Home-screen widgets, Done 2026-12-03.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -21,6 +21,7 @@ Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after 
 | BUG-010 | An album whose artist tag is missing reads "Album by" with nothing after it (Library, Search) | `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` |
 | BUG-011 | Two unexplained navigation glitches, each seen once on the emulator: a relaunch showed Settings (WI-031), Close on Track options then swipe up ended on Home (WI-038) | `docs/features/FEAT-002-flutter-app/work-items/BUG-011-unexplained-navigation-glitches.md` |
 | BUG-012 | The Storage sheet's "Clear cache" test fails on a loaded machine (fixed ~300 ms wait for real file deletes) | `docs/features/FEAT-002-flutter-app/work-items/BUG-012-storage-sheet-test-under-load.md` |
+| BUG-013 | `offbeat://now-playing` (a widget tap) opens where the app was, not Now Playing, when the process died with the task still in Recents | `docs/features/FEAT-002-flutter-app/work-items/BUG-013-deep-link-lost-after-process-death.md` |
 
 BUG-005 is not in this list: it was already Done and committed (`2ddf996`, option A) when the rule came in; owner decision 2026-12-01: it stays Done, not reverted.
 
@@ -40,9 +41,9 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 |---|---|
 | FEAT | FEAT-004 |
 | WI | WI-056 |
-| BUG | BUG-013 |
+| BUG | BUG-014 |
 | ADR | ADR-011 |
-| ARCH snapshot | ARCH-055 |
+| ARCH snapshot | ARCH-058 |
 
 ## Open device checks (by work item)
 
@@ -64,6 +65,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 - [ ] **Equalizer per output** (WI-041 AC2): with the speaker on Vocal, plug in headphones (or connect a Bluetooth headset) → the screen says "Saved for Headphones" (or the headset's name) and plays that output's own settings (off at first); pick Bass boost; unplug → "Saved for Phone speaker", Vocal again; plug in again → Bass boost; restart the app with headphones in → Bass boost. (The emulator connects no headphones: `adb emu event send EV_SW:2:1` was accepted but Android added no wired device; per-output switching and restart are unit-tested in `equalizer_providers_test.dart`.)
 - [ ] **Normalise volume by ear** (WI-042, added 2026-12-02, recommended option taken): with Normalise volume on, play a quiet-mastered and a loud-mastered tagged song one after the other → they sound about as loud; a song tagged above 0 dB is louder than with Normalise off and does not distort; an album played in order keeps its quiet and loud songs as mastered. (On the API 37 emulator: the tags of 11 test files were read and stored, the Loudness Enhancer on the player's session went `Enabled y` for a +1.5 dB song and `n` for an untagged one, speed 1.25 reached the media session; nobody listened.)
 - [ ] **Crossfade by ear** (WI-043, added 2026-12-02, recommended option taken): in Studio, Playback settings, Crossfade 6 s; play two songs of different albums → the first fades out as the second fades in over about 6 s, with no dip or bump in loudness in the middle and no click at either end; skip during a fade → the old song goes quiet at once without a click; pause and play during a fade → it carries on; two consecutive tracks of one album with Gapless on → no fade, no gap; Crossfade Off → no gap between songs. (On the API 37 emulator, `crossfade_harness.dart` with two real just_audio players: hand-over 2.99 s after the start for a planned 2.9 s, v1² + v2² = 1.000 through the fade, the skip cut in 150 ms, pause held both levels, all 6 checks passed; nobody listened.)
+- [ ] **Widgets on a phone** (WI-050, added 2026-12-03, recommended option taken): on a real phone (and a second launcher if available), place Small, Wide and Large; play, pause, next and previous from each with the screen off and on and the app in the background → the session follows and the widgets update within 2 s; restart the phone → the widgets show the last song paused and open the app. (On the API 37 emulator with the Pixel launcher: all done in WI-050.)
 - [ ] **Gapless by ear** (WI-042): a live or concept album that runs from one song into the next plays with no gap with Gapless on, and with a 2-second pause with it off. (On the emulator the pause was seen in the media session: speed 0 at the next song's start for about 2 s, then playing.)
 - [ ] **Output with headphones** (WI-044 AC1, added 2026-12-02, recommended option taken): in Studio, open Output from Now Playing's output chip; plug in wired headphones → a "Headphones · Wired" row appears and takes the check; unplug → "This phone" checked again; connect a Bluetooth headset → its name with "Bluetooth", checked; the volume slider moves the headset's volume, and its own buttons move the slider. (The emulator cannot connect headphones, WI-041 note.)
 - [ ] **Output switcher on Android 12–13 and below 11** (WI-044): "Choose another device" on an Android 12 or 13 phone → System UI's media output dialog (logcat tag `OffbeatOutput`: `systemUi`; if it says `settingsPanel` or `bluetoothSettings`, the app could not see System UI's receiver: log a BUG); on Android 10 or older → Bluetooth settings (`bluetoothSettings`). Pick the headset there → the Output sheet's check moves to it. (Checked on emulators: API 37 → `mediaRouter`, API 30 → `settingsPanel`; no API 31–33 or < 30 image here.)
@@ -131,7 +133,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-047 | FEAT-002 | Smart playlists | WI-046 | Done (Android only, ADR-009; owner decisions 2026-12-02: Select mode Remove (option A), other lists not in v1; no schema change needed (rules table since v1); recommended options taken: S-52 Studio only, ways in from the Library's Playlists tool and a smart playlist's options, live count before the limit) | 2026-12-02 | 2026-12-03 |
 | WI-048 | FEAT-002 | Listening stats | WI-047 | Done (Android only, ADR-009; owner decisions: S-21 smart playlist sort label option A (2026-12-03), top artists and track count on S-62 (2026-12-02); recommended options taken: top songs by plays, year by months, placeholder artist faces, chart cells without tap action) | 2026-12-03 | 2026-12-03 |
 | WI-049 | FEAT-002 | Lyric share card | WI-048 | Done (Android only, ADR-009; owner decision 2026-12-03: `listeningPerDay` removed; recommended options taken: long press to pick lines, three lines from the current one when none picked, 4:5 / 1:1 / 16:9 at 3×, Reversed in on-accent ink, at most 6 lines) | 2026-12-03 | 2026-12-03 |
-| WI-050 | FEAT-002 | Home-screen widgets | WI-049 | Ready | — | — |
+| WI-050 | FEAT-002 | Home-screen widgets | WI-049 | Done (Android only, ADR-009; home_widget 0.10.0; owner instruction: recommended options taken (`lib/app/startup/app_startup.dart` + README and `lib/features/README.md` outside the list, widget copy in Android resources, buttons through the app's receiver, Like not built); BUG-013 logged) | 2026-12-03 | 2026-12-03 |
 | WI-051 | FEAT-002 | Light theme and accessibility pass | WI-050 | Ready | — | — |
 | WI-052 | FEAT-002 | Large-library performance, error states and integration tests | WI-051 | Ready | — | — |
 | WI-053 | FEAT-002 | Release readiness: identity, icon, splash, store builds | WI-052 | Ready | — | — |
@@ -146,6 +148,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | BUG-010 | FEAT-002 | An album whose artist tag is missing reads "Album by" with nothing after it: the Library's album rows and tiles (WI-033) and Search's album rows and top result (WI-032) put the blank artist into "Album by {artist}"; WI-022 stores a missing artist blank and expects screens to show a placeholder. Found in WI-033 session 3 on the API 37 emulator. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-010-album-by-blank-artist.md` | WI-033 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-011 | FEAT-002 | Two unexplained navigation glitches, each seen once on the API 37 emulator and not reproduced: (1) WI-031 session 3: a relaunch showed the Settings placeholder before any tap (1 of 5 launches); (2) WI-038 session 1: on a just-booted emulator, Close on Track options then a swipe up on Now Playing ended on Home (1 of 5 runs). Logged in WI-039 session 1 (owner instruction). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-011-unexplained-navigation-glitches.md` | WI-031, WI-038 | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 | BUG-012 | FEAT-002 | The Storage sheet's "Clear cache" widget test (`storage_sheet_test.dart`, WI-039) fails under load: its `settle` gives the real cache-folder deletes a fixed ~300 ms, and the artwork folder was still there (failed in WI-042's Before run and session 2's full run; passes alone). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-012-storage-sheet-test-under-load.md` | WI-053 | Deferred (owner rule 2026-12-01) | 2026-12-02 | — |
+| BUG-013 | FEAT-002 | `offbeat://now-playing` is not followed when the app's process died with its task still in Recents: Android brings the old task forward and never hands `MainActivity` the new intent, so a widget tap opens Home (found in WI-050 on the API 37 emulator; cold start, background and after Back work, BUG-004). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-013-deep-link-lost-after-process-death.md` | WI-053 | Deferred (owner rule 2026-12-01) | 2026-12-03 | — |
 | BUG-001 | FEAT-001 | Playlist title "Rain on the window" is cut to "Rain on the windo…" by half a pixel on three Studio artboards (`B-S10-Home`, `B-S23-Genre`, `B-S76a-LightHome`), and so in the Studio preview on S-06; the automated truncation check misses overflow under one pixel. Found during WI-010. **Note 2026-12-01 (WI-031, AC3):** the Flutter app reproduces it (132.5 px in card type on a 132 px card) and now avoids it: one-line card titles narrow along the font's width axis by at most 3 % before they ellipsise (`OffbeatFitText`, used by `OffbeatCard`); the design canvas itself is unchanged | — | Deferred (owner rule 2026-12-01: fixed after WI-053) | — | — |
 
 ## Proposed / parked requests

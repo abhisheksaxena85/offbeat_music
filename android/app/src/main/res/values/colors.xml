@@ -3,4 +3,15 @@
     <!-- WI-026: the dark theme's bg (design-direction.md §2.1), behind the
          native splash and the Flutter view until S-01 Launch draws. -->
     <color name="offbeat_bg">#131110</color>
+    <!-- WI-050: the home-screen widgets (S-71), drawn in the dark theme as
+         the artboards are (lib/design/tokens/colors.dart, OffbeatColors.dark).
+         The accent comes from the app (the artwork's palette); brass and
+         on-accent are its fallback until the app has written one. -->
+    <color name="offbeat_surface2">#272320</color>
+    <color name="offbeat_surface3">#35302B</color>
+    <color name="offbeat_line">#1AF4EEE6</color>
+    <color name="offbeat_text1">#F4EEE6</color>
+    <color name="offbeat_text2">#B8AFA4</color>
+    <color name="offbeat_brass">#F2C14E</color>
+    <color name="offbeat_on_accent">#1B1505</color>
 </resources>
