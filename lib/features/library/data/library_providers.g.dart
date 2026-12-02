@@ -1089,12 +1089,102 @@ final class RecentlyPlayedFamily extends $Family
 
 /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
 /// Liked songs plays were started from last.
+/// History (S-26, WI-045): the newest plays, each with its track.
 
-@ProviderFor(recentSources)
-final recentSourcesProvider = RecentSourcesFamily._();
+@ProviderFor(playHistory)
+final playHistoryProvider = PlayHistoryFamily._();
 
 /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
 /// Liked songs plays were started from last.
+/// History (S-26, WI-045): the newest plays, each with its track.
+
+final class PlayHistoryProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<PlayedTrack>>,
+          List<PlayedTrack>,
+          Stream<List<PlayedTrack>>
+        >
+    with
+        $FutureModifier<List<PlayedTrack>>,
+        $StreamProvider<List<PlayedTrack>> {
+  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+  /// Liked songs plays were started from last.
+  /// History (S-26, WI-045): the newest plays, each with its track.
+  PlayHistoryProvider._({
+    required PlayHistoryFamily super.from,
+    required int super.argument,
+  }) : super(
+         retry: null,
+         name: r'playHistoryProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$playHistoryHash();
+
+  @override
+  String toString() {
+    return r'playHistoryProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<PlayedTrack>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<PlayedTrack>> create(Ref ref) {
+    final argument = this.argument as int;
+    return playHistory(ref, limit: argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PlayHistoryProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$playHistoryHash() => r'40e7a27fd334eb54c58df3452b80f3b573ef7637';
+
+/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+/// Liked songs plays were started from last.
+/// History (S-26, WI-045): the newest plays, each with its track.
+
+final class PlayHistoryFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<PlayedTrack>>, int> {
+  PlayHistoryFamily._()
+    : super(
+        retry: null,
+        name: r'playHistoryProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
+  /// Liked songs plays were started from last.
+  /// History (S-26, WI-045): the newest plays, each with its track.
+
+  PlayHistoryProvider call({int limit = 500}) =>
+      PlayHistoryProvider._(argument: limit, from: this);
+
+  @override
+  String toString() => r'playHistoryProvider';
+}
+
+@ProviderFor(recentSources)
+final recentSourcesProvider = RecentSourcesFamily._();
 
 final class RecentSourcesProvider
     extends
@@ -1106,8 +1196,6 @@ final class RecentSourcesProvider
     with
         $FutureModifier<List<RecentSource>>,
         $StreamProvider<List<RecentSource>> {
-  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
-  /// Liked songs plays were started from last.
   RecentSourcesProvider._({
     required RecentSourcesFamily super.from,
     required int super.argument,
@@ -1154,9 +1242,6 @@ final class RecentSourcesProvider
 
 String _$recentSourcesHash() => r'51ba19a255a04d7e674568e53d860a4484b685e4';
 
-/// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
-/// Liked songs plays were started from last.
-
 final class RecentSourcesFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<RecentSource>>, int> {
   RecentSourcesFamily._()
@@ -1167,9 +1252,6 @@ final class RecentSourcesFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
-
-  /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
-  /// Liked songs plays were started from last.
 
   RecentSourcesProvider call({int limit = 10}) =>
       RecentSourcesProvider._(argument: limit, from: this);
@@ -2437,6 +2519,257 @@ final class GenreArtistsFamily extends $Family
 
   @override
   String toString() => r'genreArtistsProvider';
+}
+
+/// WI-045: a group of genres together (S-23 shows a mood as its genres).
+
+@ProviderFor(genreGroupPopularTracks)
+final genreGroupPopularTracksProvider = GenreGroupPopularTracksFamily._();
+
+/// WI-045: a group of genres together (S-23 shows a mood as its genres).
+
+final class GenreGroupPopularTracksProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Track>>,
+          List<Track>,
+          Stream<List<Track>>
+        >
+    with $FutureModifier<List<Track>>, $StreamProvider<List<Track>> {
+  /// WI-045: a group of genres together (S-23 shows a mood as its genres).
+  GenreGroupPopularTracksProvider._({
+    required GenreGroupPopularTracksFamily super.from,
+    required (GenreGroup, {int limit}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreGroupPopularTracksProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreGroupPopularTracksHash();
+
+  @override
+  String toString() {
+    return r'genreGroupPopularTracksProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Track>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Track>> create(Ref ref) {
+    final argument = this.argument as (GenreGroup, {int limit});
+    return genreGroupPopularTracks(ref, argument.$1, limit: argument.limit);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreGroupPopularTracksProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreGroupPopularTracksHash() =>
+    r'9979a7f0e68df9e7de06a86e60f7a7fd3cba31af';
+
+/// WI-045: a group of genres together (S-23 shows a mood as its genres).
+
+final class GenreGroupPopularTracksFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<Track>>,
+          (GenreGroup, {int limit})
+        > {
+  GenreGroupPopularTracksFamily._()
+    : super(
+        retry: null,
+        name: r'genreGroupPopularTracksProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// WI-045: a group of genres together (S-23 shows a mood as its genres).
+
+  GenreGroupPopularTracksProvider call(GenreGroup genres, {int limit = 5}) =>
+      GenreGroupPopularTracksProvider._(
+        argument: (genres, limit: limit),
+        from: this,
+      );
+
+  @override
+  String toString() => r'genreGroupPopularTracksProvider';
+}
+
+@ProviderFor(genreGroupNewAlbums)
+final genreGroupNewAlbumsProvider = GenreGroupNewAlbumsFamily._();
+
+final class GenreGroupNewAlbumsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Album>>,
+          List<Album>,
+          Stream<List<Album>>
+        >
+    with $FutureModifier<List<Album>>, $StreamProvider<List<Album>> {
+  GenreGroupNewAlbumsProvider._({
+    required GenreGroupNewAlbumsFamily super.from,
+    required (GenreGroup, {int limit}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreGroupNewAlbumsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreGroupNewAlbumsHash();
+
+  @override
+  String toString() {
+    return r'genreGroupNewAlbumsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Album>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Album>> create(Ref ref) {
+    final argument = this.argument as (GenreGroup, {int limit});
+    return genreGroupNewAlbums(ref, argument.$1, limit: argument.limit);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreGroupNewAlbumsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreGroupNewAlbumsHash() =>
+    r'a82658d167d42029fc4f68f7196d72a7d09cd8fe';
+
+final class GenreGroupNewAlbumsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<Album>>,
+          (GenreGroup, {int limit})
+        > {
+  GenreGroupNewAlbumsFamily._()
+    : super(
+        retry: null,
+        name: r'genreGroupNewAlbumsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenreGroupNewAlbumsProvider call(GenreGroup genres, {int limit = 10}) =>
+      GenreGroupNewAlbumsProvider._(
+        argument: (genres, limit: limit),
+        from: this,
+      );
+
+  @override
+  String toString() => r'genreGroupNewAlbumsProvider';
+}
+
+@ProviderFor(genreGroupArtists)
+final genreGroupArtistsProvider = GenreGroupArtistsFamily._();
+
+final class GenreGroupArtistsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Artist>>,
+          List<Artist>,
+          Stream<List<Artist>>
+        >
+    with $FutureModifier<List<Artist>>, $StreamProvider<List<Artist>> {
+  GenreGroupArtistsProvider._({
+    required GenreGroupArtistsFamily super.from,
+    required GenreGroup super.argument,
+  }) : super(
+         retry: null,
+         name: r'genreGroupArtistsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$genreGroupArtistsHash();
+
+  @override
+  String toString() {
+    return r'genreGroupArtistsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Artist>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Artist>> create(Ref ref) {
+    final argument = this.argument as GenreGroup;
+    return genreGroupArtists(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is GenreGroupArtistsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$genreGroupArtistsHash() => r'730a0ea896333d5c47bc9fd49ee99f4694988fe7';
+
+final class GenreGroupArtistsFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Artist>>, GenreGroup> {
+  GenreGroupArtistsFamily._()
+    : super(
+        retry: null,
+        name: r'genreGroupArtistsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  GenreGroupArtistsProvider call(GenreGroup genres) =>
+      GenreGroupArtistsProvider._(argument: genres, from: this);
+
+  @override
+  String toString() => r'genreGroupArtistsProvider';
 }
 
 @ProviderFor(folderRoots)

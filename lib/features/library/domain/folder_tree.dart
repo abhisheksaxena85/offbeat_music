@@ -191,4 +191,10 @@ abstract interface class FolderTree {
 
   /// What the folder at [path] holds, or null when there is no such folder.
   Stream<FolderContents?> contents(String path);
+
+  /// Every track in the folder at [path] and the folders below it, in
+  /// folder order ("Play folder", WI-045): the folder's own tracks as
+  /// [contents] lists them, then each subfolder's the same way, A to Z.
+  /// Empty when there is no such folder.
+  Future<List<Track>> tracksBelow(String path);
 }

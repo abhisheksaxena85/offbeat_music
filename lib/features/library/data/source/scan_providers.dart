@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/database/database_provider.dart';
 import '../../../settings/data/settings_providers.dart';
+import '../../domain/folder_rules.dart';
 import '../library_providers.dart';
 import 'library_scanner.dart';
 import 'media_store_music_source.dart';
@@ -27,14 +28,31 @@ MusicSource musicSource(Ref ref) => MediaStoreMusicSource();
 /// The app's one library scanner (one scan at a time; a second listener
 /// while a scan runs gets a `StateError`). Every scan that reads the music
 /// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
-/// "Scan for new music"), whoever started it.
+/// "Scan for new music"), whoever started it. Every scan follows the
+/// stored folder rules (WI-045: S-24 include / exclude).
 @Riverpod(keepAlive: true)
 Future<LibraryScanner> libraryScanner(Ref ref) async => LibraryScanner(
   ref.watch(appDatabaseProvider),
   ref.watch(musicSourceProvider),
   artwork: await ref.watch(artworkCacheProvider.future),
   onFinished: (_) => _recordScan(ref),
+  folderRules: () => _storedFolderRules(ref),
 );
+
+/// The folder rules in the settings store; none (every folder) when the
+/// store is not loaded (tests of the scanner alone), so a scan never fails
+/// on it.
+FolderRules _storedFolderRules(Ref ref) {
+  try {
+    return FolderRules(
+      included: ref.read(includedFoldersSettingProvider),
+      excluded: ref.read(excludedFoldersSettingProvider),
+    );
+  } on Object catch (error) {
+    debugPrint('Folder rules not read: $error');
+    return FolderRules.none;
+  }
+}
 
 /// Stores the time a scan finished. Only a display (Settings), so a store
 /// that refuses it, or is not loaded (tests of the scanner alone), never

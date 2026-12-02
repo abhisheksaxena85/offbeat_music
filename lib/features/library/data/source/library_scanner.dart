@@ -1,4 +1,5 @@
 import '../../../../core/database/app_database.dart';
+import '../../domain/folder_rules.dart';
 import '../../domain/media_id.dart';
 import 'artwork_cache.dart';
 import 'library_rows.dart';
@@ -48,6 +49,7 @@ final class ScanResult {
     this.removed = 0,
     this.unchanged = 0,
     this.skipped = 0,
+    this.leftOut = 0,
     this.artwork = 0,
   });
 
@@ -67,7 +69,8 @@ final class ScanResult {
   /// Stored tracks whose values changed.
   final int updated;
 
-  /// Stored tracks the source no longer has.
+  /// Stored tracks the source no longer has, or that the folder rules now
+  /// leave out (WI-045).
   final int removed;
 
   /// Delivered tracks identical to the stored ones (nothing written).
@@ -75,6 +78,9 @@ final class ScanResult {
 
   /// Items the source read but could not use.
   final int skipped;
+
+  /// Delivered tracks in folders the folder rules leave out (not stored).
+  final int leftOut;
 
   /// Albums whose artwork thumbnails were stored.
   final int artwork;
@@ -86,6 +92,7 @@ final class ScanResult {
   String toString() =>
       'ScanResult(${access.name}, ${full ? 'full' : 'incremental'}: '
       '+$added ~$updated -$removed =$unchanged skipped $skipped, '
+      'left out $leftOut, '
       'artwork $artwork, $elapsed)';
 }
 
@@ -113,6 +120,14 @@ final class ScanResult {
 ///   `full: true`), so are those of albums none of whose files has a
 ///   picture any more. An incremental scan keeps an album's thumbnails when
 ///   the tracks it read had no picture (the others may).
+/// - Holds only the music the folder rules allow ([folderRules], read when
+///   a scan starts; WI-045): a delivered track in a folder left out is not
+///   stored, and stored tracks in such folders are removed with the gone
+///   ones. A track taken back in is new to the database, so the next scan
+///   reads it (a rule change runs one). The scanner remembers the date of
+///   each item it left out, so later scans by the same scanner (one per
+///   app run) do not read it again while it is unchanged and still left
+///   out; a full scan forgets them.
 /// - A scan stopped part-way (error, or the listener cancels) keeps the
 ///   batches already written, removes nothing and keeps the old marks; the
 ///   next scan picks up the rest, because what was not stored still differs.
@@ -125,7 +140,12 @@ class LibraryScanner {
     required this._artwork,
     this.writeBatchSize = 250,
     this.onFinished,
+    this.folderRules,
   }) : assert(writeBatchSize > 0);
+
+  /// The folder rules a scan follows (S-24 include / exclude, WI-045), read
+  /// once when it starts; none (every folder) when null.
+  final FolderRules Function()? folderRules;
 
   /// Called once a scan that could read the music has written everything,
   /// just before its [ScanFinished] (WI-039: Settings shows when the
@@ -143,6 +163,12 @@ class LibraryScanner {
   static const int _deleteChunk = 500;
 
   bool _running = false;
+
+  /// Items the folder rules left out, by id: their date and folder, as
+  /// last read. Counted as stored in the baseline so they are not read
+  /// again (WI-045); dropped when the rules take them back in.
+  final Map<MediaId, ({DateTime dateModified, String? folderPath})> _leftOut =
+      {};
 
   /// The current access, without asking the user. `denied` becomes
   /// `revoked` when the library holds tracks from an earlier scan.
@@ -175,6 +201,9 @@ class LibraryScanner {
         return;
       }
 
+      final rules = folderRules?.call() ?? FolderRules.none;
+      if (full) _leftOut.clear();
+      _leftOut.removeWhere((_, item) => rules.allows(item.folderPath));
       final stored = <String, TrackRow>{
         for (final row in await _db.select(_db.tracks).get()) row.id: row,
       };
@@ -185,10 +214,12 @@ class LibraryScanner {
             generation: row.generation,
           ),
       };
-      final baseline = full || stored.isEmpty
+      final baseline = full || (stored.isEmpty && _leftOut.isEmpty)
           ? ScanBaseline.empty
           : ScanBaseline(
               dateModified: {
+                for (final MapEntry(:key, :value) in _leftOut.entries)
+                  key: value.dateModified,
                 for (final row in stored.values)
                   // An unreadable stored id is never listed, so it is removed.
                   ?MediaId.tryParse(row.id): row.dateModified,
@@ -201,14 +232,28 @@ class LibraryScanner {
             );
       final tally = _Tally();
       final pass = _Pass();
-      yield* _runPass(baseline, pass, stored, tally);
+      yield* _runPass(baseline, pass, stored, tally, rules);
       final end = pass.end!;
 
-      final presentValues = {for (final id in end.presentIds) id.value};
-      final gone = [
-        for (final id in stored.keys)
-          if (!presentValues.contains(id)) id,
-      ];
+      final present = end.presentIds.toSet();
+      _leftOut.removeWhere((id, _) => !present.contains(id));
+      final presentValues = {for (final id in present) id.value};
+      final gone = <String>[];
+      for (final MapEntry(key: id, value: row) in stored.entries) {
+        if (!presentValues.contains(id) || pass.leftOut.contains(id)) {
+          gone.add(id);
+        } else if (!rules.allows(row.folderPath)) {
+          // Stored before its folder was left out: remembered as left out.
+          gone.add(id);
+          final mediaId = MediaId.tryParse(id);
+          if (mediaId != null) {
+            _leftOut[mediaId] = (
+              dateModified: row.dateModified,
+              folderPath: row.folderPath,
+            );
+          }
+        }
+      }
       if (gone.isNotEmpty) {
         await _deleteTracks(gone);
         gone.forEach(stored.remove);
@@ -235,6 +280,7 @@ class LibraryScanner {
         removed: gone.length,
         unchanged: tally.unchanged,
         skipped: tally.skipped,
+        leftOut: tally.leftOut,
         artwork: tally.artworkAlbums.length,
       );
       onFinished?.call(result);
@@ -251,6 +297,7 @@ class LibraryScanner {
     _Pass pass,
     Map<String, TrackRow> stored,
     _Tally tally,
+    FolderRules rules,
   ) async* {
     final pending = <String, TrackRow>{};
     var read = 0;
@@ -273,6 +320,17 @@ class LibraryScanner {
           }
           for (final track in tracks) {
             final row = trackRowFor(track);
+            if (!rules.allows(row.folderPath)) {
+              // Left out; a stored copy (moved here) is removed at the end.
+              tally.leftOut++;
+              pass.leftOut.add(row.id);
+              _leftOut[track.id] = (
+                dateModified: track.dateModified,
+                folderPath: track.folderPath,
+              );
+              continue;
+            }
+            _leftOut.remove(track.id);
             final old = stored[row.id];
             if (old == row) {
               tally.unchanged++;
@@ -438,6 +496,7 @@ final class _Tally {
   int updated = 0;
   int unchanged = 0;
   int skipped = 0;
+  int leftOut = 0;
 
   /// Ids (`MediaId.value`) of the albums whose artwork was stored.
   final Set<String> artworkAlbums = {};
@@ -446,6 +505,9 @@ final class _Tally {
 final class _Pass {
   /// Set by the source's [SourceScanEnd].
   SourceScanEnd? end;
+
+  /// Ids of delivered tracks the folder rules leave out.
+  final Set<String> leftOut = {};
 }
 
 final class _Diff<R> {

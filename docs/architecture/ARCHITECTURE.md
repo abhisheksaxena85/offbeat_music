@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.49 (Output sheet with the system output switcher, Car mode keeping the screen on, two Kotlin plugins; WI-044 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-044
+**Version:** 1.50 (Folders with folder rules the scanner follows, Genre and mood, History; WI-045 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-045
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -104,7 +104,9 @@ lib/
                             ModalBottomSheetRoute on the root navigator);
                             nowPlayingPage (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) as the dock sleeve flies;
                             WI-036: now-playing → NowPlayingPage(mode, base) (features/player);
-                            WI-040: the Studio tab → StudioHubPage (features/player), the You tab → YouPage (features/history)
+                            WI-040: the Studio tab → StudioHubPage (features/player), the You tab → YouPage (features/history);
+                            WI-045: folders → FoldersPage, genre/:genre → GenrePage (features/library), history → HistoryPage
+                            (features/history), all Studio only
       deep_links.dart       DeepLinks: offbeat://now-playing → AppRoutes.nowPlaying(stored mode); before start-up is ready → /start and
                             followed when Launch reaches the Home; first run not finished → /start
       redirects.dart        AppRedirects (WI-027 session 2): deep link → /start/... and /debug/... stay → start-up or first run not
@@ -263,7 +265,11 @@ lib/
                             Track (with tag overrides), Album, Artist, Genre, Folder, LyricsCache, RecentSearch and TrackSearch repository interfaces;
                             WI-023: LibrarySort / LibraryList (orders per list) + sortKeyOf / compareText / TextOrder (case and Latin accents folded),
                             LibraryListings, CollectionQueries, FolderTree (StorageVolume: kind + number, FolderNode, FolderRoot, FolderContents),
-                            PinTarget / PinnedItem + PinRepository, PlaylistSummary, SearchIndex (+ SongCandidate, LyricsCandidate)
+                            PinTarget / PinnedItem + PinRepository, PlaylistSummary, SearchIndex (+ SongCandidate, LyricsCandidate);
+                            WI-045: FolderRules (folder_rules.dart: included / excluded folder paths, each covering its subfolders),
+                            FolderTree.tracksBelow (Play folder), GenreGroup (several genre tags, equal by value) + CollectionQueries
+                            genreGroupPopularTracks / genreGroupNewAlbums / genreGroupArtists (a mood's genres together; the single-genre
+                            queries call them with one genre), LibraryListings.playHistory (PlayedTrack: play id, track, time; S-26)
       data/                 Drift…Repository for each; track reads apply the override; DriftTrackSearchRepository + ftsQueryFor (every word quoted);
                             WI-023: track_rows.dart (row → Track mapping), library_query_support.dart (track + override + plays SELECT, orders),
                             DriftLibraryListings, DriftCollectionQueries, DriftFolderTree (path ranges below a folder), DriftPinRepository,
@@ -279,7 +285,10 @@ lib/
                             listened per local calendar day, bucketed in Dart from play_events), listeningPerDayProvider(from, days);
                             albumArtworkFilesProvider (AlbumArtworkFiles: the small / large thumbnail file of an album, for FileImage);
                             WI-036: track_lyrics.dart (+ .g.dart): TrackLyricsReader (lyrics_cache while the file is unchanged, else the
-                            music source, then cached, "none" too), trackLyricsProvider(trackId)
+                            music source, then cached, "none" too), trackLyricsProvider(trackId);
+                            WI-045: DriftFolderTree.tracksBelow, the genre-group queries (`t.genre IN (…)`), DriftLibraryListings.playHistory
+                            (one row per play, newest first, tracks gone from the library left out), with genreGroup… and playHistory
+                            providers
         source/             the phone's music library (ADR-005), WI-022:
           music_source.dart MusicSource (checkAccess, requestAccess, openSettings (WI-026), scan(baseline:) event stream, artwork(trackId, size),
                             lyrics(trackId)),
@@ -292,7 +301,12 @@ lib/
                             gone tracks, albums / artists / genres / folders rebuilt by diff, scan marks, artwork before its tracks
           library_rows.dart trackRowFor, LibraryCollections (collections derived from the tracks; enclosing folders up to the volume)
           artwork_cache.dart ArtworkCache: <app support>/artwork/{small,large}/<album id>, written via .part + rename
-          scan_providers.dart (+ .g.dart, WI-026) musicSourceProvider (MediaStoreMusicSource), libraryScannerProvider (one scanner)
+          scan_providers.dart (+ .g.dart, WI-026) musicSourceProvider (MediaStoreMusicSource), libraryScannerProvider (one scanner);
+                            WI-045: the scanner reads the stored folder rules (settings includedFolders / excludedFolders) at the start of
+                            each scan, leaves out tracks in excluded folders (removing stored ones) and remembers left-out items for the
+                            app run
+          folder_choices.dart (+ .g.dart, WI-045) FolderChoices / folderChoicesProvider (keep-alive; state = the stored FolderRules):
+                            setIncluded(path, include:) stores the rules, then runs one library scan (waits while another runs)
       presentation/shared/  WI-033 (README in features/library): library_controller.dart (+ .g.dart): LibraryLayout (list / grid; in
                             domain/library_sort.dart since WI-040, re-exported), LibraryChip
                             (Playlists, Albums, Artists, Songs; + Folders in Studio, which opens S-24; no Downloads chip, ADR-008),
@@ -323,7 +337,15 @@ lib/
                             ArtistController(artistId): songs, 5 popular, albums; play / shuffle / playPopular as ArtistPlaySource;
                             toggleFollow = pin; similarArtistsOfProvider); similar_artists.dart (artists sharing genres, scored by songs in
                             them); artist_parts.dart (ArtistHeader with OffbeatArtistCollage, Popular, Albums and Fans also like shelves);
-                            artist_page.dart (ArtistPage); WI-035: CollectionPlayer.playAt (from an index)
+                            artist_page.dart (ArtistPage); WI-035: CollectionPlayer.playAt (from an index);
+                            WI-045 (Studio only): folders_parts.dart (volume and folder words, MusicFolderChoice), folders_page.dart
+                            (FoldersPage: S-24 at `folders`; volumes, moving down in place, Back up one folder, Play folder, include /
+                            exclude through FolderChoices) + studio/studio_folders_view.dart (B-S24); genre_controller.dart (+ .g.dart:
+                            genreSubjectOf (`mood:<mood>` | a genre tag), GenreController(genreId): a mood = the library's genres that fit
+                            it (genreFitsMood, features/home), GenreContent, GenreFilter; genreGlowProvider: the newest album's palette
+                            through the accent engine), genre_page.dart (GenrePage: S-23 at `genre/:genre`, the glow = the genre's colour,
+                            themeWithGenreGlow) + studio/studio_genre_view.dart (B-S23; chips New / Popular / Artists; editorial
+                            playlists hidden, ADR-008)
       Playlist (S-21), WI-035 (one route for app playlists, Liked songs and daily mixes; files listed in features/library/README.md):
         shared/             playlist_controller.dart (+ .g.dart: PlaylistSubject.parse → AppPlaylistRef | LikedSongsRef | DailyMixRef;
                             PlaylistSubject = AppPlaylistSubject | LikedSongsSubject | DailyMixSubject (source, canReorder, canRemove, sorts);
@@ -409,12 +431,17 @@ lib/
                             (30 s or half the track, whichever first), history_providers.dart (+ .g.dart): playEventRepositoryProvider,
                             playCountProvider(trackId); WI-055: play_source.dart (PlaySource = Album | Artist | Playlist | LikedSongs |
                             Other PlaySource; storedKind / storedId, fromStored: anything unreadable is other), PlayEvent.source,
-                            record(…, source:); WI-035: DailyMixPlaySource (kind playlist, stored id mix:<mix id>; left out of recentSources)
+                            record(…, source:); WI-035: DailyMixPlaySource (kind playlist, stored id mix:<mix id>; left out of recentSources);
+                            WI-045: PlayEventRepository.clear() (every play; S-26 "Clear")
       presentation/         S-15 You, WI-040 (Studio only; README in features/history): shared/you_controller.dart (+ .g.dart: YouWeek
                             (Monday start, seven days, listened, longestDay), youWeekProvider from homeDayProvider / startOfWeek and
                             listeningPerDayProvider), shared/you_page.dart (YouPage: links below /x/you to S-62, S-26, S-61, S-60; day
                             letters and the bars' read-out via intl DateFormat), studio/you_view.dart (B-S15-You: YouView, YouWeekCard,
-                            YouDayBars in the accent palette's data tone; no Sign in, ADR-008)
+                            YouDayBars in the accent palette's data tone; no Sign in, ADR-008);
+                            S-26 History, WI-045 (Studio only): shared/history_controller.dart (+ .g.dart: historyDays, historyDayLabel,
+                            historyTimeLabel, HistoryController: the newest 500 plays from playHistoryProvider, playFrom, clear),
+                            shared/history_page.dart (HistoryPage at `history`, below Home and You; showHistoryClearSheet asks first),
+                            studio/history_view.dart (B-S26: HistoryView, HistoryClearSheet)
     player/
       domain/               EqPreset (7 bands, ±12 dB, five built-ins), EqPresetRepository (WI-020); WI-024 (pure Dart): PlaybackEngine
                             (+ EngineSnapshot, EngineProcessing, EngineRepeat, PlaybackEngineException), TransportRules (3 s previous
@@ -564,7 +591,9 @@ lib/
       presentation/         WI-039 (README): shared/ settings_controller.dart (settingsNow, SettingsScan: "Scan for new music", the rows'
                             value texts, settingsCacheBytes, clearSettingsCaches), settings_parts.dart (SettingsValues / Actions / Look,
                             SettingsScaffold: top bar with the Mode switch, SettingsCaption, SettingsThemeControl, showOffbeatLicences),
-                            settings_page.dart (SettingsPage(mode, base) at `settings`, both modes; storeSetting), storage_sheet.dart
+                            settings_page.dart (SettingsPage(mode, base) at `settings`, both modes; storeSetting; WI-045: Simple's
+                            "Music folders" opens music_folders_sheet.dart, MusicFoldersSheet: each storage's top folders and every folder
+                            left out, a switch each, through FolderChoices), storage_sheet.dart
                             (Studio's Storage, ADR-008), appearance_page.dart (AppearancePage at `appearance`, Studio), WI-042:
                             playback_settings_page.dart (PlaybackSettingsPage at `playback`, Studio); simple/ SimpleSettingsView (A-S60);
                             studio/ StudioSettingsView (B-S60), StudioAppearanceView (B-S61), StudioPlaybackSettingsView (B-S51: WI-043
@@ -799,3 +828,4 @@ spikes/
 | 1.47 | 2026-12-02 | `history/ARCH-049-2026-12-02.md` (v1.46, as it was before this change) | WI-042 (WI-042 closed); ADR-004, ADR-005, ADR-006, ADR-008, ADR-009; owner approvals 2026-12-02 (Kotlin plugin `MediaStoreReader.kt` / `MusicLibraryPlugin.kt`, `lib/core/database/**` with their tests, `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`) | ReplayGain read by the scan (Kotlin `ReplayGainTags`, `ReplayGain` in library domain) and stored in drift schema v6 with a one-time re-read of existing tracks; `Loudness` and `AndroidDeviceLoudness` (loudness enhancer in the audio pipeline); engine speed and auto-advance; handler speed, normalise and gapless-off pause; `playbackSettingsSync` started by `appReady`; S-51 Playback settings screen and route; convention "Playback settings". No package added (`AndroidLoudnessEnhancer` is part of just_audio 0.10.6) |
 | 1.48 | 2026-12-02 | `history/ARCH-050-2026-12-02.md` (v1.47, as it was before this change) | WI-043 (WI-043 closed); ADR-006, ADR-009; owner decisions 2026-12-02 (behaviour during a fade, same-album rule); owner instruction 2026-12-02 (recommended options taken: crossfade off by default per ADR-006, `OffbeatSliderRow` in `lib/design/components/controls/` with its test, the by-ear check to WI-052) | `CrossfadeEngine` + `Crossfade` (two players behind the engine port, owned by the handler), the second just_audio player in `audio_startup.dart`, album place extras on queue items, crossfade in `playbackSettingsSync`, the S-51 Crossfade slider (`OffbeatSliderRow`), crossfade default off. No package added |
 | 1.49 | 2026-12-02 | `history/ARCH-051-2026-12-02.md` (v1.48, as it was before this change) | WI-044 (WI-044 closed); ADR-006, ADR-008, ADR-009; owner guidance 2026-12-02 (output switcher per Android version, Kotlin plugins registered in `MainActivity.kt`); owner decision 2026-12-02 (Car mode's Up Next as a route, route totals updated) | S-37 Output sheet and S-40 Car mode in `features/player`; Kotlin `OutputPlugin` (media volume, output switcher) and `ScreenPlugin` (keep the screen on); `OutputVolumeControl`, `OutputSwitcher`, `ScreenAwake` ports with channel adapters; `ShellScreens.carMode` gains Up Next as a child. No package added |
+| 1.50 | 2026-12-02 | `history/ARCH-052-2026-12-02.md` (v1.49, as it was before this change) | WI-045 (WI-045 closed); ADR-001, ADR-008, ADR-009; owner decisions 2026-12-02 (Simple's Music folders sheet, option A; take the recommended option) | S-24 Folders (folder rules applied at scan time by the scanner, FolderChoices, Simple's Music folders sheet), S-23 Genre and mood (GenreGroup queries, mood = genres that fit it, glow from the genre's newest album), S-26 History (playHistory listing, PlayEventRepository.clear); routes folders, genre/:genre, history now real pages. No package added |

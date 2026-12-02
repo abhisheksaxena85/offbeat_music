@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-045: Folders, genre and history
+- Folders (S-24, Studio; from the Library's Folders chip): the phone's storage (Phone, SD card) and its folders with breadcrumbs, subfolders and files; "Play folder" plays everything in and below the folder; a file plays its folder from it; "Scan this folder again" checks the library for changes. Back goes up one folder.
+- Include or leave out a folder ("Include in library" on Folders; Simple: Settings' "Music folders" now opens a sheet with a switch per folder). A folder left out is taken out of the library at once, with every song below it, and stays out on later scans; switching it back brings its songs back. Left-out folders stay listed so they can be taken back.
+- Genre and mood (S-23, Studio): Studio Search's browse tiles open the genre, and Studio Home's mood chips (Focus, Energy, Unwind, Commute) open the mood, which gathers every genre of the library that fits it. Each shows its name with a line about it, New albums, Popular songs, and the chips New / Popular / Artists to see one list alone. The glow behind takes the colour of the genre's newest album. Editorial playlists are not shown (ADR-008).
+- History (S-26, Studio; from Home's and You's History links): every play by day (Today, Yesterday, the weekday, then the date) with the time it started; a row plays History from that song. "Clear" asks first, then removes every play (play counts, Recently played, daily mixes and listening stats start again).
+- Checked on the Android emulator (light theme): Folders, Genre (Bossa, Artists chip), the Unwind mood and History with its Clear sheet; no errors. 50 strings. 78 new tests (2726 in total). ARCHITECTURE.md v1.50 (snapshot `ARCH-052`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-044: Output device and car mode
 - Output (S-37, Studio; a sheet from Now Playing's output chip and Output tool, the Studio tab and the Equalizer's "Saved for …"): "Play on" lists the outputs connected now (this phone's speaker, wired headphones, Bluetooth and USB devices by name) with the one in use checked, live as devices connect and go; a slider sets the phone's media volume as it moves and follows the phone's own buttons. No cast targets (ADR-008).
 - "Choose another device" opens Android's output switcher, the supported way for each version: MediaRouter2's system output switcher on Android 14+, System UI's media output dialog on 12–13, Settings' media output panel on 11, and Bluetooth settings otherwise. Checked on the Android 17 (API 37) and Android 11 (API 30) emulators.

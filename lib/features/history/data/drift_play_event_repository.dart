@@ -94,6 +94,9 @@ class DriftPlayEventRepository implements PlayEventRepository {
     )..where((e) => e.id.equals(id))).go();
     return removed > 0;
   }
+
+  @override
+  Future<int> clear() => _db.delete(_db.playEvents).go();
 }
 
 PlayEvent _fromRow(PlayEventRow row) => PlayEvent(

@@ -13,9 +13,8 @@ import '../shared/settings_parts.dart';
 /// volume; Library: Music folders, Scan for new music (when the library
 /// was last scanned); About: Version, Open-source licences.
 ///
-/// Music folders has no chevron in Simple until WI-045 builds choosing
-/// folders (S-24 Folders is a Studio screen); it shows the folders the
-/// library reads.
+/// Music folders opens a sheet of folder switches (WI-045; owner decision
+/// 2026-12-02, option A): S-24 Folders is a Studio screen.
 class SimpleSettingsView extends StatelessWidget {
   const SimpleSettingsView({
     super.key,

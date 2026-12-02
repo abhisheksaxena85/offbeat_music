@@ -92,8 +92,8 @@ final class SettingsActions {
   final ValueChanged<bool> onGapless;
   final ValueChanged<bool> onNormaliseVolume;
 
-  /// "Music folders": S-24 Folders where the mode has it (Studio); null
-  /// shows the row as information only (Simple until WI-045).
+  /// "Music folders": S-24 Folders in Studio, the Music folders sheet in
+  /// Simple (WI-045); null shows the row as information only.
   final VoidCallback? onMusicFolders;
 
   /// "Scan for new music".

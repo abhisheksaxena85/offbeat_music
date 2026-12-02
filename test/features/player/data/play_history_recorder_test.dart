@@ -362,4 +362,7 @@ final class RecordingHistory implements PlayEventRepository {
 
   @override
   Future<bool> delete(int id) async => false;
+
+  @override
+  Future<int> clear() async => 0;
 }

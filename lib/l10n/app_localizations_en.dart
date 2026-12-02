@@ -1626,4 +1626,218 @@ class AppLocalizationsEn extends AppLocalizations {
   String outputVolumeValue(int percent) {
     return '$percent%';
   }
+
+  @override
+  String get foldersPhone => 'Phone';
+
+  @override
+  String get foldersSdCard => 'SD card';
+
+  @override
+  String foldersSdCardNumber(int number) {
+    return 'SD card $number';
+  }
+
+  @override
+  String foldersFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foldersSongCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count songs',
+      one: '1 song',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String foldersSummary(String folders, String songs) {
+    return '$folders, $songs';
+  }
+
+  @override
+  String foldersArtistSongs(String artist, String songs) {
+    return '$artist, $songs';
+  }
+
+  @override
+  String get foldersPlay => 'Play folder';
+
+  @override
+  String get foldersScanAgain => 'Scan this folder again';
+
+  @override
+  String foldersFileOptions(String name) {
+    return 'More options for $name';
+  }
+
+  @override
+  String foldersFileDetails(String format, String size) {
+    return '$format, $size';
+  }
+
+  @override
+  String foldersSizeMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String foldersSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get foldersInclude => 'Include in library';
+
+  @override
+  String get foldersLeftOut => 'Left out of your library';
+
+  @override
+  String foldersLeftOutAnnouncement(String name) {
+    return '$name left out of your library';
+  }
+
+  @override
+  String foldersIncludedAnnouncement(String name) {
+    return '$name is back in your library';
+  }
+
+  @override
+  String get foldersEmptyTitle => 'No music folders yet';
+
+  @override
+  String get foldersEmptyBody =>
+      'Folders with songs on this phone show up here.';
+
+  @override
+  String foldersVolumeDetails(String volume, String songs) {
+    return '$volume, $songs';
+  }
+
+  @override
+  String foldersVolumeLeftOut(String volume) {
+    return '$volume, left out';
+  }
+
+  @override
+  String get settingsMusicFoldersBody =>
+      'Turn a folder off to leave its songs out of your library.';
+
+  @override
+  String settingsFoldersLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left out',
+      one: '1 left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String genreInLibrary(int artists, int songs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      artists,
+      locale: localeName,
+      other: '$artists artists',
+      one: '1 artist',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      songs,
+      locale: localeName,
+      other: '$songs songs',
+      one: '1 song',
+    );
+    return '$_temp0, $_temp1 in your library';
+  }
+
+  @override
+  String get genreMoodFocusBody => 'Calm songs to think to.';
+
+  @override
+  String get genreMoodEnergyBody => 'Loud, quick songs to get you moving.';
+
+  @override
+  String get genreMoodUnwindBody => 'Slow songs for the end of the day.';
+
+  @override
+  String get genreMoodCommuteBody => 'Songs for the way there and back.';
+
+  @override
+  String get genreFilterNew => 'New';
+
+  @override
+  String get genreFilterPopular => 'Popular';
+
+  @override
+  String get genreFilterArtists => 'Artists';
+
+  @override
+  String get genreNewAlbums => 'New albums';
+
+  @override
+  String get genrePopularSongs => 'Popular songs';
+
+  @override
+  String get genreArtists => 'Artists';
+
+  @override
+  String get genreGoneTitle => 'This genre is gone';
+
+  @override
+  String get genreGoneBody => 'No song on this phone is tagged with it now.';
+
+  @override
+  String get genreMoodEmptyTitle => 'Nothing for this mood yet';
+
+  @override
+  String get genreMoodEmptyBody =>
+      'Moods gather your songs by their genre tags. None of your songs has a genre that fits this one.';
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyClear => 'Clear';
+
+  @override
+  String get historyClearSemantics => 'Clear history';
+
+  @override
+  String get historyToday => 'Today';
+
+  @override
+  String get historyYesterday => 'Yesterday';
+
+  @override
+  String get historyEmptyTitle => 'Nothing played yet';
+
+  @override
+  String get historyEmptyBody => 'Songs you listen to show up here, by day.';
+
+  @override
+  String get historyClearTitle => 'Clear history?';
+
+  @override
+  String get historyClearBody =>
+      'Every play on this phone is removed. Play counts, Recently played, your daily mixes and listening stats start again from nothing.';
+
+  @override
+  String get historyClearConfirm => 'Clear history';
+
+  @override
+  String get historyClearCancel => 'Cancel';
+
+  @override
+  String get historyCleared => 'History cleared';
 }

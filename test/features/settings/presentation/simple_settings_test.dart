@@ -16,6 +16,7 @@ import 'package:offbeat_music/features/player/data/queue_providers.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/app_version.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+import 'package:offbeat_music/features/settings/presentation/shared/music_folders_sheet.dart';
 import 'package:offbeat_music/features/settings/presentation/simple/simple_settings_view.dart';
 
 import '../../library/data/seeded_library.dart';
@@ -23,6 +24,10 @@ import 'settings_app.dart';
 
 Finder _switch(String label) => find.widgetWithText(OffbeatSwitchRow, label);
 Finder _row(String label) => find.widgetWithText(OffbeatNavRow, label);
+
+Future<int> _storedTracks(LibraryApp s) async => (await s.tester.runAsync(
+  () async => (await s.db.select(s.db.tracks).get()).length,
+))!;
 
 /// Scrolls [finder] to the middle of the screen (clear of the dock), then
 /// taps it.
@@ -152,11 +157,12 @@ void main() {
     expect(store.normaliseVolume, isFalse);
   });
 
-  testWidgets('Music folders shows the folders the library reads; in Simple '
-      'it is information only (no chevron) until WI-045', (tester) async {
+  testWidgets('Music folders shows the folders the library reads, and '
+      'opens the Music folders sheet (WI-045)', (tester) async {
     final s = await openSettings(tester, AppMode.simple);
     final row = tester.widget<OffbeatNavRow>(_row('Music folders'));
-    expect(row.onTap, isNull);
+    expect(row.onTap, isNotNull);
+    expect(row.showChevron, isTrue);
     expect(row.value, 'All folders');
 
     await s.container.read(includedFoldersSettingProvider.notifier).set({
@@ -170,6 +176,59 @@ void main() {
     });
     await s.settleData();
     expect(find.text('1 folder'), findsOneWidget);
+    await s.container.read(includedFoldersSettingProvider.notifier).set({});
+    await s.container.read(excludedFoldersSettingProvider.notifier).set({
+      'external_primary/Music/A',
+    });
+    await s.settleData();
+    expect(find.text('1 left out'), findsOneWidget);
+  });
+
+  testWidgets('the Music folders sheet lists each storage\'s music folders '
+      'with a switch; off leaves the folder out and scans the library '
+      'without it, on brings it back (AC1)', (tester) async {
+    final s = await openSettings(tester, AppMode.simple, onPhone: true);
+    await _tap(tester, _row('Music folders'));
+    await s.settleData();
+
+    expect(find.byType(MusicFoldersSheet), findsOneWidget);
+    expect(
+      find.text('Turn a folder off to leave its songs out of your library.'),
+      findsOneWidget,
+    );
+    final phone = find.widgetWithText(OffbeatSwitchRow, 'Phone, 225 songs');
+    final card = find.widgetWithText(OffbeatSwitchRow, 'SD card, 15 songs');
+    expect(phone, findsOneWidget);
+    expect(card, findsOneWidget);
+    expect(tester.widget<OffbeatSwitchRow>(card).label, 'Music');
+    expect(tester.widget<OffbeatSwitchRow>(card).value, isTrue);
+    // No crumbs or file lists in Simple.
+    expect(find.text('Play folder'), findsNothing);
+
+    await tester.tap(card);
+    await s.settleData();
+    await s.settleData();
+
+    expect(s.container.read(excludedFoldersSettingProvider), {
+      '$seedCard/Music',
+    });
+    final cardRow = find.widgetWithText(OffbeatSwitchRow, 'SD card, left out');
+    expect(tester.widget<OffbeatSwitchRow>(cardRow).value, isFalse);
+    expect(await _storedTracks(s), 225);
+
+    await tester.tap(cardRow);
+    await s.settleData();
+    await s.settleData();
+    expect(s.container.read(excludedFoldersSettingProvider), isEmpty);
+    expect(await _storedTracks(s), 240);
+    expect(card, findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(MusicFoldersSheet))).pop();
+    await s.settleData();
+    expect(
+      tester.widget<OffbeatNavRow>(_row('Music folders')).value,
+      'All folders',
+    );
   });
 
   testWidgets('Scan for new music scans; without access it says so; with '

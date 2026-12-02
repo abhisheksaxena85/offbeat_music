@@ -4,6 +4,7 @@ import '../../../core/database/app_database.dart';
 import '../domain/album.dart';
 import '../domain/artist.dart';
 import '../domain/collection_queries.dart';
+import '../domain/genre.dart';
 import '../domain/library_sort.dart';
 import '../domain/media_id.dart';
 import '../domain/track.dart';
@@ -91,9 +92,29 @@ class DriftCollectionQueries implements CollectionQueries {
   ).map((tracks) => sortedTracks(tracks, artistOrder(TextOrder())));
 
   @override
-  Stream<List<Track>> genrePopularTracks(String genre, {int limit = 5}) {
+  Stream<List<Track>> genrePopularTracks(String genre, {int limit = 5}) =>
+      genreGroupPopularTracks(GenreGroup.single(genre), limit: limit);
+
+  @override
+  Stream<List<Album>> genreNewAlbums(String genre, {int limit = 10}) =>
+      genreGroupNewAlbums(GenreGroup.single(genre), limit: limit);
+
+  @override
+  Stream<List<Artist>> genreArtists(String genre) =>
+      genreGroupArtists(GenreGroup.single(genre));
+
+  @override
+  Stream<List<Track>> genreGroupPopularTracks(
+    GenreGroup genres, {
+    int limit = 5,
+  }) {
     checkLimit(limit);
-    return _tracksWhere('t.genre', genre).map((tracks) {
+    if (genres.isEmpty) return Stream.value(const []);
+    return watchListedTracks(
+      _db,
+      where: 'WHERE t.genre IN (${_placeholders(genres)})',
+      variables: _genreVariables(genres),
+    ).map((tracks) {
       final text = TextOrder();
       return sortedTracks(
         tracks,
@@ -104,14 +125,16 @@ class DriftCollectionQueries implements CollectionQueries {
   }
 
   @override
-  Stream<List<Album>> genreNewAlbums(String genre, {int limit = 10}) {
+  Stream<List<Album>> genreGroupNewAlbums(GenreGroup genres, {int limit = 10}) {
     checkLimit(limit);
+    if (genres.isEmpty) return Stream.value(const []);
     return _db
         .customSelect(
           'SELECT a.*, MAX(t.date_added) AS newest_added FROM albums a '
-          'INNER JOIN tracks t ON t.album_id = a.id WHERE t.genre = ?1 '
+          'INNER JOIN tracks t ON t.album_id = a.id '
+          'WHERE t.genre IN (${_placeholders(genres)}) '
           'GROUP BY a.id',
-          variables: [Variable.withString(genre)],
+          variables: _genreVariables(genres),
           readsFrom: {_db.albums, _db.tracks},
         )
         .watch()
@@ -136,33 +159,45 @@ class DriftCollectionQueries implements CollectionQueries {
   }
 
   @override
-  Stream<List<Artist>> genreArtists(String genre) => _db
-      .customSelect(
-        'SELECT ar.*, COUNT(*) AS genre_tracks FROM artists ar '
-        'INNER JOIN tracks t ON t.artist_id = ar.id WHERE t.genre = ?1 '
-        'GROUP BY ar.id',
-        variables: [Variable.withString(genre)],
-        readsFrom: {_db.artists, _db.tracks},
-      )
-      .watch()
-      .map((rows) {
-        final listed = [
-          for (final row in rows)
-            (
-              artist: artistFromRow(_db.artists.map(row.data)),
-              count: row.read<int>('genre_tracks'),
-            ),
-        ];
-        final text = TextOrder();
-        listed.sort(
-          (a, b) => thenBy([
-            () => b.count.compareTo(a.count),
-            () => text(a.artist.name, b.artist.name),
-            () => a.artist.id.value.compareTo(b.artist.id.value),
-          ]),
-        );
-        return [for (final item in listed) item.artist];
-      });
+  Stream<List<Artist>> genreGroupArtists(GenreGroup genres) {
+    if (genres.isEmpty) return Stream.value(const []);
+    return _db
+        .customSelect(
+          'SELECT ar.*, COUNT(*) AS genre_tracks FROM artists ar '
+          'INNER JOIN tracks t ON t.artist_id = ar.id '
+          'WHERE t.genre IN (${_placeholders(genres)}) '
+          'GROUP BY ar.id',
+          variables: _genreVariables(genres),
+          readsFrom: {_db.artists, _db.tracks},
+        )
+        .watch()
+        .map((rows) {
+          final listed = [
+            for (final row in rows)
+              (
+                artist: artistFromRow(_db.artists.map(row.data)),
+                count: row.read<int>('genre_tracks'),
+              ),
+          ];
+          final text = TextOrder();
+          listed.sort(
+            (a, b) => thenBy([
+              () => b.count.compareTo(a.count),
+              () => text(a.artist.name, b.artist.name),
+              () => a.artist.id.value.compareTo(b.artist.id.value),
+            ]),
+          );
+          return [for (final item in listed) item.artist];
+        });
+  }
+
+  // `?1, ?2, …`: one numbered variable per genre of the group.
+  static String _placeholders(GenreGroup genres) =>
+      [for (var i = 1; i <= genres.names.length; i++) '?$i'].join(', ');
+
+  static List<Variable<Object>> _genreVariables(GenreGroup genres) => [
+    for (final name in genres.names) Variable.withString(name),
+  ];
 
   // [column] is one of the fixed column names above, never input.
   Stream<List<ListedTrack>> _tracksWhere(String column, String value) =>

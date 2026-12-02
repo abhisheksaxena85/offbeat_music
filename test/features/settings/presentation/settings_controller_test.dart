@@ -43,10 +43,14 @@ void main() {
     });
   });
 
-  test('Music folders: all, or how many are chosen', () {
+  test('Music folders: all, how many are chosen, or how many left out', () {
     expect(settingsFoldersText({}, l10n), 'All folders');
     expect(settingsFoldersText({'a'}, l10n), '1 folder');
     expect(settingsFoldersText({'a', 'b'}, l10n), '2 folders');
+    // WI-045: folders left out.
+    expect(settingsFoldersText({}, l10n, excluded: {'a'}), '1 left out');
+    expect(settingsFoldersText({}, l10n, excluded: {'a', 'b'}), '2 left out');
+    expect(settingsFoldersText({'a'}, l10n, excluded: {'b'}), '1 folder');
   });
 
   test("the version shown is pubspec.yaml's, without the build number", () {

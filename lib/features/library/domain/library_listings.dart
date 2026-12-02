@@ -43,6 +43,12 @@ abstract interface class LibraryListings {
   /// WI-030).
   Stream<List<Track>> recentlyPlayed({int limit});
 
+  /// History (S-26, WI-045): the [limit] newest plays, newest first (then
+  /// the newest recorded), each with its track (tag overrides applied) and
+  /// when it started. A track played twice is listed twice; plays of tracks
+  /// no longer in the library are left out.
+  Stream<List<PlayedTrack>> playHistory({int limit});
+
   /// What was started last (WI-055): the albums, artists, app playlists
   /// and Liked songs that plays recorded as their source, the most recently
   /// played first, each once, with its newest play; at most [limit].
@@ -229,4 +235,33 @@ final class PlayedAlbum {
 
   @override
   String toString() => 'PlayedAlbum($album, $lastPlayed)';
+}
+
+/// One play in the history ([LibraryListings.playHistory]).
+final class PlayedTrack {
+  const PlayedTrack({
+    required this.playId,
+    required this.track,
+    required this.playedAt,
+  });
+
+  /// The play event's id: two plays of one track differ by it.
+  final int playId;
+  final Track track;
+
+  /// When the play started (UTC).
+  final DateTime playedAt;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PlayedTrack &&
+      other.playId == playId &&
+      other.track == track &&
+      other.playedAt == playedAt;
+
+  @override
+  int get hashCode => Object.hash(playId, track, playedAt);
+
+  @override
+  String toString() => 'PlayedTrack($playId, ${track.id} at $playedAt)';
 }

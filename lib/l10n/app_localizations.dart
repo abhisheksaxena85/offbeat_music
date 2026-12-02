@@ -2631,6 +2631,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}%'**
   String outputVolumeValue(int percent);
+
+  /// S-24: the phone's own storage, first crumb and top folder (B-S24-Folders).
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get foldersPhone;
+
+  /// S-24: a memory card or USB drive, when there is one.
+  ///
+  /// In en, this message translates to:
+  /// **'SD card'**
+  String get foldersSdCard;
+
+  /// S-24: one of two or more memory cards.
+  ///
+  /// In en, this message translates to:
+  /// **'SD card {number}'**
+  String foldersSdCardNumber(int number);
+
+  /// S-24: how many folders a folder holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String foldersFolderCount(int count);
+
+  /// S-24: how many songs a folder holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 song} other{{count} songs}}'**
+  String foldersSongCount(int count);
+
+  /// S-24 header under the folder name: "5 folders, 2 songs".
+  ///
+  /// In en, this message translates to:
+  /// **'{folders}, {songs}'**
+  String foldersSummary(String folders, String songs);
+
+  /// S-24 folder row: the one artist of every song below it and the song count: "Mira Solanke, 8 songs".
+  ///
+  /// In en, this message translates to:
+  /// **'{artist}, {songs}'**
+  String foldersArtistSongs(String artist, String songs);
+
+  /// S-24 button: plays every song in the folder and the folders below it.
+  ///
+  /// In en, this message translates to:
+  /// **'Play folder'**
+  String get foldersPlay;
+
+  /// S-24 top bar button (icon only): looks for new or changed music.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this folder again'**
+  String get foldersScanAgain;
+
+  /// S-24 file row's more button (icon only).
+  ///
+  /// In en, this message translates to:
+  /// **'More options for {name}'**
+  String foldersFileOptions(String name);
+
+  /// S-24 file row: format and size: "FLAC, 28.4 MB".
+  ///
+  /// In en, this message translates to:
+  /// **'{format}, {size}'**
+  String foldersFileDetails(String format, String size);
+
+  /// S-24 file size in MB (decimal units, as Android).
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String foldersSizeMb(String size);
+
+  /// S-24 file size in KB.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String foldersSizeKb(String size);
+
+  /// S-24 switch: whether this folder's music is in the library (off: left out, subfolders too).
+  ///
+  /// In en, this message translates to:
+  /// **'Include in library'**
+  String get foldersInclude;
+
+  /// S-24: a folder whose music is left out (switch off).
+  ///
+  /// In en, this message translates to:
+  /// **'Left out of your library'**
+  String get foldersLeftOut;
+
+  /// Read out when a folder is left out.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left out of your library'**
+  String foldersLeftOutAnnouncement(String name);
+
+  /// Read out when a folder is taken back in.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is back in your library'**
+  String foldersIncludedAnnouncement(String name);
+
+  /// S-24 when the library has no folders.
+  ///
+  /// In en, this message translates to:
+  /// **'No music folders yet'**
+  String get foldersEmptyTitle;
+
+  /// S-24 empty state body.
+  ///
+  /// In en, this message translates to:
+  /// **'Folders with songs on this phone show up here.'**
+  String get foldersEmptyBody;
+
+  /// Simple's Music folders sheet row: where the folder is and its songs: "Phone, 120 songs".
+  ///
+  /// In en, this message translates to:
+  /// **'{volume}, {songs}'**
+  String foldersVolumeDetails(String volume, String songs);
+
+  /// Simple's Music folders sheet row of a folder left out of the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{volume}, left out'**
+  String foldersVolumeLeftOut(String volume);
+
+  /// Simple's Music folders sheet: the line under its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn a folder off to leave its songs out of your library.'**
+  String get settingsMusicFoldersBody;
+
+  /// Value of Music folders when folders are left out of the library.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 left out} other{{count} left out}}'**
+  String settingsFoldersLeftOut(int count);
+
+  /// Line under a genre's name on Studio's Genre screen: how many artists and songs of the genre are on the phone (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'{artists, plural, =1{1 artist} other{{artists} artists}}, {songs, plural, =1{1 song} other{{songs} songs}} in your library'**
+  String genreInLibrary(int artists, int songs);
+
+  /// Line under "Focus" on the Genre screen opened from Studio Home's mood chip (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Calm songs to think to.'**
+  String get genreMoodFocusBody;
+
+  /// Line under "Energy" on the Genre screen opened from Studio Home's mood chip (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Loud, quick songs to get you moving.'**
+  String get genreMoodEnergyBody;
+
+  /// Line under "Unwind" on the Genre screen opened from Studio Home's mood chip (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Slow songs for the end of the day.'**
+  String get genreMoodUnwindBody;
+
+  /// Line under "Commute" on the Genre screen opened from Studio Home's mood chip (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs for the way there and back.'**
+  String get genreMoodCommuteBody;
+
+  /// Chip on the Genre screen: shows only the genre's new albums (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get genreFilterNew;
+
+  /// Chip on the Genre screen: shows only the genre's most played songs, more of them (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get genreFilterPopular;
+
+  /// Chip on the Genre screen: shows only the genre's artists (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get genreFilterArtists;
+
+  /// Heading of the Genre screen's shelf of albums, the one with a song added last first (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'New albums'**
+  String get genreNewAlbums;
+
+  /// Heading of the Genre screen's most played songs (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Popular songs'**
+  String get genrePopularSongs;
+
+  /// Heading of the Genre screen's shelf of artists, under the Artists chip (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Artists'**
+  String get genreArtists;
+
+  /// Title when the genre opened has no songs on the phone any more (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'This genre is gone'**
+  String get genreGoneTitle;
+
+  /// Body under genreGoneTitle (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'No song on this phone is tagged with it now.'**
+  String get genreGoneBody;
+
+  /// Title when no song on the phone has a genre that fits the mood opened from Studio Home (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing for this mood yet'**
+  String get genreMoodEmptyTitle;
+
+  /// Body under genreMoodEmptyTitle (S-23).
+  ///
+  /// In en, this message translates to:
+  /// **'Moods gather your songs by their genre tags. None of your songs has a genre that fits this one.'**
+  String get genreMoodEmptyBody;
+
+  /// Title of the History screen (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// Top bar button of History: clears every play after a confirmation (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get historyClear;
+
+  /// Spoken name of History's "Clear" button (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get historyClearSemantics;
+
+  /// History heading over today's plays (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get historyToday;
+
+  /// History heading over yesterday's plays (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get historyYesterday;
+
+  /// History with no plays (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing played yet'**
+  String get historyEmptyTitle;
+
+  /// Body under historyEmptyTitle (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Songs you listen to show up here, by day.'**
+  String get historyEmptyBody;
+
+  /// Title of the confirmation sheet before History is cleared (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history?'**
+  String get historyClearTitle;
+
+  /// Body of the confirmation sheet before History is cleared (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Every play on this phone is removed. Play counts, Recently played, your daily mixes and listening stats start again from nothing.'**
+  String get historyClearBody;
+
+  /// The confirming button of the sheet before History is cleared (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Clear history'**
+  String get historyClearConfirm;
+
+  /// Closes the confirmation sheet without clearing History (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyClearCancel;
+
+  /// Read out once History has been cleared (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get historyCleared;
 }
 
 class _AppLocalizationsDelegate

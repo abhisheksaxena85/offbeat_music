@@ -17,6 +17,7 @@ import '../../../player/data/sleep_timer_providers.dart';
 import '../simple/simple_settings_view.dart';
 import '../studio/studio_settings_view.dart';
 import 'settings_controller.dart';
+import 'music_folders_sheet.dart';
 import 'settings_parts.dart';
 import 'storage_sheet.dart';
 
@@ -50,6 +51,7 @@ class SettingsPage extends ConsumerWidget {
       folders: settingsFoldersText(
         ref.watch(includedFoldersSettingProvider),
         l10n,
+        excluded: ref.watch(excludedFoldersSettingProvider),
       ),
       scan: settingsScanText(
         step,
@@ -92,9 +94,12 @@ class SettingsPage extends ConsumerWidget {
       onNormaliseVolume: (on) => storeSetting(
         () => ref.read(normaliseVolumeSettingProvider.notifier).set(on),
       ),
+      // Studio: S-24 Folders; Simple: a sheet of folder switches (WI-045).
       onMusicFolders: ShellScreens.folders.isIn(mode)
           ? () => push(ShellScreens.folders)
-          : null,
+          : () => unawaited(
+              showLibrarySheet(context, (_) => const MusicFoldersSheet()),
+            ),
       onScan: () => unawaited(ref.read(settingsScanProvider.notifier).scan()),
       onLicences: () => unawaited(showOffbeatLicences(context)),
       onAppearance: studio ? () => push(ShellScreens.appearance) : null,

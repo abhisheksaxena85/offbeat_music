@@ -20,6 +20,9 @@ import 'package:offbeat_music/features/library/presentation/shared/add_to_playli
 import 'package:offbeat_music/features/library/presentation/shared/playlist_editor_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/playlist_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
+import 'package:offbeat_music/features/library/presentation/shared/folders_page.dart';
+import 'package:offbeat_music/features/library/presentation/shared/genre_page.dart';
+import 'package:offbeat_music/features/history/presentation/shared/history_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/car_mode_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/output_sheet.dart';
@@ -157,6 +160,15 @@ void main() {
             // WI-044: Car mode, Studio only (Up Next opens over it).
             : location.endsWith('/car-mode')
             ? find.byType(CarModePage)
+            // WI-045: Folders, Studio only.
+            : location.endsWith('/folders')
+            ? find.byType(FoldersPage)
+            // WI-045: History, Studio only.
+            : location.endsWith('/history')
+            ? find.byType(HistoryPage)
+            // WI-045: Genre and mood, Studio only.
+            : location.endsWith('/genre/7')
+            ? find.byType(GenrePage)
             : find.byWidgetPredicate(
                 (w) => w is RoutePlaceholderPage && w.location == location,
               );

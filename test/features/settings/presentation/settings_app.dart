@@ -19,9 +19,14 @@ String settingsLocation(AppMode mode) =>
     ShellScreens.settings.locationUnder(AppRoutes.home(mode));
 
 /// Starts the app in [mode] and opens Settings over its Home (so Back
-/// returns there).
-Future<LibraryApp> openSettings(WidgetTester tester, AppMode mode) async {
-  final s = await LibraryApp.launch(tester, mode);
+/// returns there). [onPhone]: the phone's music source holds the seeded
+/// tracks and grants access (`LibraryApp.launch`).
+Future<LibraryApp> openSettings(
+  WidgetTester tester,
+  AppMode mode, {
+  bool onPhone = false,
+}) async {
+  final s = await LibraryApp.launch(tester, mode, onPhone: onPhone);
   s.router.go(AppRoutes.home(mode));
   await s.settleData();
   unawaited(s.router.push(settingsLocation(mode)));

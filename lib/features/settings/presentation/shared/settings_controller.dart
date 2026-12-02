@@ -69,12 +69,18 @@ class SettingsScan extends _$SettingsScan {
   }
 }
 
-/// "Music folders"' value: "All folders" while none is chosen (the library
-/// shows every folder), else how many are chosen.
-String settingsFoldersText(Set<String> included, AppLocalizations l10n) =>
-    included.isEmpty
+/// "Music folders"' value: "All folders" while none is chosen or left out
+/// (the library shows every folder), how many are chosen, else how many
+/// are left out (WI-045: "2 left out").
+String settingsFoldersText(
+  Set<String> included,
+  AppLocalizations l10n, {
+  Set<String> excluded = const {},
+}) => included.isNotEmpty
+    ? l10n.settingsFolderCount(included.length)
+    : excluded.isEmpty
     ? l10n.settingsAllFolders
-    : l10n.settingsFolderCount(included.length);
+    : l10n.settingsFoldersLeftOut(excluded.length);
 
 /// "Scan for new music"' value: "Scanning…", "No access to music", or when
 /// the last scan finished: "Today, 6:40 pm", "Yesterday, 9:05 am", "2 Dec,

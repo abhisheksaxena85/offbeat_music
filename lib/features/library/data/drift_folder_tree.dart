@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/database/app_database.dart';
 import '../domain/folder_tree.dart';
+import '../domain/track.dart';
 import '../domain/library_sort.dart';
 import 'library_query_support.dart';
 
@@ -57,23 +58,46 @@ class DriftFolderTree implements FolderTree {
             )
             .get();
         final text = TextOrder();
-        final listed = [for (final row in tracks) readListedTrack(_db, row)]
-          ..sort(
-            (a, b) => thenBy([
-              () => text(
-                a.track.fileName ?? a.track.title,
-                b.track.fileName ?? b.track.title,
-              ),
-              () => a.track.id.value.compareTo(b.track.id.value),
-            ]),
-          );
+        final listed = [
+          for (final row in tracks) readListedTrack(_db, row).track,
+        ]..sort((a, b) => _fileOrder(a, b, text));
         return FolderContents(
           volume: StorageVolume.of(volumeId, removable),
           path: path,
           folders: [...children]..sort((a, b) => text(a.name, b.name)),
-          tracks: [for (final item in listed) item.track],
+          tracks: listed,
         );
       });
+
+  @override
+  Future<List<Track>> tracksBelow(String path) async {
+    final rows = await _db
+        .customSelect(
+          '$trackSelectSql WHERE t.folder_path = ?1 '
+          "OR (t.folder_path >= ?1 || '/' AND t.folder_path < ?1 || '0')",
+          variables: [Variable.withString(path)],
+        )
+        .get();
+    final text = TextOrder();
+    // Folder by folder, segment by segment (a folder's own tracks before
+    // its subfolders'), then as `contents` lists a folder's tracks.
+    final tracks = [for (final row in rows) readListedTrack(_db, row).track]
+      ..sort((a, b) {
+        final aSegments = a.folderPath!.split('/');
+        final bSegments = b.folderPath!.split('/');
+        for (var i = 0; i < aSegments.length && i < bSegments.length; i++) {
+          final order = text(aSegments[i], bSegments[i]);
+          if (order != 0) return order;
+          final exact = aSegments[i].compareTo(bSegments[i]);
+          if (exact != 0) return exact;
+        }
+        if (aSegments.length != bSegments.length) {
+          return aSegments.length.compareTo(bSegments.length);
+        }
+        return _fileOrder(a, b, text);
+      });
+    return tracks;
+  }
 
   Future<List<String>> _removableVolumeIds() async {
     final rows = await _db
@@ -126,6 +150,12 @@ WHERE $filter''',
         ],
       );
 }
+
+// A folder's tracks: A to Z by file name (title when it is unknown).
+int _fileOrder(Track a, Track b, TextOrder text) => thenBy([
+  () => text(a.fileName ?? a.title, b.fileName ?? b.title),
+  () => a.id.value.compareTo(b.id.value),
+]);
 
 // Internal storage first, then removable volumes by id (= by number).
 int _volumeOrder(FolderRoot a, FolderRoot b) => thenBy([

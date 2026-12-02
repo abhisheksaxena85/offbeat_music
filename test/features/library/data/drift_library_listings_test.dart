@@ -347,6 +347,55 @@ void main() {
     });
   });
 
+  // WI-045: History (S-26).
+  group('play history', () {
+    test('every play, newest first, a track once per play', () async {
+      final plays = await listings.playHistory().first;
+
+      // 5 + 3 + 4 + 1 + 2 + 1 + 3 seeded plays.
+      expect(plays, hasLength(19));
+      expect(plays.first.track.id, seedTrackId(3, 2));
+      expect(
+        plays.first.playedAt,
+        seedPlaysStart.add(const Duration(minutes: 500)),
+      );
+      final times = [for (final p in plays) p.playedAt];
+      expect(times, orderedEquals([...times]..sort((a, b) => b.compareTo(a))));
+      expect(plays.where((p) => p.track.id == seedTrackId(0, 0)), hasLength(5));
+      expect({for (final p in plays) p.playId}, hasLength(19));
+    });
+
+    test('kept to the limit; tag edits applied; a track gone from the '
+        'library left out', () async {
+      await play(seedTrackId(10, 9).value, 600);
+      await play('ms:99999', 700);
+
+      final plays = await listings.playHistory(limit: 2).first;
+
+      expect(
+        [for (final p in plays) p.track.id],
+        [seedTrackId(10, 9), seedTrackId(3, 2)],
+      );
+      expect(plays.first.track.title, seedOverrideTitle);
+    });
+
+    test('a new play shows at once; clearing empties it', () async {
+      final emitted = listings.playHistory(limit: 3).take(3).toList();
+      await pumpEventQueue();
+      await play(seedTrackId(20, 0).value, 900);
+      await pumpEventQueue();
+      await db.delete(db.playEvents).go();
+
+      final lists = await emitted;
+      expect(lists[1].first.track.id, seedTrackId(20, 0));
+      expect(lists.last, isEmpty);
+    });
+
+    test('a limit below 1 is refused', () {
+      expect(() => listings.playHistory(limit: 0), throwsArgumentError);
+    });
+  });
+
   group('recently played', () {
     test('tracks by their last play, newest first, each once', () async {
       final tracks = await listings.recentlyPlayed(limit: 10).first;

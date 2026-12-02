@@ -1,5 +1,6 @@
 import 'album.dart';
 import 'artist.dart';
+import 'genre.dart';
 import 'media_id.dart';
 import 'track.dart';
 
@@ -44,4 +45,19 @@ abstract interface class CollectionQueries {
   /// The artists with a track tagged [genre], most such tracks first, then
   /// name.
   Stream<List<Artist>> genreArtists(String genre);
+
+  // A group of genres together (S-23 shows a mood as its genres, WI-045):
+  // the same lists as the single genre's, over every track tagged one of
+  // the group's genres. An empty group lists nothing.
+
+  /// The [limit] most popular tracks tagged one of [genres]' tags.
+  Stream<List<Track>> genreGroupPopularTracks(GenreGroup genres, {int limit});
+
+  /// Up to [limit] albums with a track tagged one of [genres]' tags, the
+  /// one whose such track was added last first.
+  Stream<List<Album>> genreGroupNewAlbums(GenreGroup genres, {int limit});
+
+  /// The artists with a track tagged one of [genres]' tags, most such
+  /// tracks first, then name.
+  Stream<List<Artist>> genreGroupArtists(GenreGroup genres);
 }

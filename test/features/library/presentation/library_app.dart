@@ -31,11 +31,14 @@ final class LibraryApp {
   );
 
   /// Starts the app in [mode] on the seeded library with [pins] (oldest
-  /// first), at the Library tab.
+  /// first), at the Library tab. With [onPhone] (WI-045), the phone's
+  /// music source holds the seeded tracks and grants access, so a scan
+  /// keeps them (and folder rules can leave some out).
   static Future<LibraryApp> launch(
     WidgetTester tester,
     AppMode mode, {
     List<PinTarget> pins = const [],
+    bool onPhone = false,
   }) async {
     final db = (await tester.runAsync(() async {
       final db = await openSeededLibrary(closeStreamsSynchronously: true);
@@ -51,7 +54,9 @@ final class LibraryApp {
         'settings.appMode': mode.name,
       },
       database: db,
+      access: onPhone ? MusicAccess.granted : MusicAccess.denied,
     );
+    if (onPhone) seedTracks.forEach(app.source.put);
     final (:router, :container) = await launchApp(tester, startup: app);
     await tester.pumpAndSettle();
     router.go(libraryLocation(mode));

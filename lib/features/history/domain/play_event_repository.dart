@@ -31,4 +31,9 @@ abstract interface class PlayEventRepository {
 
   /// Removes the play with [id]. Returns false when there was none.
   Future<bool> delete(int id);
+
+  /// Removes every play (S-26 "Clear", WI-045) and returns how many there
+  /// were. Play counts, Home's recent lists, daily mixes and listening
+  /// stats all start again from nothing.
+  Future<int> clear();
 }

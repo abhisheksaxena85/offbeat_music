@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/features/library/data/drift_collection_queries.dart';
 import 'package:offbeat_music/features/library/data/source/library_rows.dart';
+import 'package:offbeat_music/features/library/domain/genre.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/library/domain/track.dart';
@@ -171,6 +172,66 @@ void main() {
       expect(await queries.genreArtists('Polka').first, isEmpty);
       expect(await queries.genreNewAlbums('Polka').first, isEmpty);
       expect(await queries.genrePopularTracks('Polka').first, isEmpty);
+    });
+  });
+
+  // WI-045: several genres together (S-23 shows a mood as its genres).
+  group('genre group', () {
+    final folkAndJazz = GenreGroup(['Jazz', 'Folk', 'Jazz']);
+
+    test('a group is its sorted tags without repeats, equal by value', () {
+      expect(folkAndJazz.names, ['Folk', 'Jazz']);
+      expect(folkAndJazz, GenreGroup(['Folk', 'Jazz']));
+      expect(folkAndJazz.hashCode, GenreGroup(['Folk', 'Jazz']).hashCode);
+      expect(folkAndJazz, isNot(GenreGroup.single('Folk')));
+      expect(GenreGroup(const []).isEmpty, isTrue);
+    });
+
+    test('popular: over every tag of the group, in the single order', () async {
+      final both = await queries
+          .genreGroupPopularTracks(folkAndJazz, limit: 200)
+          .first;
+      final folk = await queries.genrePopularTracks('Folk', limit: 200).first;
+      final jazz = await queries.genrePopularTracks('Jazz', limit: 200).first;
+      expect(both, hasLength(folk.length + jazz.length));
+      expect(both.every((t) => t.genre == 'Folk' || t.genre == 'Jazz'), isTrue);
+      // Each genre's own order is kept inside the merged one.
+      expect(both.where((t) => t.genre == 'Folk').map((t) => t.id), [
+        for (final t in folk) t.id,
+      ]);
+      expect(both.where((t) => t.genre == 'Jazz').map((t) => t.id), [
+        for (final t in jazz) t.id,
+      ]);
+      expect(
+        await queries.genreGroupPopularTracks(folkAndJazz, limit: 3).first,
+        hasLength(3),
+      );
+    });
+
+    test('new albums: both genres\' albums, newest added first', () async {
+      // Album k is added k days after the first; Folk is k % 4 == 3, Jazz
+      // k % 4 == 1.
+      final albums = await queries
+          .genreGroupNewAlbums(folkAndJazz, limit: 4)
+          .first;
+      expect(
+        [for (final a in albums) a.id],
+        [seedAlbumId(23), seedAlbumId(21), seedAlbumId(19), seedAlbumId(17)],
+      );
+    });
+
+    test('artists: counted over the group', () async {
+      final artists = await queries.genreGroupArtists(folkAndJazz).first;
+      final folk = await queries.genreArtists('Folk').first;
+      final jazz = await queries.genreArtists('Jazz').first;
+      expect(artists.toSet(), {...folk, ...jazz});
+    });
+
+    test('an empty group lists nothing', () async {
+      final none = GenreGroup(const []);
+      expect(await queries.genreGroupPopularTracks(none).first, isEmpty);
+      expect(await queries.genreGroupNewAlbums(none).first, isEmpty);
+      expect(await queries.genreGroupArtists(none).first, isEmpty);
     });
   });
 }

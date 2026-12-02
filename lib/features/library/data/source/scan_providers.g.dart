@@ -60,7 +60,8 @@ String _$musicSourceHash() => r'51fcd33f06d87b5e37bdf159239ee3207728e565';
 /// The app's one library scanner (one scan at a time; a second listener
 /// while a scan runs gets a `StateError`). Every scan that reads the music
 /// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
-/// "Scan for new music"), whoever started it.
+/// "Scan for new music"), whoever started it. Every scan follows the
+/// stored folder rules (WI-045: S-24 include / exclude).
 
 @ProviderFor(libraryScanner)
 final libraryScannerProvider = LibraryScannerProvider._();
@@ -68,7 +69,8 @@ final libraryScannerProvider = LibraryScannerProvider._();
 /// The app's one library scanner (one scan at a time; a second listener
 /// while a scan runs gets a `StateError`). Every scan that reads the music
 /// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
-/// "Scan for new music"), whoever started it.
+/// "Scan for new music"), whoever started it. Every scan follows the
+/// stored folder rules (WI-045: S-24 include / exclude).
 
 final class LibraryScannerProvider
     extends
@@ -81,7 +83,8 @@ final class LibraryScannerProvider
   /// The app's one library scanner (one scan at a time; a second listener
   /// while a scan runs gets a `StateError`). Every scan that reads the music
   /// stores when it finished (`lastScanAtSettingProvider`, WI-039: Settings'
-  /// "Scan for new music"), whoever started it.
+  /// "Scan for new music"), whoever started it. Every scan follows the
+  /// stored folder rules (WI-045: S-24 include / exclude).
   LibraryScannerProvider._()
     : super(
         from: null,
@@ -108,4 +111,4 @@ final class LibraryScannerProvider
   }
 }
 
-String _$libraryScannerHash() => r'7b93373b49fd9c0132234e98ff12d1f4d191b81e';
+String _$libraryScannerHash() => r'acfc1799896dadbb76fdf8f22f12cda8a4dbc03d';

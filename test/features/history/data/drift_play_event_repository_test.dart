@@ -93,6 +93,21 @@ void main() {
     expect(await repository.delete(played.id), isFalse);
   });
 
+  test('clear removes every play and says how many there were '
+      '(WI-045)', () async {
+    for (final at in [morning, evening]) {
+      await repository.record(
+        trackId: MediaId.mediaStore(101),
+        playedAt: at,
+        listened: const Duration(seconds: 30),
+      );
+    }
+
+    expect(await repository.clear(), 2);
+    expect(await repository.all(), isEmpty);
+    expect(await repository.clear(), 0);
+  });
+
   group('where the play started (WI-055)', () {
     test('a play is recorded with its source and read back with it', () async {
       final sources = [

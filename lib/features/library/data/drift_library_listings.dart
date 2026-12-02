@@ -263,6 +263,34 @@ FROM albums a''',
   }
 
   @override
+  Stream<List<PlayedTrack>> playHistory({int limit = 500}) {
+    checkLimit(limit);
+    // [trackSelectSql] (the track with its overrides) once per play.
+    final select = trackSelectSql.replaceFirst(
+      'SELECT t.*,',
+      'SELECT e.id AS history_id, e.played_at AS history_played_at, t.*,',
+    );
+    return _db
+        .customSelect(
+          '$select INNER JOIN play_events e ON e.track_id = t.id '
+          'ORDER BY e.played_at DESC, e.id DESC LIMIT ?1',
+          variables: [Variable.withInt(limit)],
+          readsFrom: {_db.tracks, _db.tagOverrides, _db.playEvents},
+        )
+        .watch()
+        .map(
+          (rows) => [
+            for (final row in rows)
+              PlayedTrack(
+                playId: row.read<int>('history_id'),
+                track: readListedTrack(_db, row).track,
+                playedAt: row.read<DateTime>('history_played_at'),
+              ),
+          ],
+        );
+  }
+
+  @override
   Stream<List<Track>> recentlyPlayed({int limit = 20}) {
     checkLimit(limit);
     return watchListedTracks(

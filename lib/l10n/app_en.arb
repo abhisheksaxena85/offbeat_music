@@ -2140,5 +2140,297 @@
         "example": "62"
       }
     }
+  },
+  "foldersPhone": "Phone",
+  "@foldersPhone": {
+    "description": "S-24: the phone's own storage, first crumb and top folder (B-S24-Folders)."
+  },
+  "foldersSdCard": "SD card",
+  "@foldersSdCard": {
+    "description": "S-24: a memory card or USB drive, when there is one."
+  },
+  "foldersSdCardNumber": "SD card {number}",
+  "@foldersSdCardNumber": {
+    "description": "S-24: one of two or more memory cards.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@foldersFolderCount": {
+    "description": "S-24: how many folders a folder holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersSongCount": "{count, plural, =1{1 song} other{{count} songs}}",
+  "@foldersSongCount": {
+    "description": "S-24: how many songs a folder holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "foldersSummary": "{folders}, {songs}",
+  "@foldersSummary": {
+    "description": "S-24 header under the folder name: \"5 folders, 2 songs\".",
+    "placeholders": {
+      "folders": {
+        "type": "String"
+      },
+      "songs": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersArtistSongs": "{artist}, {songs}",
+  "@foldersArtistSongs": {
+    "description": "S-24 folder row: the one artist of every song below it and the song count: \"Mira Solanke, 8 songs\".",
+    "placeholders": {
+      "artist": {
+        "type": "String"
+      },
+      "songs": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersPlay": "Play folder",
+  "@foldersPlay": {
+    "description": "S-24 button: plays every song in the folder and the folders below it."
+  },
+  "foldersScanAgain": "Scan this folder again",
+  "@foldersScanAgain": {
+    "description": "S-24 top bar button (icon only): looks for new or changed music."
+  },
+  "foldersFileOptions": "More options for {name}",
+  "@foldersFileOptions": {
+    "description": "S-24 file row's more button (icon only).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersFileDetails": "{format}, {size}",
+  "@foldersFileDetails": {
+    "description": "S-24 file row: format and size: \"FLAC, 28.4 MB\".",
+    "placeholders": {
+      "format": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersSizeMb": "{size} MB",
+  "@foldersSizeMb": {
+    "description": "S-24 file size in MB (decimal units, as Android).",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersSizeKb": "{size} KB",
+  "@foldersSizeKb": {
+    "description": "S-24 file size in KB.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersInclude": "Include in library",
+  "@foldersInclude": {
+    "description": "S-24 switch: whether this folder's music is in the library (off: left out, subfolders too)."
+  },
+  "foldersLeftOut": "Left out of your library",
+  "@foldersLeftOut": {
+    "description": "S-24: a folder whose music is left out (switch off)."
+  },
+  "foldersLeftOutAnnouncement": "{name} left out of your library",
+  "@foldersLeftOutAnnouncement": {
+    "description": "Read out when a folder is left out.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersIncludedAnnouncement": "{name} is back in your library",
+  "@foldersIncludedAnnouncement": {
+    "description": "Read out when a folder is taken back in.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersEmptyTitle": "No music folders yet",
+  "@foldersEmptyTitle": {
+    "description": "S-24 when the library has no folders."
+  },
+  "foldersEmptyBody": "Folders with songs on this phone show up here.",
+  "@foldersEmptyBody": {
+    "description": "S-24 empty state body."
+  },
+  "foldersVolumeDetails": "{volume}, {songs}",
+  "@foldersVolumeDetails": {
+    "description": "Simple's Music folders sheet row: where the folder is and its songs: \"Phone, 120 songs\".",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      },
+      "songs": {
+        "type": "String"
+      }
+    }
+  },
+  "foldersVolumeLeftOut": "{volume}, left out",
+  "@foldersVolumeLeftOut": {
+    "description": "Simple's Music folders sheet row of a folder left out of the library.",
+    "placeholders": {
+      "volume": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsMusicFoldersBody": "Turn a folder off to leave its songs out of your library.",
+  "@settingsMusicFoldersBody": {
+    "description": "Simple's Music folders sheet: the line under its title."
+  },
+  "settingsFoldersLeftOut": "{count, plural, =1{1 left out} other{{count} left out}}",
+  "@settingsFoldersLeftOut": {
+    "description": "Value of Music folders when folders are left out of the library.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreInLibrary": "{artists, plural, =1{1 artist} other{{artists} artists}}, {songs, plural, =1{1 song} other{{songs} songs}} in your library",
+  "@genreInLibrary": {
+    "description": "Line under a genre's name on Studio's Genre screen: how many artists and songs of the genre are on the phone (S-23).",
+    "placeholders": {
+      "artists": {
+        "type": "int",
+        "example": "4"
+      },
+      "songs": {
+        "type": "int",
+        "example": "23"
+      }
+    }
+  },
+  "genreMoodFocusBody": "Calm songs to think to.",
+  "@genreMoodFocusBody": {
+    "description": "Line under \"Focus\" on the Genre screen opened from Studio Home's mood chip (S-23)."
+  },
+  "genreMoodEnergyBody": "Loud, quick songs to get you moving.",
+  "@genreMoodEnergyBody": {
+    "description": "Line under \"Energy\" on the Genre screen opened from Studio Home's mood chip (S-23)."
+  },
+  "genreMoodUnwindBody": "Slow songs for the end of the day.",
+  "@genreMoodUnwindBody": {
+    "description": "Line under \"Unwind\" on the Genre screen opened from Studio Home's mood chip (S-23)."
+  },
+  "genreMoodCommuteBody": "Songs for the way there and back.",
+  "@genreMoodCommuteBody": {
+    "description": "Line under \"Commute\" on the Genre screen opened from Studio Home's mood chip (S-23)."
+  },
+  "genreFilterNew": "New",
+  "@genreFilterNew": {
+    "description": "Chip on the Genre screen: shows only the genre's new albums (S-23)."
+  },
+  "genreFilterPopular": "Popular",
+  "@genreFilterPopular": {
+    "description": "Chip on the Genre screen: shows only the genre's most played songs, more of them (S-23)."
+  },
+  "genreFilterArtists": "Artists",
+  "@genreFilterArtists": {
+    "description": "Chip on the Genre screen: shows only the genre's artists (S-23)."
+  },
+  "genreNewAlbums": "New albums",
+  "@genreNewAlbums": {
+    "description": "Heading of the Genre screen's shelf of albums, the one with a song added last first (S-23)."
+  },
+  "genrePopularSongs": "Popular songs",
+  "@genrePopularSongs": {
+    "description": "Heading of the Genre screen's most played songs (S-23)."
+  },
+  "genreArtists": "Artists",
+  "@genreArtists": {
+    "description": "Heading of the Genre screen's shelf of artists, under the Artists chip (S-23)."
+  },
+  "genreGoneTitle": "This genre is gone",
+  "@genreGoneTitle": {
+    "description": "Title when the genre opened has no songs on the phone any more (S-23)."
+  },
+  "genreGoneBody": "No song on this phone is tagged with it now.",
+  "@genreGoneBody": {
+    "description": "Body under genreGoneTitle (S-23)."
+  },
+  "genreMoodEmptyTitle": "Nothing for this mood yet",
+  "@genreMoodEmptyTitle": {
+    "description": "Title when no song on the phone has a genre that fits the mood opened from Studio Home (S-23)."
+  },
+  "genreMoodEmptyBody": "Moods gather your songs by their genre tags. None of your songs has a genre that fits this one.",
+  "@genreMoodEmptyBody": {
+    "description": "Body under genreMoodEmptyTitle (S-23)."
+  },
+  "historyTitle": "History",
+  "@historyTitle": {
+    "description": "Title of the History screen (S-26)."
+  },
+  "historyClear": "Clear",
+  "@historyClear": {
+    "description": "Top bar button of History: clears every play after a confirmation (S-26)."
+  },
+  "historyClearSemantics": "Clear history",
+  "@historyClearSemantics": {
+    "description": "Spoken name of History's \"Clear\" button (S-26)."
+  },
+  "historyToday": "Today",
+  "@historyToday": {
+    "description": "History heading over today's plays (S-26)."
+  },
+  "historyYesterday": "Yesterday",
+  "@historyYesterday": {
+    "description": "History heading over yesterday's plays (S-26)."
+  },
+  "historyEmptyTitle": "Nothing played yet",
+  "@historyEmptyTitle": {
+    "description": "History with no plays (S-26)."
+  },
+  "historyEmptyBody": "Songs you listen to show up here, by day.",
+  "@historyEmptyBody": {
+    "description": "Body under historyEmptyTitle (S-26)."
+  },
+  "historyClearTitle": "Clear history?",
+  "@historyClearTitle": {
+    "description": "Title of the confirmation sheet before History is cleared (S-26)."
+  },
+  "historyClearBody": "Every play on this phone is removed. Play counts, Recently played, your daily mixes and listening stats start again from nothing.",
+  "@historyClearBody": {
+    "description": "Body of the confirmation sheet before History is cleared (S-26)."
+  },
+  "historyClearConfirm": "Clear history",
+  "@historyClearConfirm": {
+    "description": "The confirming button of the sheet before History is cleared (S-26)."
+  },
+  "historyClearCancel": "Cancel",
+  "@historyClearCancel": {
+    "description": "Closes the confirmation sheet without clearing History (S-26)."
+  },
+  "historyCleared": "History cleared",
+  "@historyCleared": {
+    "description": "Read out once History has been cleared (S-26)."
   }
 }

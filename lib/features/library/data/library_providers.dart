@@ -143,6 +143,11 @@ Stream<List<Track>> recentlyPlayed(Ref ref, {int limit = 20}) =>
 
 /// Home "Jump back in" (S-10, WI-055): the albums, artists, playlists and
 /// Liked songs plays were started from last.
+/// History (S-26, WI-045): the newest plays, each with its track.
+@riverpod
+Stream<List<PlayedTrack>> playHistory(Ref ref, {int limit = 500}) =>
+    ref.watch(libraryListingsProvider).playHistory(limit: limit);
+
 @riverpod
 Stream<List<RecentSource>> recentSources(Ref ref, {int limit = 10}) =>
     ref.watch(libraryListingsProvider).recentSources(limit: limit);
@@ -241,6 +246,29 @@ Stream<List<Album>> genreNewAlbums(Ref ref, String genre, {int limit = 10}) =>
 @riverpod
 Stream<List<Artist>> genreArtists(Ref ref, String genre) =>
     ref.watch(collectionQueriesProvider).genreArtists(genre);
+
+/// WI-045: a group of genres together (S-23 shows a mood as its genres).
+@riverpod
+Stream<List<Track>> genreGroupPopularTracks(
+  Ref ref,
+  GenreGroup genres, {
+  int limit = 5,
+}) => ref
+    .watch(collectionQueriesProvider)
+    .genreGroupPopularTracks(genres, limit: limit);
+
+@riverpod
+Stream<List<Album>> genreGroupNewAlbums(
+  Ref ref,
+  GenreGroup genres, {
+  int limit = 10,
+}) => ref
+    .watch(collectionQueriesProvider)
+    .genreGroupNewAlbums(genres, limit: limit);
+
+@riverpod
+Stream<List<Artist>> genreGroupArtists(Ref ref, GenreGroup genres) =>
+    ref.watch(collectionQueriesProvider).genreGroupArtists(genres);
 
 // Folders (S-24).
 

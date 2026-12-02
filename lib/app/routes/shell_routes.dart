@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/history/presentation/shared/history_page.dart';
 import '../../features/history/presentation/shared/you_page.dart';
 import '../../features/library/presentation/shared/add_to_playlist.dart';
 import '../../features/library/presentation/shared/album_page.dart';
+import '../../features/library/presentation/shared/folders_page.dart';
+import '../../features/library/presentation/shared/genre_page.dart';
 import '../../features/library/presentation/shared/artist_page.dart';
 import '../../features/library/presentation/shared/library_page.dart';
 import '../../features/library/presentation/shared/playlist_editor_page.dart';
@@ -147,6 +150,18 @@ List<RouteBase> _screenRoutes(
                   mode: mode,
                   base: _parentOf(state.uri.path),
                   playlistId: state.pathParameters['playlistId']!,
+                )
+              // WI-045: Folders (S-24), Studio only.
+              : screen == ShellScreens.folders
+              ? FoldersPage(base: _parentOf(state.uri.path))
+              // WI-045: History (S-26), Studio only.
+              : screen == ShellScreens.history
+              ? const HistoryPage()
+              // WI-045: Genre and mood (S-23), Studio only.
+              : screen == ShellScreens.genre
+              ? GenrePage(
+                  genreId: state.pathParameters['genre']!,
+                  base: _baseOf(state.uri.path, screen),
                 )
               // WI-039: Settings (S-60), both modes.
               : screen == ShellScreens.settings
