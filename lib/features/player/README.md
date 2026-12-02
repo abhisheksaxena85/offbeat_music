@@ -63,3 +63,12 @@ left ("24 min") or "Track end".
 Screens never touch the handler: they read the providers and call the
 actions. Shuffle and repeat "on" are not drawn in the accent
 (`design-direction.md` §2.2 does not list them).
+
+## Studio tab — S-14 (WI-040)
+
+Studio only: one page, one layout (`presentation/studio/`).
+
+| File | Holds |
+|---|---|
+| `presentation/shared/studio_hub_page.dart` | `StudioHubPage` (the `/x/studio` tab): live values from the settings (crossfade, speed), the sleep timer and `currentAudioOutputProvider` (Now Playing's output words, `StudioNowPlayingChips.outputLabel`); the equalizer card shows `EqSettings.initial` (Off, flat) until WI-041 exposes the current route's EQ. Links below the tab: Equalizer (S-50), Crossfade and Speed (S-51), Sleep timer (S-36 sheet), Output (S-37), Car mode (S-40). `studioHubEqualizerText`, `studioHubCrossfadeText`, `studioHubSleepTimerText`, `studioHubSpeedText` ("Normal", "1.25×") |
+| `presentation/studio/studio_hub_view.dart` | `B-S14-Studio`: `StudioHubValues`, `StudioHubActions`, `StudioHubView` (display-m heading, the card, a two-column grid whose rows share the taller tile's height), `StudioHubEqCard` (one link), `StudioHubEqBands` (seven bands, ±12 dB over 56 px; `text-2` fills, not the accent, §2.2), `StudioHubTile` (92 px minimum, one link reading "Title. Value"). No Visualizer tile (ADR-008) |

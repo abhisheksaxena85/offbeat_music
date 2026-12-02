@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show ThemeMode;
 
+import '../../library/domain/library_sort.dart';
 import 'eq_settings.dart';
 import 'fixed_accent.dart';
 import 'settings_values.dart';
@@ -129,6 +130,30 @@ abstract interface class SettingsRepository {
   /// relaunch.
   DateTime? get lastScanAt;
   Future<void> setLastScanAt(DateTime at);
+
+  // Library choices (S-13; WI-033, stored since WI-040) ----------------------
+
+  /// The list [mode]'s Library shows (its selected type chip). Each mode
+  /// keeps its own.
+  LibraryList libraryListIn(AppMode mode);
+  Future<void> setLibraryListIn(AppMode mode, LibraryList list);
+
+  /// The order picked for each list of [mode]'s Library; a list not in the
+  /// map is in its [LibraryList.defaultSort]. A stored order the list does
+  /// not offer reads as not picked.
+  Map<LibraryList, LibrarySort> librarySortsIn(AppMode mode);
+
+  /// Throws [ArgumentError], storing nothing, when [list] does not offer
+  /// [sort] ([LibraryList.sorts]).
+  Future<void> setLibrarySortIn(
+    AppMode mode,
+    LibraryList list,
+    LibrarySort sort,
+  );
+
+  /// List or grid in [mode]'s Library.
+  LibraryLayout libraryLayoutIn(AppMode mode);
+  Future<void> setLibraryLayoutIn(AppMode mode, LibraryLayout layout);
 }
 
 /// Values a setting has until the person changes it, as drawn on the
@@ -163,6 +188,12 @@ abstract final class SettingsDefaults {
   static const Set<String> excludedFolders = {};
 
   static const DateTime? lastScanAt = null;
+
+  /// The Library opens on Playlists, each list in its default order, as a
+  /// list (WI-033).
+  static const LibraryList libraryList = LibraryList.playlists;
+  static const Map<LibraryList, LibrarySort> librarySorts = {};
+  static const LibraryLayout libraryLayout = LibraryLayout.list;
 }
 
 /// Ranges of the settings that take a number.

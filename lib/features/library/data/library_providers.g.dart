@@ -1486,6 +1486,95 @@ final class ListeningSinceFamily extends $Family
   String toString() => r'listeningSinceProvider';
 }
 
+/// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+/// from [from].
+
+@ProviderFor(listeningPerDay)
+final listeningPerDayProvider = ListeningPerDayFamily._();
+
+/// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+/// from [from].
+
+final class ListeningPerDayProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Duration>>,
+          List<Duration>,
+          Stream<List<Duration>>
+        >
+    with $FutureModifier<List<Duration>>, $StreamProvider<List<Duration>> {
+  /// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+  /// from [from].
+  ListeningPerDayProvider._({
+    required ListeningPerDayFamily super.from,
+    required (DateTime, int) super.argument,
+  }) : super(
+         retry: null,
+         name: r'listeningPerDayProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$listeningPerDayHash();
+
+  @override
+  String toString() {
+    return r'listeningPerDayProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<Duration>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<Duration>> create(Ref ref) {
+    final argument = this.argument as (DateTime, int);
+    return listeningPerDay(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ListeningPerDayProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$listeningPerDayHash() => r'd57519a443853ca29b9fc50d7ce3552270c2b13a';
+
+/// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+/// from [from].
+
+final class ListeningPerDayFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Duration>>, (DateTime, int)> {
+  ListeningPerDayFamily._()
+    : super(
+        retry: null,
+        name: r'listeningPerDayProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+  /// from [from].
+
+  ListeningPerDayProvider call(DateTime from, int days) =>
+      ListeningPerDayProvider._(argument: (from, days), from: this);
+
+  @override
+  String toString() => r'listeningPerDayProvider';
+}
+
 /// The Library's Pinned row (S-13).
 
 @ProviderFor(pinnedItems)

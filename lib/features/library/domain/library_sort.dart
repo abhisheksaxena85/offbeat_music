@@ -22,7 +22,8 @@ enum LibrarySort {
   dateAdded,
 }
 
-/// The sortable lists of the Library (S-13 type chips).
+/// The sortable lists of the Library (S-13 type chips). Stored by `name`
+/// with their [LibrarySort] (WI-040), so neither enum's names may change.
 enum LibraryList {
   playlists,
   albums,
@@ -50,6 +51,11 @@ enum LibraryList {
     }
   }
 }
+
+/// How Studio's Library lays its list out (S-13 grid toggle). Simple's
+/// Library always lists. Stored by `name` (WI-040), so the names must not
+/// change.
+enum LibraryLayout { list, grid }
 
 /// [text] in the form Library lists compare: trimmed, lower case, Latin
 /// accents removed ("Élan" sorts with "elan", between "Echo" and "Fable").

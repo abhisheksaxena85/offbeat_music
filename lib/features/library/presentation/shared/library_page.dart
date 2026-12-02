@@ -71,7 +71,9 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
-    final choices = ref.watch(libraryControllerProvider);
+    final choices = ref.watch(
+      libraryControllerProvider.select((all) => all[mode]!),
+    );
     final controller = ref.read(libraryControllerProvider.notifier);
     final loaded = ref.watch(libraryContentProvider(mode));
     final files = ref.watch(albumArtworkFilesProvider);
@@ -127,7 +129,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     }
 
     final actions = LibraryActions(
-      onShowList: controller.showList,
+      onShowList: (list) => controller.showList(mode, list),
       onOpenFolders: () => push(ShellScreens.folders.locationUnder(base)),
       // Simple: the name sheet over the Library (A-S63); Studio: the full
       // editor (B-S63). Creating opens the new playlist (WI-035).
@@ -154,12 +156,12 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
           list: choices.list,
           sort: choices.sortOf(choices.list),
           onSort: (sort) {
-            controller.sortBy(sort);
+            controller.sortBy(mode, sort);
             Navigator.of(sheet).pop();
           },
         ),
       ),
-      onToggleLayout: controller.toggleLayout,
+      onToggleLayout: () => controller.toggleLayout(mode),
       onOpen: open,
       onOptions: (entry) => showLibrarySheet(
         context,

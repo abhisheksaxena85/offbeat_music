@@ -94,7 +94,9 @@ final class LibraryApp {
 
   String location() => Uri.decodeComponent(router.state.uri.toString());
 
-  LibraryChoices get choices => container.read(libraryControllerProvider);
+  /// This mode's Library choices.
+  LibraryChoices get choices =>
+      container.read(libraryControllerProvider.notifier).choicesIn(mode);
 
   /// The Library's vertical scroll view.
   Finder scroll() => find.descendant(

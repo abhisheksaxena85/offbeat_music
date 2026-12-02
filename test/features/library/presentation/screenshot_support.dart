@@ -51,11 +51,20 @@ const DockTrack _dockTrack = DockTrack(
 /// [screen] in the artboard's phone under [mode]'s fade and dock; a
 /// [sheet] (WI-035) covers them all, on the theme's scrim, at the bottom.
 class ArtboardPhone extends StatelessWidget {
-  const ArtboardPhone(this.mode, this.screen, {super.key, this.sheet});
+  const ArtboardPhone(
+    this.mode,
+    this.screen, {
+    super.key,
+    this.sheet,
+    this.tab = ShellTab.home,
+  });
 
   final AppMode mode;
   final Widget screen;
   final Widget? sheet;
+
+  /// The dock's selected tab (WI-040: the Studio tab's artboard).
+  final ShellTab tab;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +94,7 @@ class ArtboardPhone extends StatelessWidget {
               bottom: OffbeatDockGeometry.bottomMargin,
               child: simple
                   ? SimpleDock(
-                      currentTab: ShellTab.home,
+                      currentTab: tab,
                       onTabSelected: (_) {},
                       track: _dockTrack,
                       playing: true,
@@ -95,7 +104,7 @@ class ArtboardPhone extends StatelessWidget {
                       onPlayPause: () {},
                     )
                   : StudioDock(
-                      currentTab: ShellTab.home,
+                      currentTab: tab,
                       onTabSelected: (_) {},
                       track: _dockTrack,
                       playing: true,
@@ -133,6 +142,7 @@ Future<void> captureArtboard(
   void Function()? check,
   String directory = screenshotDir,
   Widget? sheet,
+  ShellTab tab = ShellTab.home,
 }) async {
   // flutter_test draws shadows without their blur by default; the
   // screenshot shows them as a phone does. Restored before the test ends
@@ -145,7 +155,7 @@ Future<void> captureArtboard(
       alignment: Alignment.topLeft,
       child: RepaintBoundary(
         key: key,
-        child: ArtboardPhone(mode, screen, sheet: sheet),
+        child: ArtboardPhone(mode, screen, sheet: sheet, tab: tab),
       ),
     ),
     theme: accentTheme(),

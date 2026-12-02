@@ -170,6 +170,12 @@ Stream<List<TrackPlays>> trackPlays(Ref ref, {required DateTime before}) =>
 Stream<ListeningSummary> listeningSince(Ref ref, DateTime since) =>
     ref.watch(libraryListingsProvider).listeningSince(since);
 
+/// You's "This week" bars (S-15, WI-040): listening on each of [days] days
+/// from [from].
+@riverpod
+Stream<List<Duration>> listeningPerDay(Ref ref, DateTime from, int days) =>
+    ref.watch(libraryListingsProvider).listeningPerDay(from, days: days);
+
 /// The Library's Pinned row (S-13).
 @riverpod
 Stream<List<PinnedItem>> pinnedItems(Ref ref) =>

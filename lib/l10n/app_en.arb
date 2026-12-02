@@ -1788,5 +1788,119 @@
   "appearanceRound": "Round",
   "@appearanceRound": {
     "description": "Sleeve corners option."
+  },
+  "studioHubTitle": "Studio",
+  "@studioHubTitle": {
+    "description": "B-S14 heading of the Studio tab (S-14)."
+  },
+  "studioHubEqualizer": "Equalizer",
+  "@studioHubEqualizer": {
+    "description": "B-S14 equalizer preview card: opens the Equalizer (S-50)."
+  },
+  "studioHubOff": "Off",
+  "@studioHubOff": {
+    "description": "B-S14 value of a tool that is off (Equalizer, Crossfade, Sleep timer)."
+  },
+  "studioHubOn": "On",
+  "@studioHubOn": {
+    "description": "B-S14 value of the Equalizer while it is on (WI-041 names the preset and the output)."
+  },
+  "studioHubCrossfade": "Crossfade",
+  "@studioHubCrossfade": {
+    "description": "B-S14 tile: opens Playback settings (S-51)."
+  },
+  "studioHubCrossfadeSeconds": "{seconds, plural, =1{1 second} other{{seconds} seconds}}",
+  "@studioHubCrossfadeSeconds": {
+    "description": "B-S14 value of the Crossfade tile while crossfade is on.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "studioHubSleepTimer": "Sleep timer",
+  "@studioHubSleepTimer": {
+    "description": "B-S14 tile: opens the sleep timer (S-36)."
+  },
+  "studioHubOutput": "Output",
+  "@studioHubOutput": {
+    "description": "B-S14 tile: opens Output device (S-37)."
+  },
+  "studioHubSpeed": "Speed",
+  "@studioHubSpeed": {
+    "description": "B-S14 tile: opens Playback settings (S-51)."
+  },
+  "studioHubSpeedNormal": "Normal",
+  "@studioHubSpeedNormal": {
+    "description": "B-S14 value of the Speed tile at 1×."
+  },
+  "studioHubSpeedTimes": "{speed}×",
+  "@studioHubSpeedTimes": {
+    "description": "B-S14 value of the Speed tile at another speed, e.g. 1.25×.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "1.25"
+      }
+    }
+  },
+  "studioHubCarMode": "Car mode",
+  "@studioHubCarMode": {
+    "description": "B-S14 tile: opens Car mode (S-40)."
+  },
+  "studioHubCarModeBody": "Big buttons for the road",
+  "@studioHubCarModeBody": {
+    "description": "Sub-line of the Car mode tile."
+  },
+  "youTitle": "You",
+  "@youTitle": {
+    "description": "B-S15 heading of the You tab (S-15)."
+  },
+  "youSubtitle": "Listening on this phone",
+  "@youSubtitle": {
+    "description": "B-S15 line under the heading (no account in v1, ADR-008)."
+  },
+  "youThisWeek": "This week",
+  "@youThisWeek": {
+    "description": "B-S15 week card caption above the time listened; the card opens Listening stats (S-62)."
+  },
+  "youWeekChart": "Listening per day this week. {day} was the longest at {time}.",
+  "@youWeekChart": {
+    "description": "Accessible description of the week card's day bars.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Saturday"
+      },
+      "time": {
+        "type": "String",
+        "example": "1 hr 36 min"
+      }
+    }
+  },
+  "youWeekChartNone": "Listening per day this week. Nothing played yet.",
+  "@youWeekChartNone": {
+    "description": "Accessible description of the week card's day bars before anything was played this week."
+  },
+  "youMore": "More",
+  "@youMore": {
+    "description": "B-S15 caption above the links."
+  },
+  "youListeningStats": "Listening stats",
+  "@youListeningStats": {
+    "description": "B-S15 row: opens Listening stats (S-62)."
+  },
+  "youHistory": "History",
+  "@youHistory": {
+    "description": "B-S15 row: opens History (S-26)."
+  },
+  "youAppearance": "Appearance",
+  "@youAppearance": {
+    "description": "B-S15 row: opens Appearance (S-61); its value is the theme."
+  },
+  "youSettings": "Settings",
+  "@youSettings": {
+    "description": "B-S15 row: opens Settings (S-60)."
   }
 }

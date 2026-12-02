@@ -2,7 +2,8 @@
 // seeded library of WI-023 (240 fictional tracks, 4 playlists, 4 liked
 // songs in the library): type chips per mode, each list in its order, the
 // sort and grid choices (Studio only), pins and the long-press toggle,
-// "Liked songs" in Playlists, and the empty library.
+// "Liked songs" in Playlists, and the empty library. WI-040 session 1:
+// each mode's choices are kept in the settings store, across a restart.
 import 'dart:async';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -18,8 +19,12 @@ import 'package:offbeat_music/features/library/data/source/library_rows.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
 import 'package:offbeat_music/features/library/domain/pin.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_controller.dart';
+import 'package:offbeat_music/features/settings/data/settings_providers.dart';
+import 'package:offbeat_music/features/settings/data/shared_preferences_settings_repository.dart';
+import 'package:offbeat_music/features/settings/domain/settings_repository.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
+import '../../../settings/support.dart';
 import '../../data/seeded_library.dart';
 
 void main() {
@@ -27,15 +32,18 @@ void main() {
   late ProviderContainer container;
   late DateTime now;
   late DriftLibraryListings listings;
+  late SettingsRepository store;
 
   ProviderContainer containerFor(
     AppDatabase database, {
     List<Override> overrides = const [],
+    SettingsRepository? settings,
   }) {
     final created = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(database),
         libraryNowProvider.overrideWithValue(() => now),
+        settingsRepositoryProvider.overrideWithValue(settings ?? store),
         ...overrides,
       ],
       // A failing list stays failed (no automatic retry in the tests).
@@ -51,6 +59,7 @@ void main() {
   setUp(() async {
     db = await openSeededLibrary();
     now = DateTime.utc(2026, 12, 1, 10);
+    store = await freshStore();
     container = containerFor(db);
     listings = DriftLibraryListings(db);
   });
@@ -123,8 +132,8 @@ void main() {
 
   group('lists', () {
     test('opens on Playlists, most recent first, as a list', () async {
-      expect(container.read(libraryControllerProvider), const LibraryChoices());
       for (final mode in AppMode.values) {
+        expect(controller().choicesIn(mode), const LibraryChoices());
         final shown = await content(mode);
         expect(shown.list, LibraryList.playlists);
         expect(shown.sort, LibrarySort.recent);
@@ -142,7 +151,7 @@ void main() {
     });
 
     test('a chip shows its list in the default order', () async {
-      controller().showList(LibraryList.albums);
+      controller().showList(AppMode.simple, LibraryList.albums);
       final albums = await content(
         AppMode.simple,
         where: (c) => c.list == LibraryList.albums,
@@ -153,7 +162,7 @@ void main() {
       );
       expect((albums.items as LibraryAlbumItems).albums, hasLength(24));
 
-      controller().showList(LibraryList.artists);
+      controller().showList(AppMode.simple, LibraryList.artists);
       final artists = await content(
         AppMode.simple,
         where: (c) => c.list == LibraryList.artists,
@@ -164,7 +173,7 @@ void main() {
       );
       expect((artists.items as LibraryArtistItems).artists, hasLength(8));
 
-      controller().showList(LibraryList.songs);
+      controller().showList(AppMode.studio, LibraryList.songs);
       final songs = await content(
         AppMode.studio,
         where: (c) => c.list == LibraryList.songs,
@@ -176,17 +185,26 @@ void main() {
       expect((songs.items as LibrarySongItems).songs, hasLength(240));
     });
 
-    test('the chosen list is shared by both modes', () async {
-      controller().showList(LibraryList.artists);
-      for (final mode in AppMode.values) {
-        expect(
-          (await content(
-            mode,
-            where: (c) => c.list == LibraryList.artists,
-          )).items,
-          isA<LibraryArtistItems>(),
-        );
-      }
+    test('each mode keeps its own list', () async {
+      controller().showList(AppMode.studio, LibraryList.artists);
+      expect(
+        (await content(
+          AppMode.studio,
+          where: (c) => c.list == LibraryList.artists,
+        )).items,
+        isA<LibraryArtistItems>(),
+      );
+      expect((await content(AppMode.simple)).list, LibraryList.playlists);
+
+      controller().showList(AppMode.simple, LibraryList.songs);
+      expect(
+        (await content(
+          AppMode.simple,
+          where: (c) => c.list == LibraryList.songs,
+        )).items,
+        isA<LibrarySongItems>(),
+      );
+      expect(controller().choicesIn(AppMode.studio).list, LibraryList.artists);
     });
 
     test('a failing list fails the Library with its error', () async {
@@ -230,8 +248,8 @@ void main() {
   group('sort (Studio)', () {
     test('orders the shown list; the other lists keep theirs', () async {
       controller()
-        ..showList(LibraryList.albums)
-        ..sortBy(LibrarySort.alphabetical);
+        ..showList(AppMode.studio, LibraryList.albums)
+        ..sortBy(AppMode.studio, LibrarySort.alphabetical);
       final albums = await content(
         AppMode.studio,
         where: (c) =>
@@ -244,14 +262,14 @@ void main() {
         ),
       );
 
-      controller().showList(LibraryList.songs);
+      controller().showList(AppMode.studio, LibraryList.songs);
       final songs = await content(
         AppMode.studio,
         where: (c) => c.list == LibraryList.songs,
       );
       expect(songs.sort, LibrarySort.recent);
 
-      controller().showList(LibraryList.albums);
+      controller().showList(AppMode.studio, LibraryList.albums);
       expect(
         (await content(
           AppMode.studio,
@@ -263,9 +281,9 @@ void main() {
 
     test('every order a list offers, in that order', () async {
       for (final list in LibraryList.values) {
-        controller().showList(list);
+        controller().showList(AppMode.studio, list);
         for (final sort in list.sorts) {
-          controller().sortBy(sort);
+          controller().sortBy(AppMode.studio, sort);
           final shown = await content(
             AppMode.studio,
             where: (c) => c.list == list && c.sort == sort,
@@ -291,20 +309,22 @@ void main() {
     });
 
     test('an order the list does not offer is refused, nothing changes', () {
-      controller().showList(LibraryList.artists);
-      final before = container.read(libraryControllerProvider);
+      controller().showList(AppMode.studio, LibraryList.artists);
+      final before = controller().choicesIn(AppMode.studio);
       expect(
-        () => controller().sortBy(LibrarySort.artist),
+        () => controller().sortBy(AppMode.studio, LibrarySort.artist),
         throwsArgumentError,
       );
-      expect(container.read(libraryControllerProvider), before);
+      expect(controller().choicesIn(AppMode.studio), before);
     });
 
     test('Simple keeps the default order and the list layout', () async {
-      controller()
-        ..showList(LibraryList.songs)
-        ..sortBy(LibrarySort.alphabetical)
-        ..setLayout(LibraryLayout.grid);
+      for (final mode in AppMode.values) {
+        controller()
+          ..showList(mode, LibraryList.songs)
+          ..sortBy(mode, LibrarySort.alphabetical)
+          ..setLayout(mode, LibraryLayout.grid);
+      }
       final studio = await content(
         AppMode.studio,
         where: (c) => c.list == LibraryList.songs,
@@ -324,7 +344,7 @@ void main() {
       );
       // Studio's choice stays for the sort sheet.
       expect(
-        container.read(libraryControllerProvider).sortOf(LibraryList.songs),
+        controller().choicesIn(AppMode.studio).sortOf(LibraryList.songs),
         LibrarySort.alphabetical,
       );
     });
@@ -332,7 +352,7 @@ void main() {
 
   group('grid toggle (Studio)', () {
     test('switches between list and grid for every list', () async {
-      controller().toggleLayout();
+      controller().toggleLayout(AppMode.studio);
       expect(
         (await content(
           AppMode.studio,
@@ -340,7 +360,7 @@ void main() {
         )).list,
         LibraryList.playlists,
       );
-      controller().showList(LibraryList.albums);
+      controller().showList(AppMode.studio, LibraryList.albums);
       expect(
         (await content(
           AppMode.studio,
@@ -348,7 +368,7 @@ void main() {
         )).layout,
         LibraryLayout.grid,
       );
-      controller().toggleLayout();
+      controller().toggleLayout(AppMode.studio);
       expect(
         (await content(
           AppMode.studio,
@@ -363,13 +383,14 @@ void main() {
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
           libraryNowProvider.overrideWithValue(() => now),
+          settingsRepositoryProvider.overrideWithValue(store),
         ],
       );
       addTearDown(fresh.dispose);
       controller(fresh)
-        ..showList(LibraryList.albums)
-        ..sortBy(LibrarySort.artist)
-        ..toggleLayout();
+        ..showList(AppMode.studio, LibraryList.albums)
+        ..sortBy(AppMode.studio, LibrarySort.artist)
+        ..toggleLayout(AppMode.studio);
       // Open the Library, close it (its content is disposed), open again.
       final first = fresh.listen(
         libraryContentProvider(AppMode.studio),
@@ -386,6 +407,61 @@ void main() {
       final shown = await content(AppMode.studio, from: fresh);
       expect(shown.list, LibraryList.albums);
       expect(shown.sort, LibrarySort.artist);
+      expect(shown.layout, LibraryLayout.grid);
+    });
+  });
+
+  group('kept across a restart (WI-040)', () {
+    test('each mode opens on the list, orders and layout it was left '
+        'with', () async {
+      controller()
+        ..showList(AppMode.studio, LibraryList.albums)
+        ..sortBy(AppMode.studio, LibrarySort.artist)
+        ..showList(AppMode.studio, LibraryList.songs)
+        ..sortBy(AppMode.studio, LibrarySort.alphabetical)
+        ..toggleLayout(AppMode.studio)
+        ..showList(AppMode.simple, LibraryList.artists);
+      await pumpEventQueue(); // the writes reach the device store
+      container.dispose();
+
+      final restarted = containerFor(db, settings: await restartApp());
+      container = restarted; // disposed by tearDown
+      final studio = await content(AppMode.studio);
+      expect(studio.list, LibraryList.songs);
+      expect(studio.sort, LibrarySort.alphabetical);
+      expect(studio.layout, LibraryLayout.grid);
+      expect(
+        studio.items,
+        LibrarySongItems(await listings.songs(LibrarySort.alphabetical).first),
+      );
+      expect(
+        controller().choicesIn(AppMode.studio).sortOf(LibraryList.albums),
+        LibrarySort.artist,
+      );
+      final simple = await content(AppMode.simple);
+      expect(simple.list, LibraryList.artists);
+      expect(simple.sort, LibrarySort.recent);
+      expect(simple.layout, LibraryLayout.list);
+    });
+
+    test('a write the phone refuses keeps the choice while the app '
+        'runs', () async {
+      final refusing = containerFor(
+        db,
+        settings: SharedPreferencesSettingsRepository(
+          RefusingPreferences(const {}),
+        ),
+      );
+      addTearDown(refusing.dispose);
+      controller(refusing)
+        ..showList(AppMode.studio, LibraryList.albums)
+        ..toggleLayout(AppMode.studio);
+      await pumpEventQueue();
+      final shown = await content(
+        AppMode.studio,
+        from: refusing,
+        where: (c) => c.list == LibraryList.albums,
+      );
       expect(shown.layout, LibraryLayout.grid);
     });
   });
@@ -519,7 +595,7 @@ void main() {
     test('fills while a scan writes the first songs', () async {
       emptyContainer
           .read(libraryControllerProvider.notifier)
-          .showList(LibraryList.albums);
+          .showList(AppMode.simple, LibraryList.albums);
       expect(
         (await content(
           AppMode.simple,

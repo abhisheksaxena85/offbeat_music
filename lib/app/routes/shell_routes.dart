@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/tokens/motion.dart';
+import '../../features/history/presentation/shared/you_page.dart';
 import '../../features/library/presentation/shared/add_to_playlist.dart';
 import '../../features/library/presentation/shared/album_page.dart';
 import '../../features/library/presentation/shared/artist_page.dart';
@@ -11,6 +12,7 @@ import '../../features/library/presentation/shared/playlist_page.dart';
 import '../../features/library/presentation/shared/track_options.dart';
 import '../../features/player/presentation/shared/now_playing_page.dart';
 import '../../features/player/presentation/shared/sleep_timer_sheet.dart';
+import '../../features/player/presentation/shared/studio_hub_page.dart';
 import '../../features/player/presentation/shared/up_next_page.dart';
 import '../../features/player/presentation/shared/up_next_parts.dart';
 import '../../features/search/presentation/shared/search_page.dart';
@@ -40,8 +42,8 @@ typedef ShellBuilder = Widget Function(
 /// Edit playlist, and Add to playlist (a sheet, WI-035); Now Playing is its
 /// page (WI-036, above the shell); Up Next and Lyrics are one sheet over it
 /// (WI-037), opened on either tab; Track options and Sleep timer are sheets
-/// (WI-038); Settings and Appearance are their pages (WI-039); every other
-/// page is a
+/// (WI-038); Settings and Appearance are their pages (WI-039); the Studio
+/// and You tabs are their pages (WI-040); every other page is a
 /// [RoutePlaceholderPage] until its screen's work item.
 StatefulShellRoute shellRoute(
   AppMode mode, {
@@ -63,6 +65,10 @@ StatefulShellRoute shellRoute(
                   ? SearchPage(mode: mode)
                   : tab == ShellTab.library
                   ? LibraryPage(mode: mode)
+                  : tab == ShellTab.studio
+                  ? const StudioHubPage()
+                  : tab == ShellTab.you
+                  ? const YouPage()
                   : RoutePlaceholderPage(
                       location: state.uri.path,
                       screen: '${tab.screenId} ${tab.name}',

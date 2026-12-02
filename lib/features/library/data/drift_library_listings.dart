@@ -460,6 +460,38 @@ SELECT
           row.readNullable<String>('top_artist'),
         ),
       );
+
+  @override
+  Stream<List<Duration>> listeningPerDay(DateTime from, {required int days}) {
+    if (days <= 0) {
+      throw ArgumentError.value(days, 'days', 'Must be positive');
+    }
+    final local = from.toLocal();
+    final starts = [
+      for (var i = 0; i <= days; i++)
+        DateTime(local.year, local.month, local.day + i),
+    ];
+    final events = _db.playEvents;
+    final query = _db.selectOnly(events)
+      ..addColumns([events.playedAt, events.listenedMs])
+      ..where(
+        events.playedAt.isBiggerOrEqualValue(storedDateTime(starts.first)) &
+            events.playedAt.isSmallerThanValue(storedDateTime(starts.last)),
+      );
+    return query.watch().map((rows) {
+      final ms = List<int>.filled(days, 0);
+      for (final row in rows) {
+        final at = row.read(events.playedAt)!;
+        // The last day that starts at or before the play.
+        var day = days - 1;
+        while (day > 0 && at.isBefore(starts[day])) {
+          day--;
+        }
+        ms[day] += row.read(events.listenedMs)!;
+      }
+      return [for (final value in ms) Duration(milliseconds: value)];
+    });
+  }
 }
 
 /// A playlist row as the Library lists it: smart playlists have no entry

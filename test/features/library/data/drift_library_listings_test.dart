@@ -2,6 +2,7 @@
 import 'package:drift/drift.dart' hide isNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
+import 'package:offbeat_music/core/database/stored_date_time.dart';
 import 'package:offbeat_music/features/library/data/drift_library_listings.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
 import 'package:offbeat_music/features/library/domain/library_listings.dart';
@@ -764,6 +765,78 @@ void main() {
         ListeningSummary.none,
         ListeningSummary(const Duration(seconds: 90), seedArtists[0]),
       ]);
+    });
+  });
+
+  // WI-040: You's "This week" bars.
+  group('listening per day', () {
+    // A week after the seed's plays, in local time: Monday 7 September 2026.
+    final monday = DateTime(2026, 9, 7);
+
+    Future<void> listenAt(DateTime at, int ms, [String? trackId]) => db
+        .into(db.playEvents)
+        .insert(
+          PlayEventsCompanion.insert(
+            trackId: trackId ?? seedTrackId(0, 0).value,
+            playedAt: storedDateTime(at),
+            listenedMs: ms,
+          ),
+        );
+
+    test('seven zero days when nothing was played', () async {
+      expect(
+        await listings.listeningPerDay(monday, days: 7).first,
+        List.filled(7, Duration.zero),
+      );
+    });
+
+    test('each play counts on the local day it started; days outside the '
+        'range are left out', () async {
+      await listenAt(monday.subtract(const Duration(minutes: 1)), 60000);
+      await listenAt(monday, 30000);
+      await listenAt(DateTime(2026, 9, 7, 23, 59), 90000);
+      await listenAt(DateTime(2026, 9, 8), 60000);
+      await listenAt(DateTime(2026, 9, 12, 18), 600000, 'ms:99999');
+      await listenAt(DateTime(2026, 9, 13, 23, 59, 59), 1000);
+      await listenAt(DateTime(2026, 9, 14), 60000);
+
+      expect(await listings.listeningPerDay(monday, days: 7).first, [
+        const Duration(minutes: 2),
+        const Duration(minutes: 1),
+        Duration.zero,
+        Duration.zero,
+        Duration.zero,
+        const Duration(minutes: 10), // a removed track counts too
+        const Duration(seconds: 1),
+      ]);
+    });
+
+    test('starts at the day of a time within it', () async {
+      await listenAt(DateTime(2026, 9, 7, 8), 60000);
+      expect(
+        await listings.listeningPerDay(DateTime(2026, 9, 7, 20), days: 1).first,
+        [const Duration(minutes: 1)],
+      );
+    });
+
+    test('follows new plays', () async {
+      final emitted = listings
+          .listeningPerDay(monday, days: 2)
+          .take(2)
+          .toList();
+      await pumpEventQueue();
+      await listenAt(DateTime(2026, 9, 8, 9), 45000);
+      expect(await emitted, [
+        [Duration.zero, Duration.zero],
+        [Duration.zero, const Duration(seconds: 45)],
+      ]);
+    });
+
+    test('a range of no days is refused', () {
+      expect(
+        () => listings.listeningPerDay(monday, days: 0),
+        throwsArgumentError,
+      );
     });
   });
 }

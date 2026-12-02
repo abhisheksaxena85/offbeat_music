@@ -10,6 +10,7 @@ import 'package:offbeat_music/app/routes.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/app/shells/simple/simple_shell.dart';
 import 'package:offbeat_music/app/shells/studio/studio_shell.dart';
+import 'package:offbeat_music/features/history/presentation/shared/you_page.dart';
 import 'package:offbeat_music/features/home/presentation/simple/simple_home_page.dart';
 import 'package:offbeat_music/features/home/presentation/studio/studio_home_page.dart';
 import 'package:offbeat_music/features/library/presentation/shared/album_page.dart';
@@ -21,6 +22,7 @@ import 'package:offbeat_music/features/library/presentation/shared/playlist_page
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/player/presentation/shared/now_playing_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/sleep_timer_sheet.dart';
+import 'package:offbeat_music/features/player/presentation/shared/studio_hub_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/up_next_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
@@ -96,7 +98,7 @@ void main() {
         // (WI-035; no playlist 7 either), New and Edit playlist and Add to
         // playlist (a sheet; WI-035), Now Playing (WI-036), Track options and
         // Sleep timer (sheets; WI-038), Settings and Appearance (WI-039); every other route is still a
-        // placeholder.
+        // placeholder. WI-040: the Studio tab is its hub, You its page.
         final searchTab = AppRoutes.tab(mode, ShellTab.search);
         final libraryTab = AppRoutes.tab(mode, ShellTab.library);
         final page = location == AppRoutes.home(AppMode.simple)
@@ -109,6 +111,10 @@ void main() {
             ? find.byType(SearchResultsPage)
             : location == libraryTab
             ? find.byType(LibraryPage)
+            : location == AppRoutes.tab(AppMode.studio, ShellTab.studio)
+            ? find.byType(StudioHubPage)
+            : location == AppRoutes.tab(AppMode.studio, ShellTab.you)
+            ? find.byType(YouPage)
             : location.endsWith('/album/7')
             ? find.byType(AlbumPage)
             : location.endsWith('/artist/7')

@@ -1397,4 +1397,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceRound => 'Round';
+
+  @override
+  String get studioHubTitle => 'Studio';
+
+  @override
+  String get studioHubEqualizer => 'Equalizer';
+
+  @override
+  String get studioHubOff => 'Off';
+
+  @override
+  String get studioHubOn => 'On';
+
+  @override
+  String get studioHubCrossfade => 'Crossfade';
+
+  @override
+  String studioHubCrossfadeSeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get studioHubSleepTimer => 'Sleep timer';
+
+  @override
+  String get studioHubOutput => 'Output';
+
+  @override
+  String get studioHubSpeed => 'Speed';
+
+  @override
+  String get studioHubSpeedNormal => 'Normal';
+
+  @override
+  String studioHubSpeedTimes(String speed) {
+    return '$speed×';
+  }
+
+  @override
+  String get studioHubCarMode => 'Car mode';
+
+  @override
+  String get studioHubCarModeBody => 'Big buttons for the road';
+
+  @override
+  String get youTitle => 'You';
+
+  @override
+  String get youSubtitle => 'Listening on this phone';
+
+  @override
+  String get youThisWeek => 'This week';
+
+  @override
+  String youWeekChart(String day, String time) {
+    return 'Listening per day this week. $day was the longest at $time.';
+  }
+
+  @override
+  String get youWeekChartNone =>
+      'Listening per day this week. Nothing played yet.';
+
+  @override
+  String get youMore => 'More';
+
+  @override
+  String get youListeningStats => 'Listening stats';
+
+  @override
+  String get youHistory => 'History';
+
+  @override
+  String get youAppearance => 'Appearance';
+
+  @override
+  String get youSettings => 'Settings';
 }

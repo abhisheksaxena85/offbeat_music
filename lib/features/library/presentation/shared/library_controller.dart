@@ -1,8 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../history/domain/play_source.dart';
 import '../../../player/data/queue_providers.dart';
 import '../../../playlists/data/like_providers.dart';
+import '../../../settings/data/settings_providers.dart';
+import '../../../settings/domain/settings_repository.dart';
 import '../../../settings/domain/settings_values.dart';
 import '../../data/library_providers.dart';
 import '../../domain/album.dart';
@@ -12,6 +19,8 @@ import '../../domain/pin.dart';
 import '../../domain/playlist_summary.dart';
 import '../../domain/track.dart';
 
+export '../../domain/library_sort.dart' show LibraryLayout;
+
 part 'library_controller.g.dart';
 
 // The shared Library controller (S-13, S-72; WI-033): Simple's Library and
@@ -19,10 +28,6 @@ part 'library_controller.g.dart';
 // their layouts differ (ADR-001). The lists are WI-023's watched queries,
 // so the Library refreshes while a scan fills it, after a play (recent
 // order) and when a pin or playlist changes.
-
-/// How Studio's Library lays its list out (S-13 grid toggle). Simple's
-/// Library always lists.
-enum LibraryLayout { list, grid }
 
 /// A type chip of the Library (S-13), in the artboards' order.
 enum LibraryChip {
@@ -53,8 +58,8 @@ enum LibraryChip {
       values.firstWhere((chip) => chip.list == list);
 }
 
-/// What the person chose on the Library: the list (type chip), each list's
-/// order and the layout. Only Studio offers the order and the layout
+/// What the person chose on one mode's Library: the list (type chip), each
+/// list's order and the layout. Only Studio offers the order and the layout
 /// ([sortIn], [layoutIn]); Simple uses each list's default order, as a
 /// list.
 final class LibraryChoices {
@@ -136,40 +141,77 @@ typedef LibraryNow = DateTime Function();
 @Riverpod(keepAlive: true)
 LibraryNow libraryNow(Ref ref) => DateTime.now;
 
-/// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
-/// the app runs, so the Library shows the same list, order and layout when
-/// the person comes back to it (and after a mode switch); not stored across
-/// launches.
+/// Each mode's Library choices ([LibraryChoices]) and the pin actions.
+///
+/// The choices are kept in the settings store (WI-040), each mode its own:
+/// [build] reads them, so the Library opens on the list, orders and layout
+/// it was left with, after a mode switch and after a relaunch. Each action
+/// shows its change at once and then stores it; a write the phone refuses
+/// keeps the choice until the app closes.
 @Riverpod(keepAlive: true)
 class LibraryController extends _$LibraryController {
   @override
-  LibraryChoices build() => const LibraryChoices();
-
-  /// Shows [list] (a type chip tapped).
-  void showList(LibraryList list) {
-    if (state.list != list) state = state.copyWith(list: list);
+  Map<AppMode, LibraryChoices> build() {
+    final store = ref.watch(settingsRepositoryProvider);
+    return Map.unmodifiable({
+      for (final mode in AppMode.values)
+        mode: LibraryChoices(
+          list: store.libraryListIn(mode),
+          sorts: store.librarySortsIn(mode),
+          layout: store.libraryLayoutIn(mode),
+        ),
+    });
   }
 
-  /// Orders the shown list by [sort] (Studio's sort sheet); the other
-  /// lists keep theirs. Throws [ArgumentError], changing nothing, when the
-  /// list does not offer [sort] ([LibraryList.sorts]).
-  void sortBy(LibrarySort sort) {
-    final list = state.list;
+  /// [mode]'s choices.
+  LibraryChoices choicesIn(AppMode mode) => state[mode]!;
+
+  /// Shows [list] in [mode]'s Library (a type chip tapped).
+  void showList(AppMode mode, LibraryList list) {
+    if (choicesIn(mode).list == list) return;
+    _update(mode, choicesIn(mode).copyWith(list: list));
+    _store((store) => store.setLibraryListIn(mode, list));
+  }
+
+  /// Orders the list shown in [mode]'s Library by [sort] (Studio's sort
+  /// sheet); the other lists keep theirs. Throws [ArgumentError], changing
+  /// nothing, when the list does not offer [sort] ([LibraryList.sorts]).
+  void sortBy(AppMode mode, LibrarySort sort) {
+    final choices = choicesIn(mode);
+    final list = choices.list;
     list.checkSort(sort);
-    if (state.sortOf(list) == sort) return;
-    state = state.copyWith(sorts: {...state.sorts, list: sort});
+    if (choices.sortOf(list) == sort) return;
+    _update(mode, choices.copyWith(sorts: {...choices.sorts, list: sort}));
+    _store((store) => store.setLibrarySortIn(mode, list, sort));
   }
 
-  /// Shows the lists as [layout] (Studio's grid toggle).
-  void setLayout(LibraryLayout layout) {
-    if (state.layout != layout) state = state.copyWith(layout: layout);
+  /// Shows [mode]'s lists as [layout] (Studio's grid toggle).
+  void setLayout(AppMode mode, LibraryLayout layout) {
+    if (choicesIn(mode).layout == layout) return;
+    _update(mode, choicesIn(mode).copyWith(layout: layout));
+    _store((store) => store.setLibraryLayoutIn(mode, layout));
   }
 
-  /// Switches between list and grid.
-  void toggleLayout() => setLayout(switch (state.layout) {
-    LibraryLayout.list => LibraryLayout.grid,
-    LibraryLayout.grid => LibraryLayout.list,
-  });
+  /// Switches [mode]'s Library between list and grid.
+  void toggleLayout(AppMode mode) =>
+      setLayout(mode, switch (choicesIn(mode).layout) {
+        LibraryLayout.list => LibraryLayout.grid,
+        LibraryLayout.grid => LibraryLayout.list,
+      });
+
+  void _update(AppMode mode, LibraryChoices choices) =>
+      state = Map.unmodifiable({...state, mode: choices});
+
+  /// Stores a choice in the background; a refused write is logged, not
+  /// shown: the choice still holds while the app runs.
+  void _store(Future<void> Function(SettingsRepository store) write) {
+    final store = ref.read(settingsRepositoryProvider);
+    unawaited(
+      Future<void>.sync(() => write(store)).catchError((Object error) {
+        debugPrint('Library choice not stored: $error');
+      }, test: (error) => error is SettingsWriteException),
+    );
+  }
 
   /// Plays [songs] (the Songs list as shown) from [track] (a tapped row),
   /// started from [PlaySource.other] (the Songs list is not an album, an
@@ -370,7 +412,9 @@ final class LibraryContent {
 /// behind it changes.
 @riverpod
 Future<LibraryContent> libraryContent(Ref ref, AppMode mode) async {
-  final choices = ref.watch(libraryControllerProvider);
+  final choices = ref.watch(
+    libraryControllerProvider.select((all) => all[mode]!),
+  );
   final list = choices.list;
   final sort = choices.sortIn(mode, list);
   // Every list is watched before the first await (a change rebuilds the

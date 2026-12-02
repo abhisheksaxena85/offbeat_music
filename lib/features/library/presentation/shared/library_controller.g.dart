@@ -50,24 +50,33 @@ final class LibraryNowProvider
 
 String _$libraryNowHash() => r'3d389e632d6973ef97e8d9f5b71678e139f3a3be';
 
-/// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
-/// the app runs, so the Library shows the same list, order and layout when
-/// the person comes back to it (and after a mode switch); not stored across
-/// launches.
+/// Each mode's Library choices ([LibraryChoices]) and the pin actions.
+///
+/// The choices are kept in the settings store (WI-040), each mode its own:
+/// [build] reads them, so the Library opens on the list, orders and layout
+/// it was left with, after a mode switch and after a relaunch. Each action
+/// shows its change at once and then stores it; a write the phone refuses
+/// keeps the choice until the app closes.
 
 @ProviderFor(LibraryController)
 final libraryControllerProvider = LibraryControllerProvider._();
 
-/// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
-/// the app runs, so the Library shows the same list, order and layout when
-/// the person comes back to it (and after a mode switch); not stored across
-/// launches.
+/// Each mode's Library choices ([LibraryChoices]) and the pin actions.
+///
+/// The choices are kept in the settings store (WI-040), each mode its own:
+/// [build] reads them, so the Library opens on the list, orders and layout
+/// it was left with, after a mode switch and after a relaunch. Each action
+/// shows its change at once and then stores it; a write the phone refuses
+/// keeps the choice until the app closes.
 final class LibraryControllerProvider
-    extends $NotifierProvider<LibraryController, LibraryChoices> {
-  /// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
-  /// the app runs, so the Library shows the same list, order and layout when
-  /// the person comes back to it (and after a mode switch); not stored across
-  /// launches.
+    extends $NotifierProvider<LibraryController, Map<AppMode, LibraryChoices>> {
+  /// Each mode's Library choices ([LibraryChoices]) and the pin actions.
+  ///
+  /// The choices are kept in the settings store (WI-040), each mode its own:
+  /// [build] reads them, so the Library opens on the list, orders and layout
+  /// it was left with, after a mode switch and after a relaunch. Each action
+  /// shows its change at once and then stores it; a write the phone refuses
+  /// keeps the choice until the app closes.
   LibraryControllerProvider._()
     : super(
         from: null,
@@ -87,32 +96,41 @@ final class LibraryControllerProvider
   LibraryController create() => LibraryController();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(LibraryChoices value) {
+  Override overrideWithValue(Map<AppMode, LibraryChoices> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<LibraryChoices>(value),
+      providerOverride: $SyncValueProvider<Map<AppMode, LibraryChoices>>(value),
     );
   }
 }
 
-String _$libraryControllerHash() => r'1a6d88a4e6596161065ed95fe44da104abebd798';
+String _$libraryControllerHash() => r'ace3a56205fc965b6f961a9ca73bb7818181b1f1';
 
-/// The Library's choices ([LibraryChoices]) and its pin actions. Kept while
-/// the app runs, so the Library shows the same list, order and layout when
-/// the person comes back to it (and after a mode switch); not stored across
-/// launches.
+/// Each mode's Library choices ([LibraryChoices]) and the pin actions.
+///
+/// The choices are kept in the settings store (WI-040), each mode its own:
+/// [build] reads them, so the Library opens on the list, orders and layout
+/// it was left with, after a mode switch and after a relaunch. Each action
+/// shows its change at once and then stores it; a write the phone refuses
+/// keeps the choice until the app closes.
 
-abstract class _$LibraryController extends $Notifier<LibraryChoices> {
-  LibraryChoices build();
+abstract class _$LibraryController
+    extends $Notifier<Map<AppMode, LibraryChoices>> {
+  Map<AppMode, LibraryChoices> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<LibraryChoices, LibraryChoices>;
+    final ref =
+        this.ref
+            as $Ref<Map<AppMode, LibraryChoices>, Map<AppMode, LibraryChoices>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<LibraryChoices, LibraryChoices>,
-              LibraryChoices,
+              AnyNotifier<
+                Map<AppMode, LibraryChoices>,
+                Map<AppMode, LibraryChoices>
+              >,
+              Map<AppMode, LibraryChoices>,
               Object?,
               Object?
             >;
@@ -189,7 +207,7 @@ final class LibraryContentProvider
   }
 }
 
-String _$libraryContentHash() => r'e855d588a7f6d321a0f51146c08ee7322d5d23bb';
+String _$libraryContentHash() => r'9cdf4eee0341c1c8608bbd9fc984bbd1ed1b9c2f';
 
 /// [mode]'s Library: the chosen list in the order and layout [mode] shows
 /// ([LibraryChoices.sortIn], [LibraryChoices.layoutIn]), the pins, and

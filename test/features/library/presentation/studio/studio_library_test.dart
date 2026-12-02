@@ -12,7 +12,6 @@ import 'package:offbeat_music/design/icons/offbeat_icons.dart';
 import 'package:offbeat_music/features/library/data/drift_library_listings.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
 import 'package:offbeat_music/features/library/domain/pin.dart';
-import 'package:offbeat_music/features/library/presentation/shared/library_controller.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_parts.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 

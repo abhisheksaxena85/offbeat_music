@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.44 (Settings, Mode switch and Appearance built, WI-039 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-039
+**Version:** 1.45 (Studio and You tabs built, Library choices stored, WI-040 closed) · **Last updated:** 2026-12-02 · **Changed by:** WI-040
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -103,7 +103,8 @@ lib/
                             playlist/:playlistId/edit → PlaylistEditorPage; track/:trackId/add-to-playlist → AddToPlaylistSheetPage (pageBuilder: a
                             ModalBottomSheetRoute on the root navigator);
                             nowPlayingPage (WI-028): Now Playing fades in over 360 ms (120 ms with reduce motion) as the dock sleeve flies;
-                            WI-036: now-playing → NowPlayingPage(mode, base) (features/player)
+                            WI-036: now-playing → NowPlayingPage(mode, base) (features/player);
+                            WI-040: the Studio tab → StudioHubPage (features/player), the You tab → YouPage (features/history)
       deep_links.dart       DeepLinks: offbeat://now-playing → AppRoutes.nowPlaying(stored mode); before start-up is ready → /start and
                             followed when Launch reaches the Home; first run not finished → /start
       redirects.dart        AppRedirects (WI-027 session 2): deep link → /start/... and /debug/... stay → start-up or first run not
@@ -271,7 +272,8 @@ lib/
                             RecentLikedSongsSource: what plays were started from, newest first, each once, gone ones left out), with
                             recentSourcesProvider; recentlyPlayedAlbums and likedSongsLastPlayed count only plays with no source;
                             WI-031: trackPlays(before:) (TrackPlays: every track with its plays before a time), listeningSince(since)
-                            (ListeningSummary: listened time, top artist), with providers;
+                            (ListeningSummary: listened time, top artist), with providers; WI-040: listeningPerDay(from, days:) (time
+                            listened per local calendar day, bucketed in Dart from play_events), listeningPerDayProvider(from, days);
                             albumArtworkFilesProvider (AlbumArtworkFiles: the small / large thumbnail file of an album, for FileImage);
                             WI-036: track_lyrics.dart (+ .g.dart): TrackLyricsReader (lyrics_cache while the file is unchanged, else the
                             music source, then cached, "none" too), trackLyricsProvider(trackId)
@@ -288,11 +290,13 @@ lib/
           library_rows.dart trackRowFor, LibraryCollections (collections derived from the tracks; enclosing folders up to the volume)
           artwork_cache.dart ArtworkCache: <app support>/artwork/{small,large}/<album id>, written via .part + rename
           scan_providers.dart (+ .g.dart, WI-026) musicSourceProvider (MediaStoreMusicSource), libraryScannerProvider (one scanner)
-      presentation/shared/  WI-033 (README in features/library): library_controller.dart (+ .g.dart): LibraryLayout (list / grid), LibraryChip
+      presentation/shared/  WI-033 (README in features/library): library_controller.dart (+ .g.dart): LibraryLayout (list / grid; in
+                            domain/library_sort.dart since WI-040, re-exported), LibraryChip
                             (Playlists, Albums, Artists, Songs; + Folders in Studio, which opens S-24; no Downloads chip, ADR-008),
                             LibraryChoices (list, order per list, layout; Simple: default order, list), libraryNowProvider,
-                            LibraryController / libraryControllerProvider (keep-alive: showList, sortBy, setLayout / toggleLayout, pin,
-                            unpin, togglePin from the stored pins), libraryContentProvider(mode) → LibraryContent (sort, layout, Pinned
+                            LibraryController / libraryControllerProvider (keep-alive; WI-040: state = each mode's LibraryChoices, read
+                            from the settings store in build, choicesIn(mode); showList / sortBy / setLayout / toggleLayout take the mode,
+                            show the change at once and store it in the background; pin, unpin, togglePin from the stored pins), libraryContentProvider(mode) → LibraryContent (sort, layout, Pinned
                             row, sealed LibraryItems of the shown list, libraryIsEmpty = no songs and no playlists); "Liked songs" leads
                             Playlists while it is not pinned; playSongs; session 2: library_page.dart (LibraryPage(mode), the wiring
                             once for both modes: navigation below the Library tab, sort and options sheets, long-press pin with a read-out,
@@ -403,6 +407,11 @@ lib/
                             playCountProvider(trackId); WI-055: play_source.dart (PlaySource = Album | Artist | Playlist | LikedSongs |
                             Other PlaySource; storedKind / storedId, fromStored: anything unreadable is other), PlayEvent.source,
                             record(…, source:); WI-035: DailyMixPlaySource (kind playlist, stored id mix:<mix id>; left out of recentSources)
+      presentation/         S-15 You, WI-040 (Studio only; README in features/history): shared/you_controller.dart (+ .g.dart: YouWeek
+                            (Monday start, seven days, listened, longestDay), youWeekProvider from homeDayProvider / startOfWeek and
+                            listeningPerDayProvider), shared/you_page.dart (YouPage: links below /x/you to S-62, S-26, S-61, S-60; day
+                            letters and the bars' read-out via intl DateFormat), studio/you_view.dart (B-S15-You: YouView, YouWeekCard,
+                            YouDayBars in the accent palette's data tone; no Sign in, ADR-008)
     player/
       domain/               EqPreset (7 bands, ±12 dB, five built-ins), EqPresetRepository (WI-020); WI-024 (pure Dart): PlaybackEngine
                             (+ EngineSnapshot, EngineProcessing, EngineRepeat, PlaybackEngineException), TransportRules (3 s previous
@@ -431,6 +440,10 @@ lib/
                             Drift{PlaybackSession,SavedQueue}Repository; queue_providers.dart: playbackSessionRepository,
                             savedQueueRepository, savedQueues, queueControls, playbackSession (restore, then keep),
                             playHistoryRecording
+      presentation/         WI-040: S-14 Studio tab (Studio only): shared/studio_hub_page.dart (StudioHubPage: live crossfade, speed,
+                            sleep timer and output; equalizer shown as EqSettings.initial until WI-041; links below /x/studio to S-50,
+                            S-51, S-36, S-37, S-40), studio/studio_hub_view.dart (B-S14-Studio: StudioHubView, StudioHubEqCard,
+                            StudioHubEqBands, StudioHubTile; no Visualizer, ADR-008)
       presentation/         S-30 Now Playing, WI-036 (README in features/player): one route above the shell, one controller set, two layouts
         shared/             now_playing_controller.dart (+ .g.dart: NowPlayingTrack (session 5: optional sleeve picture for previews and
                             renders); nowPlayingTrack / Next (first of Up Next) / LibraryTrack
@@ -491,7 +504,9 @@ lib/
                             waveformCache, trackWaveform(trackId) (cache while the file is unchanged, else made, normalised, shown at once and
                             cached in the background; null on failure); domain/waveform.dart (WaveformSource, Waveforms: 280 levels,
                             normalise)
-    settings/               settings store on shared_preferences (ADR-004), WI-021
+    settings/               settings store on shared_preferences (ADR-004), WI-021; WI-040: the Library's choices per mode
+                            (libraryListIn / librarySortsIn / libraryLayoutIn, keys settings.libraryList.<mode>, settings.librarySorts.<mode>
+                            as JSON, settings.libraryLayout.<mode>), read and written by LibraryController (no provider of their own)
       domain/               AppMode, AccentSource, SleeveCorners (settings_values), FixedAccent (four B-S61 swatches; light = HCT tone 40),
                             EqSettings (enabled, preset id, 7 gains; initial = off, Flat), SettingsRepository (typed getter + setter per setting),
                             SettingsDefaults (from the artboards and owner decisions), SettingsLimits, SettingsWriteException
@@ -654,6 +669,7 @@ spikes/
 
 - Routing (ADR-003) is built (WI-027): route table, shells as placeholders, redirects, `ModeSwitch`. The Mode switch control itself is S-60 (WI-039). A location opened before start-up has finished (e.g. a cold start at `/x/library/album/7`) is not kept: Launch decides Welcome or the Home; the shells' docks are built (WI-028, WI-029). Sheets (S-34 to S-37, S-63 in Simple) have placeholder routes above the shell; their modal presentation is decided by WI-038 / WI-035.
 - `offbeat://now-playing` (WI-027, BUG-004) reaches the router as the whole URI in every case: while the app runs (Flutter's `onNewIntent` pushes it), on a cold start (`MainActivity.getInitialRoute()`, used by audio_service when it creates its engine; audio_service alone would pass only the URI's empty path) and when a new activity attaches to audio_service's running engine, e.g. after Back while playing (`MainActivity.onCreate` pushes it; Flutter sends a running engine no route). `DeepLinks` then decides (cold start: after Launch; first run not finished: `/start`). A relaunch from Recents does not follow the link again.
+- Studio and You tabs (WI-040) are built. The Studio tab's equalizer card shows the initial state (Off, flat) until WI-041 exposes the current route's EQ (BACKLOG note); its other cards open placeholders until WI-041 to WI-044. You's links open placeholders for Listening stats (WI-048) and History (WI-045). The You tab shows the week's time and day bars only: no top-artists section or track count, as `B-S15-You` draws it (WI-040 decision; Listening stats has them).
 - Now Playing (WI-036) is built in both modes. Track options and Sleep timer are built (WI-038). Its other links open placeholders until their WIs: Output (WI-044), Track info and the Tag editor (WI-046; also from Studio's Track options), Equalizer (WI-041). Up Next and Lyrics are built (WI-037); the Lyric share card (S-38) is a placeholder until WI-049. "Playing from" names the queue's source (WI-037). A tap on the media notification opens Now Playing (`MainActivity.kt`, WI-037). Up Next | Lyrics also opens with a swipe up on Now Playing in both modes (WI-038, owner decision 2026-12-02), so Simple reaches it when the "Up next" line is hidden. A waveform already queued on the Kotlin worker is not cancelled when the person skips on (each takes ≤ 1.7 s on the emulator).
 - Audio engine (ADR-006): built in WI-024 and checked on the API 30 and API 37 emulators (10 minutes screen off, lock screen, notification, calls, gapless joins with 0 underruns). Queues from the library, playback-state providers and restore on launch: built in WI-025 (album artwork looked up for `OffbeatMediaItems.fromTrack`). Start-up reads `playbackSessionProvider` and `playHistoryRecordingProvider` (WI-026). On the API 37 emulator a session comes back paused at its place, also after a kill while playing (5 s back), and keeps its shuffle order (BUG-003: just_audio 0.10.6 reshuffles every playlist it loads; `StartFirstShuffleOrder` keeps the loaded order through that reshuffle, also for BUG-002's rebuild). A file deleted after its queue was set no longer stalls playback (BUG-002: stuck 3.5–3.6 s on the API 37 emulator, then the next playable item plays); a seek that ran into such a stall now completes when the playlist is rebuilt (WI-025). The notification icon is a placeholder (WI-053). Left for a phone (BACKLOG `Proposed`): headphones unplugged, listening at the join.
 - Music source on the device (ADR-005): built in WI-022 (Android; the iOS source is dropped, ADR-009). Providers for the scanner and source and the start-up rescan exist (WI-026); the first scan with permission request is S-03 (WI-026 sessions 3–4). Not yet done: filling `lyrics_cache` (lyrics screens). Checked on API 30 and API 37 emulators (plus the API 24–29 column paths emulated on them), not on a phone: real-device timing and sidecars copied by MTP are left to WI-051. Logged `Proposed`: WAV `LIST INFO` tags (Android reads none), a faster per-file pass. Stored folder paths only take the volume-first form when a track is read again (no migration: no library existed outside dev harnesses). `spikes/library_access/` can now be deleted (a later WI).
@@ -719,3 +735,4 @@ spikes/
 | 1.42 | 2026-12-02 | `history/ARCH-044-2026-12-02.md` (v1.41, as it was before this change) | WI-037 (WI-037 closed); ADR-001, ADR-003, ADR-007, ADR-008; owner decisions 2026-12-01 / 2026-12-02 (notification tap → Now Playing in `MainActivity.kt`; "Playing from" names the queue's source) | Up Next and Lyrics sheet (`up_next_*`, `lyrics_*` in `features/player/presentation/`, both layouts), `queueSourceProvider`, `NowPlayingSource`, the shared shuffle / repeat toggles, LRC parser hardening, `MainActivity` reads audio_service's notification click as `offbeat://now-playing`. No package added |
 | 1.43 | 2026-12-02 | `history/ARCH-045-2026-12-02.md` (v1.42, as it was before this change) | WI-038 (WI-038 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-02 (swipe up → Up Next \| Lyrics); owner instruction 2026-12-02 (recommended options: `route_table_test.dart`, plugin registrants) | Track options sheet (`track_options.dart`), Sleep timer sheet and controller, `SleepTimer` owned by `OffbeatAudioHandler` (fade level × duck level), `SleepTimerState`, sleep timer providers, swipe up on Now Playing, time left on Now Playing; package `share_plus` 13.3.1 |
 | 1.44 | 2026-12-02 | `history/ARCH-046-2026-12-02.md` (v1.43, as it was before this change) | WI-039 (WI-039 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-01 (Album / Artist "More options", option A for the button only); owner instruction 2026-12-02 (recommended options: `lib/app/app.dart`, `lib/design/theme/**`, four `lib/design/components/music/*` files, `test/app/routes/*`, `test/design/sleeve_shape_test.dart`) | `features/settings/presentation/` (Settings both modes, Appearance, Storage); `ModeSwitch` reads pushed screens; Appearance applied live (`OffbeatTheme.darkWith` / `lightWith`, `OffbeatSleeveShape`, reduce-motion `MediaQuery`, `FixedAccent.palette` in `accentPaletteProvider`); `lastScanAt` setting and `LibraryScanner.onFinished`; cache sizes / clear; `librarySizeBytesProvider`; `CollectionOptionsSheet`, `AddToPlaylistSheet.songs`. No package added |
+| 1.45 | 2026-12-02 | `history/ARCH-047-2026-12-02.md` (v1.44, as it was before this change) | WI-040 (WI-040 closed); ADR-001, ADR-003, ADR-007, ADR-008, ADR-009; owner decision 2026-12-01 (Library choices stored, carried from WI-033 / WI-039); owner instruction 2026-12-02 (recommended options taken: `test/app/routes/route_table_test.dart`; You without top artists / track count) | Studio tab (`features/player`: StudioHubPage / StudioHubView), You tab (new `features/history/presentation/`: YouPage, YouView, youWeekProvider), `LibraryListings.listeningPerDay`; the Library's choices stored per mode in the settings store (`LibraryLayout` moved to the library domain; `LibraryController` per mode); shell routes no longer placeholders for the Studio and You tabs. No package added |

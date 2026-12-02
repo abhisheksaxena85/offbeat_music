@@ -78,6 +78,14 @@ abstract interface class LibraryListings {
   /// time among tracks still in the library (tag override applied; then A
   /// to Z as stored), or null when there is none.
   Stream<ListeningSummary> listeningSince(DateTime since);
+
+  /// How long the user listened on each of [days] local days from [from]'s
+  /// day on (You's "This week" bars, WI-040): one value per day, oldest
+  /// first, the listened time of every counted play that started that day,
+  /// also of tracks since removed. Days are local calendar days, so a day
+  /// with a clock change still ends at midnight. Throws [ArgumentError]
+  /// when [days] is not positive.
+  Stream<List<Duration>> listeningPerDay(DateTime from, {required int days});
 }
 
 /// What [LibraryListings.listeningSince] reports.

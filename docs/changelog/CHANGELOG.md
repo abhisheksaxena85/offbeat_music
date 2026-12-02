@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-040: Studio tab and You tab
+- Studio tab (S-14): the equalizer card with its seven bands, and tiles for Crossfade ("6 seconds" or Off), Sleep timer (Off, the time left or Track end), Output (where the music goes, as on Now Playing), Speed (Normal or "1.25×") and Car mode, each opening its screen (placeholders until WI-041 to WI-044). The equalizer card shows Off until WI-041 knows each output's settings. No Visualizer (ADR-008).
+- You tab (S-15): "This week" with the time listened and a bar per day in the colour of the playing music (updates as you listen), and links to Listening stats, History, Appearance (with the theme) and Settings. No Sign in (ADR-008).
+- The Library remembers, for each mode, the list you chose, each list's order and the grid or list view across restarts (carried over from WI-033 / WI-039; owner decision 2026-12-01). Each mode now keeps its own list instead of sharing one.
+- 23 strings. 53 new tests (2411 in total). ARCHITECTURE.md v1.45 (snapshot `ARCH-047`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-039: Settings (with the Mode switch) and appearance
 - Settings (S-60) in both modes, with the Mode switch in the top bar at the same place: switching keeps you on Settings and the music plays on (the switch now also works from a Settings opened with a push, as Home's button does).
 - Simple: Theme (System, Dark, Light, live), Crossfade, Gapless and Normalise volume switches, Music folders, Scan for new music (shows when the library was last scanned, kept across launches), Version, Open-source licences (in the app's colours).

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../library/domain/folder.dart';
+import '../../library/domain/library_sort.dart';
 import '../domain/eq_settings.dart';
 import '../domain/fixed_accent.dart';
 import '../domain/settings_repository.dart';
@@ -39,6 +40,17 @@ abstract final class SettingsKeys {
 
   /// ISO 8601 UTC text (WI-039).
   static const String lastScanAt = 'settings.lastScanAt';
+
+  /// The Library's choices, one key each per mode (WI-040):
+  /// `settings.libraryList.simple`, `settings.libraryList.studio`, ….
+  static String libraryList(AppMode mode) =>
+      'settings.libraryList.${mode.name}';
+
+  /// One JSON object per mode: `{"<list name>": "<sort name>"}`.
+  static String librarySorts(AppMode mode) =>
+      'settings.librarySorts.${mode.name}';
+  static String libraryLayout(AppMode mode) =>
+      'settings.libraryLayout.${mode.name}';
 }
 
 /// [SettingsRepository] on `shared_preferences` (ADR-004).
@@ -295,6 +307,64 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   @override
   Future<void> setLastScanAt(DateTime at) =>
       _writeString(SettingsKeys.lastScanAt, at.toUtc().toIso8601String());
+
+  @override
+  LibraryList libraryListIn(AppMode mode) =>
+      _readEnum(SettingsKeys.libraryList(mode), LibraryList.values) ??
+      SettingsDefaults.libraryList;
+
+  @override
+  Future<void> setLibraryListIn(AppMode mode, LibraryList list) =>
+      _writeString(SettingsKeys.libraryList(mode), list.name);
+
+  @override
+  Map<LibraryList, LibrarySort> librarySortsIn(AppMode mode) {
+    final raw = _prefs.get(SettingsKeys.librarySorts(mode));
+    if (raw is! String) return SettingsDefaults.librarySorts;
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return SettingsDefaults.librarySorts;
+    }
+    if (decoded is! Map<String, Object?>) return SettingsDefaults.librarySorts;
+    final lists = LibraryList.values.asNameMap();
+    final sorts = LibrarySort.values.asNameMap();
+    // Unknown names and orders a list does not offer are left out.
+    return Map.unmodifiable({
+      for (final MapEntry(:key, :value) in decoded.entries)
+        if ((lists[key], value is String ? sorts[value] : null)
+            case (final LibraryList list, final LibrarySort sort)
+            when list.sorts.contains(sort))
+          list: sort,
+    });
+  }
+
+  @override
+  Future<void> setLibrarySortIn(
+    AppMode mode,
+    LibraryList list,
+    LibrarySort sort,
+  ) async {
+    list.checkSort(sort);
+    final sorts = {...librarySortsIn(mode), list: sort};
+    return _writeString(
+      SettingsKeys.librarySorts(mode),
+      jsonEncode({
+        for (final MapEntry(:key, :value) in sorts.entries)
+          key.name: value.name,
+      }),
+    );
+  }
+
+  @override
+  LibraryLayout libraryLayoutIn(AppMode mode) =>
+      _readEnum(SettingsKeys.libraryLayout(mode), LibraryLayout.values) ??
+      SettingsDefaults.libraryLayout;
+
+  @override
+  Future<void> setLibraryLayoutIn(AppMode mode, LibraryLayout layout) =>
+      _writeString(SettingsKeys.libraryLayout(mode), layout.name);
 
   // `get` instead of the typed getters: those throw on a value of another
   // type, and a getter here must fall back to its default instead.

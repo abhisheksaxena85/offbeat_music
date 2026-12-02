@@ -2241,6 +2241,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Round'**
   String get appearanceRound;
+
+  /// B-S14 heading of the Studio tab (S-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get studioHubTitle;
+
+  /// B-S14 equalizer preview card: opens the Equalizer (S-50).
+  ///
+  /// In en, this message translates to:
+  /// **'Equalizer'**
+  String get studioHubEqualizer;
+
+  /// B-S14 value of a tool that is off (Equalizer, Crossfade, Sleep timer).
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get studioHubOff;
+
+  /// B-S14 value of the Equalizer while it is on (WI-041 names the preset and the output).
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get studioHubOn;
+
+  /// B-S14 tile: opens Playback settings (S-51).
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade'**
+  String get studioHubCrossfade;
+
+  /// B-S14 value of the Crossfade tile while crossfade is on.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, =1{1 second} other{{seconds} seconds}}'**
+  String studioHubCrossfadeSeconds(int seconds);
+
+  /// B-S14 tile: opens the sleep timer (S-36).
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep timer'**
+  String get studioHubSleepTimer;
+
+  /// B-S14 tile: opens Output device (S-37).
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get studioHubOutput;
+
+  /// B-S14 tile: opens Playback settings (S-51).
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get studioHubSpeed;
+
+  /// B-S14 value of the Speed tile at 1×.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get studioHubSpeedNormal;
+
+  /// B-S14 value of the Speed tile at another speed, e.g. 1.25×.
+  ///
+  /// In en, this message translates to:
+  /// **'{speed}×'**
+  String studioHubSpeedTimes(String speed);
+
+  /// B-S14 tile: opens Car mode (S-40).
+  ///
+  /// In en, this message translates to:
+  /// **'Car mode'**
+  String get studioHubCarMode;
+
+  /// Sub-line of the Car mode tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Big buttons for the road'**
+  String get studioHubCarModeBody;
+
+  /// B-S15 heading of the You tab (S-15).
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youTitle;
+
+  /// B-S15 line under the heading (no account in v1, ADR-008).
+  ///
+  /// In en, this message translates to:
+  /// **'Listening on this phone'**
+  String get youSubtitle;
+
+  /// B-S15 week card caption above the time listened; the card opens Listening stats (S-62).
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get youThisWeek;
+
+  /// Accessible description of the week card's day bars.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening per day this week. {day} was the longest at {time}.'**
+  String youWeekChart(String day, String time);
+
+  /// Accessible description of the week card's day bars before anything was played this week.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening per day this week. Nothing played yet.'**
+  String get youWeekChartNone;
+
+  /// B-S15 caption above the links.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get youMore;
+
+  /// B-S15 row: opens Listening stats (S-62).
+  ///
+  /// In en, this message translates to:
+  /// **'Listening stats'**
+  String get youListeningStats;
+
+  /// B-S15 row: opens History (S-26).
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get youHistory;
+
+  /// B-S15 row: opens Appearance (S-61); its value is the theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get youAppearance;
+
+  /// B-S15 row: opens Settings (S-60).
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get youSettings;
 }
 
 class _AppLocalizationsDelegate
