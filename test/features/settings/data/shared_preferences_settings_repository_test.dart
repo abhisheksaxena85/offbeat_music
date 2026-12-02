@@ -86,7 +86,8 @@ void main() {
     });
 
     test('A-S60-Settings and B-S51-PlaybackSettings', () {
-      expect(settings.crossfadeEnabled, isTrue, reason: 'A-S60 switch on');
+      // The artboards draw it on; ADR-006 sets it off (WI-043).
+      expect(settings.crossfadeEnabled, isFalse, reason: 'ADR-006: off');
       expect(settings.crossfadeSeconds, 6, reason: 'B-S51 "6 s"');
       expect(settings.gapless, isTrue, reason: 'on in both');
       expect(
@@ -518,7 +519,7 @@ void main() {
     expect(settings.trueBlack, isFalse);
     expect(settings.reduceMotion, isFalse);
     expect(settings.sleeveCorners, SleeveCorners.soft);
-    expect(settings.crossfadeEnabled, isTrue);
+    expect(settings.crossfadeEnabled, isFalse);
     expect(settings.crossfadeSeconds, 6);
     expect(settings.gapless, isTrue);
     expect(settings.normaliseVolume, isFalse);

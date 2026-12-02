@@ -4,19 +4,22 @@ import '../../../../design/components/controls/control_colors.dart';
 import '../../../../design/components/controls/rows.dart';
 import '../../../../design/components/controls/sections.dart';
 import '../../../../design/components/controls/segmented.dart';
+import '../../../../design/components/controls/slider.dart';
 import '../../../../design/components/controls/top_bar.dart';
 import '../../../../design/components/music/dock_parts.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../player/presentation/shared/studio_hub_page.dart'
-    show studioHubSpeedText;
+    show studioHubCrossfadeText, studioHubSpeedText;
+import '../../domain/settings_repository.dart' show SettingsLimits;
 import '../shared/settings_parts.dart';
 
 /// What Playback settings shows ([PlaybackSettingsPage] reads it from the
 /// settings).
 final class PlaybackSettingsValues {
   const PlaybackSettingsValues({
+    required this.crossfadeSeconds,
     required this.gapless,
     required this.normaliseVolume,
     required this.speed,
@@ -24,6 +27,9 @@ final class PlaybackSettingsValues {
     required this.pauseOnHeadphonesDisconnect,
   });
 
+  /// The crossfade length in seconds, 0 while crossfade is off (the
+  /// slider's left end).
+  final int crossfadeSeconds;
   final bool gapless;
   final bool normaliseVolume;
 
@@ -39,6 +45,7 @@ final class PlaybackSettingsValues {
 final class PlaybackSettingsActions {
   const PlaybackSettingsActions({
     required this.onBack,
+    required this.onCrossfade,
     required this.onGapless,
     required this.onNormaliseVolume,
     required this.onSpeed,
@@ -47,6 +54,9 @@ final class PlaybackSettingsActions {
   });
 
   final VoidCallback onBack;
+
+  /// A new crossfade length in seconds; 0 turns crossfade off.
+  final ValueChanged<int> onCrossfade;
   final ValueChanged<bool> onGapless;
   final ValueChanged<bool> onNormaliseVolume;
   final ValueChanged<double> onSpeed;
@@ -55,12 +65,13 @@ final class PlaybackSettingsActions {
 }
 
 /// Studio's Playback settings (S-51 `B-S51-PlaybackSettings`), WI-042:
-/// "Playback" in display-m; Gapless playback, Normalise volume (with its
-/// sub-line); Speed: 0.75×, Normal, 1.25×, 1.5× ([steps]); When something
-/// interrupts: Resume after a call, Pause when headphones disconnect.
+/// "Playback" in display-m; Crossfade (WI-043: a slider from Off to 12 s
+/// in whole seconds, [OffbeatSliderRow]), Gapless playback, Normalise
+/// volume (with its sub-line); Speed: 0.75×, Normal, 1.25×, 1.5× ([steps]);
+/// When something interrupts: Resume after a call, Pause when headphones
+/// disconnect.
 ///
-/// Left out: the Crossfade slider (WI-043 builds crossfade, with its
-/// length); Mono audio and the Quality group (ADR-008: no mono in the
+/// Left out: Mono audio and the Quality group (ADR-008: no mono in the
 /// engine, nothing to stream or download from local files).
 class StudioPlaybackSettingsView extends StatelessWidget {
   const StudioPlaybackSettingsView({
@@ -111,6 +122,25 @@ class StudioPlaybackSettingsView extends StatelessWidget {
             ),
             OffbeatGroup(
               children: [
+                OffbeatSliderRow(
+                  label: l10n.playbackSettingsCrossfade,
+                  value: values.crossfadeSeconds,
+                  min: 0,
+                  max: SettingsLimits.crossfadeMaxSeconds,
+                  valueText: (s) => s == 0
+                      ? l10n.playbackSettingsCrossfadeOff
+                      : l10n.playbackSettingsCrossfadeSeconds(s),
+                  semanticValueText: (s) => studioHubCrossfadeText(
+                    enabled: s > 0,
+                    seconds: s,
+                    l10n: l10n,
+                  ),
+                  minLabel: l10n.playbackSettingsCrossfadeOff,
+                  maxLabel: l10n.playbackSettingsCrossfadeSeconds(
+                    SettingsLimits.crossfadeMaxSeconds,
+                  ),
+                  onChanged: actions.onCrossfade,
+                ),
                 OffbeatSwitchRow(
                   label: l10n.settingsGapless,
                   value: values.gapless,

@@ -46,7 +46,7 @@ void main() {
     expect(container.read(reduceMotionSettingProvider), isFalse);
     expect(container.read(sleeveCornersSettingProvider), SleeveCorners.soft);
     expect(container.read(fixedAccentSettingProvider), FixedAccent.brass);
-    expect(container.read(crossfadeEnabledSettingProvider), isTrue);
+    expect(container.read(crossfadeEnabledSettingProvider), isFalse);
     expect(container.read(crossfadeSecondsSettingProvider), 6);
     expect(container.read(gaplessSettingProvider), isTrue);
     expect(container.read(normaliseVolumeSettingProvider), isFalse);
@@ -203,7 +203,7 @@ void main() {
     await container
         .read(fixedAccentSettingProvider.notifier)
         .set(FixedAccent.periwinkle);
-    await container.read(crossfadeEnabledSettingProvider.notifier).set(false);
+    await container.read(crossfadeEnabledSettingProvider.notifier).set(true);
     await container.read(crossfadeSecondsSettingProvider.notifier).set(3);
     await container.read(gaplessSettingProvider.notifier).set(false);
     await container.read(normaliseVolumeSettingProvider.notifier).set(true);
@@ -241,7 +241,7 @@ void main() {
     expect(repository.reduceMotion, isTrue);
     expect(repository.sleeveCorners, SleeveCorners.square);
     expect(repository.fixedAccent, FixedAccent.periwinkle);
-    expect(repository.crossfadeEnabled, isFalse);
+    expect(repository.crossfadeEnabled, isTrue);
     expect(repository.crossfadeSeconds, 3);
     expect(repository.gapless, isFalse);
     expect(repository.normaliseVolume, isTrue);

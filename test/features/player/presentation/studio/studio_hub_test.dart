@@ -77,7 +77,8 @@ void main() {
         (tile.title, tile.icon, tile.subtitle),
     ];
     expect(tiles, [
-      ('Crossfade', OffbeatIcons.blend, '6 seconds'),
+      // The artboard draws "6 seconds"; off by default (ADR-006, WI-043).
+      ('Crossfade', OffbeatIcons.blend, 'Off'),
       ('Sleep timer', OffbeatIcons.moon, 'Off'),
       ('Output', OffbeatIcons.speaker, 'Phone speaker'),
       ('Speed', OffbeatIcons.gauge, 'Normal'),
@@ -117,7 +118,7 @@ void main() {
     await _openHub(tester);
     expect(
       tester.getSemantics(_tile('Crossfade')),
-      isSemantics(label: 'Crossfade. 6 seconds', isLink: true),
+      isSemantics(label: 'Crossfade. Off', isLink: true),
     );
     expect(
       tester.getSemantics(_tile('Output')),
@@ -167,6 +168,7 @@ void main() {
     String? valueOf(String title) =>
         tester.widget<StudioHubTile>(_tile(title)).subtitle;
 
+    await s.container.read(crossfadeEnabledSettingProvider.notifier).set(true);
     await s.container.read(crossfadeSecondsSettingProvider.notifier).set(9);
     await s.container.read(playbackSpeedSettingProvider.notifier).set(1.25);
     s.container.read(sleepTimerProvider).stopAtEndOfTrack();

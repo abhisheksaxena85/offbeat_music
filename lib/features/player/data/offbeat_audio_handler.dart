@@ -5,11 +5,13 @@ import 'package:audio_service/audio_service.dart';
 import '../../history/domain/play_source.dart';
 import '../../settings/domain/eq_settings.dart';
 import '../domain/audio_focus.dart';
+import '../domain/crossfade.dart';
 import '../domain/eq_band_mapping.dart';
 import '../domain/loudness.dart';
 import '../domain/playback_engine.dart';
 import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
+import 'crossfade_engine.dart';
 import 'media_items.dart';
 import 'playback_failure.dart';
 import 'sleep_timer.dart';
@@ -94,19 +96,49 @@ import 'sleep_timer.dart';
 ///   playing with speed 0; play, pause, stop, a seek, a skip, a new queue,
 ///   an interruption or headphones going away end the pause (a seek or skip
 ///   plays on at once).
+/// - Crossfade (WI-043, ADR-006): given a [secondPlayer], the handler
+///   builds a [CrossfadeEngine] around both players and drives it as its
+///   one engine (the queue, transport, stall and gap rules above stay as
+///   they are); [setCrossfade] turns it on with a fade length or off. Off,
+///   the second player holds nothing and the queue stays exactly gapless.
+///   Both players get the same speed and equalizer; the gain and loudness
+///   boost follow the current item, which moves to the incoming song when
+///   its fade starts. During a fade (owner decisions 2026-12-02): a skip,
+///   seek or picked item ends it at once (the outgoing song goes silent
+///   over 150 ms) and applies to the incoming song; pause holds it, play
+///   goes on with it; removing the incoming song ([removeQueueItemAt])
+///   cancels it, the outgoing song becoming the current one again; other
+///   queue edits leave it alone. With gapless on, the next track of the
+///   same album plays gaplessly instead of fading.
 class OffbeatAudioHandler extends BaseAudioHandler {
   OffbeatAudioHandler(
-    this._engine,
+    PlaybackEngine engine,
     this._availability, {
     required AudioFocus focus,
     required this._preferences,
-    this._equalizer,
-    this._loudness,
+    DeviceEqualizer? equalizer,
+    DeviceLoudness? loudness,
+    CrossfadePlayer? secondPlayer,
     this.stallLimit = defaultStallLimit,
     this.songGap = defaultSongGap,
     Timer Function(Duration duration, void Function() callback)? timer,
     DateTime Function()? now,
-  }) : _startTimer = timer ?? Timer.new {
+  }) : _startTimer = timer ?? Timer.new,
+       _firstEngine = engine,
+       _firstEqualizer = equalizer,
+       _firstLoudness = loudness,
+       _crossfade = secondPlayer == null
+           ? null
+           : CrossfadeEngine(
+               CrossfadePlayer(
+                 engine,
+                 equalizer: equalizer,
+                 loudness: loudness,
+               ),
+               secondPlayer,
+               timer: timer,
+               now: now,
+             ) {
     sleepTimer = SleepTimer(
       playbackStates: playbackState.stream,
       playbackState: () => playbackState.value,
@@ -117,6 +149,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       timer: _startTimer,
       now: now,
     );
+    _crossfade?.gaplessBetween = _playsGapless;
     _subscription = _engine.snapshots.listen(_publish, onError: _onEngineError);
     _autoAdvanceSubscription = _engine.autoAdvances.listen(_onAutoAdvance);
     _focusSubscriptions = [
@@ -175,8 +208,10 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   bool _gapless = true;
 
   /// The device's loudness enhancer; null where there is none (tests that
-  /// do not need one).
-  final DeviceLoudness? _loudness;
+  /// do not need one). With crossfade, the active player's.
+  DeviceLoudness? get _loudness =>
+      _crossfade == null ? _firstLoudness : _crossfade.loudness;
+  final DeviceLoudness? _firstLoudness;
 
   /// The boost the loudness enhancer was last given.
   double _boostDb = 0;
@@ -193,12 +228,20 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     return _engine.setVolume(_outputVolume);
   }
 
-  final PlaybackEngine _engine;
+  /// The engine the handler drives: the [CrossfadeEngine] when there is a
+  /// second player, else the one player.
+  PlaybackEngine get _engine => _crossfade ?? _firstEngine;
+  final PlaybackEngine _firstEngine;
+
+  /// Both players as one engine (WI-043); null without a second player.
+  final CrossfadeEngine? _crossfade;
   final SourceAvailability _availability;
 
   /// The device's equalizer; null where there is none (tests that do not
-  /// need one).
-  final DeviceEqualizer? _equalizer;
+  /// need one). With crossfade, both players' as one.
+  DeviceEqualizer? get _equalizer =>
+      _crossfade == null ? _firstEqualizer : _crossfade.equalizer;
+  final DeviceEqualizer? _firstEqualizer;
 
   /// The mapping for [_equalizer], made once its bands are known.
   Future<EqBandMapping>? _equalizerMapping;
@@ -542,15 +585,20 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   });
 
   /// Removes the queue item at [index] (not the current one) without a
-  /// break in playback.
+  /// break in playback. During a crossfade the incoming song is the current
+  /// one; removing it cancels the fade (WI-043): the outgoing song becomes
+  /// the current one again and plays on, and the song that now follows
+  /// comes after it.
   ///
   /// Throws a [RangeError] when [index] is outside the queue and an
-  /// [ArgumentError] when it is the current item.
+  /// [ArgumentError] when it is the current item (outside a fade that can
+  /// be cancelled).
   @override
   Future<void> removeQueueItemAt(int index) => _serially(() async {
     final items = queue.value;
     RangeError.checkValidIndex(index, items, 'index');
-    if (index == _engine.snapshot.index) {
+    if (index == _engine.snapshot.index &&
+        !(_crossfade?.canRevertFade ?? false)) {
       throw ArgumentError.value(index, 'index', 'is the current item');
     }
     int? shift(int i) => i == index ? null : (i > index ? i - 1 : i);
@@ -817,7 +865,34 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   Future<void> setGapless(bool enabled) async {
     if (enabled == _gapless) return;
     _gapless = enabled;
+    _crossfade?.replan();
     if (enabled && _endSongGap()) await _engine.play();
+  }
+
+  /// With gapless on, the next track of the same album plays gaplessly
+  /// instead of crossfading (WI-043, [Crossfade.playsGapless]).
+  bool _playsGapless(int from, int to) {
+    final items = queue.value;
+    if (from < 0 || to < 0 || from >= items.length || to >= items.length) {
+      return false;
+    }
+    return Crossfade.playsGapless(
+      gapless: _gapless,
+      from: OffbeatMediaItems.albumPlaceOf(items[from]),
+      to: OffbeatMediaItems.albumPlaceOf(items[to]),
+    );
+  }
+
+  /// Whether there is a second player for crossfade (WI-043).
+  bool get hasCrossfade => _crossfade != null;
+
+  /// The crossfade length, or null while crossfade is off (WI-043).
+  Duration? get crossfade => _crossfade?.length;
+
+  /// Turns crossfade on with fades of [length] (kept within 1–12 s), or off
+  /// with null or zero (WI-043). Does nothing without a second player.
+  Future<void> setCrossfade(Duration? length) async {
+    await _crossfade?.setLength(length);
   }
 
   /// The gain the current item plays at: its ReplayGain while normalise is

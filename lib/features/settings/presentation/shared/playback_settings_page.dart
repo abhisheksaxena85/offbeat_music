@@ -6,9 +6,10 @@ import '../../data/settings_providers.dart';
 import '../studio/studio_playback_settings_view.dart';
 import 'settings_page.dart' show storeSetting;
 
-/// Playback settings (S-51, Studio; WI-042): reads gapless, normalise
-/// volume, speed and the two interruption settings and stores each change
-/// at once; playback follows (`playbackSettingsSyncProvider`; the handler
+/// Playback settings (S-51, Studio; WI-042, WI-043): reads crossfade (on /
+/// off and length, as one slider: 0 = off), gapless, normalise volume,
+/// speed and the two interruption settings and stores each change at
+/// once; playback follows (`playbackSettingsSyncProvider`; the handler
 /// reads the interruption settings on each interruption). Simple has no
 /// S-51: its three switches are on Settings (the route sends it there,
 /// WI-027).
@@ -18,6 +19,9 @@ class PlaybackSettingsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final values = PlaybackSettingsValues(
+      crossfadeSeconds: ref.watch(crossfadeEnabledSettingProvider)
+          ? ref.watch(crossfadeSecondsSettingProvider)
+          : 0,
       gapless: ref.watch(gaplessSettingProvider),
       normaliseVolume: ref.watch(normaliseVolumeSettingProvider),
       speed: ref.watch(playbackSpeedSettingProvider),
@@ -28,6 +32,15 @@ class PlaybackSettingsPage extends ConsumerWidget {
     );
     final actions = PlaybackSettingsActions(
       onBack: () => context.pop(),
+      // Off keeps the length, so turning crossfade on again restores it.
+      onCrossfade: (seconds) => storeSetting(() async {
+        if (seconds > 0) {
+          await ref.read(crossfadeSecondsSettingProvider.notifier).set(seconds);
+        }
+        await ref
+            .read(crossfadeEnabledSettingProvider.notifier)
+            .set(seconds > 0);
+      }),
       onGapless: (v) =>
           storeSetting(() => ref.read(gaplessSettingProvider.notifier).set(v)),
       onNormaliseVolume: (v) => storeSetting(

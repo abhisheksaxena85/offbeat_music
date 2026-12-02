@@ -11,5 +11,6 @@ export 'pressable.dart';
 export 'rows.dart';
 export 'sections.dart';
 export 'segmented.dart';
+export 'slider.dart';
 export 'text_field.dart';
 export 'top_bar.dart';

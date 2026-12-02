@@ -6,6 +6,7 @@ import 'android_device_equalizer.dart';
 import 'android_device_loudness.dart';
 import 'audio_session_focus.dart';
 import 'channel_source_availability.dart';
+import 'crossfade_engine.dart';
 import 'just_audio_engine.dart';
 import 'offbeat_audio_handler.dart';
 
@@ -43,11 +44,11 @@ AudioServiceConfig offbeatAudioServiceConfig({
 );
 
 /// Sets the audio session up for music and starts the background audio
-/// service with the app's handler (one just_audio player with the device's
-/// equalizer (WI-041) and loudness enhancer (WI-042, "Normalise volume") in
-/// its audio pipeline, the source check, the audio
-/// focus and the user's interruption settings). Call once, before the first
-/// frame.
+/// service with the app's handler (two just_audio players, each with the
+/// device's equalizer (WI-041) and loudness enhancer (WI-042, "Normalise
+/// volume") in its own audio pipeline: the second one plays only while
+/// crossfade is on (WI-043); the source check, the audio focus and the
+/// user's interruption settings). Call once, before the first frame.
 Future<OffbeatAudioHandler> startOffbeatAudio({
   required InterruptionPreferences preferences,
   required AudioServiceConfig config,
@@ -57,22 +58,34 @@ Future<OffbeatAudioHandler> startOffbeatAudio({
     builder: () {
       final equalizer = AndroidDeviceEqualizer();
       final loudness = AndroidDeviceLoudness();
+      final secondEqualizer = AndroidDeviceEqualizer();
+      final secondLoudness = AndroidDeviceLoudness();
       return OffbeatAudioHandler(
-        JustAudioEngine(
-          player: AudioPlayer(
-            handleInterruptions: false,
-            audioPipeline: AudioPipeline(
-              androidAudioEffects: [equalizer.effect, loudness.effect],
-            ),
-          ),
-        ),
+        JustAudioEngine(player: _player(equalizer, loudness)),
         ChannelSourceAvailability(),
         focus: focus,
         preferences: preferences,
         equalizer: equalizer,
         loudness: loudness,
+        secondPlayer: CrossfadePlayer(
+          JustAudioEngine(player: _player(secondEqualizer, secondLoudness)),
+          equalizer: secondEqualizer,
+          loudness: secondLoudness,
+        ),
       );
     },
     config: config,
   );
 }
+
+/// One just_audio player with its own equalizer and loudness enhancer (in
+/// that order) in its audio pipeline.
+AudioPlayer _player(
+  AndroidDeviceEqualizer equalizer,
+  AndroidDeviceLoudness loudness,
+) => AudioPlayer(
+  handleInterruptions: false,
+  audioPipeline: AudioPipeline(
+    androidAudioEffects: [equalizer.effect, loudness.effect],
+  ),
+);

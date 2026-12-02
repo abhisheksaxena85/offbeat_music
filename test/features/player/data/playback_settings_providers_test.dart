@@ -1,13 +1,16 @@
 // WI-042: the stored speed, normalise volume and gapless settings reach the
 // audio handler at start-up and on every change. Fake store, fake engine.
+// WI-043 session 3: crossfade too (Studio's length, Simple's default).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/features/player/data/audio_providers.dart';
+import 'package:offbeat_music/features/player/data/crossfade_engine.dart';
 import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
 import 'package:offbeat_music/features/player/data/playback_settings_providers.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_repository.dart';
+import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 import 'package:audio_service/audio_service.dart';
 
 import '../../settings/support.dart';
@@ -99,5 +102,67 @@ void main() {
     await c.read(normaliseVolumeSettingProvider.notifier).set(false);
     await settle();
     expect(engine.volume, 1);
+  });
+
+  group('crossfade (WI-043)', () {
+    late FakePlaybackEngine second;
+
+    setUp(() async {
+      await handler.dispose();
+      second = FakePlaybackEngine();
+      handler = OffbeatAudioHandler(
+        engine,
+        FakeSourceAvailability(),
+        focus: FakeAudioFocus(),
+        preferences: FakeInterruptionPreferences(),
+        secondPlayer: CrossfadePlayer(second),
+        timer: timers.start,
+      );
+    });
+
+    test('off by default (ADR-006): the second player gets nothing', () async {
+      start(await freshStore());
+      await settle();
+      expect(handler.crossfade, isNull);
+      expect(second.sources, isEmpty);
+    });
+
+    test(
+      'Studio: on with the stored length; every change plays at once',
+      () async {
+        final store = await freshStore();
+        await store.setAppMode(AppMode.studio);
+        await store.setCrossfadeEnabled(true);
+        await store.setCrossfadeSeconds(9);
+        final c = start(store);
+        await settle();
+        expect(handler.crossfade, const Duration(seconds: 9));
+
+        await c.read(crossfadeSecondsSettingProvider.notifier).set(3);
+        await settle();
+        expect(handler.crossfade, const Duration(seconds: 3));
+        await c.read(crossfadeEnabledSettingProvider.notifier).set(false);
+        await settle();
+        expect(handler.crossfade, isNull);
+      },
+    );
+
+    test('Simple: the switch uses the default length; the mode switch '
+        'follows', () async {
+      final store = await freshStore();
+      await store.setAppMode(AppMode.simple);
+      await store.setCrossfadeSeconds(11);
+      final c = start(store);
+      await c.read(crossfadeEnabledSettingProvider.notifier).set(true);
+      await settle();
+      expect(
+        handler.crossfade,
+        const Duration(seconds: SettingsDefaults.crossfadeSeconds),
+      );
+
+      await c.read(appModeSettingProvider.notifier).set(AppMode.studio);
+      await settle();
+      expect(handler.crossfade, const Duration(seconds: 11));
+    });
   });
 }

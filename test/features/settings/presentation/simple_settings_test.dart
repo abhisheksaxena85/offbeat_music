@@ -124,13 +124,14 @@ void main() {
   });
 
   testWidgets('the three playback switches show and store their settings '
-      '(defaults: crossfade on, gapless on, normalise off)', (tester) async {
+      '(defaults: crossfade off (ADR-006, WI-043), gapless on, normalise '
+      'off)', (tester) async {
     final s = await openSettings(tester, AppMode.simple);
     final store = s.container.read(settingsRepositoryProvider);
     bool on(String label) =>
         tester.widget<OffbeatSwitchRow>(_switch(label)).value;
 
-    expect(on('Crossfade between songs'), isTrue);
+    expect(on('Crossfade between songs'), isFalse);
     expect(on('Gapless playback'), isTrue);
     expect(on('Normalise volume'), isFalse);
 
@@ -138,12 +139,12 @@ void main() {
     await _tap(tester, _switch('Gapless playback'));
     await _tap(tester, _switch('Normalise volume'));
     await s.settleData();
-    expect(on('Crossfade between songs'), isFalse);
+    expect(on('Crossfade between songs'), isTrue);
     expect(on('Gapless playback'), isFalse);
     expect(on('Normalise volume'), isTrue);
     expect(
       (store.crossfadeEnabled, store.gapless, store.normaliseVolume),
-      (false, false, true),
+      (true, false, true),
     );
 
     await _tap(tester, _switch('Normalise volume'));

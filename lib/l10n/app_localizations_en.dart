@@ -1229,6 +1229,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playbackSettingsTitle => 'Playback';
 
   @override
+  String get playbackSettingsCrossfade => 'Crossfade';
+
+  @override
+  String playbackSettingsCrossfadeSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get playbackSettingsCrossfadeOff => 'Off';
+
+  @override
   String get playbackSettingsSpeed => 'Speed';
 
   @override

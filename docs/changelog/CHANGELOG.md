@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-02 — WI-043: Crossfade
+- Crossfade between songs: the end of one song blends into the next over 1–12 seconds (Studio: the Crossfade slider on Playback settings, S-51, from Off to 12 s; Simple: the "Crossfade between songs" switch, 6 seconds). Off by default (ADR-006); with it off, songs still run into each other with no gap, exactly as before.
+- The next song becomes the current one as its fade starts: the player, notification and lock screen show it from then on. Both songs keep their own normalised volume through the fade; speed and the equalizer apply to both.
+- During a fade: next, previous, a seek or picking a song end it at once (the old song goes quiet in 150 ms, no click); pause pauses both songs and play carries on with the fade; removing the next song (the one fading in) cancels the fade and the old song plays on; other queue changes leave the fade alone.
+- With Gapless playback on, consecutive tracks of the same album play gaplessly instead of crossfading.
+- Checked on the Android emulator with two real players (hand-over, equal-power levels, skip, pause, remove, off, album); listening on a phone is added to WI-052's checks. 4 strings, one design component (`OffbeatSliderRow`). 76 new tests (2607 in total). ARCHITECTURE.md v1.48 (snapshot `ARCH-050`). No package added. iOS N/A (ADR-009).
+
 ### 2026-12-02 — WI-042: Playback settings: gapless, speed, normalise volume
 - Playback settings (S-51, Studio): Gapless playback, Normalise volume, Speed (0.75×, Normal, 1.25×, 1.5×), Resume after a call and Pause when headphones disconnect; every change applies at once. Reached from Studio Settings' Playback row and the Studio tab's Crossfade and Speed tiles. The Crossfade slider comes with WI-043; Mono and Quality are not shown (ADR-008). Simple's three switches on Settings now drive playback too (crossfade from WI-043).
 - Normalise volume uses each song's ReplayGain tags, read during the library scan (MP3 ID3, FLAC, Ogg Vorbis, Opus, MP4/M4A): the album gain while an album plays in order, else the track gain; never louder than the song's peak allows (no clipping); songs that need to be louder go through Android's loudness enhancer. Songs without tags play as they are.

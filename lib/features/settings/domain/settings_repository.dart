@@ -170,7 +170,9 @@ abstract final class SettingsDefaults {
   static const bool reduceMotion = false;
   static const SleeveCorners sleeveCorners = SleeveCorners.soft;
 
-  static const bool crossfadeEnabled = true;
+  /// Off: ADR-006 ("Off by default; gapless stays exact when off"),
+  /// WI-043.
+  static const bool crossfadeEnabled = false;
   static const int crossfadeSeconds = 6;
   static const bool gapless = true;
 

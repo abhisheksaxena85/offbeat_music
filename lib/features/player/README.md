@@ -107,3 +107,18 @@ Engine (session 1):
 | `data/media_items.dart` | `rgTrackGain`, `rgTrackPeak`, `rgAlbumGain`, `rgAlbumPeak` extras; `OffbeatMediaItems.replayGainOf` |
 | `data/offbeat_audio_handler.dart` | `setSpeed` (0.5–2.0; `playbackState.speed`), `setNormaliseVolume` (volume = sleep fade × duck × gain; the album gain while a queue started from an album plays unshuffled), `setGapless` (off: a `songGap` of 2 s when an item ends into the next; `playbackState` stays playing at speed 0; play, pause, stop, seek, skip, a new queue, an interruption end it) |
 | `data/playback_settings_providers.dart` (+ `.g.dart`) | `playbackSettingsSyncProvider` (read by start-up's `appReady`: the stored speed, normalise and gapless now and on every change) |
+
+## Crossfade (WI-043, ADR-006)
+
+Two players behind the one engine the handler drives (WI-043). Played
+from the settings by `playbackSettingsSyncProvider` (Studio: the S-51
+slider's length; Simple: the S-60 switch with the default 6 s); off by
+default (ADR-006). Device check: `test/features/player/device/crossfade_harness.dart`.
+
+| File | Holds |
+|---|---|
+| `domain/crossfade.dart` | `Crossfade`: equal-power curves (`fadeIn` = sin, `fadeOut` = cos of t·π/2), lengths 1–12 s, `plan` (start = length + 100 ms before the end, in real time at the current speed; a short song fades over half its length; past the start, at once over what is left); `CrossfadePlan`; `playsGapless` + `AlbumPlace` (with gapless on, the next track of the same album and disc does not fade) |
+| `data/crossfade_engine.dart` | `CrossfadePlayer` (an engine with its own equalizer and loudness enhancer); `CrossfadeEngine` (a `PlaybackEngine`): off by default (the second player holds nothing, one gapless playlist); on, the standby holds a copy of the queue, play order and modes and waits at the next item; the fade starts the standby at volume 0 and hands over at once (snapshots, position, play order, auto advances follow the incoming player), ramps every 50 ms, then pauses the outgoing player and preloads it with the item after. Equalizer changes go to both players, speed too; volume and loudness boost go to the active player (the incoming one starts from the outgoing one's values). During a fade: `seek` / `setSources` / `stop` / off cut it (`cutRamp` 150 ms down for the outgoing song, up for the incoming one); `pause` holds it on both, `play` goes on; edits reach both players and keep it, except removing or moving the incoming item, which cancels it (`canRevertFade`: the outgoing player is active again, the other one is reloaded once silent). `gaplessBetween` (from the handler) skips the fade into consecutive album tracks |
+| `data/offbeat_audio_handler.dart` | `secondPlayer:` builds the `CrossfadeEngine`; `hasCrossfade`, `crossfade`, `setCrossfade(Duration?)`; `removeQueueItemAt` accepts the current (incoming) item while a fade can be cancelled; the same-album rule (`_playsGapless`, asked again on `setGapless`) |
+| `data/media_items.dart` | `albumId`, `discNumber`, `trackNumber` extras; `OffbeatMediaItems.albumPlaceOf` |
+| `data/audio_startup.dart` | A second just_audio player with its own `AndroidDeviceEqualizer` and `AndroidDeviceLoudness` |

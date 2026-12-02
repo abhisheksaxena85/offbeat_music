@@ -175,4 +175,30 @@ void main() {
       );
     }
   });
+
+  group('albumPlaceOf (WI-043: consecutive album tracks)', () {
+    test('album id, disc and track number from the track', () {
+      final track = sampleTrack().copyWith(trackNumber: 4, discNumber: 2);
+      final item = OffbeatMediaItems.fromTrack(track);
+      expect(OffbeatMediaItems.albumPlaceOf(item), (
+        album: track.albumId.value,
+        disc: 2,
+        track: 4,
+      ));
+    });
+
+    test('null without a track number or for an item built elsewhere', () {
+      final item = OffbeatMediaItems.fromTrack(sampleTrack());
+      final untagged = item.copyWith(
+        extras: {...item.extras!}..remove(OffbeatMediaItems.trackNumberKey),
+      );
+      expect(OffbeatMediaItems.albumPlaceOf(item), isNotNull);
+      expect(OffbeatMediaItems.albumPlaceOf(untagged), isNull);
+      expect(
+        OffbeatMediaItems.albumPlaceOf(const MediaItem(id: 'x', title: 'x')),
+        isNull,
+      );
+      expect(OffbeatMediaItems.albumPlaceOf(null), isNull);
+    });
+  });
 }

@@ -1948,6 +1948,24 @@ abstract class AppLocalizations {
   /// **'Playback'**
   String get playbackSettingsTitle;
 
+  /// B-S51 label of the Crossfade slider (WI-043).
+  ///
+  /// In en, this message translates to:
+  /// **'Crossfade'**
+  String get playbackSettingsCrossfade;
+
+  /// B-S51 value of the Crossfade slider and its right end label: the fade length in seconds (1 to 12).
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String playbackSettingsCrossfadeSeconds(int seconds);
+
+  /// B-S51 value of the Crossfade slider at its left end (no crossfade), and that end's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get playbackSettingsCrossfadeOff;
+
   /// B-S51 caption above the speed steps; also how the steps are read out.
   ///
   /// In en, this message translates to:

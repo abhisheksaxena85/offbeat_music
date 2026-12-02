@@ -1555,6 +1555,23 @@
   "@playbackSettingsTitle": {
     "description": "B-S51 heading of Studio's Playback settings (S-51)."
   },
+  "playbackSettingsCrossfade": "Crossfade",
+  "@playbackSettingsCrossfade": {
+    "description": "B-S51 label of the Crossfade slider (WI-043)."
+  },
+  "playbackSettingsCrossfadeSeconds": "{seconds} s",
+  "@playbackSettingsCrossfadeSeconds": {
+    "description": "B-S51 value of the Crossfade slider and its right end label: the fade length in seconds (1 to 12).",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackSettingsCrossfadeOff": "Off",
+  "@playbackSettingsCrossfadeOff": {
+    "description": "B-S51 value of the Crossfade slider at its left end (no crossfade), and that end's label."
+  },
   "playbackSettingsSpeed": "Speed",
   "@playbackSettingsSpeed": {
     "description": "B-S51 caption above the speed steps; also how the steps are read out."

@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. Last closed: WI-042 — Playback settings: gapless, speed, normalise volume, Done 2026-12-02. Next `Ready`: WI-043 — Crossfade.
+None. Last closed: WI-043 — Crossfade, Done 2026-12-02. Next Ready: WI-044 — Output device and car mode.
 
 ## Bugs — fixed after WI-053 (owner rule 2026-12-01)
 
@@ -63,6 +63,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 - [ ] **Equalizer by ear** (WI-041 AC2, added 2026-12-02, owner instruction: recommended option taken): in Studio, play a song, open Studio → Equalizer, pick Bass boost → the bass is clearly louder; Flat → back as before; the switch off → as before. (On the API 37 emulator: the NXP Equalizer on the player's audio session went from `Enabled n` to `y` and the five gains were stored; nobody listened.)
 - [ ] **Equalizer per output** (WI-041 AC2): with the speaker on Vocal, plug in headphones (or connect a Bluetooth headset) → the screen says "Saved for Headphones" (or the headset's name) and plays that output's own settings (off at first); pick Bass boost; unplug → "Saved for Phone speaker", Vocal again; plug in again → Bass boost; restart the app with headphones in → Bass boost. (The emulator connects no headphones: `adb emu event send EV_SW:2:1` was accepted but Android added no wired device; per-output switching and restart are unit-tested in `equalizer_providers_test.dart`.)
 - [ ] **Normalise volume by ear** (WI-042, added 2026-12-02, recommended option taken): with Normalise volume on, play a quiet-mastered and a loud-mastered tagged song one after the other → they sound about as loud; a song tagged above 0 dB is louder than with Normalise off and does not distort; an album played in order keeps its quiet and loud songs as mastered. (On the API 37 emulator: the tags of 11 test files were read and stored, the Loudness Enhancer on the player's session went `Enabled y` for a +1.5 dB song and `n` for an untagged one, speed 1.25 reached the media session; nobody listened.)
+- [ ] **Crossfade by ear** (WI-043, added 2026-12-02, recommended option taken): in Studio, Playback settings, Crossfade 6 s; play two songs of different albums → the first fades out as the second fades in over about 6 s, with no dip or bump in loudness in the middle and no click at either end; skip during a fade → the old song goes quiet at once without a click; pause and play during a fade → it carries on; two consecutive tracks of one album with Gapless on → no fade, no gap; Crossfade Off → no gap between songs. (On the API 37 emulator, `crossfade_harness.dart` with two real just_audio players: hand-over 2.99 s after the start for a planned 2.9 s, v1² + v2² = 1.000 through the fade, the skip cut in 150 ms, pause held both levels, all 6 checks passed; nobody listened.)
 - [ ] **Gapless by ear** (WI-042): a live or concept album that runs from one song into the next plays with no gap with Gapless on, and with a 2-second pause with it off. (On the emulator the pause was seen in the media session: speed 0 at the next song's start for about 2 s, then playing.)
 
 ## Features
@@ -121,7 +122,7 @@ Owner decision 2026-12-01 (BUG-002 session): the two phone-only checks left from
 | WI-040 | FEAT-002 | Studio tab and You tab | WI-039 | Done (Android only, ADR-009; carried WI-039's Library-choices row, owner decision 2026-12-01; owner instruction 2026-12-02: recommended options taken — `test/app/routes/route_table_test.dart`; You as drawn, without top artists / track count) | 2026-12-02 | 2026-12-02 |
 | WI-041 | FEAT-002 | Equalizer | WI-040 | Done (Android only, ADR-009; owner instruction 2026-12-02: recommended options taken — `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`, gains of a curve set by hand per slot, listening and headphones checks to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-042 | FEAT-002 | Playback settings: gapless, speed, normalise volume | WI-041 | Done (Android only, ADR-009; owner approvals 2026-12-02: the Kotlin plugin `MediaStoreReader.kt` / `MusicLibraryPlugin.kt`, `lib/core/database/**` with their tests, `lib/app/startup/app_startup.dart` + README, `test/app/routes/route_table_test.dart`; listening checks to WI-052; BUG-012 logged) | 2026-12-02 | 2026-12-02 |
-| WI-043 | FEAT-002 | Crossfade | WI-042 | Ready | — | — |
+| WI-043 | FEAT-002 | Crossfade | WI-042 | Done (Android only, ADR-009; owner decisions 2026-12-02: behaviour during a fade, same-album rule; recommended options taken: crossfade off by default per ADR-006, `OffbeatSliderRow` in `lib/design/components/controls/` + test, by-ear check to WI-052) | 2026-12-02 | 2026-12-02 |
 | WI-044 | FEAT-002 | Output device and car mode | WI-043 | Ready | — | — |
 | WI-045 | FEAT-002 | Folders, genre and history | WI-044 | Ready | — | — |
 | WI-046 | FEAT-002 | Track info, tag editor and select mode | WI-045 | Ready | — | — |

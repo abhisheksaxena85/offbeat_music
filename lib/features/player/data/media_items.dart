@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 
 import '../../library/domain/replay_gain.dart';
 import '../../library/domain/track.dart';
+import '../domain/crossfade.dart';
 
 /// How the app's queue items carry what the engine plays (WI-024).
 ///
@@ -28,10 +29,17 @@ abstract final class OffbeatMediaItems {
   static const albumGainKey = 'rgAlbumGain';
   static const albumPeakKey = 'rgAlbumPeak';
 
+  /// Keys in `MediaItem.extras` of the track's album `MediaId` and its disc
+  /// and track numbers (WI-043: consecutive album tracks play gaplessly
+  /// instead of crossfading, [albumPlaceOf]); the numbers only when tagged.
+  static const albumIdKey = 'albumId';
+  static const discNumberKey = 'discNumber';
+  static const trackNumberKey = 'trackNumber';
+
   /// The queue item for [track]: title, artist, album, genre and length as
   /// the notification, lock screen and headset controls show them (S-70),
   /// and the artwork as a local file; the extras carry the playable URI,
-  /// the artwork id and the track's ReplayGain values.
+  /// the artwork id, the track's ReplayGain values and its album place.
   ///
   /// Artwork: the picture chosen in the tag editor (`Track.artworkPath`),
   /// else [albumArtwork], the album's large cached thumbnail (1024 px,
@@ -61,6 +69,9 @@ abstract final class OffbeatMediaItems {
         trackPeakKey: ?track.replayGain.trackPeak,
         albumGainKey: ?track.replayGain.albumGainDb,
         albumPeakKey: ?track.replayGain.albumPeak,
+        albumIdKey: track.albumId.value,
+        discNumberKey: ?track.discNumber,
+        trackNumberKey: ?track.trackNumber,
       },
     );
   }
@@ -92,6 +103,18 @@ abstract final class OffbeatMediaItems {
       albumPeak: number(albumPeakKey),
     );
     return gain == ReplayGain.none ? ReplayGain.none : gain;
+  }
+
+  /// Where [item] sits in its album; null when it carries no album id or
+  /// track number (an untagged track, or an item built elsewhere).
+  static AlbumPlace? albumPlaceOf(MediaItem? item) {
+    final extras = item?.extras;
+    if (extras == null) return null;
+    final album = extras[albumIdKey];
+    final track = extras[trackNumberKey];
+    final disc = extras[discNumberKey];
+    if (album is! String || album.isEmpty || track is! int) return null;
+    return (album: album, disc: disc is int ? disc : null, track: track);
   }
 
   /// The URI the engine plays for [item].

@@ -1,8 +1,10 @@
-// WI-042 session 2: comparison render of `B-S51-PlaybackSettings` — the
-// real view on the artboard's 390 × 844 phone with the artboard's values
-// (gapless on, normalise on, Normal, both interruption switches on), the
-// Low Tide accent, the bundled fonts and Studio's dock on the Studio tab. Written to
-// docs/features/FEAT-002-flutter-app/screenshots/WI-042/ with
+// WI-042 session 2, WI-043 session 3 (the Crossfade slider): comparison
+// render of `B-S51-PlaybackSettings` — the real view on the artboard's
+// 390 × 844 phone with the artboard's values (crossfade 6 s, gapless on,
+// normalise on, Normal, both interruption switches on), the Low Tide
+// accent, the bundled fonts and Studio's dock on the Studio tab. Written
+// to docs/features/FEAT-002-flutter-app/screenshots/WI-043/ (WI-042's
+// render, without the slider, stays in its own folder) with
 // --dart-define=WRITE_SCREENSHOTS=true.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
@@ -12,7 +14,7 @@ import 'package:offbeat_music/features/settings/presentation/studio/studio_playb
 import '../../library/presentation/screenshot_support.dart';
 
 const String _directory =
-    'docs/features/FEAT-002-flutter-app/screenshots/WI-042';
+    'docs/features/FEAT-002-flutter-app/screenshots/WI-043';
 
 void main() {
   setUpAll(loadScreenshotFonts);
@@ -24,6 +26,7 @@ void main() {
       AppMode.studio,
       StudioPlaybackSettingsView(
         values: const PlaybackSettingsValues(
+          crossfadeSeconds: 6,
           gapless: true,
           normaliseVolume: true,
           speed: 1,
@@ -32,6 +35,7 @@ void main() {
         ),
         actions: PlaybackSettingsActions(
           onBack: () {},
+          onCrossfade: (_) {},
           onGapless: (_) {},
           onNormaliseVolume: (_) {},
           onSpeed: (_) {},
@@ -43,6 +47,8 @@ void main() {
       tab: ShellTab.studio,
       directory: _directory,
       check: () {
+        expect(find.text('6 s'), findsOneWidget);
+        expect(find.text('12 s'), findsOneWidget);
         expect(find.text('Pause when headphones disconnect'), findsOneWidget);
         expect(find.text('1.5×'), findsOneWidget);
       },
