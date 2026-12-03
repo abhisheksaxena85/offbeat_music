@@ -7,7 +7,7 @@
 | Related | FEAT-002; amends ADR-001, ADR-005, ADR-006, ADR-008; affects WI-019 to WI-053 |
 | Approved by user | Yes (2026-11-30, owner's instruction: "this app is only for android, you can skip whole ios implemetation at all.") |
 
-> **Proposed amendment (2026-12-03):** ADR-014 adds macOS and Windows (FEAT-005). Until it is Accepted, this record stands.
+> **Proposed amendment (2026-12-03):** ADR-014 adds macOS (FEAT-005); Windows was requested and withdrawn the same day. Until it is Accepted, this record stands.
 
 ## Context
 

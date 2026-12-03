@@ -1,6 +1,6 @@
 # WI-068 — macOS release build, signing notes and integration tests
 
-> Platforms: Android, macOS and Windows (ADR-014, once Accepted). Never touch `ios/`, `linux/` or `web/`.
+> Platforms: Android and macOS (ADR-014, once Accepted); Windows withdrawn by the owner (2026-12-03). Never touch `ios/`, `windows/`, `linux/` or `web/`.
 
 | Field | Value |
 |---|---|
@@ -22,7 +22,7 @@ A release build of Offbeat for macOS that passes the integration flows, with the
 **In scope**
 - Bundle id `com.invospec.offbeatmusic`, app name Offbeat, icon from WI-053's mark (macOS icon set), version from `pubspec.yaml`.
 - Release entitlements reviewed (sandbox, user-selected read-only, app-scope bookmarks, audio input only if voice is on).
-- `flutter build macos --release`; `integration_test` flows from WI-052 adapted to desktop (first run with folders, play/pause/skip, mode switch while playing, playlist, search) run with `-d macos`.
+- `flutter build macos --release`; `integration_test` flows from WI-052 adapted to macOS (first run with folders, play/pause/skip, mode switch while playing, playlist, search) run with `-d macos`.
 - README: Developer ID signing, notarization (`notarytool`) and DMG steps for the owner; nothing signed with real credentials by Claude.
 
 **Out of scope**
@@ -35,9 +35,9 @@ A release build of Offbeat for macOS that passes the integration flows, with the
 | macos/** (icons, entitlements, Info.plist, project settings) | Modify |
 | integration_test/** | New / Modify |
 | README.md | Modify |
-| docs/features/FEAT-005-desktop-macos-windows/screenshots/WI-068/ | New |
+| docs/features/FEAT-005-macos-app/screenshots/WI-068/ | New |
 | This WI file, `docs/work-items/BACKLOG.md`, `docs/changelog/CHANGELOG.md`; `docs/architecture/ARCHITECTURE.md` (+ snapshot) if the structure changes | Modify |
-| `docs/features/FEAT-005-desktop-macos-windows/screenshots/WI-068/` | New |
+| `docs/features/FEAT-005-macos-app/screenshots/WI-068/` | New |
 
 Generated files from an allowed change (`*.g.dart`, `lib/l10n/app_localizations*.dart`, `pubspec.lock`) and the `README.md` of a folder you change count as allowed. Anything else: stop and ask the owner.
 

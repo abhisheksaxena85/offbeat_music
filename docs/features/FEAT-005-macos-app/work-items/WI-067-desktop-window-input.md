@@ -1,6 +1,6 @@
-# WI-067 — Desktop window, layout, mouse, keyboard and voice
+# WI-067 — macOS window, layout, mouse, keyboard and voice
 
-> Platforms: Android, macOS and Windows (ADR-014, once Accepted). Never touch `ios/`, `linux/` or `web/`.
+> Platforms: Android and macOS (ADR-014, once Accepted); Windows withdrawn by the owner (2026-12-03). Never touch `ios/`, `windows/`, `linux/` or `web/`.
 
 | Field | Value |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## 1. Objective
 
-On a desktop the app is comfortable to use: a sensible resizable window, the phone layouts centred with the glow around them, hover and right-click, keyboard shortcuts, and voice search where the platform recognizes speech on the device.
+On a Mac the app is comfortable to use: a sensible resizable window, the phone layouts centred with the glow around them, hover and right-click, keyboard shortcuts, and voice search where the platform recognizes speech on the device.
 
 ## 2. Scope
 
@@ -23,9 +23,9 @@ On a desktop the app is comfortable to use: a sensible resizable window, the pho
 - Window: default 430 × 900, minimum 360 × 640, size and position remembered (`window_manager` or equivalent, latest stable); title "Offbeat".
 - Layout: content column capped at 520 px and centred; the background glow (WI-016) fills the rest; dock and mini-player stay in the column. No new desktop layouts (ADR-014).
 - Mouse: hover states on pressables, right-click opens the same options sheet as a long press, wheel scrolling, drag-to-reorder with the mouse.
-- Keyboard: Space play/pause, ←/→ seek 5 s, Cmd/Ctrl+F search, Cmd/Ctrl+, settings, Esc closes sheets; visible focus on every control; Tab order follows reading order.
-- Voice search on desktop (ADR-012 rule: on-device only): macOS with `speech_to_text` on-device recognition (microphone entitlement and usage string); Windows with `speech_to_text_windows` if it recognizes offline, else hidden; recorded.
-- Screen readers: VoiceOver (macOS) and Narrator (Windows) read labels as TalkBack does (spot check).
+- Keyboard: Space play/pause, ←/→ seek 5 s, Cmd+F search, Cmd+, settings, Esc closes sheets; visible focus on every control; Tab order follows reading order.
+- Voice search on macOS (ADR-012 rule: on-device only) with `speech_to_text` on-device recognition (microphone entitlement and usage string); hidden if on-device recognition is unavailable; recorded.
+- VoiceOver reads labels as TalkBack does (spot check).
 
 **Out of scope**
 - Menu bar / tray mode, mini window, multiple windows.
@@ -37,14 +37,13 @@ On a desktop the app is comfortable to use: a sensible resizable window, the pho
 | pubspec.yaml, pubspec.lock | Modify |
 | lib/app/** (window, shell column, shortcuts) | Modify |
 | lib/design/components/** (hover, focus, right-click) | Modify |
-| lib/features/search/** (voice on desktop) | Modify |
+| lib/features/search/** (voice on macOS) | Modify |
 | lib/core/platform/** | Modify |
 | macos/Runner/** (entitlements, Info.plist usage string) | Modify |
-| windows/runner/** (window defaults) | Modify |
 | lib/l10n/app_en.arb | Modify |
 | test/** | New / Modify |
 | This WI file, `docs/work-items/BACKLOG.md`, `docs/changelog/CHANGELOG.md`; `docs/architecture/ARCHITECTURE.md` (+ snapshot) if the structure changes | Modify |
-| `docs/features/FEAT-005-desktop-macos-windows/screenshots/WI-067/` | New |
+| `docs/features/FEAT-005-macos-app/screenshots/WI-067/` | New |
 
 Generated files from an allowed change (`*.g.dart`, `lib/l10n/app_localizations*.dart`, `pubspec.lock`) and the `README.md` of a folder you change count as allowed. Anything else: stop and ask the owner.
 
@@ -52,7 +51,7 @@ Generated files from an allowed change (`*.g.dart`, `lib/l10n/app_localizations*
 
 - [ ] AC1 — Widget tests: right-click = long press; shortcuts; focus order; the column cap at 1200 px window width.
 - [ ] AC2 — macOS screenshots of both modes at default and wide window sizes; window size remembered across restarts.
-- [ ] AC3 — Voice search on macOS works on device or is recorded as hidden with the reason; Windows result recorded.
+- [ ] AC3 — Voice search on macOS works on device or is recorded as hidden with the reason.
 
 ## 5. Definition of done
 

@@ -5,11 +5,11 @@
 
 ## Currently in progress
 
-None. FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-056 to WI-063) and then FEAT-005 (WI-064 to WI-069)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. WI-056 needs no ADR; every later WI waits for ADR-011 to ADR-014 (Proposed).
+None. FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-056 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). WI-056 needs no ADR; every later WI waits for ADR-011 to ADR-014 (Proposed).
 
-## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after WI-069 on 2026-12-03)
+## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after FEAT-005 (WI-068) on 2026-12-03)
 
-Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after the last planned work item (WI-053 until 2026-12-03; now WI-069, after FEAT-004 and FEAT-005), in the order the owner sets then (draft order and fixes: F-1 to F-12 in the session prompts) (CLAUDE.md §1). Exception: a bug that stops the current WI's acceptance criteria being met → stop and ask the owner.
+Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after the last planned work item (WI-053 until 2026-12-03; now WI-068, after FEAT-004 and FEAT-005), in the order the owner sets then (draft order and fixes: F-1 to F-12 in the session prompts) (CLAUDE.md §1). Exception: a bug that stops the current WI's acceptance criteria being met → stop and ask the owner.
 
 | ID | Summary | File |
 |---|---|---|
@@ -30,8 +30,7 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 
 ## Waiting for the owner
 
-- Accept or change ADR-011 (audio effects and visualizer), ADR-012 (voice search on-device only), ADR-013 (Cast from a local server; adds INTERNET permission while casting) and ADR-014 (macOS and Windows). Planned 2026-12-03.
-- FEAT-005 Q2: is a Windows PC available for the hand checks? Without one they stay on the owner's list; CI builds and tests Windows.
+- Accept or change ADR-011 (audio effects and visualizer), ADR-012 (voice search on-device only), ADR-013 (Cast from a local server; adds INTERNET permission while casting) and ADR-014 (the Mac app; Windows withdrawn). Planned 2026-12-03.
 - ~~WI-024: phone checks for AC2 / AC3 (procedure in the WI's §8, about 20 minutes), or a decision to close WI-024 on the emulator evidence and move the phone checks elsewhere (e.g. WI-051's device pass).~~ **Answered 2026-12-01 (owner): run them on the emulator** (done in session 5; what an emulator cannot do is logged `Proposed` below).
 - ~~WI-024 (session 2): a missing file **after the first item** of a queue makes just_audio 0.10.6 stay in `loading` with no error (checked on the API 30 emulator with raw just_audio), so the handler cannot skip it. Options: (A, recommended) check the files natively before handing the queue to just_audio and leave unplayable ones out (needs a small Kotlin method outside WI-024's file list); (B) rely on rescans only; (C) a short playlist window (still needs A's check). Details: WI-024 execution log.~~ **Answered 2026-12-01 (owner): option A**; built in WI-024 (Kotlin `SourceCheckPlugin`, channel `offbeat/player_sources`; 1000 tracks checked in 172–394 ms on the API 30 emulator).
 - ~~BUG-005 (2026-12-01): the frame-budget check conflicts with "20/20 under load": under `--concurrency=10` load the background median is 7.7–74.6 ms (the machine runs the work 1.4–8.6× slower), so a fixed 16.7 ms median fails 16/20, while the comparison (background < 0.25 × UI-isolate median) passed all 70 runs (largest ratio 0.058) and fails the broken variant 10/10. Options: (A, recommended) check 16.7 ms only when the machine runs at normal speed (UI median ≤ 450 ms); (B) scale 16.7 ms by the measured slowdown (19/20 under load, not robust); (C) drop the absolute check. Details: BUG-005 execution log.~~ **Answered 2026-12-01 (owner): option A** (16.7 ms median checked only when the UI-isolate median is ≤ 450 ms; the comparison always).
@@ -84,7 +83,7 @@ Owner decision 2026-12-01 (WI-025 session 2): WI-025 builds and tests the sessio
 | FEAT-002 | Build the Offbeat app in Flutter: both modes, every designed feature (41 WIs, WI-013 to WI-053). Planned 2026-11-30; earlier description: "Implement the player in Flutter with both modes, Simple and Studio, and the mode question" | In Progress | `docs/features/FEAT-002-flutter-app/` | 2026-11-30 | — |
 | FEAT-003 | Two modes in one app: the "Simple or Studio" question (changes FEAT-001 designs; follows the decision in WI-007) | Done | `docs/features/FEAT-003-mode-question/` | 2026-11-30 | 2026-11-30 |
 | FEAT-004 | Studio extras on Android: visualizer, audio effects, WAV tags, icon package, voice search, cast (8 WIs, WI-056 to WI-063; ADR-011 to ADR-013) | Ready | `docs/features/FEAT-004-studio-extras/` | 2026-12-03 | — |
-| FEAT-005 | Offbeat on macOS and Windows (6 WIs, WI-064 to WI-069; ADR-014) | Ready | `docs/features/FEAT-005-desktop-macos-windows/` | 2026-12-03 | — |
+| FEAT-005 | Offbeat on macOS (5 WIs, WI-064 to WI-068; ADR-014; Windows withdrawn 2026-12-03, WI-069 Cancelled) | Ready | `docs/features/FEAT-005-macos-app/` | 2026-12-03 | — |
 
 ## Work items (execution order)
 
@@ -153,12 +152,12 @@ Owner decision 2026-12-01 (WI-025 session 2): WI-025 builds and tests the sessio
 | WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready (needs ADR-012) | — | — |
 | WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-061 | Ready (needs ADR-013) | — | — |
 | WI-063 | FEAT-004 | Cast UI: devices in Output, casting state | WI-062 | Ready (needs ADR-013) | — | — |
-| WI-064 | FEAT-005 | Desktop foundation: platform capabilities and first run on macOS and Windows | WI-063 | Ready (needs ADR-014) | — | — |
-| WI-065 | FEAT-005 | Desktop library: music folders, tags, artwork, changes | WI-064 | Ready (needs ADR-014) | — | — |
-| WI-066 | FEAT-005 | Desktop playback and system media controls | WI-065 | Ready (needs ADR-014) | — | — |
-| WI-067 | FEAT-005 | Desktop window, layout, mouse, keyboard and voice | WI-066 | Ready (needs ADR-014) | — | — |
+| WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Ready (needs ADR-014) | — | — |
+| WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready (needs ADR-014) | — | — |
+| WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Ready (needs ADR-014) | — | — |
+| WI-067 | FEAT-005 | macOS window, layout, mouse, keyboard and voice | WI-066 | Ready (needs ADR-014) | — | — |
 | WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Ready (needs ADR-014) | — | — |
-| WI-069 | FEAT-005 | Windows release package, signing notes and integration tests | WI-068 | Ready (needs ADR-014) | — | — |
+| WI-069 | FEAT-005 | Windows release package (withdrawn) | — | Cancelled (owner, 2026-12-03: "Withdraw the windows build, only go with macos app.") | — | — |
 | BUG-002 | FEAT-002 | Playback stalls when a queued file is deleted after the queue was set (WI-024 AC1; stall watchdog in `OffbeatAudioHandler`). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-002-deleted-file-stall.md` | WI-024 | Done | 2026-12-01 | 2026-12-01 |
 | BUG-003 | FEAT-002 | A restored or rebuilt shuffle order is replaced by a random one: just_audio 0.10.6 reshuffles every playlist it loads, discarding the given order (restored session, BUG-002 stall rebuild); `StartFirstShuffleOrder` now keeps it through that reshuffle. Found in WI-026 session 1. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-003-restored-shuffle-order.md` | WI-025 | Done | 2026-12-01 | 2026-12-01 |
 | BUG-004 | FEAT-002 | The `offbeat://now-playing` link opens Home on a cold start and when a new activity attaches to audio_service's running engine (`MainActivity` passes only the URI's path; Flutter sends no route to a running engine). Found in WI-027 session 1. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-004-deep-link-cold-start.md` | WI-027 | Done | 2026-12-01 | 2026-12-01 |
@@ -184,7 +183,7 @@ Owner decision 2026-12-01 (WI-025 session 2): WI-025 builds and tests the sessio
 | 2026-11-30 | Streaming, accounts and sync: S-04 Pick your taste, S-05 Sign in, S-25 Downloads, S-74 Offline, sign-in link and Account row | Claude (FEAT-002 planning, ADR-008) | Reopen if FEAT-002 Q1 is answered "streaming" or "both" |
 | 2026-11-30 | Visualizer (S-39), Bass boost, Wider stereo, mono | Claude (FEAT-002 planning, ADR-006/ADR-008) | Needs native audio effects or audio analysis; plan as a feature with its own ADR **Planned in FEAT-004: WI-058 to WI-060 (2026-12-03).** |
 | 2026-11-30 | Lyric translation, artist "About", voice search, collaborative playlists, cast targets | Claude (FEAT-002 planning, ADR-008) | No local data source or service in v1 **Voice search and cast planned in FEAT-004 (WI-061 to WI-063, 2026-12-03); the others stay parked.** |
-| 2026-11-30 | Web, macOS, Windows and Linux builds | Claude (FEAT-002 planning, ADR-001) | Folders kept in the repo, untouched **macOS and Windows planned in FEAT-005 (WI-064 to WI-069, 2026-12-03); web and Linux stay parked.** |
+| 2026-11-30 | Web, macOS, Windows and Linux builds | Claude (FEAT-002 planning, ADR-001) | Folders kept in the repo, untouched **macOS planned in FEAT-005 (WI-064 to WI-068, 2026-12-03); Windows withdrawn by the owner the same day; web and Linux stay parked.** |
 | 2026-11-30 | Decide what to do with the desktop plugin registrants (`linux/flutter/generated_plugins.cmake`, `windows/flutter/generated_plugins.cmake`, `macos/Flutter/GeneratedPluginRegistrant.swift`) that `flutter pub get` rewrites whenever plugins change. Options: commit the regenerated files once, or untrack them and add them to `.gitignore` | Claude (WI-014) | **Decided 2026-11-30 (owner): commit them.** Committed once as `6167f7f` "Chore: commit regenerated desktop plugin registrants". From now on, whenever `pub get` changes them, commit them with the WI that ran it (recorded in ARCHITECTURE.md §5, v1.2). Earlier note: until decided, every WI that runs `pub get` leaves them modified and must restore them before committing; ADR-001 keeps those folders out of v1 |
 | 2026-11-30 | Upgrade `cupertino_icons` 1.0.9 → 2.0.0 (major) | Claude (WI-014) | Template dependency; check whether the app uses Cupertino icons at all before upgrading or removing it **Planned as WI-056 (FEAT-004, 2026-12-03).** |
 | 2026-11-30 | Reconcile the dock translucency: `design-direction.md` §4 says `surface-2` at 78 %, the design generator's `kit.js` uses 80 % (dark) and 82 % (light). `OffbeatElevation.floatingSurfaceOpacity` follows the document (0.78) | Claude (WI-015) | **Decided 2026-11-30 (owner): resolved, keep 78 %** as in `design-direction.md` §4; the generator (`kit.js`) is not changed. `OffbeatElevation.floatingSurfaceOpacity` stays 0.78; WI-018 and WI-028 use it. Earlier note: decide before the dock is built (WI-018 / WI-028); fix whichever source is wrong |

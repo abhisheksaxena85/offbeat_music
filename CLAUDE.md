@@ -26,7 +26,7 @@ Before replying or touching any file:
    |---|---|
    | **New module / feature** | Follow §2 (Plan) then §3 (Execute). |
    | **Change to an existing feature** | Treat as a new feature request (§2) that references the original FEAT/WI IDs. |
-   | **Bug report** (or a bug found while working) | **Owner rule 2026-12-01: log now, fix after the planned work items (since 2026-12-03: after FEAT-004 and FEAT-005, i.e. after WI-069).** Create a `BUG-` work item with status `Deferred`: a file from `WORK_ITEM_TEMPLATE.md` with the steps to reproduce, evidence, suspected cause and options, plus a row in BACKLOG (and in its "Bugs — fixed after the planned work items" section). Do not fix it now; the current WI carries on. All `Deferred` bugs are fixed in a bug-fix phase after the last planned work item (now WI-069), in the order the owner sets then (each then runs per §3). Exception: if a bug stops the current WI's acceptance criteria from being met, stop and ask the owner. |
+   | **Bug report** (or a bug found while working) | **Owner rule 2026-12-01: log now, fix after the planned work items (since 2026-12-03: after FEAT-004 and FEAT-005, i.e. after WI-068).** Create a `BUG-` work item with status `Deferred`: a file from `WORK_ITEM_TEMPLATE.md` with the steps to reproduce, evidence, suspected cause and options, plus a row in BACKLOG (and in its "Bugs — fixed after the planned work items" section). Do not fix it now; the current WI carries on. All `Deferred` bugs are fixed in a bug-fix phase after the last planned work item (now WI-068), in the order the owner sets then (each then runs per §3). Exception: if a bug stops the current WI's acceptance criteria from being met, stop and ask the owner. |
    | **Question / discussion** | Answer. No code changes. If it reveals new work, log it in the backlog as `Proposed`. |
    | **"Continue" / "next"** | Resume the current In Progress WI, or start the next `Ready` WI per §3. |
 5. If a WI is already **In Progress** and the new input is unrelated, **do not abandon it**. Log the new request in the backlog as `Proposed`, tell the user, and finish the current WI first (unless the user explicitly says to pause it — then mark it `Paused` with a note).
@@ -92,7 +92,7 @@ For the current WI:
 
 ## 5. Statuses and IDs
 
-- Statuses: `Proposed` → `Ready` → `In Progress` → `Done`; side states `Blocked`, `Paused`, `Cancelled` (with reason), and `Deferred` (bugs only: logged, fixed in the bug-fix phase after the planned work items, now WI-069).
+- Statuses: `Proposed` → `Ready` → `In Progress` → `Done`; side states `Blocked`, `Paused`, `Cancelled` (with reason), and `Deferred` (bugs only: logged, fixed in the bug-fix phase after the planned work items, now WI-068).
 - IDs: `FEAT-NNN` (feature/module), `WI-NNN` (work item), `BUG-NNN` (bug work item, executed like a WI), `ADR-NNN` (decision), `ARCH-NNN` (architecture snapshot). Three digits, zero-padded, never reused.
 
 ---

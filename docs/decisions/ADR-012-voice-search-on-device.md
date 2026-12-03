@@ -4,7 +4,7 @@
 |---|---|
 | Status | Proposed |
 | Date | 2026-12-03 |
-| Related | FEAT-004 WI-061; FEAT-005 WI-067; amends ADR-008 |
+| Related | FEAT-004 WI-061; FEAT-005 WI-067 (macOS); amends ADR-008 |
 | Approved by user | No |
 
 ## Context
@@ -21,7 +21,7 @@
 
 ## Decision
 
-Use `speech_to_text` with on-device recognition only. The microphone button appears only in Studio and only when on-device recognition is available; the microphone permission is asked on first use with a one-line reason. Audio is never stored. Desktop follows the same rule (WI-067).
+Use `speech_to_text` with on-device recognition only. The microphone button appears only in Studio and only when on-device recognition is available; the microphone permission is asked on first use with a one-line reason. Audio is never stored. macOS follows the same rule (WI-067).
 
 ## Consequences
 
