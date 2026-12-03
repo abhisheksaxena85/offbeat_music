@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/core/database/stored_date_time.dart';
 import 'package:offbeat_music/features/library/data/drift_library_listings.dart';
+import 'package:offbeat_music/features/library/data/library_query_support.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
 import 'package:offbeat_music/features/library/domain/library_listings.dart';
 import 'package:offbeat_music/features/library/domain/library_sort.dart';
@@ -888,5 +889,63 @@ void main() {
         throwsArgumentError,
       );
     });
+  });
+
+  // WI-052: the album and artist lists read "newest added" and "last
+  // played" from one grouped pass (`perAlbumSql` / `perArtistSql`) instead
+  // of a sub-query per row. Oracle: the per-row sub-queries they replaced.
+  test('grouped album and artist values equal the per-row sub-queries, '
+      'with tag edits', () async {
+    Future<void> edit(MediaId track, {String? album, String? artist}) => db
+        .into(db.tagOverrides)
+        .insert(
+          TagOverridesCompanion.insert(
+            trackId: track.value,
+            album: Value(album),
+            artist: Value(artist),
+            updatedAt: seedPlaysStart,
+          ),
+        );
+    // Into another album of the same artist, into a new album (`tag:`),
+    // and to another artist; two of them played last.
+    await edit(seedTrackId(0, 3), album: seedAlbums[1]);
+    await edit(seedTrackId(5, 0), album: 'A Brand New Tag Album');
+    await edit(seedTrackId(7, 2), artist: seedArtists[1]);
+    await play(seedTrackId(0, 3).value, 1000);
+    await play(seedTrackId(7, 2).value, 1100);
+
+    Future<List<List<Object?>>> rows(String sql) async => [
+      for (final row in await db.customSelect(sql).get())
+        [row.data['id'], row.data['last_played'], row.data['newest_added']],
+    ];
+
+    for (final (table, alias, perRow, grouped) in [
+      ('albums', 'a', inAlbumSql, perAlbumSql),
+      ('artists', 'ar', byArtistSql, perArtistSql),
+    ]) {
+      final oracle = await rows('''
+SELECT $alias.id,
+  (SELECT MAX(e.played_at) FROM play_events e
+     INNER JOIN tracks t ON t.id = e.track_id
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${perRow('t', 'o', '$alias.id')}) AS last_played,
+  (SELECT MAX(t.date_added) FROM tracks t
+     LEFT JOIN tag_overrides o ON o.track_id = t.id
+     WHERE ${perRow('t', 'o', '$alias.id')}) AS newest_added
+FROM $table $alias ORDER BY $alias.id''');
+      final now = await rows('''
+SELECT $alias.id, p.value AS last_played, n.value AS newest_added
+FROM $table $alias
+  LEFT JOIN (${grouped('MAX(e.played_at)', plays: true)}) p
+    ON p.group_id = $alias.id
+  LEFT JOIN (${grouped('MAX(t.date_added)')}) n ON n.group_id = $alias.id
+ORDER BY $alias.id''');
+      expect(now, oracle, reason: table);
+      // The edits and plays do move values (the oracle is not trivial).
+      expect(oracle.where((r) => r[1] != null), isNotEmpty);
+    }
+    final recent = await listings.albums(LibrarySort.recent).first;
+    // Album 7's song played last; album 1 holds the song edited into it.
+    expect([recent[0].id, recent[1].id], [seedAlbumId(7), seedAlbumId(1)]);
   });
 }

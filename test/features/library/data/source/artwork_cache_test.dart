@@ -71,4 +71,35 @@ void main() {
     await cache.remove([album]);
     expect(await cache.root.exists(), isFalse);
   });
+
+  // WI-052: storage full. A folder that cannot be written (its place taken
+  // by a file) fails the same way, with a FileSystemException.
+  group('when the files cannot be written (storage full)', () {
+    late ArtworkCache blocked;
+
+    setUp(() async {
+      final taken = File('${temp.path}/blocked');
+      await taken.writeAsString('not a folder');
+      blocked = ArtworkCache(Directory(taken.path));
+    });
+
+    test('put returns false, throws nothing and leaves no part file', () async {
+      expect(await blocked.put(album, picture('Ten')), isFalse);
+      expect(await blocked.find(album, ArtworkSize.small), isNull);
+    });
+
+    test('copy returns false and throws nothing', () async {
+      final other = MediaId.mediaStore(31);
+      expect(await cache.put(album, picture('Ten')), isTrue);
+      // A folder where the copy must go: the rename over it fails.
+      final target = File('${temp.path}/artwork/small/ms_31');
+      await Directory('${target.path}/x').create(recursive: true);
+      expect(await cache.copy(album, other), isFalse);
+      expect(File('${target.path}.part').existsSync(), isFalse);
+    });
+
+    test('a writable cache still answers true', () async {
+      expect(await cache.put(album, picture('Ten')), isTrue);
+    });
+  });
 }

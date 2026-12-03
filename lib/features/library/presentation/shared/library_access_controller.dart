@@ -9,7 +9,8 @@ import '../../data/source/scan_providers.dart';
 
 part 'library_access_controller.g.dart';
 
-// The empty Library's one action on Android (S-72; WI-033 session 3): with
+// The empty Library's one action on Android (S-72; WI-033 session 3), and
+// since WI-052 the banner over a Library whose access was taken away: with
 // access to the phone's music, scan it again; without, ask for access, and
 // once Android no longer asks, open the app's settings. The first-run Music
 // access screen (S-03, `lib/app/first_run/`) does the same before the
@@ -50,7 +51,9 @@ class LibraryAccessController extends _$LibraryAccessController {
 
   /// Checks access again without asking (on build, and when the app comes
   /// back, e.g. from the settings). Access that came back after a refusal
-  /// starts a scan, as the first-run screen does.
+  /// starts a scan, as the first-run screen does: an incremental one
+  /// (WI-052: with songs stored, only what changed while access was off is
+  /// read).
   Future<void> recheck() async {
     if (state == LibraryAccessStep.scanning) return;
     final scanner = await ref.read(libraryScannerProvider.future);
@@ -63,7 +66,7 @@ class LibraryAccessController extends _$LibraryAccessController {
           : LibraryAccessStep.noAccess;
     } else if (before == LibraryAccessStep.refused ||
         before == LibraryAccessStep.noAccess) {
-      await _scan(scanner);
+      await _scan(scanner, full: false);
     } else {
       state = LibraryAccessStep.ready;
     }
@@ -76,7 +79,7 @@ class LibraryAccessController extends _$LibraryAccessController {
     final access = await scanner.requestAccess();
     if (!ref.mounted) return;
     if (access.canRead) {
-      await _scan(scanner);
+      await _scan(scanner, full: false);
     } else {
       state = LibraryAccessStep.refused;
     }
@@ -87,16 +90,17 @@ class LibraryAccessController extends _$LibraryAccessController {
   Future<void> openSettings() =>
       ref.read(musicSourceProvider).openSettings().then((_) {});
 
-  /// "Scan this phone": reads every item again.
+  /// "Scan this phone" (and the Library's "Try again" after artwork was
+  /// not stored, WI-052): reads every item again.
   Future<void> scan() async {
     if (state != LibraryAccessStep.ready) return;
-    await _scan(await ref.read(libraryScannerProvider.future));
+    await _scan(await ref.read(libraryScannerProvider.future), full: true);
   }
 
-  Future<void> _scan(LibraryScanner scanner) async {
+  Future<void> _scan(LibraryScanner scanner, {required bool full}) async {
     state = LibraryAccessStep.scanning;
     try {
-      await scanner.scan(full: true).drain<void>();
+      await scanner.scan(full: full).drain<void>();
     } on StateError {
       // Another scan runs (start-up's rescan): its tracks reach the Library
       // through the watched lists all the same.

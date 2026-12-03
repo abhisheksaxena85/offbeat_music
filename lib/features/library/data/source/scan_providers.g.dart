@@ -111,4 +111,78 @@ final class LibraryScannerProvider
   }
 }
 
-String _$libraryScannerHash() => r'acfc1799896dadbb76fdf8f22f12cda8a4dbc03d';
+String _$libraryScannerHash() => r'0418de0524d10e1ef1a70f7ea189e0efc0260c64';
+
+/// Whether album artwork could not be stored (WI-052: storage full), for
+/// the Library's banner. Set by a scan that could not store some artwork;
+/// cleared by a full scan that stored it all ("Try again"). Kept in memory
+/// only: after a restart the banner shows again when a scan meets the same
+/// problem.
+
+@ProviderFor(ArtworkNotStored)
+final artworkNotStoredProvider = ArtworkNotStoredProvider._();
+
+/// Whether album artwork could not be stored (WI-052: storage full), for
+/// the Library's banner. Set by a scan that could not store some artwork;
+/// cleared by a full scan that stored it all ("Try again"). Kept in memory
+/// only: after a restart the banner shows again when a scan meets the same
+/// problem.
+final class ArtworkNotStoredProvider
+    extends $NotifierProvider<ArtworkNotStored, bool> {
+  /// Whether album artwork could not be stored (WI-052: storage full), for
+  /// the Library's banner. Set by a scan that could not store some artwork;
+  /// cleared by a full scan that stored it all ("Try again"). Kept in memory
+  /// only: after a restart the banner shows again when a scan meets the same
+  /// problem.
+  ArtworkNotStoredProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'artworkNotStoredProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$artworkNotStoredHash();
+
+  @$internal
+  @override
+  ArtworkNotStored create() => ArtworkNotStored();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$artworkNotStoredHash() => r'439a1ba7c3ababaf5e6f44d5f044ab15263cbc73';
+
+/// Whether album artwork could not be stored (WI-052: storage full), for
+/// the Library's banner. Set by a scan that could not store some artwork;
+/// cleared by a full scan that stored it all ("Try again"). Kept in memory
+/// only: after a restart the banner shows again when a scan meets the same
+/// problem.
+
+abstract class _$ArtworkNotStored extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

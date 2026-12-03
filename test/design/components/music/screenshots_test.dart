@@ -7,6 +7,10 @@
 // - `gallery-<section>-{dark,light}`: each gallery section, full length, at
 //   390 px.
 //
+// Shadows are drawn with their blur, as on a phone (`debugDisableShadows`
+// off while rendering; WI-052 re-rendered the PNGs this way, as WI-028's
+// screenshot tests do).
+//
 // Always renders (and fails on layout errors). Writes the PNGs (2× pixels)
 // only when asked, so a normal `flutter test` leaves the tree alone:
 //
@@ -174,6 +178,9 @@ void main() {
     final name = dark ? 'dark' : 'light';
 
     testWidgets('Main (Foundations) components, $name', (tester) async {
+      // flutter_test draws shadows without their blur by default; restored
+      // before the test ends (the framework checks it).
+      debugDisableShadows = false;
       final key = GlobalKey();
       // 410.67 px of content + 20 px on each side.
       const width = 1232 / 3 + 40;
@@ -201,11 +208,14 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
-      _save('Main-components-$name', await _png(tester, key));
+      final png = await _png(tester, key);
+      debugDisableShadows = true;
+      _save('Main-components-$name', png);
     });
 
     for (final section in GallerySection.values) {
       testWidgets('gallery ${section.name}, $name', (tester) async {
+        debugDisableShadows = false;
         final key = GlobalKey();
         Future<void> pumpAt(double height) async {
           tester.view.physicalSize =
@@ -240,7 +250,9 @@ void main() {
             .maxScrollExtent;
         await pumpAt(844 + extent);
         expect(tester.takeException(), isNull);
-        _save('gallery-${section.name}-$name', await _png(tester, key));
+        final png = await _png(tester, key);
+        debugDisableShadows = true;
+        _save('gallery-${section.name}-$name', png);
       });
     }
   }

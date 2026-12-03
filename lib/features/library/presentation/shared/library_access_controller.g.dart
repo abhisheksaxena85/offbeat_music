@@ -51,7 +51,7 @@ final class LibraryAccessControllerProvider
 }
 
 String _$libraryAccessControllerHash() =>
-    r'200947f5d01a0b4aa4e0235eea56598c5d4e4024';
+    r'276f715b77bcadc9b1cb965a6ad43d152e49f695';
 
 /// The empty Library's access state and actions. Kept while the empty
 /// Library shows; a scan it started runs to its end even when the Library

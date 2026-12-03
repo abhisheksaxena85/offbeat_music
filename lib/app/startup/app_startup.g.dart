@@ -153,7 +153,8 @@ final class AppServicesProvider
 String _$appServicesHash() => r'f9fd80f5d36b1d8927699b4bbad52d9c6f0b94da';
 
 /// Done when the app can leave S-01: the services are open, plays are
-/// recorded and the last session is restored (paused). Then starts the
+/// recorded, the last session is restored (paused) and the home-screen
+/// widgets follow playback (WI-050). Then starts the
 /// background rescan ([startupRescanProvider]).
 ///
 /// A session that cannot be restored is logged and skipped: the app still
@@ -163,7 +164,8 @@ String _$appServicesHash() => r'f9fd80f5d36b1d8927699b4bbad52d9c6f0b94da';
 final appReadyProvider = AppReadyProvider._();
 
 /// Done when the app can leave S-01: the services are open, plays are
-/// recorded and the last session is restored (paused). Then starts the
+/// recorded, the last session is restored (paused) and the home-screen
+/// widgets follow playback (WI-050). Then starts the
 /// background rescan ([startupRescanProvider]).
 ///
 /// A session that cannot be restored is logged and skipped: the app still
@@ -173,7 +175,8 @@ final class AppReadyProvider
     extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
     with $FutureModifier<void>, $FutureProvider<void> {
   /// Done when the app can leave S-01: the services are open, plays are
-  /// recorded and the last session is restored (paused). Then starts the
+  /// recorded, the last session is restored (paused) and the home-screen
+  /// widgets follow playback (WI-050). Then starts the
   /// background rescan ([startupRescanProvider]).
   ///
   /// A session that cannot be restored is logged and skipped: the app still
@@ -203,7 +206,7 @@ final class AppReadyProvider
   }
 }
 
-String _$appReadyHash() => r'd9f37cf03ab11fd9dea6b5e3a9d50447b11a8cca';
+String _$appReadyHash() => r'7fa7ce762e6dec5e2b0b0455bd03c7fdbd82dc41';
 
 /// The rescan start-up runs after [appReadyProvider]: only when access to the
 /// music library is already granted (start-up never asks; S-03 does). Null

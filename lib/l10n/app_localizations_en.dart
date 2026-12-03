@@ -2589,4 +2589,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lyricShareFailed => 'Couldn\'t share the card. Try again.';
+
+  @override
+  String playbackSkippedOne(String title) {
+    return 'Skipped “$title”: its file is missing or can\'t be read.';
+  }
+
+  @override
+  String playbackSkippedMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Skipped $countString songs: their files are missing or can\'t be read.',
+      one: 'Skipped 1 song: its file is missing or can\'t be read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String playbackNothingPlayable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Can\'t play these songs: their files are missing or can\'t be read.',
+      one: 'Can\'t play this song: its file is missing or can\'t be read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryAccessLostBanner =>
+      'Offbeat can\'t read your music any more. Your songs and playlists are kept, but nothing plays until you allow access again.';
+
+  @override
+  String get libraryArtworkNotSavedBanner =>
+      'Your phone is out of space, so some album covers weren\'t saved. Free up some space, then try again.';
 }

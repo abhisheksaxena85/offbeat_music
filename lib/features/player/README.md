@@ -192,3 +192,10 @@ the media notification show the new tags; playback is not touched);
 queued; `CurrentTrack.updateShouldNotify` counts every new item (`MediaItem
 ==` compares ids only); `nowPlayingLibraryTrackProvider` reads again when the
 item changes.
+
+## WI-052 — songs that cannot be played
+
+| File | Holds |
+|---|---|
+| `data/playback_notices.dart` (+ `.g.dart`) | `PlaybackNotice` (titles, stopped), `groupPlaybackFailures` (the handler's `failures` grouped: reports less than 400 ms apart make one notice), `playbackNoticesProvider` (keep-alive) |
+| `presentation/shared/playback_notice_slot.dart` | `PlaybackNoticeSlot`: the notice above the dock (`DockedShellFrame`) for 6 s, a newer one replacing it; `messageOf` picks one skipped / several skipped / nothing playable |

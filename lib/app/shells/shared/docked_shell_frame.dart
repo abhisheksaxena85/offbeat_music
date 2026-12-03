@@ -8,6 +8,7 @@ import '../../../design/accent/accent_palette.dart';
 import '../../../design/accent/animated_accent.dart';
 import '../../../design/components/music/fade.dart';
 import '../../../features/player/data/accent_providers.dart';
+import '../../../features/player/presentation/shared/playback_notice_slot.dart';
 
 /// What both shells put around their tabs (ADR-003): the tab navigators,
 /// the fade the screens scroll under ([OffbeatFade]) and the floating dock.
@@ -19,6 +20,8 @@ import '../../../features/player/data/accent_providers.dart';
 /// - Sets the status-bar icons for its theme: dark on Bone, light on Ink
 ///   (owner decision 2026-12-01), for every screen inside it that does not
 ///   set its own.
+/// - Shows the message about songs the player skipped or could not play
+///   just above the dock (WI-052, [PlaybackNoticeSlot]).
 /// - The dock sits [sideMargin] from the sides and [bottomMargin] from the
 ///   bottom, raised above a taller system navigation bar (three-button
 ///   navigation); the fade grows with it.
@@ -75,7 +78,13 @@ class DockedShellFrame extends ConsumerWidget {
                     left: sideMargin,
                     right: sideMargin,
                     bottom: bottom,
-                    child: dock,
+                    // WI-052: songs skipped or not playable are told just
+                    // above the dock.
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [const PlaybackNoticeSlot(), dock],
+                    ),
                   ),
                 ],
               ),

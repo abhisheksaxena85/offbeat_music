@@ -353,8 +353,21 @@ void main() {
       expect(writes.statements, 0);
     });
 
-    test('collections are repaired even when no track changed', () async {
+    // WI-052: a scan that changes no track keeps the collections as they
+    // are, unless a scan stopped between writing tracks and rebuilding
+    // them (it leaves the `#collections-pending` mark).
+    test('collections left behind by a stopped scan are repaired even when '
+        'no track changed', () async {
       await db.delete(db.albums).go();
+      await db
+          .into(db.libraryScanMarks)
+          .insert(
+            const LibraryScanMarkRow(
+              volume: '#collections-pending',
+              version: '',
+              generation: 0,
+            ),
+          );
       writes.reset();
 
       final result = await scanResult();
@@ -362,6 +375,45 @@ void main() {
       expect(result.changed, isFalse);
       expect(await DriftAlbumRepository(db).all(), hasLength(3));
       expect(writes.batches, 1);
+      expect(await db.select(db.libraryScanMarks).get(), isEmpty);
+    });
+
+    test('a scan that changes no track does not rebuild the collections '
+        '(WI-052)', () async {
+      await db.delete(db.albums).go();
+      writes.reset();
+
+      final result = await scanResult();
+
+      expect(result.changed, isFalse);
+      expect(await DriftAlbumRepository(db).all(), isEmpty);
+      expect(writes.statements, 0);
+    });
+
+    test('a scan stopped after writing tracks leaves the collections '
+        'pending; the next scan rebuilds them (WI-052)', () async {
+      for (var i = 26; i <= 40; i++) {
+        source.put(sourceTrack(i));
+      }
+      source
+        ..batchSize = 5
+        ..failBeforeBatch = 2;
+      scanner = LibraryScanner(db, source, artwork: artwork, writeBatchSize: 5);
+      await expectLater(scan(), throwsA(isA<MusicSourceException>()));
+      expect(
+        [for (final m in await db.select(db.libraryScanMarks).get()) m.volume],
+        ['#collections-pending'],
+      );
+
+      source.failBeforeBatch = null;
+      final result = await scanResult();
+
+      expect(result.added, 5);
+      expect(await db.select(db.libraryScanMarks).get(), isEmpty);
+      expect(
+        await DriftAlbumRepository(db).all(),
+        hasLength({for (final t in source.tracks) t.albumId}.length),
+      );
     });
   });
 
@@ -450,14 +502,13 @@ void main() {
     });
 
     test(
-      'a rebuilt index reads every item again and writes only the mark',
+      'a rebuilt index compares dates only (WI-052) and writes only the mark',
       () async {
         source.version = 'v2';
 
         final result = await scanResult();
 
-        expect(source.delivered.last, hasLength(25));
-        expect(result.unchanged, 25);
+        expect(source.delivered.last, isEmpty);
         expect(result.changed, isFalse);
         expect(writes.statements, 1);
         expect((await marks()).single.version, 'v2');
@@ -478,7 +529,12 @@ void main() {
         );
 
         await expectLater(scan(), throwsA(isA<MusicSourceException>()));
-        expect((await marks()).single.generation, 25);
+        // WI-052: beside the old mark, the stopped scan (it wrote the
+        // track) left the collections pending.
+        expect(
+          {for (final m in await marks()) m.volume: m.generation},
+          {FakeMusicSource.volume: 25, '#collections-pending': 0},
+        );
 
         source.sendEnd = true;
         await scan();
@@ -816,6 +872,24 @@ void main() {
       expect(await artwork.find(album12, ArtworkSize.small), isNull);
     });
 
+    test('storage full (WI-052): the scan goes on without artwork and '
+        'counts it', () async {
+      library();
+      final taken = File('${temp.path}/full');
+      await taken.writeAsString('not a folder');
+      scanner = LibraryScanner(
+        db,
+        source,
+        artwork: ArtworkCache(Directory(taken.path)),
+      );
+
+      final result = await scanResult();
+
+      expect(result.added, 25);
+      expect((result.artwork, result.artworkNotStored), (0, 2));
+      expect(await storedTracks(), sorted(source.tracks));
+    });
+
     test('artwork is stored before the tracks of its batch', () async {
       library();
       final spy = _SpyArtworkCache(temp, db);
@@ -935,7 +1009,7 @@ class _SpyArtworkCache extends ArtworkCache {
   final Map<MediaId, int> tracksStoredAtPut = {};
 
   @override
-  Future<void> put(MediaId albumId, SourceArtwork artwork) async {
+  Future<bool> put(MediaId albumId, SourceArtwork artwork) async {
     final rows = await (_db.select(
       _db.tracks,
     )..where((t) => t.albumId.equals(albumId.value))).get();

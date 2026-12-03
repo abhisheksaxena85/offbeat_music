@@ -164,16 +164,21 @@ void main() {
     test('same date: read when the mark cannot be trusted', () {
       // No mark for the volume (first scan with generations, or a new card).
       expect(needs(modified, generation: 3, on: 'abcd-1234'), isTrue);
-      // The volume's index was rebuilt: generations restarted.
+      expect(needs(modified, generation: 3, markNow: null), isTrue);
+    });
+
+    test('a rebuilt index (new version): the date alone decides (WI-052)', () {
+      const rebuilt = VolumeMark(version: 'v2', generation: 5);
+      expect(needs(modified, generation: 3, markNow: rebuilt), isFalse);
+      expect(needs(modified, generation: 99, markNow: rebuilt), isFalse);
       expect(
         needs(
-          modified,
+          modified.add(const Duration(seconds: 1)),
           generation: 3,
-          markNow: const VolumeMark(version: 'v2', generation: 5),
+          markNow: rebuilt,
         ),
         isTrue,
       );
-      expect(needs(modified, generation: 3, markNow: null), isTrue);
     });
   });
 

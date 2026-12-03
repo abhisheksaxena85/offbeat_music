@@ -3975,6 +3975,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t share the card. Try again.'**
   String get lyricShareFailed;
+
+  /// WI-052 error state: one song of the queue could not be played (file gone, moved or unreadable) and was skipped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped “{title}”: its file is missing or can\'t be read.'**
+  String playbackSkippedOne(String title);
+
+  /// WI-052 error state: several songs of the queue could not be played and were skipped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Skipped 1 song: its file is missing or can\'t be read.} other{Skipped {count} songs: their files are missing or can\'t be read.}}'**
+  String playbackSkippedMany(int count);
+
+  /// WI-052 error state: no song of the queue can be played, so playback stopped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Can\'t play this song: its file is missing or can\'t be read.} other{Can\'t play these songs: their files are missing or can\'t be read.}}'**
+  String playbackNothingPlayable(int count);
+
+  /// WI-052 error state: banner at the top of the Library when access to the phone's music was taken away while songs are stored (with "Allow access", or "Open settings" after a refusal).
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat can\'t read your music any more. Your songs and playlists are kept, but nothing plays until you allow access again.'**
+  String get libraryAccessLostBanner;
+
+  /// WI-052 error state: banner at the top of the Library when the last scan could not store album covers (storage full); its action scans the phone again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is out of space, so some album covers weren\'t saved. Free up some space, then try again.'**
+  String get libraryArtworkNotSavedBanner;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/core/database/database_provider.dart';
 import 'package:offbeat_music/features/library/data/library_providers.dart';
 import 'package:offbeat_music/features/library/data/source/artwork_cache.dart';
+import 'package:offbeat_music/features/library/data/source/library_scanner.dart';
 import 'package:offbeat_music/features/library/data/source/music_source.dart';
 import 'package:offbeat_music/features/library/data/source/scan_providers.dart';
 import 'package:offbeat_music/features/library/presentation/shared/library_access_controller.dart';
@@ -146,5 +147,63 @@ void main() {
     expect(step(), LibraryAccessStep.ready);
     await controller().allow(); // Not asking any more: nothing.
     expect(source.requestCount, 0);
+  });
+
+  // WI-052: access taken away from a library with songs, and given back.
+  test('access given back reads only what changed; "Scan this phone" '
+      'reads everything', () async {
+    source.access = MusicAccess.granted;
+    await settle();
+    sourceLibrary(5).forEach(source.put);
+    await controller().scan();
+    expect(source.baselines.last.isEmpty, isTrue, reason: 'full');
+
+    source.access = MusicAccess.revoked;
+    await controller().recheck();
+    expect(step(), LibraryAccessStep.noAccess);
+
+    source.access = MusicAccess.granted;
+    source.put(sourceTrack(6));
+    await controller().recheck();
+    expect(step(), LibraryAccessStep.ready);
+    expect(source.baselines.last.isEmpty, isFalse, reason: 'incremental');
+    expect(await trackCount(), 6);
+  });
+
+  group('artwork not stored (WI-052)', () {
+    ArtworkNotStored flag() =>
+        container.read(artworkNotStoredProvider.notifier);
+    bool shown() => container.read(artworkNotStoredProvider);
+    ScanResult result({required bool full, int notStored = 0}) => ScanResult(
+      access: MusicAccess.granted,
+      full: full,
+      elapsed: Duration.zero,
+      artworkNotStored: notStored,
+    );
+
+    test('set by a scan that could not store artwork; kept by an '
+        'incremental scan; cleared by a full scan that stored it', () {
+      expect(shown(), isFalse);
+      flag().record(result(full: false, notStored: 2));
+      expect(shown(), isTrue);
+      flag().record(result(full: false));
+      expect(shown(), isTrue);
+      flag().record(result(full: true, notStored: 1));
+      expect(shown(), isTrue);
+      flag().record(result(full: true));
+      expect(shown(), isFalse);
+    });
+
+    test('the app\'s scanner reports to it', () async {
+      source.access = MusicAccess.granted;
+      await settle();
+      artwork.deleteSync(recursive: true);
+      artwork.createSync();
+      File('${artwork.path}/small').writeAsStringSync('in the way');
+      sourceLibrary(3).forEach(source.put);
+      source.pictures[sourceTrack(1).id] = picture('One');
+      await controller().scan();
+      expect(shown(), isTrue);
+    });
   });
 }

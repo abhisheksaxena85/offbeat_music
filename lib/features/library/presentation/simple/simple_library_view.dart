@@ -33,6 +33,7 @@ class SimpleLibraryView extends StatelessWidget {
     this.currentTrackId,
     this.playing = false,
     this.emptyStep = LibraryAccessStep.checking,
+    this.notice,
   });
 
   /// The selected chip's list (known before the content loads).
@@ -48,6 +49,9 @@ class SimpleLibraryView extends StatelessWidget {
 
   /// Access to the phone's music, for the empty Library (S-72).
   final LibraryAccessStep emptyStep;
+
+  /// The banner over a library with songs (WI-052), or none.
+  final LibraryNotice? notice;
 
   /// Around the heading (`padding: 8px 8px 12px 20px`).
   static const EdgeInsets headingPadding = EdgeInsets.fromLTRB(
@@ -111,6 +115,7 @@ class SimpleLibraryView extends StatelessWidget {
             currentTrackId: currentTrackId,
             playing: playing,
             emptyStep: emptyStep,
+            notice: notice,
           ),
           SliverToBoxAdapter(
             child: SizedBox(

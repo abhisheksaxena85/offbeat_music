@@ -217,4 +217,106 @@ void main() {
     await tester.tap(find.text('Date added'));
     expect(picked, LibrarySort.dateAdded);
   });
+
+  // WI-052 error states over a library with songs: access taken away, and
+  // album covers not stored (storage full). One banner, with its action.
+  group('banner over a library with songs (WI-052)', () {
+    Widget withNotice(LibraryNotice? notice, {bool studio = false}) {
+      const content = LibraryContent(
+        sort: LibrarySort.recent,
+        layout: LibraryLayout.list,
+        pinned: [],
+        items: LibraryPlaylistItems([], likedSongs: 3),
+        libraryIsEmpty: false,
+      );
+      return studio
+          ? StudioLibraryView(
+              list: LibraryList.playlists,
+              content: content,
+              failed: false,
+              artworkOf: noArtwork,
+              actions: actions(),
+              notice: notice,
+            )
+          : SimpleLibraryView(
+              list: LibraryList.playlists,
+              content: content,
+              failed: false,
+              artworkOf: noArtwork,
+              actions: actions(),
+              notice: notice,
+            );
+    }
+
+    for (final studio in [false, true]) {
+      final mode = studio ? 'Studio' : 'Simple';
+      for (final (notice, text, action, call) in [
+        (
+          LibraryNotice.accessLost,
+          "Offbeat can't read your music any more",
+          'Allow access',
+          'allow',
+        ),
+        (
+          LibraryNotice.accessRefused,
+          "Offbeat can't read your music any more",
+          'Open settings',
+          'settings',
+        ),
+        (
+          LibraryNotice.artworkNotSaved,
+          'some album covers',
+          'Try again',
+          'scan',
+        ),
+      ]) {
+        testWidgets('$mode: ${notice.name}: the banner and "$action"', (
+          tester,
+        ) async {
+          await pumpControl(
+            tester,
+            withNotice(notice, studio: studio),
+            theme: OffbeatTheme.light,
+          );
+          expect(find.byType(OffbeatNoticeBar), findsOneWidget);
+          expect(find.textContaining(text), findsOneWidget);
+          // The list stays under it.
+          expect(find.text('Liked songs'), findsOneWidget);
+          final button = find.text(action);
+          final target = tester.getSize(
+            find.ancestor(of: button, matching: find.byType(OffbeatLinkButton)),
+          );
+          expect(target.height, greaterThanOrEqualTo(48));
+          expect(target.width, greaterThanOrEqualTo(48));
+          await tester.tap(button);
+          expect(calls, [call]);
+        });
+      }
+
+      for (final scale in const [1.0, 2.0]) {
+        testWidgets('$mode: the banner at 360 × 640, text × $scale: no '
+            'overflow, the action at least 48', (tester) async {
+          await pumpControl(
+            tester,
+            withNotice(LibraryNotice.accessLost, studio: studio),
+            theme: OffbeatTheme.dark,
+            size: const Size(360, 640),
+            textScale: scale,
+          );
+          expect(tester.takeException(), isNull);
+          final action = tester.getSize(find.byType(OffbeatLinkButton));
+          expect(action.height, greaterThanOrEqualTo(48));
+        });
+      }
+
+      testWidgets('$mode: no notice, no banner', (tester) async {
+        await pumpControl(
+          tester,
+          withNotice(null, studio: studio),
+          theme: OffbeatTheme.dark,
+        );
+        expect(find.byType(OffbeatNoticeBar), findsNothing);
+      });
+    }
+  });
 }

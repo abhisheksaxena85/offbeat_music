@@ -3,7 +3,7 @@
 /// sheets, the empty / error block, the dock disc and the dock's surface and play / pause button, the glow and
 /// the fade; Search's browse tile and top-result card (WI-032); the Album
 /// header's sleeve over a record and the artist collage (WI-034); Now Playing's
-/// sleeve Hero (WI-036).
+/// sleeve Hero (WI-036); the notice bar of the error states (WI-052).
 library;
 
 export 'artist_collage.dart';
@@ -18,6 +18,7 @@ export 'fade.dart';
 export 'frosted_surface.dart';
 export 'glow.dart';
 export 'list_row.dart';
+export 'notice_bar.dart';
 export 'record_sleeve.dart';
 export 'seek_bar.dart';
 export 'sheet.dart';

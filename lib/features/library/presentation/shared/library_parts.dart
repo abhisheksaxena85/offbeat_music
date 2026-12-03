@@ -8,6 +8,7 @@ import '../../../../design/components/controls/pressable.dart';
 import '../../../../design/components/music/artwork.dart';
 import '../../../../design/components/music/empty_state.dart';
 import '../../../../design/components/music/list_row.dart';
+import '../../../../design/components/music/notice_bar.dart';
 import '../../../../design/components/music/sheet.dart';
 import '../../../../design/components/sleeves/sample_sleeves.dart';
 import '../../../../design/icons/offbeat_icon.dart';
@@ -796,6 +797,67 @@ class LibraryEmptyBlock extends StatelessWidget {
   }
 }
 
+/// What the banner over a library with songs tells (WI-052 error states).
+enum LibraryNotice {
+  /// Access to the phone's music was taken away: the stored songs stay,
+  /// "Allow access" asks again.
+  accessLost,
+
+  /// Asked again and refused: "Open settings".
+  accessRefused,
+
+  /// Album artwork could not be stored (storage full): "Try again" scans
+  /// again.
+  artworkNotSaved,
+}
+
+/// The banner for [notice] at the top of the Library, with its action.
+class LibraryNoticeBanner extends StatelessWidget {
+  const LibraryNoticeBanner({
+    super.key,
+    required this.notice,
+    required this.actions,
+  });
+
+  final LibraryNotice notice;
+  final LibraryActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (message, label, action) = switch (notice) {
+      LibraryNotice.accessLost => (
+        l10n.libraryAccessLostBanner,
+        l10n.musicAccessAllow,
+        actions.onAllowAccess,
+      ),
+      LibraryNotice.accessRefused => (
+        l10n.libraryAccessLostBanner,
+        l10n.musicAccessOpenSettings,
+        actions.onOpenSettings,
+      ),
+      LibraryNotice.artworkNotSaved => (
+        l10n.libraryArtworkNotSavedBanner,
+        l10n.errorStateRetry,
+        actions.onScan,
+      ),
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OffbeatSpacing.screenMargin,
+        OffbeatSpacing.s8,
+        OffbeatSpacing.screenMargin,
+        0,
+      ),
+      child: OffbeatNoticeBar(
+        message: message,
+        actionLabel: label,
+        onAction: action,
+      ),
+    );
+  }
+}
+
 /// A sheet item (`K` Track options `item`): 52 px tall, a 22 px icon in
 /// `text-2` 16 before the label (body-l, `text-1`), the screen margin at
 /// both ends; [trailing] at the end.
@@ -1090,7 +1152,8 @@ final class LibraryLook {
 
 /// The Library below the chips, as slivers: nothing while it loads; the
 /// error block; the empty-library block for [emptyStep] when the library
-/// has no songs and no playlists; otherwise the Pinned row (left out when nothing is pinned)
+/// has no songs and no playlists; otherwise the [notice] banner (WI-052),
+/// the Pinned row (left out when nothing is pinned)
 /// and the shown list as rows, or as tiles when [LibraryContent.layout] is
 /// the grid.
 List<Widget> libraryBodySlivers(
@@ -1103,6 +1166,7 @@ List<Widget> libraryBodySlivers(
   required MediaId? currentTrackId,
   required bool playing,
   LibraryAccessStep emptyStep = LibraryAccessStep.checking,
+  LibraryNotice? notice,
 }) {
   if (failed) {
     return [
@@ -1122,6 +1186,10 @@ List<Widget> libraryBodySlivers(
   final pins = pinnedEntries(content, l10n, artworkOf);
   final entries = listEntries(content, l10n, artworkOf, large: grid);
   return [
+    if (notice != null)
+      SliverToBoxAdapter(
+        child: LibraryNoticeBanner(notice: notice, actions: actions),
+      ),
     if (pins.isNotEmpty) ...[
       SliverToBoxAdapter(child: LibraryPinnedHeading(top: look.pinnedTop)),
       libraryTileGrid(pins, actions, showSubtitle: false),

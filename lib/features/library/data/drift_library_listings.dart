@@ -62,15 +62,11 @@ class DriftLibraryListings implements LibraryListings {
     return _db
         .customSelect(
           '''
-SELECT a.*,
-  (SELECT MAX(e.played_at) FROM play_events e
-     INNER JOIN tracks t ON t.id = e.track_id
-     LEFT JOIN tag_overrides o ON o.track_id = t.id
-     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS last_played,
-  (SELECT MAX(t.date_added) FROM tracks t
-     LEFT JOIN tag_overrides o ON o.track_id = t.id
-     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS newest_added
-FROM albums a''',
+SELECT a.*, p.value AS last_played, n.value AS newest_added
+FROM albums a
+  LEFT JOIN (${perAlbumSql('MAX(e.played_at)', plays: true)}) p
+    ON p.group_id = a.id
+  LEFT JOIN (${perAlbumSql('MAX(t.date_added)')}) n ON n.group_id = a.id''',
           readsFrom: {_db.albums, _db.tracks, _db.tagOverrides, _db.playEvents},
         )
         .watch()
@@ -118,15 +114,11 @@ FROM albums a''',
     return _db
         .customSelect(
           '''
-SELECT ar.*,
-  (SELECT MAX(e.played_at) FROM play_events e
-     INNER JOIN tracks t ON t.id = e.track_id
-     LEFT JOIN tag_overrides o ON o.track_id = t.id
-     WHERE ${byArtistSql('t', 'o', 'ar.id')}) AS last_played,
-  (SELECT MAX(t.date_added) FROM tracks t
-     LEFT JOIN tag_overrides o ON o.track_id = t.id
-     WHERE ${byArtistSql('t', 'o', 'ar.id')}) AS newest_added
-FROM artists ar''',
+SELECT ar.*, p.value AS last_played, n.value AS newest_added
+FROM artists ar
+  LEFT JOIN (${perArtistSql('MAX(e.played_at)', plays: true)}) p
+    ON p.group_id = ar.id
+  LEFT JOIN (${perArtistSql('MAX(t.date_added)')}) n ON n.group_id = ar.id''',
           readsFrom: {
             _db.artists,
             _db.tracks,
@@ -244,11 +236,9 @@ FROM playlists p''',
     return _db
         .customSelect(
           '''
-SELECT a.*,
-  (SELECT MAX(t.date_added) FROM tracks t
-     LEFT JOIN tag_overrides o ON o.track_id = t.id
-     WHERE ${inAlbumSql('t', 'o', 'a.id')}) AS newest_added
-FROM albums a''',
+SELECT a.*, n.value AS newest_added
+FROM albums a
+  LEFT JOIN (${perAlbumSql('MAX(t.date_added)')}) n ON n.group_id = a.id''',
           readsFrom: {_db.albums, _db.tracks, _db.tagOverrides},
         )
         .watch()

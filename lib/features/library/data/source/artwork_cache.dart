@@ -46,32 +46,58 @@ class ArtworkCache {
   /// Keeps [artwork] as the album's thumbnails, replacing older ones. Each
   /// file is written beside its place and then renamed over it, so a reader
   /// never sees half a file.
-  Future<void> put(MediaId albumId, SourceArtwork artwork) async {
+  ///
+  /// Returns false when the files could not be written (WI-052: storage
+  /// full, or the folder not writable): the half-written file is removed,
+  /// older thumbnails stay, and nothing is thrown, so a scan goes on without
+  /// them.
+  Future<bool> put(MediaId albumId, SourceArtwork artwork) async {
     for (final size in ArtworkSize.values) {
       final file = fileFor(albumId, size);
-      await file.parent.create(recursive: true);
       final part = File('${file.path}.part');
-      await part.writeAsBytes(artwork.bytesFor(size), flush: true);
-      await part.rename(file.path);
+      try {
+        await file.parent.create(recursive: true);
+        await part.writeAsBytes(artwork.bytesFor(size), flush: true);
+        await part.rename(file.path);
+      } on FileSystemException {
+        await _removeQuietly(part);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static Future<void> _removeQuietly(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      // Nothing more to do; the next write replaces it.
     }
   }
 
   /// Gives the album [to] the thumbnails of the album [from] (ADR-010: an
   /// album made by tag edits shows its first song's album artwork), or
-  /// none when [from] has none. Written like [put].
-  Future<void> copy(MediaId from, MediaId to) async {
+  /// none when [from] has none. Written like [put], and like it returns
+  /// false, without throwing, when the files could not be written.
+  Future<bool> copy(MediaId from, MediaId to) async {
     for (final size in ArtworkSize.values) {
       final source = fileFor(from, size);
       final target = fileFor(to, size);
-      if (!await source.exists()) {
-        if (await target.exists()) await target.delete();
-        continue;
-      }
-      await target.parent.create(recursive: true);
       final part = File('${target.path}.part');
-      await source.copy(part.path);
-      await part.rename(target.path);
+      try {
+        if (!await source.exists()) {
+          if (await target.exists()) await target.delete();
+          continue;
+        }
+        await target.parent.create(recursive: true);
+        await source.copy(part.path);
+        await part.rename(target.path);
+      } on FileSystemException {
+        await _removeQuietly(part);
+        return false;
+      }
     }
+    return true;
   }
 
   /// Removes the thumbnails of [albumIds]; albums without any are ignored.

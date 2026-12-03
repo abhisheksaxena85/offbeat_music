@@ -11,6 +11,7 @@ import '../../../player/data/playback_providers.dart';
 import '../../../playlists/data/like_providers.dart';
 import '../../../settings/domain/settings_values.dart';
 import '../../data/library_providers.dart';
+import '../../data/source/scan_providers.dart';
 import '../../domain/media_id.dart';
 import '../../domain/pin.dart';
 import '../simple/simple_library_view.dart';
@@ -31,8 +32,10 @@ import 'select_mode_page.dart';
 String libraryLocation(AppMode mode) => AppRoutes.tab(mode, ShellTab.library);
 
 /// Library (S-13): the Library tab's page; with no songs and no playlists,
-/// the empty Library (S-72), whose access is checked again when the app
-/// comes back (e.g. from the settings).
+/// the empty Library (S-72). Access is checked again when the app comes
+/// back (e.g. from the settings): with songs stored, access taken away
+/// shows a banner over them (WI-052), as does artwork that could not be
+/// stored.
 class LibraryPage extends ConsumerStatefulWidget {
   const LibraryPage({super.key, required this.mode});
 
@@ -45,21 +48,13 @@ class LibraryPage extends ConsumerStatefulWidget {
 class _LibraryPageState extends ConsumerState<LibraryPage> {
   late final AppLifecycleListener _lifecycle;
 
-  /// Whether the last build showed the empty Library.
-  bool _showsEmptyLibrary = false;
-
   @override
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () {
-        // Only while the empty Library shows (it alone reads access).
-        if (_showsEmptyLibrary) {
-          unawaited(
-            ref.read(libraryAccessControllerProvider.notifier).recheck(),
-          );
-        }
-      },
+      onResume: () => unawaited(
+        ref.read(libraryAccessControllerProvider.notifier).recheck(),
+      ),
     );
   }
 
@@ -212,12 +207,22 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final content = loaded.value;
     final failed = loaded.hasError && content == null;
     final currentId = current == null ? null : MediaId.tryParse(current);
-    // Read only while the Library is empty: a scan it started finishes even
-    // after the Library fills and this stops watching.
-    _showsEmptyLibrary = content != null && content.libraryIsEmpty;
-    final emptyStep = _showsEmptyLibrary
-        ? ref.watch(libraryAccessControllerProvider)
+    // Watched while the Library shows, empty or not (WI-052: access can be
+    // taken away from a full Library too).
+    final accessStep = ref.watch(libraryAccessControllerProvider);
+    final showsEmptyLibrary = content != null && content.libraryIsEmpty;
+    final emptyStep = showsEmptyLibrary
+        ? accessStep
         : LibraryAccessStep.checking;
+    final notice = showsEmptyLibrary
+        ? null
+        : switch (accessStep) {
+            LibraryAccessStep.noAccess => LibraryNotice.accessLost,
+            LibraryAccessStep.refused => LibraryNotice.accessRefused,
+            _ when ref.watch(artworkNotStoredProvider) =>
+              LibraryNotice.artworkNotSaved,
+            _ => null,
+          };
     return switch (mode) {
       AppMode.simple => SimpleLibraryView(
         list: choices.list,
@@ -228,6 +233,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         currentTrackId: currentId,
         playing: playing,
         emptyStep: emptyStep,
+        notice: notice,
       ),
       AppMode.studio => StudioLibraryView(
         list: choices.list,
@@ -239,6 +245,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         currentTrackId: currentId,
         playing: playing,
         emptyStep: emptyStep,
+        notice: notice,
       ),
     };
   }

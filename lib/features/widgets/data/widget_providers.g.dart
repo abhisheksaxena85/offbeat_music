@@ -220,13 +220,15 @@ String _$homeWidgetSnapshotHash() =>
     r'f88b2d74527bdbe1abe2c004fa9b0f65f270f94c';
 
 /// Keeps the widgets up to date: writes [homeWidgetSnapshotProvider] now
-/// and on every change ([HomeWidgetBridge]).
+/// and on every change ([HomeWidgetBridge]). Start-up reads it once; it
+/// then runs for the life of the app.
 
 @ProviderFor(homeWidgetSync)
 final homeWidgetSyncProvider = HomeWidgetSyncProvider._();
 
 /// Keeps the widgets up to date: writes [homeWidgetSnapshotProvider] now
-/// and on every change ([HomeWidgetBridge]).
+/// and on every change ([HomeWidgetBridge]). Start-up reads it once; it
+/// then runs for the life of the app.
 
 final class HomeWidgetSyncProvider
     extends
@@ -237,7 +239,8 @@ final class HomeWidgetSyncProvider
         >
     with $Provider<HomeWidgetBridge> {
   /// Keeps the widgets up to date: writes [homeWidgetSnapshotProvider] now
-  /// and on every change ([HomeWidgetBridge]).
+  /// and on every change ([HomeWidgetBridge]). Start-up reads it once; it
+  /// then runs for the life of the app.
   HomeWidgetSyncProvider._()
     : super(
         from: null,
@@ -271,4 +274,4 @@ final class HomeWidgetSyncProvider
   }
 }
 
-String _$homeWidgetSyncHash() => r'3a0def6f987819e6aca158104ac6558d3f9e104e';
+String _$homeWidgetSyncHash() => r'c41dd6516781d1deca4dd3ec1215fe29a2da3bdc';

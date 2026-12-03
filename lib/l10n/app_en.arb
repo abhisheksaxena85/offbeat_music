@@ -3332,5 +3332,24 @@
   "lyricShareFormatWide": "Wide",
   "@lyricShareFormatWide": {"description": "S-38 Lyric share card (WI-049): card format chip (16:9)."},
   "lyricShareFailed": "Couldn't share the card. Try again.",
-  "@lyricShareFailed": {"description": "S-38 Lyric share card (WI-049): shown under the options when the card could not be made or handed to the share sheet."}
+  "@lyricShareFailed": {"description": "S-38 Lyric share card (WI-049): shown under the options when the card could not be made or handed to the share sheet."},
+  "playbackSkippedOne": "Skipped “{title}”: its file is missing or can't be read.",
+  "@playbackSkippedOne": {
+    "description": "WI-052 error state: one song of the queue could not be played (file gone, moved or unreadable) and was skipped; shown above the dock.",
+    "placeholders": {"title": {"type": "String", "example": "Salt in the Wiring"}}
+  },
+  "playbackSkippedMany": "{count, plural, =1{Skipped 1 song: its file is missing or can't be read.} other{Skipped {count} songs: their files are missing or can't be read.}}",
+  "@playbackSkippedMany": {
+    "description": "WI-052 error state: several songs of the queue could not be played and were skipped; shown above the dock.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern", "example": "3"}}
+  },
+  "playbackNothingPlayable": "{count, plural, =1{Can't play this song: its file is missing or can't be read.} other{Can't play these songs: their files are missing or can't be read.}}",
+  "@playbackNothingPlayable": {
+    "description": "WI-052 error state: no song of the queue can be played, so playback stopped; shown above the dock.",
+    "placeholders": {"count": {"type": "int", "example": "1"}}
+  },
+  "libraryAccessLostBanner": "Offbeat can't read your music any more. Your songs and playlists are kept, but nothing plays until you allow access again.",
+  "@libraryAccessLostBanner": {"description": "WI-052 error state: banner at the top of the Library when access to the phone's music was taken away while songs are stored (with \"Allow access\", or \"Open settings\" after a refusal)."},
+  "libraryArtworkNotSavedBanner": "Your phone is out of space, so some album covers weren't saved. Free up some space, then try again.",
+  "@libraryArtworkNotSavedBanner": {"description": "WI-052 error state: banner at the top of the Library when the last scan could not store album covers (storage full); its action scans the phone again."}
 }

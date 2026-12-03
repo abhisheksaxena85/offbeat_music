@@ -4,7 +4,9 @@
 // (Android; iOS N/A, ADR-009): without access "Allow access", after a
 // refusal "Open settings" and a re-check when the app comes back, with
 // access "Scan this phone"; the Library fills as the scan writes. Layout at
-// 360 × 640 and 430 × 932 with text × 1 and × 2.
+// 360 × 640 and 430 × 932 with text × 1 and × 2. WI-052: access taken away
+// from a Library with songs shows a banner over them, and access given back
+// reads only what changed.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/design/components/controls/controls.dart';
@@ -109,6 +111,43 @@ void main() {
         await s.showChip('Albums');
         expect(find.byType(OffbeatListRow), findsOneWidget);
       });
+    });
+  }
+
+  for (final mode in AppMode.values) {
+    testWidgets('${mode.name}: access taken away with songs stored: the '
+        'banner, the songs stay; allowed again: the banner goes (WI-052)', (
+      tester,
+    ) async {
+      setScreen(tester, const Size(390, 844), 1);
+      s = await LibraryApp.launchEmpty(
+        tester,
+        mode,
+        access: MusicAccess.granted,
+      );
+      s.app.source.put(sourceTrack(5));
+      await tester.tap(find.text('Scan this phone'));
+      await s.settleData();
+      expect(find.byType(OffbeatNoticeBar), findsNothing);
+
+      s.app.source.access = MusicAccess.revoked;
+      await resume(tester);
+      await s.settleData();
+      expect(find.byType(OffbeatNoticeBar), findsOneWidget);
+      expect(
+        find.textContaining("Offbeat can't read your music any more"),
+        findsOneWidget,
+      );
+      await s.showChip('Songs');
+      expect(find.byType(OffbeatTrackRow), findsOneWidget);
+
+      final scans = s.app.source.baselines.length;
+      s.app.source.answerOnRequest = MusicAccess.granted;
+      await tester.tap(find.text('Allow access'));
+      await s.settleData();
+      expect(find.byType(OffbeatNoticeBar), findsNothing);
+      expect(s.app.source.baselines.length, scans + 1);
+      expect(s.app.source.baselines.last.isEmpty, isFalse);
     });
   }
 

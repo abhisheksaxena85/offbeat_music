@@ -62,6 +62,30 @@ String inAlbumSql(String t, String o, String id) =>
     '(($o.album IS NULL AND $t.album_id = $id) OR '
     '($o.album IS NOT NULL AND ${effectiveAlbumIdSql(t, o)} = $id))';
 
+/// SQL listing one row per effective album (`group_id`) with [aggregate]
+/// over its songs (`value`), e.g. `MAX(t.date_added)`; with [plays], over
+/// its plays (`e`, joined to their songs). Meant to be `LEFT JOIN`ed on the
+/// album's id: one pass over the songs instead of one per album (WI-052:
+/// the correlated `inAlbumSql` sub-query cannot use the `album_id` index,
+/// so it read every song once per album).
+String perAlbumSql(String aggregate, {bool plays = false}) =>
+    _perGroupSql(effectiveAlbumIdSql, aggregate, plays: plays);
+
+/// [perAlbumSql] for effective artists.
+String perArtistSql(String aggregate, {bool plays = false}) =>
+    _perGroupSql(effectiveArtistIdSql, aggregate, plays: plays);
+
+String _perGroupSql(
+  String Function(String t, String o) effectiveId,
+  String aggregate, {
+  required bool plays,
+}) =>
+    '''
+SELECT ${effectiveId('t', 'o')} AS group_id, $aggregate AS value
+FROM ${plays ? 'play_events e INNER JOIN tracks t ON t.id = e.track_id' : 'tracks t'}
+  LEFT JOIN tag_overrides o ON o.track_id = t.id
+GROUP BY group_id''';
+
 /// SQL true when the song [t] (override [o]) is by the artist whose id is
 /// the SQL value [id]; uses the `artist_id` index for songs not edited.
 String byArtistSql(String t, String o, String id) =>

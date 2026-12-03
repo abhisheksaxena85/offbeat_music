@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.55 (Home-screen widgets S-71: Android small / wide / large widgets fed by a Dart data bridge over home_widget, buttons through audio_service's media session; WI-050 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-050
+**Version:** 1.56 (Large-library performance and error states: grouped library queries, key-only rescans, a 4-thread per-file pass, notices for unplayable songs, revoked access and artwork not stored; integration_test flows and profiling; WI-052 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-052
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -50,6 +50,8 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | `build_runner` | `^2.17.1` | 2.17.1 | dev | Code generation |
 | `flutter_lints` | `^6.0.0` | 6.0.0 | dev | Lints |
 | `flutter_test` | SDK | — | dev | Tests |
+| `integration_test` | SDK | — | dev | WI-052: flows and profiling on a device (`integration_test/`) |
+| `flutter_driver` | SDK | — | dev | WI-052: `test_driver/perf_driver.dart` writes the profiling timelines |
 
 WI-015 added no package. WI-016 added `material_color_utilities` (until then a transitive dependency of the SDK). WI-017 added `flutter_lucide` (no native code, so the desktop plugin registrants did not change). WI-018 added no package (thumbnails use the framework's `ResizeImage` and image cache; sheets use `PinnedHeaderSliver`). WI-020 added no package (drift and drift_dev were pinned in WI-014; it added `build.yaml`, see §2). WI-019 added no package to the app; its throwaway spike (`spikes/library_access/pubspec.yaml`) uses `just_audio` `^0.10.6` (locked 0.10.6, latest stable, ADR-005 / ADR-006) with `audio_session` 0.2.4, `just_audio_platform_interface` 4.6.0 and `rxdart` 0.28.0 as transitive packages. WI-024 added `just_audio` 0.10.6, `audio_service` 0.18.19 and `audio_session` 0.2.4 (all published 2026-06-29, the latest stable); new transitive packages include `rxdart` 0.28.0 and, through audio_service, `flutter_cache_manager` 3.5.0 (with `sqflite` and `http`), which audio_service uses only for network artwork URIs: the app passes `file:` URIs only. `pub get` rewrote the macOS plugin registrant, committed with WI-024 (§5). BUG-002 and WI-025 added no package.
 
@@ -157,7 +159,8 @@ lib/
     shells/shared/          what both shells share (WI-029; README)
       docked_shell_frame.dart DockedShellFrame (ConsumerWidget): AnimatedAccent(accentPaletteProvider) → AnnotatedRegion<SystemUiOverlayStyle>
                             (dark icons on light, light on dark) → Stack: the tab navigators, OffbeatFade (height + raise), the dock (side
-                            margin, bottom = max(bottom margin, system inset))
+                            margin, bottom = max(bottom margin, system inset)); WI-052: PlaybackNoticeSlot (player feature) just above
+                            the dock: songs skipped or not playable (playback_notices.dart groups the handler's failures)
       dock_playback.dart    DockTrack (title, artist, artwork; ==), trackTitleDuration (3 s, both modes), DockPlayback, DockPlaybackBuilder
                             (currentTrack / playbackStatus / playbackPosition → DockPlayback; "just changed" for trackTitleDuration, not when
                             a queue starts from nothing)
@@ -227,7 +230,8 @@ lib/
         fit_text.dart       OffbeatFitText (WI-031): one line that narrows along the font's wdth axis by at most 3 % before it
                             ellipsises (BUG-001: never cut by a sliver); OffbeatCard's one-line titles use it
         top_bar.dart        OffbeatTopBar (back, title, right slot)
-      music/                component kit 2 (kit.js music parts), WI-018; music.dart exports them all
+      music/                component kit 2 (kit.js music parts), WI-018; music.dart exports them all; WI-052: notice_bar.dart
+                            (OffbeatNoticeBar: message + optional link action; stacks at large text) for the error states
         artwork.dart        OffbeatArtwork: sleeve (6 / 10 px corners by size) or artist circle, placeholder, thumbnail decoded at display size (ResizeImage → image cache)
         list_row.dart       OffbeatRowDensity (simple 60 / 48, studio 52 / 40), OffbeatListRow (K.row; WI-032: subtitleHighlights, text-1 at 600), OffbeatTrackRow (K.trackRow: sleeve or number lead, more / duration / both / drag / none);
                             WI-034: optional minHeight on both (≥ 48; Studio Album's tracklist uses 48)
@@ -308,13 +312,18 @@ lib/
                             cheap listing → reads only what needsRead wants, in pages of 250 → per-file pass (genre on API 24–29, year when
                             MediaStore has none, one picture per album); trackFromMediaStore; folders volume first (folderOnVolume, folderFromFilePath)
           library_scanner.dart LibraryScanner: progress events, batched writes (250 per transaction), only differing rows, removal of
-                            gone tracks, albums / artists / genres / folders rebuilt by diff, scan marks, artwork before its tracks
+                            gone tracks, albums / artists / genres / folders rebuilt by diff, scan marks, artwork before its tracks;
+                            WI-052: reads only stored keys up front (full rows per batch), skips the collections rebuild when nothing
+                            changed (`#collections-pending` mark guards a stopped scan), artwork that cannot be stored is counted
+                            (ScanResult.artworkNotStored) and the scan goes on; needsRead after a MediaStore version change: date alone
           library_rows.dart trackRowFor, LibraryCollections (collections derived from the tracks; enclosing folders up to the volume;
                             WI-046: firstTracks)
           library_collections_sync.dart (WI-046, ADR-010) readGroupedTracks (edits applied, effective ids), CollectionChanges
                             (diff shared with the scanner), albumArtworkGone, copyEditedAlbumArtwork, LibraryCollectionsSync.rebuild
                             (after a tag edit, in one transaction); the scanner builds its collections from the grouped tracks
-          artwork_cache.dart ArtworkCache: <app support>/artwork/{small,large}/<album id>, written via .part + rename; WI-046: copy
+          artwork_cache.dart ArtworkCache: <app support>/artwork/{small,large}/<album id>, written via .part + rename; WI-046: copy;
+                            WI-052: put / copy return false instead of throwing when the files cannot be written (storage full);
+                            scan_providers.dart ArtworkNotStored (in memory) feeds the Library's banner
           scan_providers.dart (+ .g.dart, WI-026) musicSourceProvider (MediaStoreMusicSource), libraryScannerProvider (one scanner);
                             WI-045: the scanner reads the stored folder rules (settings includedFolders / excludedFolders) at the start of
                             each scan, leaves out tracks in excluded folders (removing stored ones) and remembers left-out items for the
@@ -737,7 +746,21 @@ build.yaml                  drift builder options only (§2)
                             widget_thumbnails_test (real dart:ui decode), widget_providers_test (real handler on the fake engine; AC2)
 ```
 
-`integration_test/` (ADR-001) arrives with WI-052.
+`integration_test/` and `test_driver/` (WI-052; ADR-001, ADR-009: Android only):
+
+```
+integration_test/
+  support/synthetic_library.dart  10 000 fictional tracks (1 000 albums, 200 artists, 12 genres), SyntheticMusicSource;
+                                  also used by test/features/library/data/source/synthetic_library_test.dart
+  app_flows_test.dart             AC3 flows on the widget-test fakes (FakeStartup): first run per mode; play / pause / skip;
+                                  mode switch while playing; new playlist with a song; search and play
+                                  (`flutter test integration_test/app_flows_test.dart -d <device>`; it uninstalls the app after)
+  large_library_perf_test.dart    profiling on 10 000 tracks: scan, Library scroll (FrameTiming + timeline), search; a plain-list control
+test_driver/perf_driver.dart      flutter drive --profile driver: timeline summaries + build/large_library_perf.json
+```
+
+Error states (WI-052): Library watches access whether empty or not (banner LibraryNotice accessLost → accessRefused,
+artworkNotSaved; LibraryNoticeBanner in library_parts.dart); access given back runs an incremental scan.
 
 Android host (WI-022, WI-024):
 
@@ -789,7 +812,8 @@ android/app/src/main/
                             worker thread, SecurityException → noAccess, others → queryFailed
       MediaStoreReader.kt   listItems / readItems (MediaStore.Audio, IS_MUSIC, columns by API level, maxSdk for the harness), readFiles
                             (MediaMetadataRetriever: genre, year, embedded picture scaled to JPEG; WI-042: ReplayGainTags, the ReplayGain tag
-                            texts read from the file's bytes: ID3v2 TXXX, FLAC / Ogg Vorbis / Opus comments, MP4 freeform atoms),
+                            texts read from the file's bytes: ID3v2 TXXX, FLAC / Ogg Vorbis / Opus comments, MP4 freeform atoms;
+                            WI-052: files read on a 4-thread pool, one album's files on one thread, answers in order),
                             readLyrics (sidecar .lrc by DATA path)
 ```
 
@@ -925,3 +949,4 @@ spikes/
 | 1.53 | 2026-12-03 | `history/ARCH-055-2026-12-03.md` (v1.52, as it was before this change) | WI-048 (WI-048 closed); ADR-001, ADR-002, ADR-003, ADR-007, ADR-009; owner decisions 2026-12-02 (top artists and track count on S-62) and 2026-12-03 (S-21 smart playlist sort label, option A); recommended options taken | Listening stats aggregation (`history/domain/listening_stats.dart`), `LibraryListings.listenedPlays`, `listeningStatsProvider`; You's week reads it (one source); S-62 Listening stats (Studio) at `stats` with day-column and ranked-bar charts in the data tone; S-21's sort row names a smart playlist's rule sort. No package added |
 | 1.54 | 2026-12-03 | `history/ARCH-056-2026-12-03.md` (v1.53, as it was before this change) | WI-049 (WI-049 closed); ADR-001, ADR-002, ADR-003, ADR-007, ADR-009; owner decision 2026-12-03 (remove `listeningPerDay`); recommended options taken | S-38 Lyric share card (Studio) at `…/lyrics/share` replaces its placeholder: line picking in Studio's Lyrics tab (`lyricsSelectionProvider`), card in four styles from the song's accent and three formats, rendered through a `RepaintBoundary` at 3× and handed to the system share sheet (share_plus, already pinned in WI-038); `LibraryListings.listeningPerDay` and `listeningPerDayProvider` removed. No package added |
 | 1.55 | 2026-12-03 | `history/ARCH-057-2026-12-03.md` (v1.54, as it was before this change) | WI-050 (WI-050 closed); ADR-006, ADR-009; owner guidance 2026-12-03 (Android only, package choice, media-button intents, approval for `android/app/src/main/**`); recommended options taken (start-up wiring in `app_startup.dart`, widget copy in Android resources, buttons through the app's receiver) | Home-screen widgets: `features/widgets/` (snapshot, bridge, thumbnails, providers; started by `appReady`), Android `widgets/` Kotlin (providers, views, action receiver), layouts, widget infos, drawables, `strings.xml`, manifest receivers; package `home_widget` 0.10.0 |
+| 1.56 | 2026-12-03 | `history/ARCH-058-2026-12-03.md` (v1.55, as it was before this change) | WI-052 (WI-052 closed); ADR-001, ADR-005, ADR-009; owner instruction 2026-12-03 (no questions: recommended options taken) | `integration_test` and `flutter_driver` dev dependencies; `integration_test/` (synthetic 10 000-track library, AC3 flows, profiling) and `test_driver/`; library queries grouped per album / artist; scanner reads stored keys only and skips an unchanged rebuild (`#collections-pending`); `needsRead` by date after a MediaStore version change; Kotlin per-file pass on 4 threads; error states: `PlaybackNoticeSlot` above the dock, Library banners (access lost / refused, artwork not saved), `ArtworkCache` no longer throws on a full disk; `OffbeatNoticeBar` in the music kit |

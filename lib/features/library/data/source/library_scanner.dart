@@ -1,3 +1,5 @@
+import 'package:drift/drift.dart' show Batch, InsertMode;
+
 import '../../../../core/database/app_database.dart';
 import '../../domain/folder_rules.dart';
 import '../../domain/media_id.dart';
@@ -52,6 +54,7 @@ final class ScanResult {
     this.skipped = 0,
     this.leftOut = 0,
     this.artwork = 0,
+    this.artworkNotStored = 0,
   });
 
   /// The access the scan ran with. When it is `denied` or `revoked`, nothing
@@ -86,6 +89,10 @@ final class ScanResult {
   /// Albums whose artwork thumbnails were stored.
   final int artwork;
 
+  /// Albums whose artwork the source gave but that could not be stored
+  /// (WI-052: storage full); the scan went on without it.
+  final int artworkNotStored;
+
   /// True when the scan wrote tracks.
   bool get changed => added + updated + removed > 0;
 
@@ -94,7 +101,7 @@ final class ScanResult {
       'ScanResult(${access.name}, ${full ? 'full' : 'incremental'}: '
       '+$added ~$updated -$removed =$unchanged skipped $skipped, '
       'left out $leftOut, '
-      'artwork $artwork, $elapsed)';
+      'artwork $artwork, not stored $artworkNotStored, $elapsed)';
 }
 
 /// Fills the library tables from a [MusicSource] (WI-022, ADR-004/005).
@@ -112,9 +119,16 @@ final class ScanResult {
 ///   a track that comes back gets them back.
 /// - Rebuilds albums, artists, genres and folders from the tracks with
 ///   their tag edits applied (ADR-010: an edited album or artist moves the
-///   song, `LibraryCollectionsSync`), writing only rows that differ (so it
-///   also repairs them after an interrupted scan). Tag edits are never
-///   touched: a changed file keeps its edits.
+///   song, `LibraryCollectionsSync`), writing only rows that differ. A
+///   scan that writes or removes no track skips this (WI-052: it read
+///   every track again on each launch), unless an earlier scan stopped
+///   between writing tracks and rebuilding: every track write or removal
+///   also writes the `#collections-pending` row in the scan-marks table,
+///   which the final rebuild removes, so the next scan repairs the
+///   collections. Tag edits are never touched: a changed file keeps its
+///   edits.
+/// - Reads only the stored tracks' ids, dates, folders and ReplayGain flag
+///   up front; full rows only for the tracks a batch delivers (WI-052).
 /// - Keeps the source's volume marks after a completed scan, with the
 ///   collections (only marks that differ are written).
 /// - Keeps album artwork thumbnails in an [ArtworkCache]: the artwork a
@@ -167,6 +181,9 @@ class LibraryScanner {
 
   bool _running = false;
 
+  /// Whether the running scan has marked the collections pending.
+  bool _pendingMarked = false;
+
   /// Items the folder rules left out, by id: their date and folder, as
   /// last read. Counted as stored in the baseline so they are not read
   /// again (WI-045); dropped when the rules take them back in.
@@ -194,6 +211,7 @@ class LibraryScanner {
       throw StateError('A library scan is already running');
     }
     _running = true;
+    _pendingMarked = false;
     try {
       final stopwatch = Stopwatch()..start();
       final access = await checkAccess();
@@ -207,9 +225,10 @@ class LibraryScanner {
       final rules = folderRules?.call() ?? FolderRules.none;
       if (full) _leftOut.clear();
       _leftOut.removeWhere((_, item) => rules.allows(item.folderPath));
-      final stored = <String, TrackRow>{
-        for (final row in await _db.select(_db.tracks).get()) row.id: row,
-      };
+      // Only what the baseline and the gone check need (WI-052: reading
+      // every full row cost seconds on a phone with 10 000 tracks); full
+      // rows are read per batch, for the delivered tracks only.
+      final stored = await _readStoredKeys();
       final storedMarks = {
         for (final row in await _db.select(_db.libraryScanMarks).get())
           row.volume: VolumeMark(
@@ -223,14 +242,14 @@ class LibraryScanner {
               dateModified: {
                 for (final MapEntry(:key, :value) in _leftOut.entries)
                   key: value.dateModified,
-                for (final row in stored.values)
+                for (final MapEntry(key: id, value: row) in stored.entries)
                   // An unreadable stored id is never listed, so it is removed.
-                  ?MediaId.tryParse(row.id): row.dateModified,
+                  ?MediaId.tryParse(id): row.dateModified,
               },
               marks: storedMarks,
               gainUnread: {
-                for (final row in stored.values)
-                  if (!row.replayGainRead) ?MediaId.tryParse(row.id),
+                for (final MapEntry(key: id, value: row) in stored.entries)
+                  if (!row.replayGainRead) ?MediaId.tryParse(id),
               },
             );
       final tally = _Tally();
@@ -260,6 +279,28 @@ class LibraryScanner {
       if (gone.isNotEmpty) {
         await _deleteTracks(gone);
         gone.forEach(stored.remove);
+      }
+      // Nothing written or removed, and no earlier scan left the
+      // collections behind (WI-052): they still match the tracks (a tag
+      // edit rebuilds them itself, `LibraryCollectionsSync`), so only the
+      // marks are kept. Saves reading every track again on each launch.
+      if (!baseline.isEmpty &&
+          tally.added + tally.updated + gone.length == 0 &&
+          !storedMarks.containsKey(_collectionsPending)) {
+        await _syncMarks(storedMarks, end.marks);
+        final result = ScanResult(
+          access: access,
+          full: false,
+          elapsed: stopwatch.elapsed,
+          unchanged: tally.unchanged,
+          skipped: tally.skipped,
+          leftOut: tally.leftOut,
+          artwork: tally.artworkAlbums.length,
+          artworkNotStored: tally.artworkNotStored,
+        );
+        onFinished?.call(result);
+        yield ScanFinished(result);
+        return;
       }
       // Grouped with the tag edits applied (ADR-010).
       final grouped = await readGroupedTracks(_db);
@@ -293,6 +334,7 @@ class LibraryScanner {
         skipped: tally.skipped,
         leftOut: tally.leftOut,
         artwork: tally.artworkAlbums.length,
+        artworkNotStored: tally.artworkNotStored,
       );
       onFinished?.call(result);
       yield ScanFinished(result);
@@ -306,7 +348,7 @@ class LibraryScanner {
   Stream<ScanProgress> _runPass(
     ScanBaseline baseline,
     _Pass pass,
-    Map<String, TrackRow> stored,
+    Map<String, _StoredKey> stored,
     _Tally tally,
     FolderRules rules,
   ) async* {
@@ -326,9 +368,18 @@ class LibraryScanner {
           // again next time, because the tracks still differ.
           for (final MapEntry(key: albumId, value: artwork)
               in event.albumArtwork.entries) {
-            await _artwork.put(albumId, artwork);
-            tally.artworkAlbums.add(albumId.value);
+            // WI-052: storage full leaves the album without artwork; the
+            // scan goes on and counts it.
+            if (await _artwork.put(albumId, artwork)) {
+              tally.artworkAlbums.add(albumId.value);
+            } else {
+              tally.artworkNotStored++;
+            }
           }
+          final storedRows = await _readRows([
+            for (final track in tracks)
+              if (stored.containsKey(track.id.value)) track.id.value,
+          ]);
           for (final track in tracks) {
             final row = trackRowFor(track);
             if (!rules.allows(row.folderPath)) {
@@ -342,17 +393,17 @@ class LibraryScanner {
               continue;
             }
             _leftOut.remove(track.id);
-            final old = stored[row.id];
+            final old = storedRows[row.id];
             if (old == row) {
               tally.unchanged++;
               continue;
             }
-            if (old == null) {
+            if (old == null && !stored.containsKey(row.id)) {
               tally.added++;
             } else {
               tally.updated++;
             }
-            stored[row.id] = row;
+            stored[row.id] = _storedKeyOf(row);
             pending[row.id] = row;
             if (pending.length >= writeBatchSize) {
               await _writeTracks(pending.values);
@@ -396,16 +447,67 @@ class LibraryScanner {
     return any == null ? MusicAccess.denied : MusicAccess.revoked;
   }
 
+  /// The stored tracks' ids with what the baseline and the gone check need.
+  Future<Map<String, _StoredKey>> _readStoredKeys() async {
+    final t = _db.tracks;
+    final query = _db.selectOnly(t)
+      ..addColumns([t.id, t.dateModified, t.folderPath, t.replayGainRead]);
+    return {
+      for (final row in await query.get())
+        row.read(t.id)!: (
+          dateModified: row.read(t.dateModified)!,
+          folderPath: row.read(t.folderPath),
+          replayGainRead: row.read(t.replayGainRead)!,
+        ),
+    };
+  }
+
+  /// The stored rows of [ids], by id.
+  Future<Map<String, TrackRow>> _readRows(List<String> ids) async {
+    final rows = <String, TrackRow>{};
+    for (var start = 0; start < ids.length; start += _deleteChunk) {
+      final end = start + _deleteChunk < ids.length
+          ? start + _deleteChunk
+          : ids.length;
+      final chunk = ids.sublist(start, end);
+      final query = _db.select(_db.tracks)..where((t) => t.id.isIn(chunk));
+      for (final row in await query.get()) {
+        rows[row.id] = row;
+      }
+    }
+    return rows;
+  }
+
+  /// Marks the collections as behind the tracks, in the same transaction
+  /// as a track write or removal; the scan's final sync removes the mark
+  /// (it is not a volume the source lists). A scan stopped in between
+  /// leaves it, so the next scan rebuilds the collections even when it
+  /// writes nothing itself.
+  void _markCollectionsPending(Batch batch) {
+    _pendingMarked = true;
+    batch.insert(
+      _db.libraryScanMarks,
+      const LibraryScanMarkRow(
+        volume: _collectionsPending,
+        version: '',
+        generation: 0,
+      ),
+      mode: InsertMode.insertOrReplace,
+    );
+  }
+
   Future<void> _writeTracks(Iterable<TrackRow> rows) {
     // toCompanion(false): null values are written too, so an update clears
     // a value the file no longer has.
     final companions = [for (final row in rows) row.toCompanion(false)];
-    return _db.batch(
-      (batch) => batch.insertAllOnConflictUpdate(_db.tracks, companions),
-    );
+    return _db.batch((batch) {
+      batch.insertAllOnConflictUpdate(_db.tracks, companions);
+      _markCollectionsPending(batch);
+    });
   }
 
   Future<void> _deleteTracks(List<String> ids) => _db.batch((batch) {
+    _markCollectionsPending(batch);
     for (var start = 0; start < ids.length; start += _deleteChunk) {
       final end = start + _deleteChunk < ids.length
           ? start + _deleteChunk
@@ -414,6 +516,51 @@ class LibraryScanner {
       batch.deleteWhere(_db.tracks, (t) => t.id.isIn(chunk));
     }
   });
+
+  // Writes the scan marks that differ from the stored ones and removes the
+  // ones that no longer exist (WI-052: a scan that changed no track).
+  Future<void> _syncMarks(
+    Map<String, VolumeMark> storedMarks,
+    Map<String, VolumeMark> marks,
+  ) async {
+    final (toWrite, toRemove) = _marksDiff(storedMarks, marks);
+    if (toWrite.isEmpty && toRemove.isEmpty) return;
+    await _db.batch((batch) => _applyMarks(batch, toWrite, toRemove));
+  }
+
+  (List<LibraryScanMarkRow>, List<String>) _marksDiff(
+    Map<String, VolumeMark> storedMarks,
+    Map<String, VolumeMark> marks,
+  ) => (
+    [
+      for (final MapEntry(key: volume, value: mark) in marks.entries)
+        if (storedMarks[volume] != mark)
+          LibraryScanMarkRow(
+            volume: volume,
+            version: mark.version,
+            generation: mark.generation,
+          ),
+    ],
+    [
+      for (final volume in storedMarks.keys)
+        if (!marks.containsKey(volume)) volume,
+      if (_pendingMarked && !storedMarks.containsKey(_collectionsPending))
+        _collectionsPending,
+    ],
+  );
+
+  void _applyMarks(
+    Batch batch,
+    List<LibraryScanMarkRow> toWrite,
+    List<String> toRemove,
+  ) {
+    if (toWrite.isNotEmpty) {
+      batch.insertAllOnConflictUpdate(_db.libraryScanMarks, toWrite);
+    }
+    if (toRemove.isNotEmpty) {
+      batch.deleteWhere(_db.libraryScanMarks, (t) => t.volume.isIn(toRemove));
+    }
+  }
 
   // Writes the collection rows and scan marks that differ from the stored
   // ones and removes the ones that no longer exist, in one transaction (none
@@ -424,34 +571,14 @@ class LibraryScanner {
     Map<String, VolumeMark> marks,
   ) async {
     final changes = await CollectionChanges.read(_db, wanted);
-    final marksToWrite = [
-      for (final MapEntry(key: volume, value: mark) in marks.entries)
-        if (storedMarks[volume] != mark)
-          LibraryScanMarkRow(
-            volume: volume,
-            version: mark.version,
-            generation: mark.generation,
-          ),
-    ];
-    final marksToRemove = [
-      for (final volume in storedMarks.keys)
-        if (!marks.containsKey(volume)) volume,
-    ];
+    final (marksToWrite, marksToRemove) = _marksDiff(storedMarks, marks);
     if (changes.isEmpty && marksToWrite.isEmpty && marksToRemove.isEmpty) {
       return const [];
     }
 
     await _db.batch((batch) {
       changes.apply(_db, batch);
-      if (marksToWrite.isNotEmpty) {
-        batch.insertAllOnConflictUpdate(_db.libraryScanMarks, marksToWrite);
-      }
-      if (marksToRemove.isNotEmpty) {
-        batch.deleteWhere(
-          _db.libraryScanMarks,
-          (t) => t.volume.isIn(marksToRemove),
-        );
-      }
+      _applyMarks(batch, marksToWrite, marksToRemove);
     });
     return changes.albumsRemoved;
   }
@@ -467,7 +594,28 @@ final class _Tally {
 
   /// Ids (`MediaId.value`) of the albums whose artwork was stored.
   final Set<String> artworkAlbums = {};
+
+  /// Albums whose artwork could not be stored.
+  int artworkNotStored = 0;
 }
+
+/// The scan-marks row that says the collections are behind the tracks
+/// (see `LibraryScanner._markCollectionsPending`). MediaStore volume names
+/// never start with `#`.
+const String _collectionsPending = '#collections-pending';
+
+/// What a scan keeps of each stored track until it reads the full row.
+typedef _StoredKey = ({
+  DateTime dateModified,
+  String? folderPath,
+  bool replayGainRead,
+});
+
+_StoredKey _storedKeyOf(TrackRow row) => (
+  dateModified: row.dateModified,
+  folderPath: row.folderPath,
+  replayGainRead: row.replayGainRead,
+);
 
 final class _Pass {
   /// Set by the source's [SourceScanEnd].

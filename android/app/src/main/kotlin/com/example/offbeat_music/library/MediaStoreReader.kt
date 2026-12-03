@@ -4,7 +4,8 @@ package com.example.offbeat_music.library
 // the per-file pass behind `readFiles` (MediaMetadataRetriever: genre and
 // embedded picture; WI-042: ReplayGain tags read from the file's bytes,
 // [ReplayGainTags]) and the sidecar lyrics behind `readLyrics`. Runs on the
-// plugin's worker thread. Columns a platform level does not have are left
+// plugin's worker thread; `readFiles` hands its files to a pool of four
+// threads (WI-052). Columns a platform level does not have are left
 // out of the projection and of the answer.
 //
 // `maxSdk` (device harness only) reads as on that lower level, so the
@@ -32,6 +33,9 @@ import java.nio.channels.FileChannel
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.util.Locale
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 internal class MediaStoreReader(private val context: Context) {
 
@@ -165,30 +169,66 @@ internal class MediaStoreReader(private val context: Context) {
         artworkGroups: LongArray,
         sizes: IntArray,
     ): List<Map<String, Any?>> {
-        val groupsDone = HashSet<Long>()
-        val answers = ArrayList<Map<String, Any?>>()
-        ids.forEachIndexed { i, id ->
-            val wantGenre = id in genreIds
-            val wantYear = id in yearIds
-            val wantGain = id in gainIds
+        // WI-052: the files are read on [FILE_THREADS] threads (one open
+        // cost 17-54 ms; a first scan of 10 000 files took minutes). The
+        // files of one artwork group stay together, in order, on one
+        // thread, so a group still gets at most one picture: the first of
+        // its files that has one. Answers keep the order of [ids].
+        val tasks = LinkedHashMap<Long, MutableList<Int>>()
+        val singles = ArrayList<List<Int>>()
+        ids.indices.forEach { i ->
             val group = artworkGroups.getOrElse(i) { -1L }
-            val wantPicture = group >= 0 && group !in groupsDone
-            if (!wantGenre && !wantYear && !wantPicture && !wantGain) return@forEachIndexed
-            val answer = HashMap<String, Any?>()
-            val uri = ContentUris.withAppendedId(collection, id)
-            if (wantGenre || wantYear || wantPicture) {
-                readWithRetriever(uri, wantGenre, wantYear, wantPicture, sizes, answer)
-                if (wantPicture && answer.containsKey("artwork")) groupsDone.add(group)
-            }
-            if (wantGain) {
-                readGain(uri)?.let { answer["gain"] = it }
-            }
-            if (answer.isNotEmpty()) {
-                answer["id"] = id
-                answers.add(answer)
+            if (group >= 0) tasks.getOrPut(group) { ArrayList() }.add(i) else singles.add(listOf(i))
+        }
+        val answers = arrayOfNulls<Map<String, Any?>>(ids.size)
+        val futures = (tasks.values + singles).map { indices ->
+            filePool.submit {
+                var pictureFound = false
+                for (i in indices) {
+                    val answer = readFile(
+                        ids[i],
+                        wantGenre = ids[i] in genreIds,
+                        wantYear = ids[i] in yearIds,
+                        wantGain = ids[i] in gainIds,
+                        wantPicture = artworkGroups.getOrElse(i) { -1L } >= 0 && !pictureFound,
+                        sizes = sizes,
+                    )
+                    if (answer?.containsKey("artwork") == true) pictureFound = true
+                    answers[i] = answer
+                }
             }
         }
-        return answers
+        for (future in futures) {
+            try {
+                future.get()
+            } catch (e: ExecutionException) {
+                throw e.cause ?: e
+            }
+        }
+        return answers.filterNotNull()
+    }
+
+    /** What [readFiles] wants from one file, or null when nothing. */
+    private fun readFile(
+        id: Long,
+        wantGenre: Boolean,
+        wantYear: Boolean,
+        wantGain: Boolean,
+        wantPicture: Boolean,
+        sizes: IntArray,
+    ): Map<String, Any?>? {
+        if (!wantGenre && !wantYear && !wantPicture && !wantGain) return null
+        val answer = HashMap<String, Any?>()
+        val uri = ContentUris.withAppendedId(collection, id)
+        if (wantGenre || wantYear || wantPicture) {
+            readWithRetriever(uri, wantGenre, wantYear, wantPicture, sizes, answer)
+        }
+        if (wantGain) {
+            readGain(uri)?.let { answer["gain"] = it }
+        }
+        if (answer.isEmpty()) return null
+        answer["id"] = id
+        return answer
     }
 
     /** The ReplayGain tag texts of the file at [uri], or null for none. */
@@ -337,6 +377,16 @@ internal class MediaStoreReader(private val context: Context) {
     }
 
     private companion object {
+        /** Threads of the per-file pass (WI-052). */
+        const val FILE_THREADS = 4
+
+        /** Shared by every reader; daemon threads, so they never keep the process alive. */
+        val filePool: ExecutorService by lazy {
+            Executors.newFixedThreadPool(FILE_THREADS) { runnable ->
+                Thread(runnable, "OffbeatFiles").apply { isDaemon = true }
+            }
+        }
+
         /** Sidecar files larger than this are not lyrics. */
         const val MAX_LYRICS_BYTES = 512 * 1024
 

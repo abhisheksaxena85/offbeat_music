@@ -228,10 +228,13 @@ final class ScanBaseline {
   /// ([gainUnread]), or its date differs from the stored one (later or
   /// earlier: a file put back from a copy). Otherwise, when
   /// the item has a generation: read when the last scan left no mark for its
-  /// volume, the volume's version changed, or the item changed since the
-  /// mark (catches edits that keep the file's date, and moves). Without
-  /// generations (Android 10 and older) an item with the same date is not
-  /// read; a full scan reads it.
+  /// volume, or the item changed since the mark (catches edits that keep the
+  /// file's date, and moves). When the volume's version changed (its index
+  /// was rebuilt, e.g. after a restart on some devices) generations cannot
+  /// be compared, and the date alone decides, as without generations
+  /// (WI-052: reading every file again took minutes with 10 000 tracks).
+  /// Without generations (Android 10 and older) an item with the same date
+  /// is not read; a full scan reads it.
   bool needsRead(
     MediaId id,
     DateTime modified, {
@@ -244,9 +247,8 @@ final class ScanBaseline {
     if (gainUnread.contains(id)) return true;
     if (volume == null || generation == null) return false;
     final mark = marks[volume];
-    if (mark == null || markNow == null || markNow.version != mark.version) {
-      return true;
-    }
+    if (mark == null || markNow == null) return true;
+    if (markNow.version != mark.version) return false;
     return generation > mark.generation;
   }
 }

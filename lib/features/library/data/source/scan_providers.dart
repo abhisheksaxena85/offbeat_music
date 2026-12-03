@@ -35,7 +35,10 @@ Future<LibraryScanner> libraryScanner(Ref ref) async => LibraryScanner(
   ref.watch(appDatabaseProvider),
   ref.watch(musicSourceProvider),
   artwork: await ref.watch(artworkCacheProvider.future),
-  onFinished: (_) => _recordScan(ref),
+  onFinished: (result) {
+    _recordScan(ref);
+    _recordArtwork(ref, result);
+  },
   folderRules: () => _storedFolderRules(ref),
 );
 
@@ -51,6 +54,35 @@ FolderRules _storedFolderRules(Ref ref) {
   } on Object catch (error) {
     debugPrint('Folder rules not read: $error');
     return FolderRules.none;
+  }
+}
+
+/// Whether album artwork could not be stored (WI-052: storage full), for
+/// the Library's banner. Set by a scan that could not store some artwork;
+/// cleared by a full scan that stored it all ("Try again"). Kept in memory
+/// only: after a restart the banner shows again when a scan meets the same
+/// problem.
+@Riverpod(keepAlive: true)
+class ArtworkNotStored extends _$ArtworkNotStored {
+  @override
+  bool build() => false;
+
+  /// Takes what [result] says about the artwork.
+  void record(ScanResult result) {
+    if (result.artworkNotStored > 0) {
+      state = true;
+    } else if (result.full) {
+      state = false;
+    }
+  }
+}
+
+void _recordArtwork(Ref ref, ScanResult result) {
+  try {
+    ref.read(artworkNotStoredProvider.notifier).record(result);
+  } on Object catch (error) {
+    // Only a display: never fails the scan.
+    debugPrint('Artwork state not kept: $error');
   }
 }
 

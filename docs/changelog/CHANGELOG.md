@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-052: Large-library performance, error states and integration tests
+- Measured on a 10 000-song library (`docs/features/FEAT-002-flutter-app/performance.md`) and made faster: the Albums list loads in 57 ms instead of 1.3 s; a rescan when nothing changed takes 1.6–1.8 s instead of 6–7 s (and 1.6 s instead of about 5 minutes after the phone rebuilds its music index); the first scan of 10 000 files takes about 110 s instead of 192 s (files read four at a time); scrolling the Library builds each frame in 8.5–9.1 ms (90th percentile); the first frame shows in 1.3–1.7 s.
+- Songs that can't be played are now explained: a message above the player bar says which song was skipped (or how many), or that nothing could be played.
+- If access to the phone's music is taken away while songs are stored, the Library keeps them and shows a banner with "Allow access" (then "Open settings"); allowing again reads only what changed.
+- If the phone runs out of space, the scan carries on without album covers and the Library says so, with "Try again".
+- Integration tests on an Android emulator: the first run in each mode, play / pause / skip, switching mode while playing, a new playlist with a song, search and play; plus a profiling run for 10 000 songs. iOS: not applicable (ADR-009).
+- Phone checks that could not be run here (no phone) are listed for the owner in the WI's §9.
+
 ### 2026-12-03 — WI-051: Light theme and accessibility pass
 - Accessibility audit of every screen in both modes, dark and light, at text sizes 1.0 and 2.0 (`docs/features/FEAT-002-flutter-app/accessibility-audit.md`), kept as a test that runs with the suite: touch targets (48 × 48), contrast, labels, status-bar icons, layout errors.
 - Fixes: a tap anywhere in a text field's box now focuses it (search, playlist editor, Add to playlist, tag editor); the album details line is darker in the light theme; Track info, the tag editor and the lyric share card set the status-bar icons for the theme; at large text the Studio dock's tab names and the Equalizer's frequencies no longer run together; screen readers read Now Playing's title before the artist.
