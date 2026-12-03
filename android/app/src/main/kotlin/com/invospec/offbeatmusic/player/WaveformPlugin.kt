@@ -1,4 +1,4 @@
-package com.example.offbeat_music.player
+package com.invospec.offbeatmusic.player
 
 // WI-036 (owner instruction 2026-12-02: recommended option taken): Studio's
 // waveform seek on Now Playing. Decodes a track with the platform's own

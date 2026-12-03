@@ -1,4 +1,4 @@
-package com.example.offbeat_music.player
+package com.invospec.offbeatmusic.player
 
 // WI-044 (S-37 Output): the phone's media volume for the Output sheet's
 // slider (session 1) and Android's output switcher for "Choose another

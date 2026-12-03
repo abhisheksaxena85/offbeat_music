@@ -1,12 +1,12 @@
-package com.example.offbeat_music
+package com.invospec.offbeatmusic
 
 import android.content.Intent
 import android.os.Bundle
-import com.example.offbeat_music.library.MusicLibraryPlugin
-import com.example.offbeat_music.player.OutputPlugin
-import com.example.offbeat_music.player.ScreenPlugin
-import com.example.offbeat_music.player.SourceCheckPlugin
-import com.example.offbeat_music.player.WaveformPlugin
+import com.invospec.offbeatmusic.library.MusicLibraryPlugin
+import com.invospec.offbeatmusic.player.OutputPlugin
+import com.invospec.offbeatmusic.player.ScreenPlugin
+import com.invospec.offbeatmusic.player.SourceCheckPlugin
+import com.invospec.offbeatmusic.player.WaveformPlugin
 import com.ryanheise.audioservice.AudioServiceActivity
 import com.ryanheise.audioservice.AudioServicePlugin
 import io.flutter.embedding.engine.FlutterEngine

@@ -1,4 +1,4 @@
-package com.example.offbeat_music.widgets
+package com.invospec.offbeatmusic.widgets
 
 import android.app.PendingIntent
 import android.content.ComponentName
@@ -15,8 +15,8 @@ import android.graphics.Shader
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
-import com.example.offbeat_music.MainActivity
-import com.example.offbeat_music.R
+import com.invospec.offbeatmusic.MainActivity
+import com.invospec.offbeatmusic.R
 import kotlin.math.roundToInt
 
 /**

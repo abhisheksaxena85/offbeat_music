@@ -1,4 +1,4 @@
-package com.example.offbeat_music.player
+package com.invospec.offbeatmusic.player
 
 // WI-024 (ADR-006, owner decision 2026-12-01, option A): tells the audio
 // handler which queue items can be opened before they reach just_audio.

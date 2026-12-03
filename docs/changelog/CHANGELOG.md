@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-053: Release readiness: identity, icon, splash, store builds
+- The app is now **Offbeat**, application id `com.invospec.offbeatmusic` (chosen by the owner). It installs as a new app beside any old `com.example.offbeat_music` build, so uninstall that one first.
+- New launcher icon from the Launch screen's mark (a brass record behind a sleeve on the dark background): adaptive, with a themed version for Android 13+, plus a 512 px icon for the Play listing (`assets/branding/`).
+- Checked the splash and Launch screen against the design; reviewed the permission texts (no changes needed). Release builds ask for no internet access.
+- `flutter build appbundle --release` works: signed with the owner's upload key when `android/key.properties` exists, otherwise with the debug key. How to set up signing is in the README.
+- README rewritten: what the app is, how to build and sign it, how the project is run.
+- Logged: BUG-015 (Studio's first scan of a large library is slowed by daily mixes) and BUG-016 (a blank moment between the splash and the Launch screen). iOS: not applicable (ADR-009).
+
 ### 2026-12-03 — WI-052: Large-library performance, error states and integration tests
 - Measured on a 10 000-song library (`docs/features/FEAT-002-flutter-app/performance.md`) and made faster: the Albums list loads in 57 ms instead of 1.3 s; a rescan when nothing changed takes 1.6–1.8 s instead of 6–7 s (and 1.6 s instead of about 5 minutes after the phone rebuilds its music index); the first scan of 10 000 files takes about 110 s instead of 192 s (files read four at a time); scrolling the Library builds each frame in 8.5–9.1 ms (90th percentile); the first frame shows in 1.3–1.7 s.
 - Songs that can't be played are now explained: a message above the player bar says which song was skipped (or how many), or that nothing could be played.

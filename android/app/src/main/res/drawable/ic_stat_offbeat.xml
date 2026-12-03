@@ -4,8 +4,8 @@
      Launch mark in one colour: the sleeve (a 92 x 92 square, 12 corners) and
      the part of the record (a circle of 92 at x 48) that shows beside it,
      with a gap so the two read apart. Drawn in the mark's 140 x 92 space,
-     scaled to 22 dp wide and centred. Placeholder until the app's identity
-     work (WI-053). -->
+     scaled to 22 dp wide and centred. Kept as the final icon in WI-053 (the
+     themed launcher icon, ic_launcher_monochrome.xml, uses the same shape). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

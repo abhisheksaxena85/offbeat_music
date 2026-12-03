@@ -1,4 +1,4 @@
-package com.example.offbeat_music.widgets
+package com.invospec.offbeatmusic.widgets
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

@@ -1,4 +1,4 @@
-package com.example.offbeat_music.player
+package com.invospec.offbeatmusic.player
 
 // WI-044 (S-40 Car mode): keeps the screen on while Car mode is open. The
 // protocol is documented on `ChannelScreenAwake` (Dart).

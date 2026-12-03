@@ -48,7 +48,7 @@ Each deferred item is logged in `docs/work-items/BACKLOG.md` under "Proposed / p
 |---|---|---|---|---|---|
 | Q1 | Where does the music come from: files on the phone, a streaming service, or both? | Files on the phone (A1) | Nothing now; a streaming answer adds a new feature later | Files on the phone only, as built (ADR-008 hides streaming, accounts and downloads); answered by the owner, recorded in WI-051 session 1 | 2026-12-03 |
 | Q2 | Approve ADR-001 to ADR-008? | — | **WI-014 onwards** (CLAUDE.md §2.3) | Accepted, all eight, as written | 2026-11-30 |
-| Q3 | Final app name and identifier (for example `com.yourname.offbeat`)? | Offbeat, identifier chosen in WI-053 | WI-053 only | — | — |
+| Q3 | Final app name and identifier (for example `com.yourname.offbeat`)? | Offbeat, identifier chosen in WI-053 | WI-053 only | Name **Offbeat**, identifier **`com.invospec.offbeatmusic`** (answered by the owner; applied on Android in WI-053 session 1; the Dart package stays `offbeat_music`) | 2026-12-03 |
 
 ## 7. Impact analysis (vs. ARCHITECTURE.md v0)
 

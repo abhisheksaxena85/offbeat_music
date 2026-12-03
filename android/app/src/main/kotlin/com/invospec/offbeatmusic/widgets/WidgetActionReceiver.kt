@@ -1,4 +1,4 @@
-package com.example.offbeat_music.widgets
+package com.invospec.offbeatmusic.widgets
 
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -40,9 +40,9 @@ class WidgetActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val PLAY_PAUSE = "com.example.offbeat_music.widgets.PLAY_PAUSE"
-        const val NEXT = "com.example.offbeat_music.widgets.NEXT"
-        const val PREVIOUS = "com.example.offbeat_music.widgets.PREVIOUS"
+        const val PLAY_PAUSE = "com.invospec.offbeatmusic.widgets.PLAY_PAUSE"
+        const val NEXT = "com.invospec.offbeatmusic.widgets.NEXT"
+        const val PREVIOUS = "com.invospec.offbeatmusic.widgets.PREVIOUS"
 
         // audio_service's receiver (AndroidManifest.xml, WI-024).
         private const val MEDIA_BUTTON_RECEIVER = "com.ryanheise.audioservice.MediaButtonReceiver"

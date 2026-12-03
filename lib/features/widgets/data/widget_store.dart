@@ -15,7 +15,7 @@ abstract interface class HomeWidgetStore {
 /// `android/app/src/main/kotlin/.../widgets/`): small (both modes), wide
 /// and large (Studio).
 abstract final class OffbeatWidgetProviders {
-  static const _package = 'com.example.offbeat_music.widgets';
+  static const _package = 'com.invospec.offbeatmusic.widgets';
   static const small = '$_package.SmallWidgetProvider';
   static const wide = '$_package.WideWidgetProvider';
   static const large = '$_package.LargeWidgetProvider';

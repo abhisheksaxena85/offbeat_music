@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.56 (Large-library performance and error states: grouped library queries, key-only rescans, a 4-thread per-file pass, notices for unplayable songs, revoked access and artwork not stored; integration_test flows and profiling; WI-052 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-052
+**Version:** 1.57 (Release readiness: application id `com.invospec.offbeatmusic` and name Offbeat, Kotlin sources under `com/invospec/offbeatmusic/`, launcher icon from the S-01 mark (adaptive, themed, legacy, Play), release signing from an optional `key.properties`, `assets/branding/`; WI-053 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-053
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -13,6 +13,7 @@ Offbeat is an offline music player for Android (Android only since ADR-009) with
 | Area | Choice |
 |---|---|
 | Framework | Flutter 3.47.2 stable (framework `d3b14c8769`), Dart 3.13.2; `sdk: ^3.13.2` |
+| Identity | App name **Offbeat**, application id and Android `namespace` **`com.invospec.offbeatmusic`** (owner, FEAT-002 Q3, 2026-12-03; WI-053). The Dart package stays `offbeat_music` (imports only). Version from `pubspec.yaml` (`1.0.0+1`). Release builds are signed with the upload key in `android/key.properties` when that file exists (never committed), else with the debug key |
 | Platforms (v1) | **Android only** (`minSdk = flutter.minSdkVersion`, 24 in Flutter 3.47.2) — ADR-009, amending ADR-001. The `ios/`, web, macOS, Windows and Linux folders stay in the repo untouched but are not built or tested |
 | State management | Riverpod 3 with code generation — ADR-002 |
 | Navigation | `go_router`, routes `/start`, `/s/...`, `/x/...` — ADR-003; debug builds only: `/debug/gallery` (WI-018) |
@@ -762,7 +763,14 @@ test_driver/perf_driver.dart      flutter drive --profile driver: timeline summa
 Error states (WI-052): Library watches access whether empty or not (banner LibraryNotice accessLost → accessRefused,
 artworkNotSaved; LibraryNoticeBanner in library_parts.dart); access given back runs an incremental scan.
 
-Android host (WI-022, WI-024):
+Android host (WI-022, WI-024; identity, icon and signing WI-053):
+
+```
+android/app/build.gradle.kts  namespace / applicationId com.invospec.offbeatmusic; release signingConfig from android/key.properties
+                            (storeFile, storePassword, keyAlias, keyPassword; ignored by git) if present, else the debug key
+assets/branding/            WI-053, not bundled: offbeat-mark.svg, offbeat-icon-512.png (Play listing), generate_icons.py (pure
+                            Python: the legacy launcher PNGs and the Play icon), README.md
+```
 
 ```
 android/app/src/main/
@@ -776,13 +784,18 @@ android/app/src/main/
                             sans-serif); res/xml/widget_*_info.xml (2×2, 4×2, 4×3, resizable, no periodic update, preview = layout);
                             res/drawable/widget_* (card, disc, empty sleeve, Lucide play / pause / skip icons); res/values/strings.xml
                             (widget copy, the app's words); colors.xml + the dark tokens the widgets use
-  res/drawable/ic_stat_offbeat.xml  notification small icon: the S-01 mark in one colour (placeholder until WI-053)
+  res/drawable/ic_stat_offbeat.xml  notification small icon: the S-01 mark in one colour (final since WI-053)
+  res/mipmap-anydpi-v26/ic_launcher.xml  WI-053: adaptive launcher icon: bg @color/offbeat_bg, drawable/ic_launcher_foreground.xml
+                            (the S-01 mark × 0.36 = 50.4 × 33.1 dp, centred in 108 dp), drawable/ic_launcher_monochrome.xml (themed
+                            icon, Android 13+: the ic_stat shape); res/mipmap-*dpi/ic_launcher.png: legacy PNGs (before API 26) drawn by
+                            assets/branding/generate_icons.py
   res/drawable/splash_mark.xml      native splash mark (WI-026): the S-01 mark at 140 × 92 dp in a 288 dp icon
   res/drawable{,-v21}/launch_background.xml  splash before Android 12: bg #131110 + splash_mark, centred
   res/values/styles.xml, values-v31/styles.xml  LaunchTheme / NormalTheme always dark (values-night removed); Android 12+:
                             windowSplashScreenBackground + windowSplashScreenAnimatedIcon; res/values/colors.xml: offbeat_bg
   res/raw/keep.xml          keeps ic_stat_offbeat and audio_service_* in release builds (found by name at run time)
-  kotlin/com/example/offbeat_music/
+  kotlin/com/invospec/offbeatmusic/   (package com.invospec.offbeatmusic since WI-053; widget actions
+                            com.invospec.offbeatmusic.widgets.PLAY_PAUSE / NEXT / PREVIOUS)
     MainActivity.kt         extends AudioServiceActivity (one engine shared with the audio service, WI-024); configureFlutterEngine adds
                             MusicLibraryPlugin and SourceCheckPlugin (WI-036: and WaveformPlugin; WI-044: OutputPlugin, ScreenPlugin) (the app's own plugins cannot be registered otherwise);
                             BUG-004: getInitialRoute() = the whole offbeat:// URI (audio_service creates its engine with it on a cold
@@ -874,7 +887,7 @@ spikes/
 - Music source on the device (ADR-005): built in WI-022 (Android; the iOS source is dropped, ADR-009). Providers for the scanner and source and the start-up rescan exist (WI-026); the first scan with permission request is S-03 (WI-026 sessions 3–4). Not yet done: filling `lyrics_cache` (lyrics screens). Checked on API 30 and API 37 emulators (plus the API 24–29 column paths emulated on them), not on a phone: real-device timing and sidecars copied by MTP are left to WI-051. Logged `Proposed`: WAV `LIST INFO` tags (Android reads none), a faster per-file pass. Stored folder paths only take the volume-first form when a track is read again (no migration: no library existed outside dev harnesses). `spikes/library_access/` can now be deleted (a later WI).
 - Accent from artwork, glow and data tone (ADR-007): built in WI-016 (`lib/design/accent/`), not wired yet. `accentPaletteProvider` (WI-025, `AccentEngine` as its service, cached per album by `OffbeatMediaItems.artworkOf`) gives the palette of the playing track; the app theme still shows Brass and its fixed glow until the shell wraps its content in `AnimatedAccent`. The "One fixed colour" setting is applied where the theme is built (WI-039), not in the provider. A rescan that replaces an album's artwork keeps the cached palette until the app restarts.
 - The app shows the stored theme since WI-026 (dark until the settings store is loaded, a few tens of ms after the first frame). Since WI-039 the other Appearance settings apply live as well: true black, sleeve corners, reduce motion (`OffbeatApp`) and the fixed accent colour (`accentPaletteProvider`); the WI-021 note that the fixed colour is "applied where the theme is built" is superseded: it is applied in `accentPaletteProvider`. Status-bar icons follow the theme: S-01 / S-02 set their own, both shells set them for every screen inside (WI-028, WI-029); screens above the shells (Now Playing, sheets) are checked in WI-051's light-theme pass.
-- Native splash hand-over (WI-026): on Android 12+ the system splash fades out to the plain window before Flutter's first frame, so the mark disappears briefly and S-01 shows it 36 dp higher with the name. Keeping the splash until the first frame needs `MainActivity` (logged `Proposed`).
+- Native splash hand-over (WI-026): on Android 12+ the system splash fades to the plain window about 0.25 s before S-01 appears. WI-053 showed that holding the splash in `MainActivity` until Flutter's first frame changes nothing (Flutter's first frame does not carry S-01 yet): BUG-016 (Deferred).
 - Script fallback for titles the font does not cover (ADR-007 names Noto Sans) relies on the platform's font fallback; nothing extra is bundled. Owner decision 2026-11-30: keep it for now; WI-051 checks a Devanagari and a Tamil title on Android (iOS N/A, ADR-009).
 - Database (ADR-004): built in WI-020; `appDatabaseProvider` since WI-023 (the app overrides it from WI-026). Tag edits of album and artist regroup albums and artists (WI-046, ADR-010); Disc and Genre are not editable (no `tag_overrides` columns; BACKLOG `Proposed`). Not yet done: storing the built-in EQ presets (WI-041). `VACUUM` can renumber the rowids the search index is keyed on; the app never runs it, and `TrackSearchRepository.rebuild()` repairs the index if it ever does. Synced lyrics are indexed as LRC source, so their timestamps are searchable numbers.
 - Playback layer (WI-025): "Liked songs" looks each liked track up by id (one query per like on each change of the likes); fine for hundreds, to be measured with WI-052's large library. A play's heard time is written when the play ends, so a kill mid-play keeps the time heard up to the count (30 s or half). The session keeper writes the position every 10 s while playing, so a kill loses up to 10 s.
@@ -950,3 +963,4 @@ spikes/
 | 1.54 | 2026-12-03 | `history/ARCH-056-2026-12-03.md` (v1.53, as it was before this change) | WI-049 (WI-049 closed); ADR-001, ADR-002, ADR-003, ADR-007, ADR-009; owner decision 2026-12-03 (remove `listeningPerDay`); recommended options taken | S-38 Lyric share card (Studio) at `…/lyrics/share` replaces its placeholder: line picking in Studio's Lyrics tab (`lyricsSelectionProvider`), card in four styles from the song's accent and three formats, rendered through a `RepaintBoundary` at 3× and handed to the system share sheet (share_plus, already pinned in WI-038); `LibraryListings.listeningPerDay` and `listeningPerDayProvider` removed. No package added |
 | 1.55 | 2026-12-03 | `history/ARCH-057-2026-12-03.md` (v1.54, as it was before this change) | WI-050 (WI-050 closed); ADR-006, ADR-009; owner guidance 2026-12-03 (Android only, package choice, media-button intents, approval for `android/app/src/main/**`); recommended options taken (start-up wiring in `app_startup.dart`, widget copy in Android resources, buttons through the app's receiver) | Home-screen widgets: `features/widgets/` (snapshot, bridge, thumbnails, providers; started by `appReady`), Android `widgets/` Kotlin (providers, views, action receiver), layouts, widget infos, drawables, `strings.xml`, manifest receivers; package `home_widget` 0.10.0 |
 | 1.56 | 2026-12-03 | `history/ARCH-058-2026-12-03.md` (v1.55, as it was before this change) | WI-052 (WI-052 closed); ADR-001, ADR-005, ADR-009; owner instruction 2026-12-03 (no questions: recommended options taken) | `integration_test` and `flutter_driver` dev dependencies; `integration_test/` (synthetic 10 000-track library, AC3 flows, profiling) and `test_driver/`; library queries grouped per album / artist; scanner reads stored keys only and skips an unchanged rebuild (`#collections-pending`); `needsRead` by date after a MediaStore version change; Kotlin per-file pass on 4 threads; error states: `PlaybackNoticeSlot` above the dock, Library banners (access lost / refused, artwork not saved), `ArtworkCache` no longer throws on a full disk; `OffbeatNoticeBar` in the music kit |
+| 1.57 | 2026-12-03 | `history/ARCH-059-2026-12-03.md` (v1.56, as it was before this change) | WI-053 (WI-053 closed); ADR-001, ADR-009; owner answer 2026-12-03 (FEAT-002 Q3: `com.invospec.offbeatmusic`, Offbeat); owner instruction: no questions, recommended options taken | Identity: application id / namespace `com.invospec.offbeatmusic`, label Offbeat, Kotlin sources moved to `kotlin/com/invospec/offbeatmusic/` (widget actions and `OffbeatWidgetProviders` names follow); launcher icon from the S-01 mark (adaptive with themed layer, legacy PNGs, 512 px Play icon) and `assets/branding/`; release signing from an optional `android/key.properties`; README rewritten. Native splash hold tried and removed (BUG-016) |

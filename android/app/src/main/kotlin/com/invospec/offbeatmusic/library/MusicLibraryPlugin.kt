@@ -1,4 +1,4 @@
-package com.example.offbeat_music.library
+package com.invospec.offbeatmusic.library
 
 // WI-022 (ADR-005): the app's own plugin for the phone's music library.
 // Thin by design: it answers plain values; choosing what to read, mapping,

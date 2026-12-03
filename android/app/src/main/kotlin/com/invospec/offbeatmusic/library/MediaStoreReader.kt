@@ -1,4 +1,4 @@
-package com.example.offbeat_music.library
+package com.invospec.offbeatmusic.library
 
 // WI-022: the MediaStore.Audio queries behind `listItems` and `readItems`,
 // the per-file pass behind `readFiles` (MediaMetadataRetriever: genre and
