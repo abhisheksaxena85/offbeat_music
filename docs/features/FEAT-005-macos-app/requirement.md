@@ -1,6 +1,6 @@
 # FEAT-005 — Offbeat on macOS (Windows withdrawn by the owner, 2026-12-03)
 
-**Status:** Ready (planned 2026-12-03; starts once ADR-014 is Accepted) · **Created:** 2026-12-03
+**Status:** Paused by the owner on 2026-12-04 ("Skip the macos implementation for now"); ADR-014 stays accepted for when it resumes · **Created:** 2026-12-03
 
 ## 1. Original request (verbatim)
 

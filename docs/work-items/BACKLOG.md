@@ -1,13 +1,13 @@
 # Backlog — single source of truth
 
 > Only **one** WI may be `In Progress` at a time.
-> Statuses: Proposed · Ready · In Progress · Done · Blocked · Paused · Cancelled · Deferred (bugs only: logged now, fixed after the planned work items; owner rule 2026-12-01, moved after FEAT-004 and FEAT-005 on 2026-12-03)
+> Statuses: Proposed · Ready · In Progress · Done · Blocked · Paused · Cancelled · Deferred (bugs only: logged, then fixed in the bug-fix phase; owner rule 2026-12-01; the phase starts 2026-12-04)
 
 ## Currently in progress
 
-None. **WI-063 closed 2026-12-04** (Cast devices in S-37 Output with their states; Nearby devices asked before connecting; the slider sets the Cast device's volume; casting named on Now Playing's chip, the Studio tab, the mini-player and Car mode; phone + Cast device checks listed). **Next: WI-064 — macOS foundation: platform capabilities and first run (FEAT-005).** WI-061 (voice search) stays paused by the owner. **WI-062 closed 2026-12-04** (Google Cast session and discovery; the phone's file server (token, ranges, Wi-Fi only, running only while casting); `CastEngine` behind the handler so every control reaches the receiver; hand-over both ways; songs the receiver cannot play skipped with a message; ACCESS_LOCAL_NETWORK on Android 17; BUG-019 and BUG-020 logged). **WI-060 closed 2026-12-03** (S-39 Visualizer from the Studio tab and Now Playing's tools; bars sampled from the spectrum per frame, waveform stand-in then a cross-fade, resting line when paused, reduce motion; screen kept on; spectra made only while open; BUG-018 logged). WI-061 paused by the owner. **WI-059 closed 2026-12-03** (spectrum made from the file in Kotlin, cached per track, playing song first then the next, cancelled when skipped; Dart reader with interpolation; Clear cache covers spectra; AC2 relaxed by the owner to under 15 s). **WI-058 closed 2026-12-03** (Bass boost and Wider stereo on both players, kept per output; Mono audio row shows the system setting; ADR-011). WI-057 closed 2026-12-03 (WAV tags read from RIFF `INFO` and `id3 ` chunks; WAV songs join artists by name, ADR-015; BUG-017 logged). WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03.
+None. FEAT-004 is done except WI-061 (voice search, paused by the owner 2026-12-03). FEAT-005, the Mac app, was paused by the owner on 2026-12-04 ("Skip the macos implementation for now") before WI-064 started. **Next: the bug-fix phase**, in the owner's order (F-1 to F-16, starting with BUG-014).
 
-## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after FEAT-005 (WI-068) on 2026-12-03)
+## Bugs — fixed now (owner rule 2026-12-01; bug-fix phase starts 2026-12-04 after FEAT-004, with FEAT-005 paused)
 
 Every bug is logged as a `Deferred` BUG item and fixed in a bug-fix phase after the last planned work item (WI-053 until 2026-12-03; now WI-068, after FEAT-004 and FEAT-005), in the order the owner sets then (draft order and fixes: F-1 to F-12 in the session prompts) (CLAUDE.md §1). Exception: a bug that stops the current WI's acceptance criteria being met → stop and ask the owner.
 
@@ -130,7 +130,7 @@ Rendered and tested with fake Cast devices only (the emulator has no Cast device
 | FEAT-002 | Build the Offbeat app in Flutter: both modes, every designed feature (41 WIs, WI-013 to WI-053). Planned 2026-11-30; earlier description: "Implement the player in Flutter with both modes, Simple and Studio, and the mode question" | In Progress | `docs/features/FEAT-002-flutter-app/` | 2026-11-30 | — |
 | FEAT-003 | Two modes in one app: the "Simple or Studio" question (changes FEAT-001 designs; follows the decision in WI-007) | Done | `docs/features/FEAT-003-mode-question/` | 2026-11-30 | 2026-11-30 |
 | FEAT-004 | Studio extras on Android: visualizer, audio effects, WAV tags, icon package, voice search, cast (8 WIs, WI-056 to WI-063; ADR-011 to ADR-013) | In Progress | `docs/features/FEAT-004-studio-extras/` | 2026-12-03 | — |
-| FEAT-005 | Offbeat on macOS (5 WIs, WI-064 to WI-068; ADR-014; Windows withdrawn 2026-12-03, WI-069 Cancelled) | Ready | `docs/features/FEAT-005-macos-app/` | 2026-12-03 | — |
+| FEAT-005 | Offbeat on macOS (5 WIs, WI-064 to WI-068; ADR-014; Windows withdrawn 2026-12-03, WI-069 Cancelled) | Paused (owner, 2026-12-04) | `docs/features/FEAT-005-macos-app/` | 2026-12-03 | — |
 
 ## Work items (execution order)
 
@@ -199,11 +199,11 @@ Rendered and tested with fake Cast devices only (the emulator has no Cast device
 | WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Paused (owner, 2026-12-03: "Let's skip the voice search for now"; not started; resume later after WI-063 or at the owner's word) | — | — |
 | WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-060 | Done (Android only, ADR-009; owner approvals 2026-12-04: `android/app/build.gradle.kts` for the Cast framework dependency, `android/app/src/test/**` for the server tests; owner instruction 2026-12-04 (recommended options taken): small receiver window, permission asked at server start, casting stops with the app, positions in whole seconds; `windows/flutter/` generated files regenerated by `pub get`; BUG-019 and BUG-020 logged; real phone + Cast device check in "Open device checks") | 2026-12-04 | 2026-12-04 |
 | WI-063 | FEAT-004 | Cast UI: devices in Output, casting state | WI-062 | Done (Android only, ADR-009; owner decisions 2026-12-04: Nearby devices asked before connecting, the Output slider sets the Cast device's volume, approval for the cast service in `lib/features/player/**`; recommended option taken: the mini-player in `lib/app/shells/`; phone + Cast device checks in "Open device checks") | 2026-12-04 | 2026-12-04 |
-| WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Ready | — | — |
-| WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready | — | — |
-| WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Ready | — | — |
-| WI-067 | FEAT-005 | macOS window, layout, mouse and keyboard (voice left out with WI-061) | WI-066 | Ready | — | — |
-| WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Ready | — | — |
+| WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) | — | — |
+| WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) | — | — |
+| WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) | — | — |
+| WI-067 | FEAT-005 | macOS window, layout, mouse and keyboard (voice left out with WI-061) | WI-066 | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) | — | — |
+| WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) | — | — |
 | WI-069 | FEAT-005 | Windows release package (withdrawn) | — | Cancelled (owner, 2026-12-03: "Withdraw the windows build, only go with macos app.") | — | — |
 | BUG-002 | FEAT-002 | Playback stalls when a queued file is deleted after the queue was set (WI-024 AC1; stall watchdog in `OffbeatAudioHandler`). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-002-deleted-file-stall.md` | WI-024 | Done | 2026-12-01 | 2026-12-01 |
 | BUG-003 | FEAT-002 | A restored or rebuilt shuffle order is replaced by a random one: just_audio 0.10.6 reshuffles every playlist it loads, discarding the given order (restored session, BUG-002 stall rebuild); `StartFirstShuffleOrder` now keeps it through that reshuffle. Found in WI-026 session 1. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-003-restored-shuffle-order.md` | WI-025 | Done | 2026-12-01 | 2026-12-01 |

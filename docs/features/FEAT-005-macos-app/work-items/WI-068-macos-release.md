@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Feature | FEAT-005 |
-| Status | Ready |
+| Status | Paused (owner, 2026-12-04: "Skip the macos implementation for now"; not started) |
 | Depends on | WI-067 |
 | Prompt | `../prompts/WI-068.prompt.md` |
 | Related ADR | ADR-014 |
