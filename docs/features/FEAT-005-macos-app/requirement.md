@@ -67,7 +67,7 @@ Architecture change needed? Yes → ADR-014
 | 1 | WI-064 | macOS foundation: platform capabilities and first run | WI-063 | Ready |
 | 2 | WI-065 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready |
 | 3 | WI-066 | macOS playback and system media controls | WI-065 | Ready |
-| 4 | WI-067 | macOS window, layout, mouse, keyboard and voice | WI-066 | Ready |
+| 4 | WI-067 | macOS window, layout, mouse and keyboard | WI-066 | Ready |
 | 5 | WI-068 | macOS release build, signing notes and integration tests | WI-067 | Ready |
 
 ## 9. Feature-level definition of done

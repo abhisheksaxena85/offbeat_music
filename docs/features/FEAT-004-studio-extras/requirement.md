@@ -67,8 +67,8 @@ Architecture change needed? Yes → ADR-011, ADR-012, ADR-013
 | 3 | WI-058 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Ready |
 | 4 | WI-059 | Visualizer data: spectrum frames from the file | WI-058 | Ready |
 | 5 | WI-060 | Visualizer screen (S-39) | WI-059 | Ready |
-| 6 | WI-061 | Voice search (Studio) | WI-060 | Ready |
-| 7 | WI-062 | Cast engine: Google Cast session and local file server | WI-061 | Ready |
+| 6 | WI-061 | Voice search (Studio) | WI-060 | Paused (owner, 2026-12-03) |
+| 7 | WI-062 | Cast engine: Google Cast session and local file server | WI-060 | Ready |
 | 8 | WI-063 | Cast UI: devices in Output, casting state | WI-062 | Ready |
 
 ## 9. Feature-level definition of done

@@ -1,12 +1,12 @@
 # WI-062 — Cast engine: Google Cast session and local file server
 
-> Platforms: Android only (ADR-009). Never touch `ios/`, `linux/` or `web/`.
+> Platforms: Android only (ADR-009). Never touch `ios/`, `windows/`, `linux/` or `web/`.
 
 | Field | Value |
 |---|---|
 | Feature | FEAT-004 |
 | Status | Ready |
-| Depends on | WI-061 |
+| Depends on | WI-060 |
 | Prompt | `../prompts/WI-062.prompt.md` |
 | Related ADR | ADR-013, ADR-008 |
 | Created | 2026-12-03 |

@@ -1,11 +1,11 @@
 # WI-061 — Voice search (Studio)
 
-> Platforms: Android only (ADR-009). Never touch `ios/`, `linux/` or `web/`.
+> Platforms: Android only (ADR-009). Never touch `ios/`, `windows/`, `linux/` or `web/`.
 
 | Field | Value |
 |---|---|
 | Feature | FEAT-004 |
-| Status | Ready |
+| Status | Paused (owner, 2026-12-03: "Let's skip the voice search for now"; not started; WI-062 no longer waits for it) |
 | Depends on | WI-060 |
 | Prompt | `../prompts/WI-061.prompt.md` |
 | Related ADR | ADR-012, ADR-008 |

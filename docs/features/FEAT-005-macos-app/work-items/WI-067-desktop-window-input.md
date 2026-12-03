@@ -1,4 +1,4 @@
-# WI-067 — macOS window, layout, mouse, keyboard and voice
+# WI-067 — macOS window, layout, mouse and keyboard
 
 > Platforms: Android and macOS (ADR-014, once Accepted); Windows withdrawn by the owner (2026-12-03). Never touch `ios/`, `windows/`, `linux/` or `web/`.
 
@@ -15,7 +15,7 @@
 
 ## 1. Objective
 
-On a Mac the app is comfortable to use: a sensible resizable window, the phone layouts centred with the glow around them, hover and right-click, keyboard shortcuts, and voice search where the platform recognizes speech on the device.
+On a Mac the app is comfortable to use: a sensible resizable window, the phone layouts centred with the glow around them, hover and right-click, keyboard shortcuts.
 
 ## 2. Scope
 
@@ -24,11 +24,11 @@ On a Mac the app is comfortable to use: a sensible resizable window, the phone l
 - Layout: content column capped at 520 px and centred; the background glow (WI-016) fills the rest; dock and mini-player stay in the column. No new desktop layouts (ADR-014).
 - Mouse: hover states on pressables, right-click opens the same options sheet as a long press, wheel scrolling, drag-to-reorder with the mouse.
 - Keyboard: Space play/pause, ←/→ seek 5 s, Cmd+F search, Cmd+, settings, Esc closes sheets; visible focus on every control; Tab order follows reading order.
-- Voice search on macOS (ADR-012 rule: on-device only) with `speech_to_text` on-device recognition (microphone entitlement and usage string); hidden if on-device recognition is unavailable; recorded.
 - VoiceOver reads labels as TalkBack does (spot check).
 
 **Out of scope**
 - Menu bar / tray mode, mini window, multiple windows.
+- Voice search (WI-061 paused by the owner, 2026-12-03).
 
 ## 3. Files allowed to change
 
@@ -37,9 +37,8 @@ On a Mac the app is comfortable to use: a sensible resizable window, the phone l
 | pubspec.yaml, pubspec.lock | Modify |
 | lib/app/** (window, shell column, shortcuts) | Modify |
 | lib/design/components/** (hover, focus, right-click) | Modify |
-| lib/features/search/** (voice on macOS) | Modify |
 | lib/core/platform/** | Modify |
-| macos/Runner/** (entitlements, Info.plist usage string) | Modify |
+| macos/Runner/** (window settings only) | Modify |
 | lib/l10n/app_en.arb | Modify |
 | test/** | New / Modify |
 | This WI file, `docs/work-items/BACKLOG.md`, `docs/changelog/CHANGELOG.md`; `docs/architecture/ARCHITECTURE.md` (+ snapshot) if the structure changes | Modify |
@@ -50,8 +49,7 @@ Generated files from an allowed change (`*.g.dart`, `lib/l10n/app_localizations*
 ## 4. Acceptance criteria
 
 - [ ] AC1 — Widget tests: right-click = long press; shortcuts; focus order; the column cap at 1200 px window width.
-- [ ] AC2 — macOS screenshots of both modes at default and wide window sizes; window size remembered across restarts.
-- [ ] AC3 — Voice search on macOS works on device or is recorded as hidden with the reason.
+- [ ] AC2 — macOS screenshots of both modes at default and wide window sizes; window size remembered across restarts; VoiceOver spot check recorded.
 
 ## 5. Definition of done
 

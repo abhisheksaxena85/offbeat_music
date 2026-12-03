@@ -177,13 +177,13 @@ Checked on the API 37 emulator (sync over a 3-minute test tone against the playe
 | WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Done (Android only, ADR-009; owner instruction 2026-12-02 (recommended options): effects sync started by `equalizerSyncProvider` (start-up in `lib/app/` is outside the file list), Studio tab / Settings summaries unchanged (no room), effects independent of the equalizer switch; `test/app/startup/fake_startup.dart` gains fake effects and Mono; phone checks in "Open device checks") | 2026-12-03 | 2026-12-03 |
 | WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Done (Android only, ADR-009; owner answer 2026-12-03: AC2 relaxed from 3 s to 15 s (whole-track decoding measured 3–12 s); spectra made only while the visualizer watches them (recommended option, battery); real-phone timing in "Open device checks") | 2026-12-03 | 2026-12-03 |
 | WI-060 | FEAT-004 | Visualizer screen (S-39) | WI-059 | Done (Android only, ADR-009; recommended options taken: bars in the accent as the WI's scope and the artboard say (an exception to `design-direction.md` §2.2's list), opacity by level, paused button corners 19 px; route totals in `test/app/routes/**` updated (entries no longer hidden); BUG-018 logged, not blocking; real-phone sync check in "Open device checks") | 2026-12-03 | 2026-12-03 |
-| WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready | — | — |
-| WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-061 | Ready | — | — |
+| WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Paused (owner, 2026-12-03: "Let's skip the voice search for now"; not started; resume later after WI-063 or at the owner's word) | — | — |
+| WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-060 | Ready | — | — |
 | WI-063 | FEAT-004 | Cast UI: devices in Output, casting state | WI-062 | Ready | — | — |
 | WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Ready | — | — |
 | WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready | — | — |
 | WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Ready | — | — |
-| WI-067 | FEAT-005 | macOS window, layout, mouse, keyboard and voice | WI-066 | Ready | — | — |
+| WI-067 | FEAT-005 | macOS window, layout, mouse and keyboard (voice left out with WI-061) | WI-066 | Ready | — | — |
 | WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Ready | — | — |
 | WI-069 | FEAT-005 | Windows release package (withdrawn) | — | Cancelled (owner, 2026-12-03: "Withdraw the windows build, only go with macos app.") | — | — |
 | BUG-002 | FEAT-002 | Playback stalls when a queued file is deleted after the queue was set (WI-024 AC1; stall watchdog in `OffbeatAudioHandler`). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-002-deleted-file-stall.md` | WI-024 | Done | 2026-12-01 | 2026-12-01 |
