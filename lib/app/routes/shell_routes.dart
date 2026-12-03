@@ -26,6 +26,7 @@ import '../../features/player/presentation/shared/sleep_timer_sheet.dart';
 import '../../features/player/presentation/shared/studio_hub_page.dart';
 import '../../features/player/presentation/shared/up_next_page.dart';
 import '../../features/player/presentation/shared/up_next_parts.dart';
+import '../../features/player/presentation/shared/visualizer_page.dart';
 import '../../features/search/presentation/shared/search_page.dart';
 import '../../features/settings/presentation/shared/appearance_page.dart';
 import '../../features/settings/presentation/shared/playback_settings_page.dart';
@@ -193,6 +194,10 @@ List<RouteBase> _screenRoutes(
               // WI-044: Car mode (S-40), Studio only.
               : screen == ShellScreens.carMode
               ? CarModePage(base: _parentOf(state.uri.path))
+              // WI-060: Visualizer (S-39), Studio only, from the Studio
+              // tab and Now Playing's tools.
+              : screen == ShellScreens.visualizer
+              ? VisualizerPage(base: _parentOf(state.uri.path))
               // WI-049: Lyric share card (S-38), Studio only, above the
               // shell, from the Lyrics tab's "Share lines".
               : screen == ShellScreens.lyricShareCard

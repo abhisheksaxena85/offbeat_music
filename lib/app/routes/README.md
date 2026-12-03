@@ -17,7 +17,7 @@ Rules:
 - Every screen sits below **every** tab of each shell that has it, so a tab
   keeps its own stack and switching mode only swaps `/s/` and `/x/`
   (`/s/library/album/7` ↔ `/x/library/album/7`).
-- Screens marked `aboveShell` (Now Playing, the sheets, car mode) and their
+- Screens marked `aboveShell` (Now Playing, the sheets, car mode, the visualizer) and their
   children go on the root navigator and cover the shell.
 - Pages are `RoutePlaceholderPage`s until each screen's work item replaces
   its placeholder here (Home: `modeHome` in `../router.dart`; Simple's Home

@@ -40,6 +40,7 @@ void main() {
           onOutput: () {},
           onSpeed: () {},
           onCarMode: () {},
+          onVisualizer: () {},
         ),
       ),
       directory: _directory,
@@ -47,7 +48,8 @@ void main() {
       check: () {
         expect(find.text('Warm, for Studio Buds'), findsOneWidget);
         expect(find.text('Big buttons for the road'), findsOneWidget);
-        expect(find.text('Visualizer'), findsNothing);
+        // WI-060: the Visualizer tile is shown (hidden before, ADR-008).
+        expect(find.text('Full-screen ambience'), findsOneWidget);
       },
     );
   });

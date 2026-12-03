@@ -23,7 +23,8 @@ import '../shared/sleep_timer_controller.dart';
 /// 280 px sleeve; under the title the quality and output chips; the
 /// waveform seek (the plain bar until the track's waveform is ready); under
 /// the transport the lyric line and the tools row (Up next, Output, Timer,
-/// Equalizer; the artboard's Visualizer is hidden, ADR-008).
+/// Equalizer, Visualizer; WI-060 showed the Visualizer, hidden by ADR-008
+/// before).
 class StudioNowPlayingView extends ConsumerWidget {
   const StudioNowPlayingView({
     super.key,
@@ -102,6 +103,11 @@ class StudioNowPlayingView extends ConsumerWidget {
                     icon: OffbeatIcons.slidersVertical,
                     label: l10n.nowPlayingToolEqualizer,
                     onPressed: navigation.openEqualizer,
+                  ),
+                  StudioTool(
+                    icon: OffbeatIcons.audioLines,
+                    label: l10n.nowPlayingToolVisualizer,
+                    onPressed: navigation.openVisualizer,
                   ),
                 ],
               ),

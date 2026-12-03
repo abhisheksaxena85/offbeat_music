@@ -1346,6 +1346,10 @@
   "@nowPlayingToolEqualizer": {
     "description": "Studio's tools row on Now Playing: opens the equalizer (B-S30, S-50)."
   },
+  "nowPlayingToolVisualizer": "Visualizer",
+  "@nowPlayingToolVisualizer": {
+    "description": "Studio's tools row on Now Playing: opens the full-screen visualizer (B-S30, S-39)."
+  },
   "trackOptionsTitle": "Track options",
   "@trackOptionsTitle": {
     "description": "Accessible name of the sheet of a song's options (S-34)."
@@ -1894,6 +1898,14 @@
   "@studioHubCarModeBody": {
     "description": "Sub-line of the Car mode tile."
   },
+  "studioHubVisualizer": "Visualizer",
+  "@studioHubVisualizer": {
+    "description": "B-S14 tile: opens the full-screen visualizer (S-39)."
+  },
+  "studioHubVisualizerBody": "Full-screen ambience",
+  "@studioHubVisualizerBody": {
+    "description": "Sub-line of the Visualizer tile."
+  },
   "youTitle": "You",
   "@youTitle": {
     "description": "B-S15 heading of the You tab (S-15)."
@@ -2146,6 +2158,10 @@
         "type": "String"
       }
     }
+  },
+  "visualizerClose": "Close visualizer",
+  "@visualizerClose": {
+    "description": "B-S39 Visualizer's close button at the top right, read by screen readers (S-39, Studio)."
   },
   "outputVolume": "Volume",
   "@outputVolume": {

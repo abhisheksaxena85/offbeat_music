@@ -52,6 +52,7 @@ final class StudioHubActions {
     required this.onOutput,
     required this.onSpeed,
     required this.onCarMode,
+    required this.onVisualizer,
   });
 
   final VoidCallback onEqualizer;
@@ -60,12 +61,13 @@ final class StudioHubActions {
   final VoidCallback onOutput;
   final VoidCallback onSpeed;
   final VoidCallback onCarMode;
+  final VoidCallback onVisualizer;
 }
 
 /// The Studio tab (S-14, `B-S14-Studio`; WI-040): the display-m heading,
 /// the equalizer preview card (its seven bands as small sliders) and a
 /// two-column grid of tools: Crossfade, Sleep timer, Output, Speed, Car
-/// mode. The artboard's Visualizer tile is hidden (ADR-008).
+/// mode, Visualizer (WI-060; hidden before it, ADR-008).
 ///
 /// The artboard fills the bands in the accent; `design-direction.md` §2.2
 /// does not list them among the accent's places, so they are `text-2`.
@@ -125,6 +127,12 @@ class StudioHubView extends StatelessWidget {
         title: l10n.studioHubCarMode,
         subtitle: l10n.studioHubCarModeBody,
         onPressed: actions.onCarMode,
+      ),
+      StudioHubTile(
+        icon: OffbeatIcons.audioLines,
+        title: l10n.studioHubVisualizer,
+        subtitle: l10n.studioHubVisualizerBody,
+        onPressed: actions.onVisualizer,
       ),
     ];
 

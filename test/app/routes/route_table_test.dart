@@ -35,6 +35,7 @@ import 'package:offbeat_music/features/player/presentation/shared/now_playing_pa
 import 'package:offbeat_music/features/player/presentation/shared/sleep_timer_sheet.dart';
 import 'package:offbeat_music/features/player/presentation/shared/studio_hub_page.dart';
 import 'package:offbeat_music/features/player/presentation/shared/up_next_page.dart';
+import 'package:offbeat_music/features/player/presentation/shared/visualizer_page.dart';
 import 'package:offbeat_music/features/search/presentation/shared/search_page.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
@@ -59,7 +60,6 @@ const inventory = [
 /// Inventory entries without a route of their own (WI-027 "Route table").
 const withoutRoute = {
   'S-04', 'S-05', 'S-25', 'S-74', // deferred: streaming, accounts (ADR-008)
-  'S-39', // hidden: Visualizer (ADR-008)
   'S-31', // the dock is part of each shell
   'S-70', 'S-71', // system surfaces: lock screen, home-screen widget
   'S-72', 'S-73', 'S-75', // states inside Library, Search, lists
@@ -72,7 +72,7 @@ const firstRun = {'S-01', 'S-02', 'S-03', 'S-06'};
 /// Entries Variant A (Simple) does not have, or has only inside Settings
 /// (S-51, S-61), by the inventory's A column; minus [withoutRoute].
 const studioOnly = {
-  'S-14', 'S-15', 'S-23', 'S-24', 'S-26', 'S-37', 'S-38', 'S-40', //
+  'S-14', 'S-15', 'S-23', 'S-24', 'S-26', 'S-37', 'S-38', 'S-39', 'S-40', //
   'S-50', 'S-51', 'S-52', 'S-53', 'S-54', 'S-61', 'S-62',
 };
 
@@ -165,6 +165,9 @@ void main() {
             // WI-044: Car mode, Studio only (Up Next opens over it).
             : location.endsWith('/car-mode')
             ? find.byType(CarModePage)
+            // WI-060: Visualizer, Studio only (hidden before, ADR-008).
+            : location.endsWith('/visualizer')
+            ? find.byType(VisualizerPage)
             // WI-045: Folders, Studio only.
             : location.endsWith('/folders')
             ? find.byType(FoldersPage)
@@ -222,9 +225,10 @@ void main() {
         .fold(0, (n, s) => n + 1 + count(s.children, mode));
     int perTab(AppMode mode) => 1 + count(ShellScreens.all, mode);
 
-    // 16 screens below each of 3 tabs; 34 below each of 5.
+    // 16 screens below each of 3 tabs; 36 below each of 5 (WI-060: + the
+    // Visualizer below the tab and below Now Playing).
     expect(perTab(AppMode.simple), 17);
-    expect(perTab(AppMode.studio), 35);
+    expect(perTab(AppMode.studio), 37);
     expect(ShellTab.of(AppMode.simple), [
       ShellTab.home,
       ShellTab.search,
@@ -233,12 +237,12 @@ void main() {
     expect(ShellTab.of(AppMode.studio), ShellTab.values);
   });
 
-  testWidgets('the router has 3 × 17 Simple and 5 × 35 Studio locations', (
+  testWidgets('the router has 3 × 17 Simple and 5 × 37 Studio locations', (
     tester,
   ) async {
     await launch(tester);
     expect(locationsOf(AppMode.simple), hasLength(3 * 17));
-    expect(locationsOf(AppMode.studio), hasLength(5 * 35));
+    expect(locationsOf(AppMode.studio), hasLength(5 * 37));
     // The same screen has the same path below the same tab in both shells.
     final simple = {for (final l in locationsOf(AppMode.simple)) l.location};
     final studio = {for (final l in locationsOf(AppMode.studio)) l.location};

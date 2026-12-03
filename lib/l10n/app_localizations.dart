@@ -1696,6 +1696,12 @@ abstract class AppLocalizations {
   /// **'Equalizer'**
   String get nowPlayingToolEqualizer;
 
+  /// Studio's tools row on Now Playing: opens the full-screen visualizer (B-S30, S-39).
+  ///
+  /// In en, this message translates to:
+  /// **'Visualizer'**
+  String get nowPlayingToolVisualizer;
+
   /// Accessible name of the sheet of a song's options (S-34).
   ///
   /// In en, this message translates to:
@@ -2374,6 +2380,18 @@ abstract class AppLocalizations {
   /// **'Big buttons for the road'**
   String get studioHubCarModeBody;
 
+  /// B-S14 tile: opens the full-screen visualizer (S-39).
+  ///
+  /// In en, this message translates to:
+  /// **'Visualizer'**
+  String get studioHubVisualizer;
+
+  /// Sub-line of the Visualizer tile.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-screen ambience'**
+  String get studioHubVisualizerBody;
+
   /// B-S15 heading of the You tab (S-15).
   ///
   /// In en, this message translates to:
@@ -2649,6 +2667,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Up next: {title}'**
   String carModeUpNextLabel(String title);
+
+  /// B-S39 Visualizer's close button at the top right, read by screen readers (S-39, Studio).
+  ///
+  /// In en, this message translates to:
+  /// **'Close visualizer'**
+  String get visualizerClose;
 
   /// B-S37 volume slider, read by screen readers.
   ///

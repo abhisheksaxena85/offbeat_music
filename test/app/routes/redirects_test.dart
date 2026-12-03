@@ -71,7 +71,8 @@ void main() {
         mode: AppMode.simple,
       );
       final locations = shellLocations(router);
-      expect(locations, hasLength(51 + 175)); // WI-044: + Car mode's Up Next
+      // WI-044: + Car mode's Up Next; WI-060: + the Visualizer ×2.
+      expect(locations, hasLength(51 + 185));
 
       for (final (:location, aboveShell: _) in [
         ...locations,
@@ -239,8 +240,9 @@ void main() {
       }
       // 51 shared locations, plus Studio's and You's tab roots (→ Home)
       // and the 16 shared screens below each, keep their screen; the other
-      // 90 go to Simple Home or Settings (WI-044: + Car mode's Up Next ×5).
-      expect(studio, hasLength(175));
+      // 100 go to Simple Home or Settings (WI-044: + Car mode's Up Next ×5;
+      // WI-060: + the Visualizer below the tab and Now Playing ×5).
+      expect(studio, hasLength(185));
       expect(keptScreen, 51 + 2 * 17);
     });
 

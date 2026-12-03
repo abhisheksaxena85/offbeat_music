@@ -55,7 +55,7 @@ void main() {
   final l10n = AppLocalizationsEn();
 
   testWidgets("the artboard's copy: the heading, the equalizer card and "
-      'five tools; no Visualizer (ADR-008)', (tester) async {
+      'six tools, the Visualizer last (WI-060)', (tester) async {
     setScreen(tester, const Size(390, 844), 1);
     await _openHub(tester);
 
@@ -83,9 +83,8 @@ void main() {
       ('Output', OffbeatIcons.speaker, 'Phone speaker'),
       ('Speed', OffbeatIcons.gauge, 'Normal'),
       ('Car mode', OffbeatIcons.car, 'Big buttons for the road'),
+      ('Visualizer', OffbeatIcons.audioLines, 'Full-screen ambience'),
     ]);
-    expect(find.text('Visualizer'), findsNothing);
-    expect(find.text('Full-screen ambience'), findsNothing);
   });
 
   testWidgets('two tiles a row, the same height, 8 apart, 20 from the '

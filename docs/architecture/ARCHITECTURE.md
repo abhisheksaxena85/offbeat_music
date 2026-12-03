@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.61 (Visualizer data: spectrum made from the file by `WaveformPlugin` + `Spectrum.kt`, cached in `<app support>/spectra/`, scheduled playing-then-next while watched, cleared by Clear cache; ADR-011; WI-059 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-059
+**Version:** 1.62 (S-39 Visualizer: a Studio page above the shell from the Studio tab and Now Playing's tools; bars sampled from the spectrum per screen frame, waveform stand-in, keeps the screen on; ADR-011; WI-060 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-060
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -93,8 +93,9 @@ lib/
       route_table.dart      ShellTab (home, search, library; + studio, you in Studio) and ShellScreen / ShellScreens (inventory ID, name,
                             relative path, studioOnly, aboveShell, children; locationUnder fills and encodes :params). Every screen is
                             registered below every tab of each shell that has it, so the same screen has the same path in both shells
-                            (/s/library/album/7 ↔ /x/library/album/7); aboveShell screens (Now Playing, sheets, car mode) go on the root
-                            navigator and cover the shell. 16 screens per Simple tab, 33 per Studio tab (51 + 170 locations);
+                            (/s/library/album/7 ↔ /x/library/album/7); aboveShell screens (Now Playing, sheets, car mode, visualizer) go on the root
+                            navigator and cover the shell. 16 screens per Simple tab, 36 per Studio tab (51 + 185 locations; WI-060:
+                            + the Visualizer below each tab and below Now Playing; the earlier "33 … 170" here was stale since WI-044);
                             ShellScreens.likedSongsId = 'liked' (WI-030: "Liked songs" is playlist/liked); WI-031:
                             dailyMixPlaylistId(id) = 'mix:<id>' (playlist/mix:genre:jazz), moodGenreId(mood) = 'mood:<mood>' (genre/mood:focus);
                             inSimpleSettings (S-51, S-61); ShellScreens.match(segments) (the screens a path names, as the router matches);
@@ -578,8 +579,8 @@ lib/
                             has, between the summary and Reset; they play whether the equalizer is on or off)
       presentation/         WI-040: S-14 Studio tab (Studio only): shared/studio_hub_page.dart (StudioHubPage: live crossfade, speed,
                             sleep timer and output; WI-041: the current output's equalizer curve and "<preset>, for <output>"; links below /x/studio to S-50,
-                            S-51, S-36, S-37, S-40), studio/studio_hub_view.dart (B-S14-Studio: StudioHubView, StudioHubEqCard,
-                            StudioHubEqBands, StudioHubTile; no Visualizer, ADR-008)
+                            S-51, S-36, S-37, S-40; WI-060: S-39), studio/studio_hub_view.dart (B-S14-Studio: StudioHubView, StudioHubEqCard,
+                            StudioHubEqBands, StudioHubTile; WI-060: the sixth tile, Visualizer)
       presentation/         S-30 Now Playing, WI-036 (README in features/player): one route above the shell, one controller set, two layouts
         shared/             now_playing_controller.dart (+ .g.dart: NowPlayingTrack (session 5: optional sleeve picture for previews and
                             renders); nowPlayingTrack / Next (first of Up Next) / LibraryTrack
@@ -599,8 +600,8 @@ lib/
                             title and artist, chevron; hidden when nothing plays next); StudioNowPlayingView (B-S30, session 3:
                             StudioNowPlayingChips: quality (format, bit depth or bitrate, kHz → Track info) and output (→ Output) as 28 px
                             outlined pills in 48 px targets; OffbeatSeekBar.waveform on nowPlayingWaveform (null → the plain bar in the same
-                            band); StudioLyricLine (the line sung now, → Lyrics); StudioTool ×4: Up next, Output, Timer, Equalizer; no
-                            Visualizer, ADR-008); controller: nowPlayingQuality (NowPlayingQuality from the library track), nowPlayingOutput,
+                            band); StudioLyricLine (the line sung now, → Lyrics); StudioTool ×5: Up next, Output, Timer, Equalizer and
+                            (WI-060) Visualizer → now-playing/visualizer); controller: nowPlayingQuality (NowPlayingQuality from the library track), nowPlayingOutput,
                             nowPlayingLyrics / LyricPreview, nowPlayingWaveform (session 4: trackWaveform of the current track)
                             WI-037: S-32 Up Next and S-33 Lyrics as one sheet over Now Playing (routes now-playing/up-next and
                             now-playing/lyrics open it on either tab; UpNextSheetPage, a modal bottom sheet on the scrim):
@@ -671,6 +672,16 @@ lib/
                             Car mode (Studio, a page above the shell, Up Next over it): shared/car_mode_page.dart (CarModePage: Now
                             Playing's frame and controller; keeps the screen on while open), studio/studio_car_mode_view.dart (B-S40:
                             title, progress, 96 / 136 / 96 transport shrinking to fit, Like, Up next; no voice search, ADR-008)
+                            WI-060 (ADR-011): S-39 Visualizer (Studio, a page above the shell at …/visualizer and
+                            …/now-playing/visualizer, ShellScreens.visualizer): shared/visualizer_page.dart (VisualizerPage: Now Playing's
+                            frame; keeps the screen on while open; Close pops, else goes to base), studio/studio_visualizer_view.dart
+                            (B-S39: close, the bars, the track line with a 60 px play / pause in the primary fill),
+                            shared/visualizer_bars.dart (VisualizerBars: 24 bars in the accent, a Ticker sampling each frame, stopped
+                            once paused bars settle, muted while hidden), shared/visualizer_motion.dart (VisualizerMotion, pure Dart:
+                            Spectrum.sample at the position, contrast 1.5, eased 40 / 140 ms, waveform stand-in ≤ 0.32 then a 600 ms
+                            cross-fade, resting line when paused, reduce motion: ≤ 4 changes a second with fades),
+                            shared/visualizer_controller.dart (+ .g.dart: VisualizerFeed with positionAt(now), visualizerSpectrum
+                            (watches spectrumScheduling, so spectra are made only while it is open), visualizerFeed)
     settings/               settings store on shared_preferences (ADR-004), WI-021; WI-040: the Library's choices per mode
                             (libraryListIn / librarySortsIn / libraryLayoutIn, keys settings.libraryList.<mode>, settings.librarySorts.<mode>
                             as JSON, settings.libraryLayout.<mode>), read and written by LibraryController (no provider of their own)
@@ -1020,3 +1031,4 @@ spikes/
 | 1.59 | 2026-12-03 | `history/ARCH-061-2026-12-03.md` (v1.58, as it was before this change) | WI-057 (WI-057 closed); ADR-004, ADR-005, ADR-010, ADR-015 (new, owner 2026-12-03: "Artists by name"); owner instruction 2026-12-02 (recommended options: Kotlin JVM tests) | WAV tags read by the scan: Kotlin `WavTags.kt`, `Id3v2.kt` (ID3v2 walker moved out of `ReplayGainTags`), `TagBytes.kt`; `readFiles` takes `wav` ids and answers `wav`; Dart `isWavFile`, `applyWavTags`; `MediaSource.wav` (`wav:<n>`) and `groupWavArtists` (`data/source/wav_artists.dart`) called by `LibraryScanner`; schema v7 (no schema change; WAV tracks marked for one re-read); `junit:junit:4.13.2` test dependency and JVM tests in `android/app/src/test/` |
 | 1.60 | 2026-12-03 | `history/ARCH-062-2026-12-03.md` (v1.59, as it was before this change) | WI-058 (WI-058 closed); ADR-011, ADR-006, ADR-008, ADR-009; owner instruction 2026-12-02 (recommended options: effects sync started by `equalizerSyncProvider`, summaries unchanged) | Audio effects: Kotlin `EffectsPlugin` (channel `offbeat/effects`) registered in `MainActivity`; `SoundEffect`, `DeviceEffects`, `SystemMono`; `ChannelDeviceEffects` per player, `CrossfadeEngine.effects`, `OffbeatAudioHandler(effects:)`; `EffectSettings` per route (`settings.effectsByRoute`, `effectSettingProvider`); `effects_providers.dart`; S-50 Bass boost / Wider stereo switches, S-51 Mono audio row (system state, opens Accessibility). |
 | 1.61 | 2026-12-03 | `history/ARCH-063-2026-12-03.md` (v1.60, as it was before this change) | WI-059 (WI-059 closed); ADR-011; owner answer 2026-12-03 (AC2 relaxed to < 15 s, recommended option) | Visualizer data: Kotlin `Spectrum.kt` (FFT, 24 bands, file v1) and `WaveformPlugin` methods `spectrum` / `cancelSpectrum` on a second worker (decode loops shared with `levels`; MP3 frames packed per buffer); Dart `domain/spectrum.dart`, `ChannelSpectrumSource`, `SpectrumCache` (`<app support>/spectra/`), `SpectrumScheduler`, `spectrum_providers.dart`; Storage size and Clear cache include spectra; JVM tests `player/SpectrumTest.kt` |
+| 1.62 | 2026-12-03 | `history/ARCH-064-2026-12-03.md` (v1.61, as it was before this change) | WI-060 (WI-060 closed); ADR-011, ADR-008; recommended options taken (bars in the accent as WI-060's scope and the artboard say, opacity by level, the play button's paused corners 19 px) | S-39 Visualizer in `features/player/presentation` (page, view, bars, motion, feed); `ShellScreens.visualizer` below each tab and below Now Playing (route totals 36 per Studio tab, 51 + 185); the Studio tab's Visualizer tile and Now Playing's fifth tool; four strings. No package added |

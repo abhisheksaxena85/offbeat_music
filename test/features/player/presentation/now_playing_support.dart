@@ -6,6 +6,7 @@
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
@@ -26,6 +27,8 @@ import 'package:offbeat_music/features/player/data/media_items.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
 import 'package:offbeat_music/features/player/data/output_volume_providers.dart';
 import 'package:offbeat_music/features/player/data/screen_awake_providers.dart';
+import 'package:offbeat_music/features/player/data/spectrum_cache.dart';
+import 'package:offbeat_music/features/player/data/spectrum_providers.dart';
 import 'package:offbeat_music/features/player/data/playback_providers.dart';
 import 'package:offbeat_music/features/player/data/waveform_cache.dart';
 import 'package:offbeat_music/features/player/data/waveform_providers.dart';
@@ -33,6 +36,7 @@ import 'package:offbeat_music/features/player/domain/audio_output.dart';
 import 'package:offbeat_music/features/player/domain/output_switcher.dart';
 import 'package:offbeat_music/features/player/domain/output_volume.dart';
 import 'package:offbeat_music/features/player/domain/screen_awake.dart';
+import 'package:offbeat_music/features/player/domain/spectrum.dart';
 import 'package:offbeat_music/features/player/domain/waveform.dart';
 import 'package:offbeat_music/l10n/app_localizations.dart';
 
@@ -108,6 +112,9 @@ final class NowPlayingFakes {
   /// waiting.
   final FakeWaveforms waveforms = FakeWaveforms();
 
+  /// Makes the visualizer's spectra (WI-060); none is made until released.
+  final FakeSpectra spectra = FakeSpectra();
+
   /// The phone's media volume (the Output sheet, WI-044).
   final FakeOutputVolume volume = FakeOutputVolume();
   final FakeOutputSwitcher switcher = FakeOutputSwitcher();
@@ -128,6 +135,7 @@ final class NowPlayingFakes {
     outputSwitcherProvider.overrideWithValue(switcher),
     screenAwakeProvider.overrideWithValue(screen),
     ...waveforms.overrides,
+    ...spectra.overrides,
     playbackClockProvider.overrideWithValue(clock.clock),
     accentPaletteProvider.overrideWith((ref) async {
       final album = ref.watch(currentTrackProvider.select((i) => i?.album));
@@ -285,6 +293,56 @@ final class FakeWaveforms implements WaveformSource {
     waveformCacheProvider.overrideWith(
       (ref) async => WaveformCache(
         _folder ??= Directory.systemTemp.createTempSync('offbeat_waveforms'),
+      ),
+    ),
+  ];
+}
+
+/// The visualizer's spectra (WI-060) in place of the Kotlin plugin and the
+/// app-support folder: each track asked for waits until [release]d, then a
+/// file of [frames] frames (every band at [level]) is written to a temp
+/// folder.
+final class FakeSpectra implements SpectrumSource {
+  final asked = <Uri>[];
+  int cancels = 0;
+  int frames = 20;
+  int level = 200;
+  final Map<Uri, Completer<void>> _held = {};
+  Directory? _folder;
+
+  /// Lets [uri]'s spectrum be written.
+  void release(Uri uri) => _held.remove(uri)?.complete();
+
+  @override
+  Future<int> make(Uri track, String path) async {
+    asked.add(track);
+    final gate = _held[track] = Completer<void>();
+    await gate.future;
+    final bytes = BytesBuilder()
+      ..add([0x4F, 0x42, 0x53, 0x50, Spectrum.version, Spectrum.bands])
+      ..add([Spectrum.framesPerSecond, 0])
+      ..add([frames & 0xFF, frames >> 8 & 0xFF, 0, 0])
+      ..add(List.filled(frames * Spectrum.bands, level));
+    final file = File(path);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(bytes.toBytes());
+    return frames;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancels++;
+    for (final gate in _held.values) {
+      gate.completeError(const SpectrumCancelled());
+    }
+    _held.clear();
+  }
+
+  List<Override> get overrides => [
+    spectrumSourceProvider.overrideWithValue(this),
+    spectrumCacheProvider.overrideWith(
+      (ref) async => SpectrumCache(
+        _folder ??= Directory.systemTemp.createTempSync('offbeat_spectra'),
       ),
     ),
   ];

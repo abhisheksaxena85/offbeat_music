@@ -33,6 +33,7 @@ final class NowPlayingApp {
     this.container,
     this.outputs,
     this.waveforms,
+    this.spectra,
     this.volume,
     this.switcher,
     this.screen,
@@ -60,6 +61,7 @@ final class NowPlayingApp {
     );
     final outputs = FakeOutputs();
     final waveforms = FakeWaveforms();
+    final spectra = FakeSpectra();
     final volume = FakeOutputVolume();
     final switcher = FakeOutputSwitcher();
     final screen = FakeScreenAwake();
@@ -71,6 +73,7 @@ final class NowPlayingApp {
         outputSwitcherProvider.overrideWithValue(switcher),
         screenAwakeProvider.overrideWithValue(screen),
         ...waveforms.overrides,
+        ...spectra.overrides,
         ...overrides,
       ],
     );
@@ -100,6 +103,7 @@ final class NowPlayingApp {
       container,
       outputs,
       waveforms,
+      spectra,
       volume,
       switcher,
       screen,
@@ -117,6 +121,9 @@ final class NowPlayingApp {
 
   /// Makes the waveforms (Studio's seek).
   final FakeWaveforms waveforms;
+
+  /// Makes the visualizer's spectra (WI-060).
+  final FakeSpectra spectra;
 
   /// The phone's media volume (the Output sheet, WI-044).
   final FakeOutputVolume volume;

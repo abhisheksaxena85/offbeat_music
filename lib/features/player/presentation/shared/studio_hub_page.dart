@@ -27,7 +27,7 @@ import 'sleep_timer_controller.dart';
 ///
 /// - Equalizer → S-50; Crossfade and Speed → Playback settings (S-51);
 ///   Sleep timer → its sheet (S-36); Output → Output device (S-37); Car
-///   mode → S-40.
+///   mode → S-40; Visualizer → S-39 (WI-060).
 /// - The equalizer card shows the settings of the output music plays to
 ///   now (kept per output, WI-021; WI-041): their curve, and "Warm, for
 ///   Studio Buds" or "Off".
@@ -84,6 +84,7 @@ class StudioHubPage extends ConsumerWidget {
         onOutput: () => push(ShellScreens.outputDevice),
         onSpeed: () => push(ShellScreens.playbackSettings),
         onCarMode: () => push(ShellScreens.carMode),
+        onVisualizer: () => push(ShellScreens.visualizer),
       ),
     );
   }

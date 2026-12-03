@@ -4,6 +4,15 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-060: Visualizer screen (S-39)
+- Studio has a full-screen **Visualizer**: 24 bars that move with the music, in the colours of the song's artwork, over its glow. It shows the song's title and artist, a play / pause button, and a close button. Open it from the new **Visualizer** tile on the Studio tab or the **Visualizer** tool on Now Playing. Close goes back to where it was opened.
+- The bars come from the song's spectrum, made from the file (WI-059), and are read at the screen's frame rate. Until the spectrum is ready (about 10–12 s for an MP3 on the test emulator), the bars follow the song's loudness as a low arch, then fade over to the spectrum. When paused, they sink to a low line of dots.
+- Spectra are made only while the Visualizer is open: first the playing song, then the next one. Closing it stops them.
+- The screen stays on while the Visualizer is open. The bars stop drawing when the music is paused and they have settled, or when the screen is covered.
+- With Android's "Remove animations" on, the bars change at most 4 times a second and fade between steps instead of moving.
+- On the test emulator, frames took 0.7–2.1 ms to build on average (p90 ≤ 4.1 ms) while it played. Over a 3-minute test tone, the bars followed the player's position with no drift that builds up.
+- Logged: BUG-018. Between the player's position updates, the shown position can run ahead of the audio when the audio clock is slow: up to 0.75 s on the emulator. The seek bar and lyrics share this. A real-phone check is listed.
+
 ### 2026-12-03 — WI-059: Visualizer data: spectrum frames from the file
 - Groundwork for the Studio visualizer (WI-060): the app can now work out a song's sound spectrum from the file itself (24 bands from 40 Hz to 16 kHz, 20 times a second). It does not use the microphone, so no microphone permission is asked for (ADR-011).
 - Spectra are made in the background, for the playing song first and then the next one, and only while the visualizer needs them. Skipping a song stops its spectrum. Each song's spectrum is kept on the phone (about 144 KB for 5 minutes) until the file changes.

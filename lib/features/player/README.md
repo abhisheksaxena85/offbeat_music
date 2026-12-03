@@ -223,3 +223,22 @@ No screen yet (the visualizer is WI-060). The spectrum is made from the file, no
 - Dart: `domain/spectrum.dart` (`Spectrum.decode` refuses other versions; `sample(position, out)` interpolates between frame middles, for a 60 fps animation), `data/channel_spectrum_source.dart`, `data/spectrum_cache.dart` (`<app support>/spectra/<track>_<modified ms>`), `data/spectrum_scheduler.dart` (the playing song first, then the next; a skipped one cancelled; each made once per file version), `data/spectrum_providers.dart` (`trackSpectrumProvider(trackId)`; spectra are made only while `spectrumSchedulingProvider` or `trackSpectrumProvider` is watched).
 - Clear cache (Settings → Storage) also empties `spectra/`.
 - Timings on the API 37 emulator (5-minute files, owner's limit 15 s): MP3 10.6–11.7 s, FLAC 16/44.1 3.0–3.6 s, FLAC 24/96 7.1–8.4 s; UI thread free. Device harness: `test/features/player/device/spectrum_harness.dart`.
+
+## WI-060 — Visualizer screen (S-39, ADR-011)
+
+Session 1 (bars and sync; the screen, route and entry points follow in session 2):
+
+| File | What it holds |
+|---|---|
+| `presentation/shared/visualizer_motion.dart` | `VisualizerInput`, `VisualizerMotion` (pure Dart): each screen frame samples the spectrum (`Spectrum.sample`, raised to the power 1.5 for contrast) and eases the 24 bars (40 ms rise, 140 ms fall, 260 ms settle when paused); before the spectrum is ready, the waveform envelope at the position as a low arch (≤ 0.32, slow ripple), then a 600 ms cross-fade to the spectrum; paused: down to the resting line (`settled`); reduce motion: at most one change per 250 ms, each faded in over 200 ms (`previous`, `fade`). `waveformAt` interpolates the 280 waveform levels. |
+| `presentation/shared/visualizer_controller.dart` (+ `.g.dart`) | `VisualizerFeed` (spectrum, waveform, the player's last position event, `positionAt(now)`), `visualizerSpectrumProvider` (watching it keeps WI-059's scheduler making the playing and the next song's spectra; closing stops it), `visualizerFeedProvider`. |
+| `presentation/shared/visualizer_bars.dart` | `VisualizerBars(feed, now)`: 24 bars 8 px wide, 6 apart, radius 4, centred, up to 300 px, in the accent at 45–100 % opacity by level; a dot (8 px) at rest; a `Ticker` samples each frame, stops once paused bars settle, and is muted by Flutter while hidden. Hidden from screen readers. |
+
+Session 2 (screen, entries, close):
+
+| File | What it holds |
+|---|---|
+| `presentation/shared/visualizer_page.dart` | `VisualizerPage(base)`: Now Playing's frame (accent, glow), keeps the screen on from `initState` to `dispose` (as Car mode), Close pops (else `base`), play / pause through `NowPlayingActions`, the bars on `visualizerFeedProvider` and the playback clock. Routes: `ShellScreens.visualizer` below each Studio tab (the Studio tab's tile) and below Now Playing (its fifth tool). |
+| `presentation/studio/studio_visualizer_view.dart` | `StudioVisualizerView` (`B-S39`): `VisualizerValues`, `VisualizerActions`, `VisualizerMetrics`; close (44 px in a 48 target, 8 from the right), the bars filling the middle, the track line (display-m title, body artist, one line each) and the 60 px `OffbeatPlayPauseButton` (primary fill: accent in dark, Ink with a Bone glyph in light). |
+
+Device check: `test/features/player/device/push_visualizer_audio.py` (3-minute tone stepping band every 2 s) and `visualizer_harness.dart` (the real app with frame timings logged).

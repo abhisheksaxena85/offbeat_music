@@ -1081,6 +1081,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nowPlayingToolEqualizer => 'Equalizer';
 
   @override
+  String get nowPlayingToolVisualizer => 'Visualizer';
+
+  @override
   String get trackOptionsTitle => 'Track options';
 
   @override
@@ -1478,6 +1481,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studioHubCarModeBody => 'Big buttons for the road';
 
   @override
+  String get studioHubVisualizer => 'Visualizer';
+
+  @override
+  String get studioHubVisualizerBody => 'Full-screen ambience';
+
+  @override
   String get youTitle => 'You';
 
   @override
@@ -1633,6 +1642,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String carModeUpNextLabel(String title) {
     return 'Up next: $title';
   }
+
+  @override
+  String get visualizerClose => 'Close visualizer';
 
   @override
   String get outputVolume => 'Volume';

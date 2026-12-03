@@ -271,6 +271,16 @@ abstract final class ShellScreens {
     aboveShell: true,
     children: [upNext],
   );
+
+  /// S-39, full screen above the shell (WI-060): from the Studio tab and
+  /// from Now Playing's tools, closing back to where it was opened.
+  static const visualizer = ShellScreen(
+    'S-39',
+    'Visualizer',
+    'visualizer',
+    studioOnly: true,
+    aboveShell: true,
+  );
   static const upNext = ShellScreen(
     'S-32',
     'Up Next',
@@ -298,7 +308,14 @@ abstract final class ShellScreens {
     'Now Playing',
     'now-playing',
     aboveShell: true,
-    children: [upNext, lyrics, trackOptions, sleepTimer, outputDevice],
+    children: [
+      upNext,
+      lyrics,
+      trackOptions,
+      sleepTimer,
+      outputDevice,
+      visualizer,
+    ],
   );
 
   /// The screens registered below each tab, in match order.
@@ -322,6 +339,7 @@ abstract final class ShellScreens {
     sleepTimer,
     outputDevice,
     carMode,
+    visualizer,
   ];
 
   /// The screens [segments] (a path below a tab, split at `/`) names, from

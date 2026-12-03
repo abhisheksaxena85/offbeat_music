@@ -68,12 +68,18 @@ void main() {
     expect(line.height, 52);
     expect(line.width, 350);
     final tools = find.byType(StudioTool);
-    expect(tools, findsNWidgets(4));
+    expect(tools, findsNWidgets(5));
     expect(tester.getRect(tools.first).top, line.bottom + 12);
-    for (final label in ['Up next', 'Output', 'Timer', 'Equalizer']) {
+    // WI-060: the Visualizer is the fifth tool (hidden before, ADR-008).
+    for (final label in [
+      'Up next',
+      'Output',
+      'Timer',
+      'Equalizer',
+      'Visualizer',
+    ]) {
       expect(find.text(label), findsOneWidget, reason: label);
     }
-    expect(find.text('Visualizer'), findsNothing, reason: 'ADR-008');
   });
 
   testWidgets('the seek shows the plain bar until the waveform is made, '

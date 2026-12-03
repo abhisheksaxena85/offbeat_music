@@ -22,6 +22,7 @@ final class NowPlayingNavigation {
     this.openOutput,
     this.openSleepTimer,
     this.openEqualizer,
+    this.openVisualizer,
   });
 
   final VoidCallback close;
@@ -48,6 +49,10 @@ final class NowPlayingNavigation {
   final VoidCallback? openOutput;
   final VoidCallback? openSleepTimer;
   final VoidCallback? openEqualizer;
+
+  /// Studio: S-39 Visualizer (WI-060), above Now Playing; closing it comes
+  /// back here.
+  final VoidCallback? openVisualizer;
 }
 
 /// S-30 Now Playing (WI-036): one route above the shell, one controller set
@@ -143,6 +148,10 @@ class NowPlayingPage extends ConsumerWidget {
       openEqualizer: mode != AppMode.studio
           ? null
           : () => context.go(ShellScreens.equalizer.locationUnder(base)),
+      openVisualizer: mode != AppMode.studio
+          ? null
+          : () =>
+                context.push(ShellScreens.visualizer.locationUnder(_location)),
     );
     return NowPlayingFrame(
       child: track == null
