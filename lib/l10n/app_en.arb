@@ -600,6 +600,10 @@
       "artist": {"type": "String", "example": "Mira Solanke"}
     }
   },
+  "unknownArtist": "Unknown artist",
+  "@unknownArtist": {
+    "description": "Shown in place of an artist's name when the song or album has no artist tag (BUG-010): rows, cards, the dock, Now Playing, the media notification and the widgets. The library keeps the tag blank."
+  },
   "libraryArtistSongs": "{count, plural, =1{Artist, 1 song} other{Artist, {count} songs}}",
   "@libraryArtistSongs": {
     "description": "Under an artist in the Library: their number of songs (S-13).",

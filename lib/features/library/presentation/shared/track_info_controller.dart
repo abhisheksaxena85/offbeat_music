@@ -11,6 +11,7 @@ import '../../domain/replay_gain.dart';
 import '../../domain/track.dart';
 import 'album_quality.dart';
 import 'folders_parts.dart';
+import 'display_names.dart';
 
 part 'track_info_controller.g.dart';
 
@@ -94,7 +95,10 @@ final class TrackInfoViewData {
     final year = track.year;
     return TrackInfoViewData(
       title: track.title,
-      subtitle: l10n.trackInfoSubtitle(track.artist, track.album),
+      subtitle: l10n.trackInfoSubtitle(
+        displayArtist(track.artist, l10n),
+        track.album,
+      ),
       file: [
         if (format != null) TrackInfoEntry(l10n.trackInfoFormat, format),
         if (bitrate != null) TrackInfoEntry(l10n.trackInfoBitrate, bitrate),

@@ -46,7 +46,15 @@ abstract final class OffbeatMediaItems {
   /// `ArtworkCache`, which the caller looks up); none when neither is given.
   /// Only `file:` URIs are used, so audio_service never fetches anything
   /// from the network.
-  static MediaItem fromTrack(Track track, {File? albumArtwork}) {
+  ///
+  /// A song without an artist tag (stored blank, WI-022) shows
+  /// [unknownArtist], "Unknown artist" in the phone's language (BUG-010),
+  /// as every screen does (`displayArtist`); the library keeps it blank.
+  static MediaItem fromTrack(
+    Track track, {
+    File? albumArtwork,
+    String unknownArtist = '',
+  }) {
     final chosen = track.artworkPath;
     final artwork = chosen != null && chosen.isNotEmpty
         ? chosen
@@ -54,7 +62,7 @@ abstract final class OffbeatMediaItems {
     return MediaItem(
       id: track.id.value,
       title: track.title,
-      artist: track.artist,
+      artist: track.artist.trim().isEmpty ? unknownArtist : track.artist,
       album: track.album,
       genre: track.genre,
       duration: track.duration,

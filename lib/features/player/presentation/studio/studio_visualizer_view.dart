@@ -8,6 +8,7 @@ import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../shared/now_playing_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 /// The design's sizes (`B-S39-Visualizer`).
 abstract final class VisualizerMetrics {
@@ -110,10 +111,10 @@ class StudioVisualizerView extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        if (track.artist.isNotEmpty) ...[
+                        ...[
                           const SizedBox(height: VisualizerMetrics.titleGap),
                           Text(
-                            track.artist,
+                            displayArtist(track.artist, l10n),
                             style: OffbeatType.body.copyWith(color: c.text2),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

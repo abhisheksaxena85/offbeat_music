@@ -844,6 +844,12 @@ abstract class AppLocalizations {
   /// **'Album by {artist}'**
   String libraryAlbumBy(String artist);
 
+  /// Shown in place of an artist's name when the song or album has no artist tag (BUG-010): rows, cards, the dock, Now Playing, the media notification and the widgets. The library keeps the tag blank.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown artist'**
+  String get unknownArtist;
+
   /// Under an artist in the Library: their number of songs (S-13).
   ///
   /// In en, this message translates to:

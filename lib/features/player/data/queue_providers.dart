@@ -1,6 +1,10 @@
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../history/data/history_providers.dart';
 import '../../library/data/library_providers.dart';
 import '../domain/playback_session.dart';
@@ -39,6 +43,16 @@ QueueControls queueControls(Ref ref) => QueueControls(
   trackById: ref.watch(trackRepositoryProvider).byId,
   albumArtwork: ref.watch(albumArtworkFinderProvider),
   savedQueues: ref.watch(savedQueueRepositoryProvider),
+  unknownArtist: _phoneStrings().unknownArtist,
+);
+
+/// The app's strings in the phone's language (as start-up names the
+/// notification channel): queue items are made outside any screen.
+AppLocalizations _phoneStrings() => lookupAppLocalizations(
+  basicLocaleListResolution(
+    PlatformDispatcher.instance.locales,
+    AppLocalizations.supportedLocales,
+  ),
 );
 
 /// Restores the last session (paused) and from then on keeps it up to

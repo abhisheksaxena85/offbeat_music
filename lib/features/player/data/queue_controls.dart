@@ -25,12 +25,17 @@ final class QueueControls {
     required this._trackById,
     required this._albumArtwork,
     required this._savedQueues,
+    required this._unknownArtist,
   });
 
   final OffbeatAudioHandler _handler;
   final TrackLookup _trackById;
   final AlbumArtworkLookup _albumArtwork;
   final SavedQueueRepository _savedQueues;
+
+  /// What a queue item shows for a song without an artist tag (BUG-010):
+  /// "Unknown artist" in the phone's language.
+  final String _unknownArtist;
 
   /// Replaces the queue with [tracks] and plays from the one at
   /// [startIndex]. [source] is where the queue was started from (WI-055):
@@ -139,7 +144,11 @@ final class QueueControls {
         artwork[album] = await _albumArtwork(album);
       }
       items.add(
-        OffbeatMediaItems.fromTrack(track, albumArtwork: artwork[album]),
+        OffbeatMediaItems.fromTrack(
+          track,
+          albumArtwork: artwork[album],
+          unknownArtist: _unknownArtist,
+        ),
       );
     }
     return items;

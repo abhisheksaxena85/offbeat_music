@@ -172,6 +172,7 @@ void main() {
           trackById: tracks.byId,
           albumArtwork: (_) async => null,
           savedQueues: DriftSavedQueueRepository(db),
+          unknownArtist: 'Unknown artist',
         ),
         likes: LikeControls(likes, clock: () => DateTime.utc(2026, 12, 2, 10)),
         addToPlaylist: playlists.insert,
@@ -192,6 +193,7 @@ void main() {
         trackById: DriftTrackRepository(db).byId,
         albumArtwork: (_) async => null,
         savedQueues: DriftSavedQueueRepository(db),
+        unknownArtist: 'Unknown artist',
       );
       await queue.playTracks([_song(4), a]);
       await actions.playNext([b, c]);

@@ -29,6 +29,25 @@ void main() {
       );
     });
 
+    test('BUG-010: a blank artist reads the given "Unknown artist"; '
+        'a tagged one is kept', () {
+      final blank = sampleTrack().copyWith(artist: '');
+      expect(
+        OffbeatMediaItems.fromTrack(
+          blank,
+          unknownArtist: 'Unknown artist',
+        ).artist,
+        'Unknown artist',
+      );
+      expect(
+        OffbeatMediaItems.fromTrack(
+          sampleTrack(),
+          unknownArtist: 'Unknown artist',
+        ).artist,
+        'Mira Solanke',
+      );
+    });
+
     test('artwork from the tag editor wins over the album thumbnail', () {
       final track = sampleTrack().copyWith(
         artworkPath: '/data/user/0/app/files/covers/mine.jpg',

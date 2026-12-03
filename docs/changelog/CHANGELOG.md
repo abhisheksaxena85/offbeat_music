@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-010: "Album by" with nothing after it when the artist tag is missing
+- A song or album with no artist tag now reads **"Unknown artist"** everywhere an artist is shown. That covers the Library (rows, tiles, Pinned), Search ("Album by Unknown artist", "Song by Unknown artist"), Home, the Album and Artist pages, the dock and mini-player, Now Playing, Up Next, the media notification and lock screen, and the home-screen widgets. No line ends in "Album by" any more.
+- The library still keeps the tag blank; only what the screens show changes. One shared helper (`displayArtist`) does this for every screen.
+- A new test checks every surface in both modes. Checked on the Android emulator with an untagged song; screenshots in `docs/features/FEAT-002-flutter-app/screenshots/BUG-010/`.
+- Logged for later: BUG-022 (History and Listening stats still show an empty artist), BUG-023 (a missing album name, suspected).
+
 ### 2026-12-04 — BUG-014: Track info draws text with the yellow fallback underline
 - Studio's **Track info** page no longer underlines every line twice in yellow: its text now uses the app's own type in both dark and light themes. The fix gives the page the same surface the tag editor uses.
 - A new test checks every line on the page in both themes, so the underline cannot come back unnoticed. Checked on the Android emulator in both themes; screenshots in `docs/features/FEAT-002-flutter-app/screenshots/BUG-014/`.

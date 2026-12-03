@@ -22,6 +22,7 @@ import '../../../library/domain/playlist_summary.dart';
 import '../../../library/domain/track.dart';
 import '../../domain/search_results.dart';
 import '../../../library/presentation/shared/song_artwork.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 // Parts of the Search screens that both modes draw (WI-032; `s_shared.js`
 // `search`, `results`, `noResults`): the field row with its back and clear
@@ -274,17 +275,22 @@ List<Widget> searchResultSections(
     final (title, subtitle, artwork, round) = switch (hit) {
       SongHit(:final track) => (
         track.title,
-        l10n.searchSongBy(track.artist),
+        l10n.searchSongBy(displayArtist(track.artist, l10n)),
         songArtwork(track, artworkOf),
         false,
       ),
       AlbumHit(:final album) => (
         album.title,
-        l10n.searchAlbumBy(album.artist),
+        l10n.searchAlbumBy(displayArtist(album.artist, l10n)),
         artworkOf(album.id),
         false,
       ),
-      ArtistHit(:final artist) => (artist.name, l10n.searchArtist, null, true),
+      ArtistHit(:final artist) => (
+        displayArtist(artist.name, l10n),
+        l10n.searchArtist,
+        null,
+        true,
+      ),
       PlaylistHit(:final playlist) => (
         playlist.playlist.name,
         l10n.searchPlaylist,
@@ -342,7 +348,7 @@ List<Widget> searchResultSections(
       sections.add(
         OffbeatTrackRow(
           title: track.title,
-          subtitle: track.artist,
+          subtitle: displayArtist(track.artist, l10n),
           artwork: songArtwork(track, artworkOf),
           duration: track.duration,
           trailing: songLengths
@@ -376,7 +382,7 @@ List<Widget> searchResultSections(
     for (final artist in results.artists) {
       sections.add(
         OffbeatListRow(
-          title: artist.name,
+          title: displayArtist(artist.name, l10n),
           subtitle: l10n.searchArtist,
           lead: OffbeatArtwork.artist(image: null, size: density.sleeveSize),
           density: density,
@@ -394,7 +400,7 @@ List<Widget> searchResultSections(
       sections.add(
         OffbeatListRow(
           title: album.title,
-          subtitle: l10n.searchAlbumBy(album.artist),
+          subtitle: l10n.searchAlbumBy(displayArtist(album.artist, l10n)),
           lead: OffbeatArtwork(
             image: artworkOf(album.id),
             size: density.sleeveSize,

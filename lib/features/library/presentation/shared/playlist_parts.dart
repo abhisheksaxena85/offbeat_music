@@ -33,6 +33,7 @@ import 'playlist_controller.dart';
 import 'smart_playlist_form.dart' show smartSortLabel;
 import '../../../../design/theme/sleeve_shape.dart';
 import 'song_artwork.dart';
+import 'display_names.dart';
 
 // The Playlist screen's parts (S-21; WI-035), shared by Simple's and
 // Studio's layouts (`simple/simple_playlist_view.dart`, `studio/`); each
@@ -772,7 +773,7 @@ class PlaylistTrackList extends StatelessWidget {
         look.trailing == OffbeatTrackTrailing.both;
     Widget row = OffbeatTrackRow(
       title: track.title,
-      subtitle: track.artist,
+      subtitle: displayArtist(track.artist, l10n),
       artwork: songArtwork(track, artworkOf),
       duration: track.duration,
       trailing: look.trailing,

@@ -19,6 +19,7 @@ import 'album_controller.dart';
 import 'album_parts.dart';
 import 'collection_options.dart';
 import 'library_parts.dart';
+import 'display_names.dart';
 
 // The Album's wiring, once for both modes (ADR-001; WI-034): what it
 // reads, where taps go. Each mode's layout draws it: `simple/` and
@@ -135,7 +136,7 @@ Future<void> openAlbumOptions(
     void close() => Navigator.of(sheet).pop();
     return CollectionOptionsSheet(
       title: album.title,
-      subtitle: l10n.libraryAlbumBy(album.artist),
+      subtitle: l10n.libraryAlbumBy(displayArtist(album.artist, l10n)),
       artwork: artwork,
       pin: AlbumPin(album.id),
       hasSongs: content.tracks.isNotEmpty,

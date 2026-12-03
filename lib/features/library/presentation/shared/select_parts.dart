@@ -16,6 +16,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'library_parts.dart';
 import 'select_mode.dart';
 import 'song_artwork.dart';
+import 'display_names.dart';
 
 // What both modes' Select mode draw (S-75 `B-S75-SelectMode`; WI-046): the
 // top bar (leave, count, Select all), the title with the selected length,
@@ -269,7 +270,10 @@ class SelectRow extends StatelessWidget {
     return OffbeatPressable(
       onPressed: onToggle,
       checked: selected,
-      semanticLabel: l10n.selectSongRow(track.title, track.artist),
+      semanticLabel: l10n.selectSongRow(
+        track.title,
+        displayArtist(track.artist, l10n),
+      ),
       excludeChildSemantics: true,
       builder: (context, states) => FocusRing(
         visible: states.contains(WidgetState.focused),
@@ -321,7 +325,7 @@ class SelectRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 1),
                       Text(
-                        track.artist,
+                        displayArtist(track.artist, l10n),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: OffbeatType.label.copyWith(

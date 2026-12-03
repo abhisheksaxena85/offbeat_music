@@ -5,8 +5,10 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../features/library/presentation/shared/display_names.dart';
 import '../../../features/player/data/cast_providers.dart';
 import '../../../features/player/data/playback_providers.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// The track a dock's player part shows.
 @immutable
@@ -123,7 +125,10 @@ class _DockPlaybackBuilderState extends ConsumerState<DockPlaybackBuilder> {
             ? null
             : DockTrack(
                 title: item.title,
-                artist: item.artist ?? '',
+                artist: displayArtist(
+                  item.artist,
+                  AppLocalizations.of(context),
+                ),
                 artwork: artUri != null && artUri.scheme == 'file'
                     ? FileImage(File.fromUri(artUri))
                     : null,

@@ -25,6 +25,7 @@ import '../../domain/playlist_summary.dart';
 import '../../domain/track.dart';
 import 'library_access_controller.dart';
 import 'library_controller.dart';
+import 'display_names.dart';
 import '../../../../design/theme/sleeve_shape.dart';
 import 'song_artwork.dart';
 
@@ -177,13 +178,13 @@ List<LibraryEntry> pinnedEntries(
       PinnedAlbum(:final album) => LibraryEntry(
         target: item.target,
         title: album.title,
-        subtitle: l10n.libraryAlbumBy(album.artist),
+        subtitle: l10n.libraryAlbumBy(displayArtist(album.artist, l10n)),
         artwork: artworkOf(album.id, large: true),
         pinned: true,
       ),
       PinnedArtist(:final artist) => LibraryEntry(
         target: item.target,
-        title: artist.name,
+        title: displayArtist(artist.name, l10n),
         subtitle: l10n.libraryArtistSongs(artist.trackCount),
         artwork: null,
         pinned: true,
@@ -221,7 +222,7 @@ List<LibraryEntry>? listEntries(
       LibraryEntry(
         target: AlbumPin(album.id),
         title: album.title,
-        subtitle: l10n.libraryAlbumBy(album.artist),
+        subtitle: l10n.libraryAlbumBy(displayArtist(album.artist, l10n)),
         artwork: artworkOf(album.id, large: large),
         pinned: content.isPinned(AlbumPin(album.id)),
       ),
@@ -230,7 +231,7 @@ List<LibraryEntry>? listEntries(
     for (final artist in artists)
       LibraryEntry(
         target: ArtistPin(artist.id),
-        title: artist.name,
+        title: displayArtist(artist.name, l10n),
         subtitle: l10n.libraryArtistSongs(artist.trackCount),
         artwork: null,
         pinned: content.isPinned(ArtistPin(artist.id)),
@@ -637,7 +638,7 @@ Widget librarySongRows(
     final track = songs[i];
     final row = OffbeatTrackRow(
       title: track.title,
-      subtitle: track.artist,
+      subtitle: displayArtist(track.artist, AppLocalizations.of(context)),
       artwork: songArtwork(track, artworkOf),
       duration: track.duration,
       trailing: lengths ? OffbeatTrackTrailing.both : OffbeatTrackTrailing.more,
@@ -687,7 +688,10 @@ Widget librarySongTiles(
               entry: LibraryEntry(
                 target: AlbumPin(track.albumId),
                 title: track.title,
-                subtitle: track.artist,
+                subtitle: displayArtist(
+                  track.artist,
+                  AppLocalizations.of(context),
+                ),
                 artwork: artworkOf(track.albumId, large: true),
                 pinned: false,
               ),

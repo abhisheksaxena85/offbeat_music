@@ -23,6 +23,7 @@ import '../shared/playlist_editor.dart';
 import '../shared/smart_playlist_form.dart';
 import '../shared/song_artwork.dart';
 import 'studio_playlist_editor_view.dart';
+import '../shared/display_names.dart';
 
 /// What S-52 shows besides the name field; [SmartPlaylistPage] fills it.
 final class SmartPlaylistViewData {
@@ -133,7 +134,7 @@ class StudioSmartPlaylistView extends StatelessWidget {
                 final track = tracks[i];
                 return OffbeatTrackRow(
                   title: track.title,
-                  subtitle: track.artist,
+                  subtitle: displayArtist(track.artist, l10n),
                   artwork: songArtwork(track, artworkOf),
                   duration: track.duration,
                   trailing: OffbeatTrackTrailing.duration,

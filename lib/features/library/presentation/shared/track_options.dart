@@ -32,6 +32,7 @@ import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'library_parts.dart';
 import 'song_artwork.dart';
+import 'display_names.dart';
 
 part 'track_options.g.dart';
 
@@ -251,7 +252,7 @@ class TrackOptionsSheet extends ConsumerWidget {
                 ),
                 const SizedBox(height: 1),
                 Text(
-                  track?.artist ?? '',
+                  track == null ? '' : displayArtist(track.artist, l10n),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: OffbeatType.label.copyWith(
@@ -319,7 +320,10 @@ class TrackOptionsSheet extends ConsumerWidget {
                       label: l10n.trackOptionsShare,
                       onPressed: () => unawaited(
                         actions().share(
-                          l10n.trackOptionsShareText(track.title, track.artist),
+                          l10n.trackOptionsShareText(
+                            track.title,
+                            displayArtist(track.artist, l10n),
+                          ),
                         ),
                       ),
                     ),

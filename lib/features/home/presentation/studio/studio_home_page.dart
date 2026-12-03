@@ -36,6 +36,7 @@ import '../shared/home_moods.dart';
 import '../shared/home_sections_controller.dart';
 import '../shared/home_tiles.dart';
 import '../../../library/presentation/shared/song_artwork.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 /// Studio's Home (S-10 `B-S10-Home`; S-76 `B-S76a-LightHome` in the light
 /// theme), WI-031: the greeting with History and Settings, the mood chips,
@@ -266,9 +267,15 @@ class StudioHomeView extends StatelessWidget {
     final artists = mix.leadArtists;
     return switch (artists.length) {
       0 => '',
-      1 => artists.first,
-      2 => l10n.homeMixArtistsTwo(artists[0], artists[1]),
-      _ => l10n.homeMixArtistsMore(artists[0], artists[1]),
+      1 => displayArtist(artists.first, l10n),
+      2 => l10n.homeMixArtistsTwo(
+        displayArtist(artists[0], l10n),
+        displayArtist(artists[1], l10n),
+      ),
+      _ => l10n.homeMixArtistsMore(
+        displayArtist(artists[0], l10n),
+        displayArtist(artists[1], l10n),
+      ),
     };
   }
 
@@ -430,7 +437,7 @@ class StudioHomeView extends StatelessWidget {
             for (final album in content.recentlyAdded)
               OffbeatCard(
                 title: album.title,
-                subtitle: album.artist,
+                subtitle: displayArtist(album.artist, l10n),
                 artwork: artworkOf(album.id, large: true),
                 size: cardSize,
                 onTap: () => onOpenAlbum(album),
@@ -442,7 +449,7 @@ class StudioHomeView extends StatelessWidget {
             title: l10n.homeStatsThisWeek(listenedText(l10n, week.listened)),
             subtitle: week.topArtist == null
                 ? l10n.homeStatsSee
-                : l10n.homeStatsMostly(week.topArtist!),
+                : l10n.homeStatsMostly(displayArtist(week.topArtist, l10n)),
             onPressed: onStats,
           ),
         if (content.recentlyPlayed.isNotEmpty) ...[
@@ -455,7 +462,7 @@ class StudioHomeView extends StatelessWidget {
           for (final track in content.recentlyPlayed)
             OffbeatTrackRow(
               title: track.title,
-              subtitle: track.artist,
+              subtitle: displayArtist(track.artist, l10n),
               artwork: songArtwork(track, artworkOf),
               duration: track.duration,
               trailing: OffbeatTrackTrailing.both,

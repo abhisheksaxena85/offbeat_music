@@ -17,6 +17,7 @@ import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../shared/now_playing_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 // B-S40-CarMode (WI-044), Studio only: "Car mode" and Leave, the title
 // very large over the artist, the progress, a very large transport
@@ -238,7 +239,7 @@ class CarModeTitle extends StatelessWidget {
           ),
           const SizedBox(height: OffbeatSpacing.s8),
           Text(
-            track.artist,
+            displayArtist(track.artist, AppLocalizations.of(context)),
             style: OffbeatType.title.copyWith(
               color: c.text2,
               fontWeight: FontWeight.w500,

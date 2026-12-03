@@ -502,6 +502,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get unknownArtist => 'Unknown artist';
+
+  @override
   String libraryArtistSongs(int count) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);

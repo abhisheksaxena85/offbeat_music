@@ -17,6 +17,7 @@ import '../shared/now_playing_controller.dart';
 import '../shared/now_playing_page.dart';
 import '../shared/now_playing_parts.dart';
 import '../shared/sleep_timer_sheet.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 /// Simple's Now Playing (`A-S30-NowPlaying`): the shared skeleton with the
 /// 310 px sleeve and the plain seek bar, and one "Up next" line under the
@@ -98,9 +99,10 @@ class SimpleUpNextLine extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = ControlColors.of(context);
     final t = colors.tokens;
-    final line = next.artist.isEmpty
-        ? next.title
-        : l10n.nowPlayingUpNextTrack(next.title, next.artist);
+    final line = l10n.nowPlayingUpNextTrack(
+      next.title,
+      displayArtist(next.artist, l10n),
+    );
     return OffbeatPressable(
       onPressed: onPressed,
       semanticLabel: l10n.nowPlayingShowUpNext,

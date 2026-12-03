@@ -18,6 +18,7 @@ import 'artist_controller.dart';
 import 'artist_parts.dart';
 import 'collection_options.dart';
 import 'library_parts.dart';
+import 'display_names.dart';
 
 // The Artist's wiring, once for both modes (ADR-001; WI-034): what it
 // reads, where taps go. Each mode's layout draws it: `simple/` and
@@ -56,7 +57,8 @@ class ArtistPage extends ConsumerWidget {
         files == null ? null : FileImage(files(albumId, large: large));
 
     Future<void> toggleFollow() async {
-      final name = artist.value?.artist.name;
+      final stored = artist.value?.artist.name;
+      final name = stored == null ? null : displayArtist(stored, l10n);
       final following = await controller?.toggleFollow();
       if (following == null || name == null || !context.mounted) return;
       announceLibrary(
@@ -147,12 +149,13 @@ Future<void> openArtistOptions(
 }) {
   final l10n = AppLocalizations.of(context);
   final artist = content.artist;
+  final name = displayArtist(artist.name, l10n);
   final sleeves = artistSleeves(content.albums, artworkOf);
   final follow = mode == AppMode.studio;
   return showLibrarySheet(context, (sheet) {
     void close() => Navigator.of(sheet).pop();
     return CollectionOptionsSheet(
-      title: artist.name,
+      title: name,
       subtitle: l10n.libraryArtistSongs(content.tracks.length),
       artwork: sleeves.isEmpty ? null : sleeves.first,
       pin: ArtistPin(artist.id),
@@ -162,12 +165,12 @@ Future<void> openArtistOptions(
         close: close,
         playNext: () {
           unawaited(controller.playNext());
-          announceLibrary(context, l10n.trackOptionsPlayingNext(artist.name));
+          announceLibrary(context, l10n.trackOptionsPlayingNext(name));
           close();
         },
         addToQueue: () {
           unawaited(controller.addToQueue());
-          announceLibrary(context, l10n.trackOptionsAddedToQueue(artist.name));
+          announceLibrary(context, l10n.trackOptionsAddedToQueue(name));
           close();
         },
         addToPlaylist: () => unawaited(
@@ -186,11 +189,11 @@ Future<void> openArtistOptions(
             context,
             follow
                 ? (pinned
-                      ? l10n.artistFollowedAnnouncement(artist.name)
-                      : l10n.artistUnfollowedAnnouncement(artist.name))
+                      ? l10n.artistFollowedAnnouncement(name)
+                      : l10n.artistUnfollowedAnnouncement(name))
                 : (pinned
-                      ? l10n.libraryPinnedAnnouncement(artist.name)
-                      : l10n.libraryUnpinnedAnnouncement(artist.name)),
+                      ? l10n.libraryPinnedAnnouncement(name)
+                      : l10n.libraryUnpinnedAnnouncement(name)),
           );
         },
       ),

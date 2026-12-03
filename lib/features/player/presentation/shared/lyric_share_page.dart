@@ -11,6 +11,7 @@ import '../studio/studio_lyric_share_view.dart';
 import 'lyric_share_controller.dart';
 import 'lyrics_controller.dart';
 import 'now_playing_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 /// The Lyric share card (S-38, Studio only; WI-049), opened by "Share
 /// lines" in the Lyrics tab: the lines picked there (or, with none picked,
@@ -74,7 +75,9 @@ class _LyricSharePageState extends ConsumerState<LyricSharePage> {
         values: LyricShareValues(
           lines: lines,
           title: track?.title ?? '',
-          artist: track?.artist ?? '',
+          artist: track == null
+              ? ''
+              : displayArtist(track.artist, AppLocalizations.of(context)),
           image: track?.image,
           palette: ref.watch(nowPlayingAccentProvider),
           style: _style,

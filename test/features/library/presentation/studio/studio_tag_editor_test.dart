@@ -399,6 +399,7 @@ void main() {
         trackById: DriftTrackRepository(db).byId,
         albumArtwork: (_) async => null,
         savedQueues: DriftSavedQueueRepository(db),
+        unknownArtist: 'Unknown artist',
       );
       await tester.pumpWidget(
         ProviderScope(

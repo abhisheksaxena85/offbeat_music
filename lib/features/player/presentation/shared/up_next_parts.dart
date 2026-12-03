@@ -25,6 +25,7 @@ import '../../../../l10n/app_localizations.dart';
 import 'now_playing_controller.dart';
 import 'now_playing_parts.dart';
 import 'up_next_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 // The parts both Up Next layouts share (S-32; WI-037), from `A-S32-UpNext`
 // / `B-S32-UpNext` (`gen/s_core.js` `nowPlaying`, its sheet): the sheet over
@@ -265,7 +266,7 @@ class UpNextNowPlayingRow extends ConsumerWidget {
     final playing = ref.watch(nowPlayingPlayingProvider);
     return OffbeatListRow(
       title: track.title,
-      subtitle: track.artist.isEmpty ? null : track.artist,
+      subtitle: displayArtist(track.artist, AppLocalizations.of(context)),
       lead: OffbeatArtwork(
         image: track.image,
         size: OffbeatRowDensity.simple.sleeveSize,
@@ -412,7 +413,7 @@ class _UpNextQueueState extends ConsumerState<UpNextQueue> {
         children: [
           OffbeatTrackRow(
             title: track.title,
-            subtitle: track.artist.isEmpty ? null : track.artist,
+            subtitle: displayArtist(track.artist, l10n),
             artwork: track.image,
             trailing: OffbeatTrackTrailing.drag,
             minHeight: UpNextQueue.rowHeight,

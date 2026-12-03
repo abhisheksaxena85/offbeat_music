@@ -64,6 +64,7 @@ void main() {
         db,
         clock: () => DateTime.utc(2026, 12, 1, 9),
       ),
+      unknownArtist: 'Unknown artist',
     );
   });
 

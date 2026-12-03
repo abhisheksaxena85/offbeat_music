@@ -24,6 +24,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../home/presentation/shared/daily_mixes.dart';
 import '../../domain/repeat_mode.dart';
 import 'now_playing_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 
 // The parts both Now Playing layouts share (S-30; WI-036), from
 // `A-S30-NowPlaying` / `B-S30-NowPlaying` (`gen/s_core.js` `nowPlaying`):
@@ -270,8 +271,10 @@ class NowPlayingTopBar extends StatelessWidget {
         semanticLabel: playlist(l10n.likedSongs),
       ),
       NowPlayingArtistSource(:final name) => (
-        name: name,
-        semanticLabel: l10n.nowPlayingPlayingFromArtist(name),
+        name: displayArtist(name, l10n),
+        semanticLabel: l10n.nowPlayingPlayingFromArtist(
+          displayArtist(name, l10n),
+        ),
       ),
     };
   }
@@ -457,6 +460,7 @@ class NowPlayingTitleBlock extends StatelessWidget {
     final colors = ControlColors.of(context);
     final t = colors.tokens;
     final onLike = this.onLike;
+    final artist = displayArtist(track.artist, l10n);
     final artistStyle = OffbeatType.bodyL.copyWith(color: t.text2);
     return ConstrainedBox(
       constraints: const BoxConstraints(
@@ -497,7 +501,7 @@ class NowPlayingTitleBlock extends StatelessWidget {
                           child: Opacity(
                             opacity: 0,
                             child: Text(
-                              track.artist,
+                              artist,
                               style: artistStyle,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -506,36 +510,32 @@ class NowPlayingTitleBlock extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (track.artist.isNotEmpty)
-                      PositionedDirectional(
-                        start: 0,
-                        end: 0,
-                        bottom: 0,
-                        child: Semantics(
-                          container: true,
-                          sortKey: const OrdinalSortKey(1),
-                          child: Align(
-                            alignment: AlignmentDirectional.bottomStart,
-                            child: OffbeatPressable(
-                              onPressed: onOpenArtist,
-                              isLink: true,
-                              semanticLabel: track.artist,
-                              excludeChildSemantics: true,
-                              builder: (context, states) => SizedBox(
-                                height: OffbeatPressable.minTarget,
-                                child: Align(
-                                  alignment: AlignmentDirectional.bottomStart,
-                                  widthFactor: 1,
-                                  child: FocusRing(
-                                    visible: states.contains(
-                                      WidgetState.focused,
-                                    ),
-                                    child: Text(
-                                      track.artist,
-                                      style: artistStyle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                    PositionedDirectional(
+                      start: 0,
+                      end: 0,
+                      bottom: 0,
+                      child: Semantics(
+                        container: true,
+                        sortKey: const OrdinalSortKey(1),
+                        child: Align(
+                          alignment: AlignmentDirectional.bottomStart,
+                          child: OffbeatPressable(
+                            onPressed: onOpenArtist,
+                            isLink: true,
+                            semanticLabel: artist,
+                            excludeChildSemantics: true,
+                            builder: (context, states) => SizedBox(
+                              height: OffbeatPressable.minTarget,
+                              child: Align(
+                                alignment: AlignmentDirectional.bottomStart,
+                                widthFactor: 1,
+                                child: FocusRing(
+                                  visible: states.contains(WidgetState.focused),
+                                  child: Text(
+                                    artist,
+                                    style: artistStyle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ),
@@ -543,6 +543,7 @@ class NowPlayingTitleBlock extends StatelessWidget {
                           ),
                         ),
                       ),
+                    ),
                   ],
                 ),
               ),

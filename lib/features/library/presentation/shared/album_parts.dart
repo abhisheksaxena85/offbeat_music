@@ -19,6 +19,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/media_id.dart';
 import '../../domain/track.dart';
 import 'album_controller.dart';
+import 'display_names.dart';
 
 // The Album screen's parts (S-20; WI-034), shared by Simple's and Studio's
 // layouts (`simple/simple_album_view.dart`, `studio/`); each layout sets
@@ -267,13 +268,11 @@ class AlbumHeader extends StatelessWidget {
             spacing: OffbeatSpacing.s8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // A blank artist tag gets no link (BUG-010 decides what such
-              // albums show everywhere).
-              if (album.artist.trim().isNotEmpty)
-                AlbumArtistLink(
-                  name: album.artist,
-                  onPressed: () => actions.onOpenArtist(album.artistId),
-                ),
+              // A blank artist tag reads "Unknown artist" (BUG-010).
+              AlbumArtistLink(
+                name: displayArtist(album.artist, l10n),
+                onPressed: () => actions.onOpenArtist(album.artistId),
+              ),
               ConstrainedBox(
                 constraints: const BoxConstraints(
                   minHeight: OffbeatPressable.minTarget,

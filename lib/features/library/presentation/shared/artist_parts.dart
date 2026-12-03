@@ -15,6 +15,7 @@ import '../../domain/track.dart';
 import 'artist_controller.dart';
 import 'library_parts.dart';
 import 'song_artwork.dart';
+import 'display_names.dart';
 
 // The Artist screen's parts (S-22; WI-034), shared by Simple's and
 // Studio's layouts (`simple/simple_artist_view.dart`,
@@ -155,7 +156,7 @@ class ArtistHeader extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    artist.name,
+                    displayArtist(artist.name, l10n),
                     style: OffbeatType.displayXl.copyWith(color: t.text1),
                   ),
                 ),
@@ -265,13 +266,14 @@ class ArtistFansShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return OffbeatShelf(
-      title: AppLocalizations.of(context).artistFansAlsoLike,
+      title: l10n.artistFansAlsoLike,
       headerTop: _fansTop,
       children: [
         for (final SimilarArtist(:artist, :newestAlbumId) in artists)
           OffbeatCard(
-            title: artist.name,
+            title: displayArtist(artist.name, l10n),
             artwork: newestAlbumId == null
                 ? null
                 : artworkOf(newestAlbumId, large: true),

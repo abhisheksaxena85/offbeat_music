@@ -22,6 +22,7 @@ import '../shared/album_parts.dart';
 import '../shared/genre_controller.dart';
 import '../shared/library_parts.dart';
 import '../shared/song_artwork.dart';
+import '../shared/display_names.dart';
 
 /// What the Genre screen's taps do ([GenrePage] wires them).
 final class GenreActions {
@@ -275,14 +276,15 @@ class _AlbumsShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return OffbeatShelf(
-      title: AppLocalizations.of(context).genreNewAlbums,
+      title: l10n.genreNewAlbums,
       headerTop: top,
       children: [
         for (final album in albums)
           OffbeatCard(
             title: album.title,
-            subtitle: album.artist,
+            subtitle: displayArtist(album.artist, l10n),
             artwork: artworkOf(album.id, large: true),
             size: StudioGenreView.albumCardSize,
             onTap: () => onOpen(album.id),
@@ -313,11 +315,12 @@ class _PopularSongs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: OffbeatSectionHeader(
-            title: AppLocalizations.of(context).genrePopularSongs,
+            title: l10n.genrePopularSongs,
             top: top,
             bottom: StudioGenreView.popularBottom,
           ),
@@ -328,7 +331,7 @@ class _PopularSongs extends StatelessWidget {
             final track = tracks[i];
             return OffbeatTrackRow(
               title: track.title,
-              subtitle: track.artist,
+              subtitle: displayArtist(track.artist, l10n),
               artwork: songArtwork(track, artworkOf),
               duration: track.duration,
               trailing: OffbeatTrackTrailing.both,
@@ -364,17 +367,18 @@ class _ArtistsShelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final pictures = <MediaId, MediaId>{};
     for (final album in albums) {
       pictures.putIfAbsent(album.artistId, () => album.id);
     }
     return OffbeatShelf(
-      title: AppLocalizations.of(context).genreArtists,
+      title: l10n.genreArtists,
       headerTop: top,
       children: [
         for (final artist in artists)
           OffbeatCard(
-            title: artist.name,
+            title: displayArtist(artist.name, l10n),
             artwork: switch (pictures[artist.id]) {
               final albumId? => artworkOf(albumId, large: true),
               null => null,

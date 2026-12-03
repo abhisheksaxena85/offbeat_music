@@ -3,6 +3,7 @@ import '../../domain/folder_rules.dart';
 import '../../domain/folder_tree.dart';
 import '../../domain/track.dart';
 import 'album_quality.dart';
+import 'display_names.dart';
 
 // What S-24 Folders (WI-045) and Simple's "Music folders" sheet (Settings)
 // show about folders and files, in words. Pure Dart.
@@ -31,7 +32,9 @@ String folderDisplayName(
 String folderRowDetails(FolderNode folder, AppLocalizations l10n) {
   final songs = l10n.foldersSongCount(folder.trackCount);
   final artist = folder.soleArtist;
-  return artist == null ? songs : l10n.foldersArtistSongs(artist, songs);
+  return artist == null
+      ? songs
+      : l10n.foldersArtistSongs(displayArtist(artist, l10n), songs);
 }
 
 /// The header's count: "5 folders, 2 songs"; either part alone when the
