@@ -14,6 +14,7 @@ import 'package:offbeat_music/design/components/music/artwork.dart';
 import 'package:offbeat_music/design/components/music/frosted_surface.dart';
 import 'package:offbeat_music/design/tokens/colors.dart';
 import 'package:offbeat_music/design/tokens/motion.dart';
+import 'package:offbeat_music/l10n/app_localizations.dart';
 
 import '../../../design/components/controls/harness.dart';
 import '../../../design/components/music/support.dart';
@@ -411,6 +412,44 @@ void main() {
         disableAnimations: true,
       );
       expect(tester.getSize(_played).width, closeTo(336 * 0.02, 0.01));
+    });
+
+    testWidgets('casting (WI-063): the line reads "Artist · On <device>", '
+        'and screen readers hear it', (tester) async {
+      await pumpControl(
+        tester,
+        _placed(
+          _dock(
+            track: const DockTrack(
+              title: 'Salt in the Wiring',
+              artist: 'Mira Solanke',
+              castingTo: 'Living room TV',
+            ),
+          ),
+        ),
+        theme: accentTheme(),
+        disableAnimations: true,
+      );
+      expect(find.text('Mira Solanke · On Living room TV'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Open player. Salt in the Wiring by Mira Solanke · On Living room TV',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    test('artistLine: the artist alone, or the device after it (alone when '
+        'the artist is unknown)', () async {
+      final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      expect(StudioDock.artistLine(l10n, _track), 'Mira Solanke');
+      expect(
+        StudioDock.artistLine(
+          l10n,
+          const DockTrack(title: 't', artist: '', castingTo: 'Kitchen'),
+        ),
+        'On Kitchen',
+      );
     });
 
     testWidgets('track changed: "Now playing" in place of the artist, '

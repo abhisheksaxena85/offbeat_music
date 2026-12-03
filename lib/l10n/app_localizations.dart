@@ -2686,6 +2686,126 @@ abstract class AppLocalizations {
   /// **'{percent}%'**
   String outputVolumeValue(int percent);
 
+  /// WI-063 B-S37 Cast device row's second line: a speaker with Cast (Nest Audio, Google Home).
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi speaker'**
+  String get outputCastKindSpeaker;
+
+  /// WI-063 B-S37 Cast device row's second line: a TV, Chromecast or display with Cast.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast'**
+  String get outputCastKindScreen;
+
+  /// WI-063 B-S37 Cast device row's second line while the phone connects to it.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get outputCastConnecting;
+
+  /// WI-063 B-S37 Cast device row's second line while music plays on it.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get outputCastConnected;
+
+  /// WI-063 B-S37 Cast device row's second line while casting stops.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnecting…'**
+  String get outputCastDisconnecting;
+
+  /// WI-063 B-S37 what tapping a Cast device row does, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast to this device'**
+  String get outputCastHintConnect;
+
+  /// WI-063 B-S37 what tapping the Cast device in use does, read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop casting'**
+  String get outputCastHintDisconnect;
+
+  /// WI-063 B-S37 what tapping a phone output row does while casting (stops casting), read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Play on this phone'**
+  String get outputPhoneHint;
+
+  /// WI-063 B-S37 line under the outputs while no Cast device has been found yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for Cast devices on your Wi-Fi…'**
+  String get outputCastSearching;
+
+  /// WI-063 B-S37 line when no Cast device was found.
+  ///
+  /// In en, this message translates to:
+  /// **'No Cast devices found. Check that the phone and the device are on the same Wi-Fi.'**
+  String get outputCastNoneFound;
+
+  /// WI-063 B-S37 line when the phone has no Wi-Fi for the Cast device to fetch music from.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the phone to Wi-Fi to cast.'**
+  String get outputCastNoWifi;
+
+  /// WI-063 B-S37 line after the Nearby devices permission was refused; the phone plays on.
+  ///
+  /// In en, this message translates to:
+  /// **'Casting needs the Nearby devices permission. Allow it in Settings › Permissions.'**
+  String get outputCastRefused;
+
+  /// WI-063 B-S37 button after the Nearby devices permission was refused: opens the app's page in the phone's settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get outputCastOpenSettings;
+
+  /// WI-063 B-S37 one-line reason shown while Android asks for the Nearby devices permission, before casting to {device}.
+  ///
+  /// In en, this message translates to:
+  /// **'Offbeat needs Nearby devices to reach {device} on your Wi-Fi.'**
+  String outputCastAsking(String device);
+
+  /// WI-063 B-S37 line when the Cast device did not take the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t connect to {device}.'**
+  String outputCastFailed(String device);
+
+  /// WI-063 B-S37 line when casting ended without being asked to (device off, Wi-Fi lost).
+  ///
+  /// In en, this message translates to:
+  /// **'Lost connection to {device}. The music is back on this phone, paused.'**
+  String outputCastLost(String device);
+
+  /// WI-063 B-S37 volume slider while casting: it sets the Cast device's own volume; read by screen readers.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume on {device}'**
+  String outputCastVolume(String device);
+
+  /// WI-063 Now Playing's output chip and the Studio tab's Output tile while casting: the Cast device's name.
+  ///
+  /// In en, this message translates to:
+  /// **'{device}'**
+  String nowPlayingOutputCast(String device);
+
+  /// WI-063 Studio mini-player's second line while casting, after the artist.
+  ///
+  /// In en, this message translates to:
+  /// **'On {device}'**
+  String dockCastingTo(String device);
+
+  /// WI-063 B-S40 Car mode's label while casting to {device}.
+  ///
+  /// In en, this message translates to:
+  /// **'Car mode · On {device}'**
+  String carModeCastingTo(String device);
+
   /// S-24: the phone's own storage, first crumb and top folder (B-S24-Folders).
   ///
   /// In en, this message translates to:

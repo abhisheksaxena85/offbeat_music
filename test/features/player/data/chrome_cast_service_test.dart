@@ -129,6 +129,11 @@ final class _FakeSessions extends GoogleCastSessionManagerPlatformInterface {
     return endAnswer;
   }
 
+  final volumes = <double>[];
+
+  @override
+  void setDeviceVolume(double value) => volumes.add(value);
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -406,6 +411,47 @@ void main() {
       await service.disconnect();
       expect(sessions.ends, 0);
       expect(changes, isEmpty);
+    });
+  });
+
+  group('volume (WI-063)', () {
+    test('the receiver\'s volume comes with the session while connected, '
+        'and goes with it', () async {
+      await service.start();
+      final volumes = <double?>[];
+      service.volumeChanges.listen(volumes.add);
+      expect(service.volume, isNull);
+
+      sessions.emit(_session(tv, GoogleCastConnectState.connecting));
+      await pumpEventQueue();
+      expect(service.volume, isNull, reason: 'not before connected');
+
+      sessions.emit(_session(tv, GoogleCastConnectState.connected));
+      await pumpEventQueue();
+      expect(service.volume, 0.5);
+
+      sessions.emit(null);
+      await pumpEventQueue();
+      expect(service.volume, isNull);
+      expect(volumes, [0.5, null]);
+    });
+
+    test('setVolume sets the receiver\'s volume (clamped) and shows it at '
+        'once', () async {
+      await service.start();
+      sessions.emit(_session(tv, GoogleCastConnectState.connected));
+      await pumpEventQueue();
+      await service.setVolume(0.8);
+      await service.setVolume(1.4);
+      expect(sessions.volumes, [0.8, 1.0]);
+      expect(service.volume, 1.0);
+    });
+
+    test('setVolume does nothing while not connected', () async {
+      await service.start();
+      await service.setVolume(0.3);
+      expect(sessions.volumes, isEmpty);
+      expect(service.volume, isNull);
     });
   });
 }

@@ -17,6 +17,7 @@ import '../../domain/sleep_timer_state.dart';
 import '../studio/studio_hub_view.dart';
 import '../studio/studio_now_playing_view.dart';
 import 'equalizer_controller.dart';
+import 'now_playing_controller.dart';
 import 'sleep_timer_controller.dart';
 
 // The Studio tab's wiring (S-14, Studio only; WI-040): each tool's live
@@ -32,7 +33,8 @@ import 'sleep_timer_controller.dart';
 ///   now (kept per output, WI-021; WI-041): their curve, and "Warm, for
 ///   Studio Buds" or "Off".
 /// - Output names the output music goes to as Now Playing's output chip
-///   does ([StudioNowPlayingChips.outputLabel]); no line until it is known.
+///   does ([StudioNowPlayingChips.outputLabel]), the Cast device while
+///   casting (WI-063); no line until it is known.
 class StudioHubPage extends ConsumerWidget {
   const StudioHubPage({super.key});
 
@@ -44,6 +46,7 @@ class StudioHubPage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final eq = ref.watch(currentEqProvider);
     final output = ref.watch(currentAudioOutputProvider).value;
+    final castTarget = ref.watch(nowPlayingCastTargetProvider);
     void push(ShellScreen screen) =>
         unawaited(context.push(screen.locationUnder(location)));
 
@@ -73,7 +76,9 @@ class StudioHubPage extends ConsumerWidget {
           ref.watch(playbackSpeedSettingProvider),
           l10n,
         ),
-        output: output == null
+        output: castTarget != null
+            ? l10n.nowPlayingOutputCast(castTarget.name)
+            : output == null
             ? null
             : StudioNowPlayingChips.outputLabel(l10n, output),
       ),

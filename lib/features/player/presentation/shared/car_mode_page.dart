@@ -72,6 +72,7 @@ class _CarModePageState extends ConsumerState<CarModePage> {
           position: ref.watch(
             nowPlayingProgressProvider.select((p) => p.position),
           ),
+          castingTo: ref.watch(nowPlayingCastTargetProvider)?.name,
         ),
         actions: CarModeActions(
           onLeave: _leave,

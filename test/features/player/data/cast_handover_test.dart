@@ -1,6 +1,8 @@
 // WI-062 session 3: the hand-over follows the cast session: the file
 // server runs only while a session is active (AC2), playback moves to the
-// receiver and back (AC1).
+// receiver and back (AC1). WI-063: `connect` checks Wi-Fi and Nearby
+// devices (the server's start) before asking the device, and problems are
+// told as `CastProblem`s, once each.
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,9 +136,129 @@ void main() {
       await settle();
       expect(handler.isCasting, isFalse);
       expect(cast.disconnects, 1);
-      expect(problems.single, isA<CastServerUnavailable>());
+      expect(problems.single, const CastNoWifi());
     },
   );
+
+  group('connect (WI-063)', () {
+    test('starts the server first, then asks the device; the receiver '
+        'takes over once connected', () async {
+      cast.holdConnecting = true;
+      final ok = await handover.connect(tv);
+      await settle();
+      expect(ok, isTrue);
+      expect(server.running, isTrue, reason: 'asked before connecting');
+      expect(cast.connects, [tv]);
+      expect(handler.isCasting, isFalse);
+
+      cast.receiverConnected();
+      await settle();
+      expect(handler.isCasting, isTrue);
+      expect(server.starts, 1, reason: 'not started twice');
+      expect(problems, isEmpty);
+    });
+
+    test('Nearby devices refused: nothing is sent to the device, the phone '
+        'plays on, and the refusal is told', () async {
+      await handler.play();
+      server.startError = const CastServerUnavailable('localNetworkDenied');
+      final ok = await handover.connect(tv);
+      await settle();
+      expect(ok, isFalse);
+      expect(cast.connects, isEmpty);
+      expect(cast.session, CastSessionState.off);
+      expect(handler.isCasting, isFalse);
+      expect(handler.playbackState.value.playing, isTrue);
+      expect(problems, [const CastAccessRefused(tv)]);
+    });
+
+    test('no Wi-Fi: told before asking the device', () async {
+      server.startError = const CastServerUnavailable('noWifi');
+      expect(await handover.connect(tv), isFalse);
+      await settle();
+      expect(cast.connects, isEmpty);
+      expect(problems, [const CastNoWifi()]);
+    });
+
+    test('the device refuses the request: told once, the server '
+        'stops', () async {
+      cast.connectResult = false;
+      expect(await handover.connect(tv), isFalse);
+      await settle();
+      expect(problems, [const CastConnectFailed(tv)]);
+      expect(server.running, isFalse);
+      expect(server.stops, 1);
+    });
+
+    test('the device never answers (connecting, then off): told once, the '
+        'server stops', () async {
+      cast.holdConnecting = true;
+      await handover.connect(tv);
+      await settle();
+      cast.receiverEnded();
+      await settle();
+      expect(problems, [const CastConnectFailed(tv)]);
+      expect(server.running, isFalse);
+      expect(handler.isCasting, isFalse);
+    });
+
+    test('the connection is lost (the receiver ends it): the phone has the '
+        'music back, paused, and the loss is told', () async {
+      await handover.connect(tv);
+      await settle();
+      expect(handler.isCasting, isTrue);
+      cast.receiverEnded();
+      await settle();
+      expect(handler.isCasting, isFalse);
+      expect(handler.playbackState.value.playing, isFalse);
+      expect(problems, [const CastConnectionLost(tv)]);
+    });
+
+    test('stopping casting (through disconnecting) is not a loss', () async {
+      await handover.connect(tv);
+      await settle();
+      await cast.disconnect();
+      await settle();
+      expect(handler.isCasting, isFalse);
+      expect(problems, isEmpty);
+    });
+
+    test('moving to another device is not a loss', () async {
+      await handover.connect(tv);
+      await settle();
+      await handover.connect(speaker);
+      await settle();
+      expect(cast.session.device, speaker);
+      expect(handler.isCasting, isTrue);
+      expect(problems, isEmpty);
+    });
+
+    test('the same problem on a new attempt is told again', () async {
+      server.startError = const CastServerUnavailable('noWifi');
+      await handover.connect(tv);
+      await handover.connect(tv);
+      await settle();
+      expect(problems, [const CastNoWifi(), const CastNoWifi()]);
+    });
+
+    test('problemOf maps the server\'s reasons', () {
+      expect(
+        CastHandover.problemOf(const CastServerUnavailable('noWifi'), tv),
+        const CastNoWifi(),
+      );
+      expect(
+        CastHandover.problemOf(
+          const CastServerUnavailable('localNetworkDenied'),
+          tv,
+        ),
+        const CastAccessRefused(tv),
+      );
+      expect(
+        CastHandover.problemOf(const CastServerUnavailable('failed'), tv),
+        const CastConnectFailed(tv),
+      );
+    });
+  });
 
   test('infoOf answers from the queue item playing the source', () {
     final queue = [

@@ -11,15 +11,18 @@ import '../../../../design/tokens/colors.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/cast.dart';
 import '../../domain/output_volume.dart';
+import '../shared/cast_picker_controller.dart';
 import '../shared/output_controller.dart';
 
 // B-S37-OutputDevice (WI-044), Studio only: "Play on" and Close, one row
-// per connected output (the one in use checked), "Choose another device"
-// (Android's output switcher; not on the artboard, session 2), the volume
-// slider. No cast rows (ADR-008). The row in use is not drawn in the accent: §2.2
-// does not list it (the artboard tints it); it is marked by its check and
-// `text-1` icon.
+// per connected output (the one in use checked), the Cast devices on the
+// Wi-Fi (WI-063, ADR-013) with one line saying what is going on, "Choose
+// another device" (Android's output switcher; not on the artboard), the
+// volume slider (the Cast device's own volume while casting). The row in
+// use is not drawn in the accent: §2.2 does not list it (the artboard tints
+// it); it is marked by its check and `text-1` icon.
 
 /// The sheet's content under its handle: header, rows, volume.
 class StudioOutputView extends StatelessWidget {
@@ -30,10 +33,37 @@ class StudioOutputView extends StatelessWidget {
     required this.onVolume,
     required this.onChooseAnother,
     required this.onClose,
+    this.castRows = const [],
+    this.castNotice,
+    this.onCast,
+    this.onPlayOnPhone,
+    this.onOpenSettings,
+    this.volumeLabel,
   });
 
-  /// The connected outputs; the phone's speaker alone until known.
+  /// The connected outputs; the phone's speaker alone until known. None is
+  /// current while casting.
   final List<OutputRow> rows;
+
+  /// The Cast devices on the Wi-Fi (WI-063); none on a phone that cannot
+  /// cast.
+  final List<CastRow> castRows;
+
+  /// The line under the Cast devices, or null for none.
+  final CastNotice? castNotice;
+
+  /// A Cast device's row was tapped (cast to it, or stop when in use).
+  final ValueChanged<CastDevice>? onCast;
+
+  /// While casting: a phone output's row was tapped (back to the phone);
+  /// null otherwise (the rows are then not buttons).
+  final VoidCallback? onPlayOnPhone;
+
+  /// Opens the app's settings page (after Nearby devices was refused).
+  final VoidCallback? onOpenSettings;
+
+  /// The slider's name for screen readers; "Volume" when null.
+  final String? volumeLabel;
 
   /// The phone's media volume; null until the phone answers (the slider is
   /// then disabled).
@@ -60,9 +90,21 @@ class StudioOutputView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StudioOutputHeader(onClose: onClose),
-        for (final row in rows) OutputDeviceRow(row: row),
+        for (final row in rows)
+          OutputDeviceRow(row: row, onPressed: onPlayOnPhone),
+        for (final row in castRows)
+          CastDeviceRow(
+            row: row,
+            onPressed: onCast == null ? null : () => onCast!(row.device),
+          ),
+        if (castNotice case final notice?)
+          CastNoticeLine(notice: notice, onOpenSettings: onOpenSettings),
         OutputChooseAnotherRow(onPressed: onChooseAnother),
-        OutputVolumeRow(volume: volume, onChanged: onVolume),
+        OutputVolumeRow(
+          volume: volume,
+          onChanged: onVolume,
+          label: volumeLabel,
+        ),
       ],
     );
   }
@@ -108,11 +150,13 @@ class StudioOutputHeader extends StatelessWidget {
 /// icon, the name (`body-l`, `text-1`) over its kind (`label` at 400,
 /// `text-2`), and a 22 px check on the one in use. At least 60 tall, 20 px
 /// side margins, 14 px gaps; grows with large text. Read out as one item,
-/// "selected" when in use.
+/// "selected" when in use. While casting ([onPressed] set) a tap brings the
+/// music back to the phone.
 class OutputDeviceRow extends StatelessWidget {
-  const OutputDeviceRow({super.key, required this.row});
+  const OutputDeviceRow({super.key, required this.row, this.onPressed});
 
   final OutputRow row;
+  final VoidCallback? onPressed;
 
   static const double minHeight = 60;
   static const double circle = 44;
@@ -121,68 +165,189 @@ class OutputDeviceRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    return OutputRowFrame(
+      icon: outputIcon(row.output),
+      name: outputName(l10n, row.output),
+      detail: outputKindText(l10n, row.output),
+      current: row.current,
+      onPressed: onPressed,
+      semanticHint: onPressed == null ? null : l10n.outputPhoneHint,
+    );
+  }
+}
+
+/// A Cast device (WI-063), drawn as an output row (`B-S37`: "Living room",
+/// "Wi-Fi speaker"; "Kitchen display", "Cast"): a speaker or a screen icon,
+/// its name over what it is, or "Connecting…", "Connected" (checked),
+/// "Disconnecting…". A button: casts to it, or stops casting when in use.
+class CastDeviceRow extends StatelessWidget {
+  const CastDeviceRow({super.key, required this.row, this.onPressed});
+
+  final CastRow row;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return OutputRowFrame(
+      icon: castDeviceIcon(row.device),
+      name: row.device.name,
+      detail: castRowText(l10n, row),
+      current: row.current,
+      onPressed: onPressed,
+      semanticHint: row.current
+          ? l10n.outputCastHintDisconnect
+          : l10n.outputCastHintConnect,
+    );
+  }
+}
+
+/// The drawing shared by the sheet's device rows: circle and icon, name
+/// over [detail], the check when [current]. A button (pressed in
+/// `surface-2`) when [onPressed] is set.
+class OutputRowFrame extends StatelessWidget {
+  const OutputRowFrame({
+    super.key,
+    required this.icon,
+    required this.name,
+    required this.detail,
+    required this.current,
+    this.onPressed,
+    this.semanticHint,
+  });
+
+  final IconData icon;
+  final String name;
+  final String detail;
+  final bool current;
+  final VoidCallback? onPressed;
+  final String? semanticHint;
+
+  @override
+  Widget build(BuildContext context) {
     final c = Theme.of(context).extension<OffbeatColors>()!;
-    final name = outputName(l10n, row.output);
-    final kind = outputKindText(l10n, row.output);
-    return MergeSemantics(
-      child: Semantics(
-        selected: row.current,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: minHeight),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: OffbeatSpacing.screenMargin,
-              vertical: OffbeatSpacing.s4,
+    Widget body(bool pressed) => Container(
+      constraints: const BoxConstraints(minHeight: OutputDeviceRow.minHeight),
+      padding: const EdgeInsets.symmetric(
+        horizontal: OffbeatSpacing.screenMargin,
+        vertical: OffbeatSpacing.s4,
+      ),
+      color: pressed ? c.surface2 : null,
+      child: Row(
+        children: [
+          Container(
+            width: OutputDeviceRow.circle,
+            height: OutputDeviceRow.circle,
+            alignment: Alignment.center,
+            decoration: ShapeDecoration(
+              color: c.surface3,
+              shape: const CircleBorder(),
             ),
-            child: Row(
+            child: OffbeatIcon(
+              icon,
+              size: OutputDeviceRow.iconSize,
+              color: current ? c.text1 : c.text2,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: circle,
-                  height: circle,
-                  alignment: Alignment.center,
-                  decoration: ShapeDecoration(
-                    color: c.surface3,
-                    shape: const CircleBorder(),
-                  ),
-                  child: OffbeatIcon(
-                    outputIcon(row.output),
-                    size: iconSize,
-                    color: row.current ? c.text1 : c.text2,
+                Text(name, style: OffbeatType.bodyL.copyWith(color: c.text1)),
+                const SizedBox(height: 1),
+                Text(
+                  detail,
+                  style: OffbeatType.label.copyWith(
+                    color: c.text2,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        name,
-                        style: OffbeatType.bodyL.copyWith(color: c.text1),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        kind,
-                        style: OffbeatType.label.copyWith(
-                          color: c.text2,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (row.current) ...[
-                  const SizedBox(width: 14),
-                  OffbeatIcon(
-                    OffbeatIcons.check,
-                    size: iconSize,
-                    color: c.text1,
-                  ),
-                ],
               ],
             ),
           ),
-        ),
+          if (current) ...[
+            const SizedBox(width: 14),
+            OffbeatIcon(
+              OffbeatIcons.check,
+              size: OutputDeviceRow.iconSize,
+              color: c.text1,
+            ),
+          ],
+        ],
+      ),
+    );
+
+    final pressable = onPressed;
+    if (pressable == null) {
+      return MergeSemantics(
+        child: Semantics(selected: current, child: body(false)),
+      );
+    }
+    return OffbeatPressable(
+      onPressed: pressable,
+      selected: current,
+      semanticHint: semanticHint,
+      builder: (context, states) => FocusRing(
+        visible: states.contains(WidgetState.focused),
+        radius: 0,
+        child: body(states.contains(WidgetState.pressed)),
+      ),
+    );
+  }
+}
+
+/// The line under the Cast devices (WI-063): searching, none found (a hint
+/// about the Wi-Fi), the reason Android asks for Nearby devices, or what
+/// went wrong (no Wi-Fi, permission refused with "Open settings", the
+/// device did not connect, the connection was lost). `label` at 400 in
+/// `text-2`, 20 px margins; screen readers hear it when it changes.
+class CastNoticeLine extends StatelessWidget {
+  const CastNoticeLine({super.key, required this.notice, this.onOpenSettings});
+
+  final CastNotice notice;
+  final VoidCallback? onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = Theme.of(context).extension<OffbeatColors>()!;
+    final refused = switch (notice) {
+      CastProblemNotice(problem: CastAccessRefused()) => true,
+      _ => false,
+    };
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        OffbeatSpacing.screenMargin,
+        OffbeatSpacing.s8,
+        OffbeatSpacing.screenMargin,
+        OffbeatSpacing.s4,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Text(
+              castNoticeText(l10n, notice),
+              style: OffbeatType.label.copyWith(
+                color: c.text2,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          if (refused && onOpenSettings != null)
+            Transform.translate(
+              offset: const Offset(-OffbeatSpacing.s12, 0),
+              child: OffbeatLinkButton(
+                label: l10n.outputCastOpenSettings,
+                onPressed: onOpenSettings,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -260,10 +425,14 @@ class OutputVolumeRow extends StatelessWidget {
     super.key,
     required this.volume,
     required this.onChanged,
+    this.label,
   });
 
   final OutputVolume? volume;
   final ValueChanged<int> onChanged;
+
+  /// The slider's name for screen readers; "Volume" when null.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +451,11 @@ class OutputVolumeRow extends StatelessWidget {
           ),
           const SizedBox(width: OffbeatSpacing.s12),
           Expanded(
-            child: OutputVolumeSlider(volume: volume, onChanged: onChanged),
+            child: OutputVolumeSlider(
+              volume: volume,
+              onChanged: onChanged,
+              label: label,
+            ),
           ),
           const SizedBox(width: OffbeatSpacing.s12),
           ExcludeSemantics(
@@ -304,10 +477,15 @@ class OutputVolumeSlider extends StatefulWidget {
     super.key,
     required this.volume,
     required this.onChanged,
+    this.label,
   });
 
   final OutputVolume? volume;
   final ValueChanged<int> onChanged;
+
+  /// The name screen readers hear; "Volume" when null ("Volume on Living
+  /// room TV" while casting).
+  final String? label;
 
   static const double trackHeight = 6;
   static const double thumbSize = 16;
@@ -361,7 +539,7 @@ class _OutputVolumeSliderState extends State<OutputVolumeSlider> {
     return Semantics(
       slider: true,
       enabled: enabled,
-      label: l10n.outputVolume,
+      label: widget.label ?? l10n.outputVolume,
       value: enabled ? say(shown) : null,
       increasedValue: enabled && shown < max ? say(shown + 1) : null,
       decreasedValue: enabled && shown > 0 ? say(shown - 1) : null,

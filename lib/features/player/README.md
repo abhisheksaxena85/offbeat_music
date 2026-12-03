@@ -129,7 +129,8 @@ Studio only: a sheet at `…/output` below Now Playing (output chip and
 tool), the Studio tab and the Equalizer's "Saved for …". Android lets no
 app send its music to another output; the sheet shows where it goes, and
 "Choose another device" opens the system's output switcher, which changes
-it (session 2). No cast targets (ADR-008).
+it (session 2). Cast devices on the Wi-Fi are listed under the phone's
+outputs since WI-063 (see below).
 
 | File | Holds |
 |---|---|
@@ -271,3 +272,20 @@ Sessions 2 and 3 (the phone's file server; hand-over and remote control).
 - `OffbeatAudioHandler`: `castTo(engine)` pauses the phone and hands over queue, index, position, order, repeat, shuffle and speed; `endCast()` takes them back paused; audio focus, unplugged headphones and the pause between songs are ignored while casting.
 - Kotlin: `CastFileServer.kt` (token, ranges, GET / HEAD, Wi-Fi address only; JVM-tested), `CastFormats.kt` (what the Default Media Receiver plays; MP4 by codec, ALAC refused), `CastServerPlugin.kt` (asks `ACCESS_LOCAL_NETWORK` on Android 17 before starting).
 - Tests: `cast_engine_test.dart`, `cast_handover_test.dart`, `offbeat_audio_handler_cast_test.dart`, `chrome_cast_remote_player_test.dart`, `channel_cast_media_server_test.dart`; fakes `fake_cast_media_server.dart`, `fake_remote_player.dart`; JVM `android/app/src/test/.../player/CastFileServerTest.kt`, `CastFormatsTest.kt`; device check `test/features/player/device/cast_harness.dart`.
+
+## WI-063 — Cast UI (ADR-013)
+
+S-37 Output lists the Cast devices on the Wi-Fi (searched for only while the sheet is open, on a phone that can cast) and says what is going on; while casting, Now Playing's output chip, the Studio tab's Output tile, Car mode's label and the Studio mini-player name the device.
+
+| File | Holds |
+|---|---|
+| `domain/cast.dart` | adds the receiver's `volume` / `volumeChanges` / `setVolume` to `CastService`; `CastProblem` (`CastNoWifi`, `CastAccessRefused`, `CastConnectFailed`, `CastConnectionLost`) |
+| `data/chrome_cast_service.dart` | the receiver's volume from each session event (the SDK sends none of its own), `setVolume` through `setDeviceVolume` |
+| `data/cast_handover.dart` | `connect(device)`: the server first (Android asks Nearby devices there; Wi-Fi checked), then the session (owner decision 2026-12-04); problems typed and told once per attempt; a connected session ending without `disconnecting` is a lost connection |
+| `data/cast_providers.dart` | adds `castTargetProvider` (the device while connecting or connected), `castVolumeProvider`, `castAvailableProvider`, `castProblemsProvider` (keep-alive: the latest problem until a new connect, or until the sheet that told it closes) |
+| `presentation/shared/cast_picker_controller.dart` (+ `.g.dart`) | `CastPickerController` (tap: connect / stop; `playOnPhone`; `setVolume` in 20 steps; `openSettings`), the 8 s search window and the 300 ms before the Nearby devices reason shows; `castRowsOf`, `castNoticeOf`, `castDeviceIsSpeaker`, `castDeviceIcon`, the rows' and line's words |
+| `presentation/studio/studio_output_view.dart` | `CastDeviceRow`, `CastNoticeLine` (a live region; "Open settings" after a refusal), `OutputRowFrame` (shared by the phone's rows, which become buttons back to the phone while casting); the slider's label names the Cast device |
+| `presentation/shared/output_sheet.dart` | wires them; the slider sets the Cast device's volume while connected |
+| `presentation/shared/now_playing_controller.dart` | `nowPlayingCastTargetProvider` for the chip, the Studio tab and Car mode |
+
+- Tests: `test/features/player/presentation/studio/studio_output_cast_test.dart` (every state in the app on fakes, TalkBack labels, sizes × text 2.0), `shared/cast_picker_controller_test.dart`, `cast_output_screenshots_test.dart` (`docs/features/FEAT-004-studio-extras/screenshots/WI-063/`), WI-063 groups in `cast_handover_test.dart` and `chrome_cast_service_test.dart`; the mini-player in `test/app/shell/studio/studio_dock_test.dart`.

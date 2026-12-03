@@ -45,6 +45,8 @@ final class ChromeCastService implements CastService {
   StreamSubscription<GoogleCastSession?>? _sessionEvents;
   final _changes = StreamController<CastSessionState>.broadcast();
   CastSessionState _session = CastSessionState.off;
+  final _volumeChanges = StreamController<double?>.broadcast();
+  double? _volume;
 
   /// The SDK's devices by id, as last found, to start a session with.
   final _found = <String, GoogleCastDevice>{};
@@ -76,6 +78,9 @@ final class ChromeCastService implements CastService {
 
   void _onSession(GoogleCastSession? event) {
     final next = sessionStateOf(event);
+    // The SDK sends the receiver's volume with each session event (it
+    // sends no event of its own when only the volume changes).
+    _setVolume(next.isConnected ? event?.currentDeviceVolume : null);
     // A request in flight shows `connecting` until the SDK answers it; an
     // older "nothing" the SDK replays meanwhile must not hide it.
     if (_connecting && next.connection == CastConnection.off) return;
@@ -88,8 +93,37 @@ final class ChromeCastService implements CastService {
     _changes.add(next);
   }
 
+  void _setVolume(double? value) {
+    final next = value?.clamp(0.0, 1.0).toDouble();
+    if (next == _volume || _disposed) return;
+    _volume = next;
+    _volumeChanges.add(next);
+  }
+
   @override
   CastSessionState get session => _session;
+
+  @override
+  double? get volume => _volume;
+
+  @override
+  Stream<double?> get volumeChanges => _volumeChanges.stream;
+
+  /// Sets the receiver's volume through the session (the SDK sends no
+  /// answer, so [volume] shows the value asked for until the next session
+  /// event).
+  @override
+  Future<void> setVolume(double value) async {
+    if (!_session.isConnected || _volume == null) return;
+    final next = value.clamp(0.0, 1.0).toDouble();
+    try {
+      _sessions.setDeviceVolume(next);
+    } on PlatformException catch (error) {
+      debugPrint('Cast volume failed: ${error.code} ${error.message}');
+      return;
+    }
+    _setVolume(next);
+  }
 
   @override
   Stream<CastSessionState> get sessionChanges => _changes.stream;
@@ -184,6 +218,7 @@ final class ChromeCastService implements CastService {
     _disposed = true;
     await _sessionEvents?.cancel();
     await _changes.close();
+    await _volumeChanges.close();
   }
 }
 

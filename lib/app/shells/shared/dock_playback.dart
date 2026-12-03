@@ -5,12 +5,18 @@ import 'package:audio_service/audio_service.dart' show MediaItem;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../features/player/data/cast_providers.dart';
 import '../../../features/player/data/playback_providers.dart';
 
 /// The track a dock's player part shows.
 @immutable
 final class DockTrack {
-  const DockTrack({required this.title, required this.artist, this.artwork});
+  const DockTrack({
+    required this.title,
+    required this.artist,
+    this.artwork,
+    this.castingTo,
+  });
 
   final String title;
   final String artist;
@@ -18,15 +24,20 @@ final class DockTrack {
   /// The sleeve; null shows the placeholder.
   final ImageProvider? artwork;
 
+  /// The Cast device's name while casting (WI-063); Studio's mini-player
+  /// names it after the artist.
+  final String? castingTo;
+
   @override
   bool operator ==(Object other) =>
       other is DockTrack &&
       other.title == title &&
       other.artist == artist &&
-      other.artwork == artwork;
+      other.artwork == artwork &&
+      other.castingTo == castingTo;
 
   @override
-  int get hashCode => Object.hash(title, artist, artwork);
+  int get hashCode => Object.hash(title, artist, artwork, castingTo);
 }
 
 /// How long a dock shows that the track has changed ("the dock shows the
@@ -104,6 +115,7 @@ class _DockPlaybackBuilderState extends ConsumerState<DockPlaybackBuilder> {
         ? 0.0
         : ref.watch(playbackPositionProvider.select((p) => p.fraction ?? 0.0));
     final artUri = item?.artUri;
+    final castingTo = item == null ? null : ref.watch(castTargetProvider)?.name;
     return widget.builder(
       context,
       DockPlayback(
@@ -115,6 +127,7 @@ class _DockPlaybackBuilderState extends ConsumerState<DockPlaybackBuilder> {
                 artwork: artUri != null && artUri.scheme == 'file'
                     ? FileImage(File.fromUri(artUri))
                     : null,
+                castingTo: castingTo,
               ),
         playing: playing,
         progress: progress,

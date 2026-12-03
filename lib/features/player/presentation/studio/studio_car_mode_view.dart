@@ -33,6 +33,7 @@ final class CarModeValues {
     required this.playing,
     required this.liked,
     required this.position,
+    this.castingTo,
   });
 
   /// The current track; null when nothing is queued.
@@ -43,6 +44,9 @@ final class CarModeValues {
   final bool playing;
   final bool liked;
   final Duration position;
+
+  /// The Cast device's name while casting (WI-063); null on the phone.
+  final String? castingTo;
 }
 
 /// What Car mode's controls do.
@@ -125,7 +129,10 @@ class StudioCarModeView extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CarModeHeader(onLeave: actions.onLeave),
+                  CarModeHeader(
+                    onLeave: actions.onLeave,
+                    castingTo: values.castingTo,
+                  ),
                   if (track == null)
                     OffbeatEmptyState(
                       title: l10n.nowPlayingNothingPlaying,
@@ -167,12 +174,16 @@ class StudioCarModeView extends StatelessWidget {
   }
 }
 
-/// "Car mode" (`label`, `text-2`) and Leave (a 56 px x, 28 px glyph), the
-/// button reaching 12 px into the right margin as the artboard's does.
+/// "Car mode" (`label`, `text-2`; "Car mode · On Living room TV" while
+/// casting, WI-063) and Leave (a 56 px x, 28 px glyph), the button reaching
+/// 12 px into the right margin as the artboard's does.
 class CarModeHeader extends StatelessWidget {
-  const CarModeHeader({super.key, required this.onLeave});
+  const CarModeHeader({super.key, required this.onLeave, this.castingTo});
 
   final VoidCallback onLeave;
+
+  /// The Cast device's name while casting.
+  final String? castingTo;
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +195,9 @@ class CarModeHeader extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text(
-              l10n.carModeTitle,
+              castingTo == null
+                  ? l10n.carModeTitle
+                  : l10n.carModeCastingTo(castingTo!),
               style: OffbeatType.label.copyWith(color: c.text2),
             ),
           ),

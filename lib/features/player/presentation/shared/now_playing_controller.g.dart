@@ -585,6 +585,56 @@ final class NowPlayingOutputProvider
 
 String _$nowPlayingOutputHash() => r'8c8c36de5ef840cd4d6abfa8f673b70136d5d953';
 
+/// The Cast device music goes to, or null when it plays on the phone
+/// (WI-063): Studio's output chip, the Studio tab and Car mode name it.
+
+@ProviderFor(nowPlayingCastTarget)
+final nowPlayingCastTargetProvider = NowPlayingCastTargetProvider._();
+
+/// The Cast device music goes to, or null when it plays on the phone
+/// (WI-063): Studio's output chip, the Studio tab and Car mode name it.
+
+final class NowPlayingCastTargetProvider
+    extends $FunctionalProvider<CastDevice?, CastDevice?, CastDevice?>
+    with $Provider<CastDevice?> {
+  /// The Cast device music goes to, or null when it plays on the phone
+  /// (WI-063): Studio's output chip, the Studio tab and Car mode name it.
+  NowPlayingCastTargetProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'nowPlayingCastTargetProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$nowPlayingCastTargetHash();
+
+  @$internal
+  @override
+  $ProviderElement<CastDevice?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CastDevice? create(Ref ref) {
+    return nowPlayingCastTarget(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CastDevice? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CastDevice?>(value),
+    );
+  }
+}
+
+String _$nowPlayingCastTargetHash() =>
+    r'7cef2e6fac61306a6e879ae07eac99000652458e';
+
 /// The current track's lyrics as lines (none while they load, for an item
 /// that is not a library track, and when the file has none).
 

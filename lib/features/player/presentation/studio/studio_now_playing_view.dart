@@ -14,6 +14,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../data/sleep_timer_providers.dart';
 import '../../domain/audio_output.dart';
 import '../../domain/sleep_timer_state.dart';
+import '../shared/cast_picker_controller.dart';
 import '../shared/now_playing_controller.dart';
 import '../shared/now_playing_page.dart';
 import '../shared/now_playing_parts.dart';
@@ -120,7 +121,8 @@ class StudioNowPlayingView extends ConsumerWidget {
 }
 
 /// The chips row (`B-S30`: 10 below the title, 32 tall): the quality chip
-/// (opens Track info) and the output chip (opens Output). The quality chip
+/// (opens Track info) and the output chip (opens Output; the Cast device's
+/// name and icon while casting, WI-063). The quality chip
 /// is left out when the file's format is not one it names.
 class StudioNowPlayingChips extends ConsumerWidget {
   const StudioNowPlayingChips({super.key, required this.navigation});
@@ -132,8 +134,11 @@ class StudioNowPlayingChips extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final quality = ref.watch(nowPlayingQualityProvider);
     final output = ref.watch(nowPlayingOutputProvider);
+    final castTarget = ref.watch(nowPlayingCastTargetProvider);
     final qualityText = quality == null ? null : qualityLabel(l10n, quality);
-    final outputText = outputLabel(l10n, output);
+    final outputText = castTarget == null
+        ? outputLabel(l10n, output)
+        : l10n.nowPlayingOutputCast(castTarget.name);
     return Padding(
       padding: const EdgeInsets.only(
         top: NowPlayingMetrics.studioChipsTop,
@@ -161,13 +166,15 @@ class StudioNowPlayingChips extends ConsumerWidget {
                 ),
               StudioInfoChip(
                 key: const ValueKey('StudioNowPlayingChips.output'),
-                icon: switch (output.kind) {
-                  AudioOutputKind.wired ||
-                  AudioOutputKind.bluetooth => OffbeatIcons.headphones,
-                  AudioOutputKind.speaker => OffbeatIcons.smartphone,
-                  AudioOutputKind.usb ||
-                  AudioOutputKind.other => OffbeatIcons.speaker,
-                },
+                icon: castTarget != null
+                    ? castDeviceIcon(castTarget)
+                    : switch (output.kind) {
+                        AudioOutputKind.wired ||
+                        AudioOutputKind.bluetooth => OffbeatIcons.headphones,
+                        AudioOutputKind.speaker => OffbeatIcons.smartphone,
+                        AudioOutputKind.usb ||
+                        AudioOutputKind.other => OffbeatIcons.speaker,
+                      },
                 label: outputText,
                 semanticLabel: l10n.nowPlayingOutputLabel(outputText),
                 onPressed: navigation.openOutput,

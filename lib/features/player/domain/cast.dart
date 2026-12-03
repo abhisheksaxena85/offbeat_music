@@ -105,4 +105,88 @@ abstract interface class CastService {
 
   /// Stops casting and the receiver's playback. Nothing when not casting.
   Future<void> disconnect();
+
+  /// The receiver's own volume, 0–1, while connected; null otherwise
+  /// (WI-063).
+  double? get volume;
+
+  /// Every change of [volume].
+  Stream<double?> get volumeChanges;
+
+  /// Sets the receiver's volume to [value] (0–1). Nothing when not
+  /// connected.
+  Future<void> setVolume(double value);
+}
+
+/// What went wrong while casting, for the Output sheet to say (WI-063).
+sealed class CastProblem {
+  const CastProblem();
+}
+
+/// The phone has no Wi-Fi address for the receiver to fetch music from.
+final class CastNoWifi extends CastProblem {
+  const CastNoWifi();
+
+  @override
+  bool operator ==(Object other) => other is CastNoWifi;
+
+  @override
+  int get hashCode => (CastNoWifi).hashCode;
+
+  @override
+  String toString() => 'CastNoWifi()';
+}
+
+/// Android's Nearby devices permission (local network access, Android 17)
+/// was refused: nothing was sent to [device]; the phone plays on.
+final class CastAccessRefused extends CastProblem {
+  const CastAccessRefused(this.device);
+
+  final CastDevice device;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CastAccessRefused && other.device == device;
+
+  @override
+  int get hashCode => Object.hash(CastAccessRefused, device);
+
+  @override
+  String toString() => 'CastAccessRefused($device)';
+}
+
+/// [device] did not take the session (it refused, or never answered).
+final class CastConnectFailed extends CastProblem {
+  const CastConnectFailed(this.device);
+
+  final CastDevice device;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CastConnectFailed && other.device == device;
+
+  @override
+  int get hashCode => Object.hash(CastConnectFailed, device);
+
+  @override
+  String toString() => 'CastConnectFailed($device)';
+}
+
+/// The session with [device] ended without being asked to (the device was
+/// switched off, the Wi-Fi dropped, another phone took it over): the phone
+/// has the music back, paused.
+final class CastConnectionLost extends CastProblem {
+  const CastConnectionLost(this.device);
+
+  final CastDevice device;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CastConnectionLost && other.device == device;
+
+  @override
+  int get hashCode => Object.hash(CastConnectionLost, device);
+
+  @override
+  String toString() => 'CastConnectionLost($device)';
 }

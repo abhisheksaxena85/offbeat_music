@@ -1655,6 +1655,82 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get outputCastKindSpeaker => 'Wi-Fi speaker';
+
+  @override
+  String get outputCastKindScreen => 'Cast';
+
+  @override
+  String get outputCastConnecting => 'Connecting…';
+
+  @override
+  String get outputCastConnected => 'Connected';
+
+  @override
+  String get outputCastDisconnecting => 'Disconnecting…';
+
+  @override
+  String get outputCastHintConnect => 'Cast to this device';
+
+  @override
+  String get outputCastHintDisconnect => 'Stop casting';
+
+  @override
+  String get outputPhoneHint => 'Play on this phone';
+
+  @override
+  String get outputCastSearching => 'Looking for Cast devices on your Wi-Fi…';
+
+  @override
+  String get outputCastNoneFound =>
+      'No Cast devices found. Check that the phone and the device are on the same Wi-Fi.';
+
+  @override
+  String get outputCastNoWifi => 'Connect the phone to Wi-Fi to cast.';
+
+  @override
+  String get outputCastRefused =>
+      'Casting needs the Nearby devices permission. Allow it in Settings › Permissions.';
+
+  @override
+  String get outputCastOpenSettings => 'Open settings';
+
+  @override
+  String outputCastAsking(String device) {
+    return 'Offbeat needs Nearby devices to reach $device on your Wi-Fi.';
+  }
+
+  @override
+  String outputCastFailed(String device) {
+    return 'Couldn\'t connect to $device.';
+  }
+
+  @override
+  String outputCastLost(String device) {
+    return 'Lost connection to $device. The music is back on this phone, paused.';
+  }
+
+  @override
+  String outputCastVolume(String device) {
+    return 'Volume on $device';
+  }
+
+  @override
+  String nowPlayingOutputCast(String device) {
+    return '$device';
+  }
+
+  @override
+  String dockCastingTo(String device) {
+    return 'On $device';
+  }
+
+  @override
+  String carModeCastingTo(String device) {
+    return 'Car mode · On $device';
+  }
+
+  @override
   String get foldersPhone => 'Phone';
 
   @override

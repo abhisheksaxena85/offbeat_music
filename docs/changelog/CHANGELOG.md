@@ -4,6 +4,14 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — WI-063: Cast UI: devices in Output, casting state
+- Studio's **Output** sheet (S-37) now lists the Cast devices on the Wi-Fi under the phone's outputs, as the design draws them. A speaker shows as "Wi-Fi speaker", a TV or display as "Cast". Tap one to cast to it. Tap it again, or tap "This phone", to stop casting.
+- The device's row shows "Connecting…", then "Connected" with a check. While casting, the Output slider sets the **Cast device's own volume**.
+- The first time you cast on Android 17, Android asks for **Nearby devices before anything is sent**, and one line says why. If you refuse, the phone keeps playing, and the line explains how to allow it, with an "Open settings" button.
+- One line under the devices says what is going on: looking for devices, none found (with a hint to check the Wi-Fi), no Wi-Fi, couldn't connect, or lost connection. After a lost connection the music is back on the phone, paused. Screen readers hear this line when it changes.
+- While casting, the device's name shows on Now Playing's output chip, the Studio tab's Output tile, the mini-player ("Artist · On Living room") and Car mode ("Car mode · On Living room").
+- Tested with fake Cast devices, with screenshots of each state. A check on a real phone with a Cast device is listed for the owner.
+
 ### 2026-12-04 — WI-062: Cast engine: Google Cast session and local file server
 - Studio on Android can now play through a Google Cast device (Chromecast, Cast speakers, TVs). The app finds the devices and connects to them. It hands the queue, the song, the position, the play order, repeat, shuffle and speed to the device, and takes them back paused when casting ends. The device picker and casting screens come in WI-063.
 - While casting, the notification, lock screen, widgets and Now Playing all control the Cast device.

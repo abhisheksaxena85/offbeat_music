@@ -27,6 +27,12 @@ final class FakeCastService implements CastService {
   /// this is above 0).
   int searches = 0;
 
+  /// The volume the "receiver" has when it connects.
+  double receiverVolume = 0.5;
+  final volumes = <double>[];
+  double? _volume;
+  final _volumeChanges = StreamController<double?>.broadcast();
+
   List<CastDevice> _found = const [];
   final _foundChanges = StreamController<List<CastDevice>>.broadcast();
   final _changes = StreamController<CastSessionState>.broadcast();
@@ -74,7 +80,32 @@ final class FakeCastService implements CastService {
     if (next == _session) return;
     _session = next;
     _changes.add(next);
+    _setVolume(next.isConnected ? (_volume ?? receiverVolume) : null);
   }
+
+  void _setVolume(double? value) {
+    if (value == _volume) return;
+    _volume = value;
+    _volumeChanges.add(value);
+  }
+
+  @override
+  double? get volume => _volume;
+
+  @override
+  Stream<double?> get volumeChanges => _volumeChanges.stream;
+
+  @override
+  Future<void> setVolume(double value) async {
+    if (!_session.isConnected) return;
+    volumes.add(value);
+    _setVolume(value);
+  }
+
+  /// The session moves to [connection] with its device (e.g. the SDK's
+  /// `disconnecting` before off).
+  void receiverState(CastConnection connection) =>
+      _set(CastSessionState(connection, device: _session.device));
 
   @override
   Future<bool> connect(CastDevice device) async {
@@ -98,15 +129,20 @@ final class FakeCastService implements CastService {
   /// took it, Wi-Fi lost).
   void receiverEnded() => _set(CastSessionState.off);
 
+  /// Goes through `disconnecting` before off, as the app's service does.
   @override
   Future<void> disconnect() async {
     if (!_session.isActive) return;
     disconnects++;
+    _set(
+      CastSessionState(CastConnection.disconnecting, device: _session.device),
+    );
     _set(CastSessionState.off);
   }
 
   Future<void> dispose() async {
     await _foundChanges.close();
     await _changes.close();
+    await _volumeChanges.close();
   }
 }

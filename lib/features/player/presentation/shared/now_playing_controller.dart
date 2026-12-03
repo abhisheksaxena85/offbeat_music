@@ -19,9 +19,11 @@ import '../../../library/presentation/shared/album_quality.dart';
 import '../../../playlists/data/like_providers.dart';
 import '../../data/accent_providers.dart';
 import '../../data/audio_output_providers.dart';
+import '../../data/cast_providers.dart';
 import '../../data/playback_providers.dart';
 import '../../data/waveform_providers.dart';
 import '../../domain/audio_output.dart';
+import '../../domain/cast.dart';
 import '../../domain/lyric_lines.dart';
 import '../../domain/playback_progress.dart';
 import '../../domain/repeat_mode.dart';
@@ -353,6 +355,11 @@ NowPlayingQuality? nowPlayingQuality(Ref ref) {
 @riverpod
 AudioOutput nowPlayingOutput(Ref ref) =>
     ref.watch(currentAudioOutputProvider).value ?? AudioOutput.speaker;
+
+/// The Cast device music goes to, or null when it plays on the phone
+/// (WI-063): Studio's output chip, the Studio tab and Car mode name it.
+@riverpod
+CastDevice? nowPlayingCastTarget(Ref ref) => ref.watch(castTargetProvider);
 
 /// The current track's lyrics as lines (none while they load, for an item
 /// that is not a library track, and when the file has none).

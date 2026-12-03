@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.63 (Cast engine: Google Cast session, the phone's file server, playback handed to the receiver and back; ADR-013; WI-062 closed) · **Last updated:** 2026-12-04 · **Changed by:** WI-062
+**Version:** 1.64 (Cast UI: Cast devices in S-37 Output, connect before which Nearby devices is asked, the receiver's volume, casting shown on the chip, Studio tab, mini-player and Car mode; ADR-013; WI-063 closed) · **Last updated:** 2026-12-04 · **Changed by:** WI-063
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -662,10 +662,12 @@ lib/
                             Spectrum: file format v1, decode refuses other versions, sample(position) interpolated between frame
                             middles for a 60 fps animation)
                             WI-062 (ADR-013), casting (Android, Studio; the picker and UI are WI-063): domain/cast.dart (CastDevice,
-                            CastConnection, CastSessionState, CastService port), domain/cast_media_server.dart (CastMediaEntry,
+                            CastConnection, CastSessionState, CastService port; WI-063: volume / volumeChanges / setVolume, CastProblem:
+                            CastNoWifi, CastAccessRefused, CastConnectFailed, CastConnectionLost), domain/cast_media_server.dart (CastMediaEntry,
                             CastServedMedia, CastServerUnavailable, CastMediaServer port), domain/remote_player.dart (RemoteItem,
                             RemoteStatus, RemotePlayer port); data/chrome_cast_service.dart (ChromeCastService over flutter_chrome_cast:
-                            set up once, discovery with an active scan only while devices() is listened, connect / disconnect),
+                            set up once, discovery with an active scan only while devices() is listened, connect / disconnect; WI-063:
+                            the receiver's volume from each session event, setVolume through setDeviceVolume),
                             chrome_cast_remote_player.dart (ChromeCastRemotePlayer: queue load / append, seek keeping play state, rate),
                             channel_cast_media_server.dart (ChannelCastMediaServer, channel offbeat/cast_server), cast_engine.dart
                             (CastEngine implements PlaybackEngine: queue, play order, shuffle and repeat kept in Dart; the receiver
@@ -673,9 +675,13 @@ lib/
                             sent next load it again at the position; songs it cannot play passed over and reported once on
                             notCastable; volume ignored, speed = the receiver's rate), cast_handover.dart (CastHandover: on connected
                             starts the server and OffbeatAudioHandler.castTo(CastEngine), on any other state endCast() then stops the
-                            server; no Wi-Fi / permission refused → disconnect + problems), cast_providers.dart (+ .g.dart:
-                            castService, castSession, castDevices (watching it starts castHandover), castMediaServer,
-                            castRemotePlayer, castHandover). OffbeatAudioHandler: _engine = the CastEngine while casting, else the
+                            server; WI-063: connect(device) starts the server first (Android asks Nearby devices there, Wi-Fi
+                            checked) and only then asks the device; problems as CastProblems, once per attempt: no Wi-Fi, refused,
+                            the device not connecting, the connection lost (connected → off without `disconnecting`)),
+                            cast_providers.dart (+ .g.dart: castService, castSession, castTarget (the device while connecting or
+                            connected), castVolume, castAvailable, CastProblems (keepAlive: the latest problem, cleared by a new
+                            connect or once the sheet that told it closes), castDevices (watching it starts castHandover),
+                            castMediaServer, castRemotePlayer, castHandover). OffbeatAudioHandler: _engine = the CastEngine while casting, else the
                             phone's; castTo pauses the phone and hands queue, index, position, play order, repeat, shuffle and speed
                             over; endCast takes them back paused; audio focus, unplugged headphones and the pause between songs are
                             ignored while casting. PlaybackFailureCause.notCastable → PlaybackNotice.notCastable → "Skipped … the Cast
@@ -688,7 +694,18 @@ lib/
                             (+ .g.dart: screenAwake). S-37 Output (Studio, a sheet): shared/output_controller.dart (OutputRow, outputRowsOf,
                             outputRows, OutputActions setVolume / chooseAnotherDevice), shared/output_sheet.dart (OutputSheetPage,
                             OutputSheet), studio/studio_output_view.dart (B-S37: rows of the connected outputs, the one in use checked;
-                            "Choose another device" (not on the artboard); the phone's media volume slider; no cast rows, ADR-008). S-40
+                            "Choose another device" (not on the artboard); the phone's media volume slider). WI-063 (ADR-013): the
+                            Cast devices on the Wi-Fi as rows under the phone's outputs (CastDeviceRow, OutputRowFrame shared with
+                            OutputDeviceRow: speaker or screen by model, "Wi-Fi speaker" / "Cast", "Connecting…", "Connected"
+                            checked, "Disconnecting…"), one CastNoticeLine (searching, none found after 8 s with a Wi-Fi hint, the
+                            Nearby devices reason 300 ms into a tap, no Wi-Fi, refused with "Open settings" (MusicSource.openSettings),
+                            couldn't connect, lost connection), a live region; while casting the phone's rows stop casting and the
+                            slider sets the receiver's volume (20 steps); shared/cast_picker_controller.dart (+ .g.dart:
+                            CastPickerController (tap, playOnPhone, setVolume, openSettings), castRowsOf, castNoticeOf, CastRow,
+                            CastNotice, castDeviceIsSpeaker, castDeviceIcon). Watched only on a phone that can cast (castAvailable).
+                            Casting named elsewhere through nowPlayingCastTarget: Now Playing's output chip, the Studio tab's Output
+                            tile, Car mode's label ("Car mode · On …"), the Studio mini-player ("Artist · On …", DockTrack.castingTo in
+                            lib/app/shells). S-40
                             Car mode (Studio, a page above the shell, Up Next over it): shared/car_mode_page.dart (CarModePage: Now
                             Playing's frame and controller; keeps the screen on while open), studio/studio_car_mode_view.dart (B-S40:
                             title, progress, 96 / 136 / 96 transport shrinking to fit, Like, Up next; no voice search, ADR-008)
@@ -1071,3 +1088,4 @@ spikes/
 | 1.61 | 2026-12-03 | `history/ARCH-063-2026-12-03.md` (v1.60, as it was before this change) | WI-059 (WI-059 closed); ADR-011; owner answer 2026-12-03 (AC2 relaxed to < 15 s, recommended option) | Visualizer data: Kotlin `Spectrum.kt` (FFT, 24 bands, file v1) and `WaveformPlugin` methods `spectrum` / `cancelSpectrum` on a second worker (decode loops shared with `levels`; MP3 frames packed per buffer); Dart `domain/spectrum.dart`, `ChannelSpectrumSource`, `SpectrumCache` (`<app support>/spectra/`), `SpectrumScheduler`, `spectrum_providers.dart`; Storage size and Clear cache include spectra; JVM tests `player/SpectrumTest.kt` |
 | 1.62 | 2026-12-03 | `history/ARCH-064-2026-12-03.md` (v1.61, as it was before this change) | WI-060 (WI-060 closed); ADR-011, ADR-008; recommended options taken (bars in the accent as WI-060's scope and the artboard say, opacity by level, the play button's paused corners 19 px) | S-39 Visualizer in `features/player/presentation` (page, view, bars, motion, feed); `ShellScreens.visualizer` below each tab and below Now Playing (route totals 36 per Studio tab, 51 + 185); the Studio tab's Visualizer tile and Now Playing's fifth tool; four strings. No package added |
 | 1.63 | 2026-12-04 | `history/ARCH-065-2026-12-04.md` (v1.62, as it was before this change) | WI-062 (WI-062 closed); ADR-013, ADR-008; owner approvals 2026-12-04 (`android/app/build.gradle.kts`, `android/app/src/test/**`); owner instruction 2026-12-04 (recommended options taken) | Casting: `flutter_chrome_cast` 2.0.0; Kotlin `CastOptionsProvider`, `CastFileServer`, `CastFormats`, `CastServerPlugin`; Dart cast service, file-server channel, remote player, `CastEngine` behind `PlaybackEngine`, `CastHandover`, handler `castTo` / `endCast`; INTERNET, network state, Wi-Fi state and ACCESS_LOCAL_NETWORK permissions |
+| 1.64 | 2026-12-04 | `history/ARCH-066-2026-12-04.md` (v1.63, as it was before this change) | WI-063 (WI-063 closed); ADR-013, ADR-008; owner decisions 2026-12-04 (Nearby devices asked before connecting; the slider sets the Cast device's volume; approval for the cast service in `lib/features/player/**`); recommended option taken (owner rule): the mini-player in `lib/app/shells/` | Cast UI: `CastService` gains the receiver's volume; `CastHandover.connect` (server first, then the session) and typed `CastProblem`s; providers `castTarget`, `castVolume`, `castAvailable`, `CastProblems`; S-37 Cast rows, notice line and the receiver's volume (`cast_picker_controller.dart`); `nowPlayingCastTarget` on Now Playing's chip, the Studio tab, Car mode; `DockTrack.castingTo` on the Studio mini-player. No new package, no Kotlin change |

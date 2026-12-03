@@ -1,7 +1,9 @@
 // WI-044 session 1: Output (S-37, `B-S37-OutputDevice`), Studio only, in
 // the app on fakes (opened from Now Playing's output chip) and alone at
 // two phone sizes × two text sizes: the connected outputs with the one in
-// use checked, live; no cast targets (ADR-008); the phone's media volume;
+// use checked, live; no cast targets (Cast is not available in tests, as
+// on a phone without it; WI-063's `studio_output_cast_test.dart` has them);
+// the phone's media volume;
 // Close. Session 2: "Choose another device" opens Android's output switcher.
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';

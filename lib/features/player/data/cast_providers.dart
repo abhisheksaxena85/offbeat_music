@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../domain/cast.dart';
@@ -28,6 +30,55 @@ Stream<CastSessionState> castSession(Ref ref) async* {
   final service = ref.watch(castServiceProvider);
   yield service.session;
   yield* service.sessionChanges;
+}
+
+/// The device music goes to (or is about to go to), or null when it plays
+/// on the phone: Now Playing's output chip, the Studio tab, the mini-player
+/// and Car mode name it (WI-063).
+@Riverpod(keepAlive: true)
+CastDevice? castTarget(Ref ref) {
+  final session = ref.watch(castSessionProvider).value;
+  if (session == null) return null;
+  return switch (session.connection) {
+    CastConnection.connecting || CastConnection.connected => session.device,
+    CastConnection.off || CastConnection.disconnecting => null,
+  };
+}
+
+/// The receiver's volume (0–1) while connected; null otherwise (WI-063).
+@riverpod
+Stream<double?> castVolume(Ref ref) async* {
+  final service = ref.watch(castServiceProvider);
+  yield service.volume;
+  yield* service.volumeChanges;
+}
+
+/// Whether this phone can cast (Google Play services and Cast started);
+/// asks Cast to start (once).
+@riverpod
+Future<bool> castAvailable(Ref ref) => ref.watch(castServiceProvider).start();
+
+/// The latest casting problem, kept for the Output sheet until [clear]ed
+/// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the
+/// sheet was closed is still told when it opens (WI-063).
+@Riverpod(keepAlive: true)
+class CastProblems extends _$CastProblems {
+  @override
+  CastProblem? build() {
+    final subscription = ref
+        .watch(castHandoverProvider)
+        .problems
+        .listen((problem) => state = problem);
+    ref.onDispose(subscription.cancel);
+    return null;
+  }
+
+  void clear() => state = null;
+
+  /// Clears [problem] if it is still the latest (a newer one stays).
+  void forget(CastProblem problem) {
+    if (ref.mounted && identical(state, problem)) state = null;
+  }
 }
 
 /// The Cast receivers on the Wi-Fi; the search runs only while this is

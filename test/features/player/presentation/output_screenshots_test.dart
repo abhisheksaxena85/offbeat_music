@@ -4,7 +4,8 @@
 // (Studio Buds connected and in use, the volume at the artboard's 62 %,
 // 15 steps → 9 = 60 %), dark, on the artboards' 390 × 844 phone, over Now
 // Playing as WI-036's screenshots draw it, under the scrim (the artboard
-// draws a lone sleeve behind). No cast rows (ADR-008).
+// draws a lone sleeve behind). No cast rows: Cast is not available in
+// tests (WI-063's `cast_output_screenshots_test.dart` draws them).
 //
 // Always renders (and fails on layout errors). Writes the PNG (2× pixels)
 // only when asked:

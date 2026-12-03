@@ -98,6 +98,203 @@ final class CastSessionProvider
 
 String _$castSessionHash() => r'b372e96fe5d17689efae95e5095ade69ad5a1b57';
 
+/// The device music goes to (or is about to go to), or null when it plays
+/// on the phone: Now Playing's output chip, the Studio tab, the mini-player
+/// and Car mode name it (WI-063).
+
+@ProviderFor(castTarget)
+final castTargetProvider = CastTargetProvider._();
+
+/// The device music goes to (or is about to go to), or null when it plays
+/// on the phone: Now Playing's output chip, the Studio tab, the mini-player
+/// and Car mode name it (WI-063).
+
+final class CastTargetProvider
+    extends $FunctionalProvider<CastDevice?, CastDevice?, CastDevice?>
+    with $Provider<CastDevice?> {
+  /// The device music goes to (or is about to go to), or null when it plays
+  /// on the phone: Now Playing's output chip, the Studio tab, the mini-player
+  /// and Car mode name it (WI-063).
+  CastTargetProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'castTargetProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$castTargetHash();
+
+  @$internal
+  @override
+  $ProviderElement<CastDevice?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  CastDevice? create(Ref ref) {
+    return castTarget(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CastDevice? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CastDevice?>(value),
+    );
+  }
+}
+
+String _$castTargetHash() => r'8b2eb518cf8980f0d1fa4927de81e1c962243933';
+
+/// The receiver's volume (0–1) while connected; null otherwise (WI-063).
+
+@ProviderFor(castVolume)
+final castVolumeProvider = CastVolumeProvider._();
+
+/// The receiver's volume (0–1) while connected; null otherwise (WI-063).
+
+final class CastVolumeProvider
+    extends $FunctionalProvider<AsyncValue<double?>, double?, Stream<double?>>
+    with $FutureModifier<double?>, $StreamProvider<double?> {
+  /// The receiver's volume (0–1) while connected; null otherwise (WI-063).
+  CastVolumeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'castVolumeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$castVolumeHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<double?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<double?> create(Ref ref) {
+    return castVolume(ref);
+  }
+}
+
+String _$castVolumeHash() => r'252d5b27193b6024c76f5fe70d7b119fda97a48d';
+
+/// Whether this phone can cast (Google Play services and Cast started);
+/// asks Cast to start (once).
+
+@ProviderFor(castAvailable)
+final castAvailableProvider = CastAvailableProvider._();
+
+/// Whether this phone can cast (Google Play services and Cast started);
+/// asks Cast to start (once).
+
+final class CastAvailableProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether this phone can cast (Google Play services and Cast started);
+  /// asks Cast to start (once).
+  CastAvailableProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'castAvailableProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$castAvailableHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    return castAvailable(ref);
+  }
+}
+
+String _$castAvailableHash() => r'fbf4766386ea39520024d183f855a27678394173';
+
+/// The latest casting problem, kept for the Output sheet until [clear]ed
+/// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the
+/// sheet was closed is still told when it opens (WI-063).
+
+@ProviderFor(CastProblems)
+final castProblemsProvider = CastProblemsProvider._();
+
+/// The latest casting problem, kept for the Output sheet until [clear]ed
+/// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the
+/// sheet was closed is still told when it opens (WI-063).
+final class CastProblemsProvider
+    extends $NotifierProvider<CastProblems, CastProblem?> {
+  /// The latest casting problem, kept for the Output sheet until [clear]ed
+  /// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the
+  /// sheet was closed is still told when it opens (WI-063).
+  CastProblemsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'castProblemsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$castProblemsHash();
+
+  @$internal
+  @override
+  CastProblems create() => CastProblems();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(CastProblem? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<CastProblem?>(value),
+    );
+  }
+}
+
+String _$castProblemsHash() => r'74252bf38cfc01ed76ad867869717e15bfa690af';
+
+/// The latest casting problem, kept for the Output sheet until [clear]ed
+/// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the
+/// sheet was closed is still told when it opens (WI-063).
+
+abstract class _$CastProblems extends $Notifier<CastProblem?> {
+  CastProblem? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<CastProblem?, CastProblem?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<CastProblem?, CastProblem?>,
+              CastProblem?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The Cast receivers on the Wi-Fi; the search runs only while this is
 /// watched (the device picker is open). Watching it also starts the
 /// hand-over ([castHandoverProvider]): a session can only be started with

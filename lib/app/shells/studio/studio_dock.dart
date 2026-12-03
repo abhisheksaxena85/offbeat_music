@@ -34,6 +34,8 @@ import '../shared/shell_tabs.dart';
 ///   cross-fade to the new track, and the line under the title reads "Now
 ///   playing" in place of the artist until the shell clears it (owner
 ///   decision 2026-12-01; the artboard draws no such state).
+/// - **Casting** (WI-063): the line under the title reads "Artist · On
+///   Living room TV".
 /// - **Nothing queued** ([track] null): the tab bar only.
 ///
 /// The tabs share the bar's width; each is an icon in a 52 × 28 pill over
@@ -105,6 +107,15 @@ class StudioDock extends StatelessWidget {
 
   /// The tabs, in bar order.
   static final List<ShellTab> tabs = ShellTab.of(AppMode.studio);
+
+  /// The line under the title: the artist, and "On Living room TV" after
+  /// it while casting (WI-063).
+  static String artistLine(AppLocalizations l10n, DockTrack track) {
+    final device = track.castingTo;
+    if (device == null) return track.artist;
+    final casting = l10n.dockCastingTo(device);
+    return track.artist.isEmpty ? casting : '${track.artist} · $casting';
+  }
 
   /// Gap between the screen's sides and the dock (`kit.js`: 12).
   static const double sideMargin = OffbeatSpacing.s12;
@@ -389,7 +400,10 @@ class _OpenPlayerLink extends StatelessWidget {
       liveRegion: showTrackTitle,
       child: OffbeatPressable(
         onPressed: onPressed,
-        semanticLabel: l10n.discOpenPlayer(track.title, track.artist),
+        semanticLabel: l10n.discOpenPlayer(
+          track.title,
+          StudioDock.artistLine(l10n, track),
+        ),
         excludeChildSemantics: true,
         isLink: true,
         builder: (context, states) => FocusRing(
@@ -448,7 +462,7 @@ class _OpenPlayerLink extends StatelessWidget {
                             child: Text(
                               showTrackTitle
                                   ? l10n.dockNowPlaying
-                                  : track.artist,
+                                  : StudioDock.artistLine(l10n, track),
                               key: ValueKey(showTrackTitle),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
