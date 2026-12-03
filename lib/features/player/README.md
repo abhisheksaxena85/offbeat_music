@@ -199,3 +199,18 @@ item changes.
 |---|---|
 | `data/playback_notices.dart` (+ `.g.dart`) | `PlaybackNotice` (titles, stopped), `groupPlaybackFailures` (the handler's `failures` grouped: reports less than 400 ms apart make one notice), `playbackNoticesProvider` (keep-alive) |
 | `presentation/shared/playback_notice_slot.dart` | `PlaybackNoticeSlot`: the notice above the dock (`DockedShellFrame`) for 6 s, a newer one replacing it; `messageOf` picks one skipped / several skipped / nothing playable |
+
+## WI-058 — Bass boost, Wider stereo, Mono (ADR-011; session 1: services)
+
+| File | Holds |
+|---|---|
+| `domain/sound_effects.dart` | `SoundEffect` (`bassBoost` 600 / `widerStereo` 700 of 1000, owner decision), `DeviceEffects` (port: `available`, `apply(on)`), `SystemMono` (port: `isOn`, `openSettings`) |
+| `data/channel_device_effects.dart` | `ChannelDeviceEffects`: one per player, follows its `androidAudioSessionIdStream` (effects sent to each new session, the replaced one released), calls one at a time, only changes sent; channel `offbeat/effects` (`available`, `apply`, `release`, `state` debug readback; protocol in its doc comment) |
+| `data/channel_system_mono.dart` | `ChannelSystemMono`: same channel, `monoAudio`, `openAccessibilitySettings` |
+| `data/effects_providers.dart` (+ `.g.dart`) | `availableEffectsProvider` (none when the phone cannot be asked), `currentEffectsProvider` (the current output's `effectSettingProvider`), `effectsSyncProvider` (started by `equalizerSyncProvider` at start-up; plays the current output's effects on both players), `systemMonoProvider`, `monoAudioProvider` (invalidate to read again) |
+
+`audio_startup.dart` gives each of the two players its own `ChannelDeviceEffects`; `CrossfadePlayer.effects`, `CrossfadeEngine.effects` (both players as one), `OffbeatAudioHandler(effects:)`, `availableEffects`, `applyEffects(on)` (only effects the phone has).
+
+Kotlin: `android/.../player/EffectsPlugin.kt` (`BassBoost` and `Virtualizer` per audio session, availability probed on a generated session; `Settings.System` `master_mono`; Accessibility settings), added by `MainActivity`.
+
+Screens (session 2): S-50 (`studio_equalizer_view.dart`) shows `EqualizerValues.effects` — Bass boost, Wider stereo ("For headphones") — as an `OffbeatGroup` of switch rows between the summary and "Reset to flat", only for the effects the phone has (none: no group); `EqualizerPage` reads `availableEffectsProvider` / `currentEffectsProvider` and stores each switch for the current output. They play whether the equalizer is on or off. The Studio tab card and Settings' Equalizer row are unchanged (no room on `B-S14-Studio` / `B-S60-Settings`, WI-058 log).

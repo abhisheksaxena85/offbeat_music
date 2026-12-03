@@ -9,6 +9,7 @@ import '../domain/crossfade.dart';
 import '../domain/eq_band_mapping.dart';
 import '../domain/loudness.dart';
 import '../domain/playback_engine.dart';
+import '../domain/sound_effects.dart';
 import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
 import 'crossfade_engine.dart';
@@ -86,6 +87,10 @@ import 'sleep_timer.dart';
 ///   `AndroidEqualizer` in the player's audio pipeline), read at the
 ///   device's band frequencies ([EqBandMapping]); [equalizerMapping] tells
 ///   the screen how the device's bands sit in the seven-slot layout.
+/// - Effects (WI-058, ADR-011): [applyEffects] turns Bass boost and Wider
+///   stereo on or off ([DeviceEffects]: Android's `BassBoost` and
+///   `Virtualizer` on each player's audio session), only those the phone
+///   has ([availableEffects]); with crossfade, on both players.
 /// - Playback settings (WI-042, ADR-006), set by `playbackSettingsSync`:
 ///   [setSpeed] (0.5–2.0, pitch kept; [playbackState] carries it, so
 ///   positions move at that speed); [setNormaliseVolume]: each item's
@@ -119,6 +124,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     required this._preferences,
     DeviceEqualizer? equalizer,
     DeviceLoudness? loudness,
+    DeviceEffects? effects,
     CrossfadePlayer? secondPlayer,
     this.stallLimit = defaultStallLimit,
     this.songGap = defaultSongGap,
@@ -128,6 +134,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
        _firstEngine = engine,
        _firstEqualizer = equalizer,
        _firstLoudness = loudness,
+       _firstEffects = effects,
        _crossfade = secondPlayer == null
            ? null
            : CrossfadeEngine(
@@ -135,6 +142,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
                  engine,
                  equalizer: equalizer,
                  loudness: loudness,
+                 effects: effects,
                ),
                secondPlayer,
                timer: timer,
@@ -243,6 +251,12 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   DeviceEqualizer? get _equalizer =>
       _crossfade == null ? _firstEqualizer : _crossfade.equalizer;
   final DeviceEqualizer? _firstEqualizer;
+
+  /// The device's Bass boost and Wider stereo; null where there are none
+  /// (tests that do not need them). With crossfade, both players' as one.
+  DeviceEffects? get _effects =>
+      _crossfade == null ? _firstEffects : _crossfade.effects;
+  final DeviceEffects? _firstEffects;
 
   /// The mapping for [_equalizer], made once its bands are known.
   Future<EqBandMapping>? _equalizerMapping;
@@ -1041,6 +1055,24 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     }
     await equalizer.setEnabled(settings.enabled);
     _eqApplied = settings;
+  }
+
+  /// The effects this phone can play (WI-058); none without device effects.
+  /// Fails when the phone cannot be asked; the next read asks again.
+  Future<Set<SoundEffect>> get availableEffects =>
+      _effects?.available ?? Future.value(const {});
+
+  /// Turns the effects in [on] that the phone has on, and every other one
+  /// off (WI-058); with crossfade, on both players. Fails when the device
+  /// refuses (the next call tries again). Does nothing without device
+  /// effects.
+  Future<void> applyEffects(Set<SoundEffect> on) async {
+    final effects = _effects;
+    if (effects == null) return;
+    final played = on.isEmpty
+        ? const <SoundEffect>{}
+        : on.intersection(await effects.available);
+    await effects.apply(played);
   }
 
   /// Stops listening to the engine and releases it; a seek still waiting

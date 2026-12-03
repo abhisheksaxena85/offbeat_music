@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-058: Audio effects: Bass boost, Wider stereo, Mono
+- Studio's Equalizer now has **Bass boost** and **Wider stereo** ("For headphones") switches under the summary. Each is remembered for the output you play to (speaker, each pair of headphones), like the equalizer, and comes back when the app starts.
+- They use Android's own effects at fixed strengths (Bass boost 600 / 1000, Wider stereo 700 / 1000), on both players, so they keep playing through a crossfade. A switch only shows if the phone has that effect. They play whether the equalizer is on or off. "Reset to flat" leaves them as they are.
+- Playback settings now has **Mono audio**. Android has no mono setting for one app, so the row shows the phone's own Mono audio setting (on or off) and a tap opens Accessibility settings, where it is changed. The row updates when you come back. If the phone does not report the setting, the row is a plain link to Accessibility settings.
+- New Kotlin `EffectsPlugin` (channel `offbeat/effects`). Effect settings are stored under `settings.effectsByRoute` (ADR-011). Checked on the API 37 emulator; how it sounds on headphones is listed as a phone check.
+
 ### 2026-12-03 — WI-057: WAV tags: read RIFF INFO and ID3 chunks
 - Tagged WAV files now show their real title, artist, album, album artist, genre, year, track and disc numbers, and cover, instead of the file name, no artist and the folder name. The app reads both kinds of WAV tags (the `INFO` list and an embedded ID3 tag); when both are present the ID3 value wins. Accented text in older WAV tags (Latin-1) shows correctly.
 - WAV songs join the artist of the same name from your other files. WAVs by an artist with no other files form that artist's own entry (ADR-015). They are no longer all filed under one "unknown" artist.

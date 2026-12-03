@@ -1253,6 +1253,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pause when headphones disconnect';
 
   @override
+  String get playbackSettingsMono => 'Mono audio';
+
+  @override
+  String get playbackSettingsMonoHint => 'Opens Accessibility settings';
+
+  @override
   String get settingsLibrary => 'Library';
 
   @override
@@ -1550,6 +1556,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equalizerSummaryOff => 'Equalizer is off';
+
+  @override
+  String get equalizerBassBoost => 'Bass boost';
+
+  @override
+  String get equalizerWiderStereo => 'Wider stereo';
+
+  @override
+  String get equalizerWiderStereoBody => 'For headphones';
 
   @override
   String get equalizerReset => 'Reset to flat';

@@ -1,20 +1,24 @@
 // WI-041 session 2: the Equalizer (S-50 `B-S50-Equalizer`, Studio only) on
 // the app's fakes: the artboard's copy, presets, on / off, bands, reset and
-// the output link, each stored for the output music plays to now; no Bass
-// boost or Wider stereo (ADR-008); layouts at two phone sizes and two text
-// sizes; 48 px band targets. A 5-band device's bands in the seven slots
+// the output link, each stored for the output music plays to now; layouts
+// at two phone sizes and two text sizes; 48 px band targets. WI-058: Bass
+// boost and Wider stereo switches (until then hidden, ADR-008), stored per
+// output and played on the device; only the effects the phone has. A 5-band device's bands in the seven slots
 // (ADR-006). The iOS "Not available on iPhone" state is N/A (ADR-009).
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/design/components/controls/chips.dart';
+import 'package:offbeat_music/design/components/controls/rows.dart';
 import 'package:offbeat_music/design/theme/offbeat_theme.dart';
 import 'package:offbeat_music/features/player/domain/eq_band_mapping.dart';
 import 'package:offbeat_music/features/player/domain/eq_preset.dart';
+import 'package:offbeat_music/features/player/domain/sound_effects.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_controller.dart';
 import 'package:offbeat_music/features/player/presentation/shared/equalizer_page.dart';
 import 'package:offbeat_music/features/player/presentation/studio/studio_equalizer_view.dart';
 import 'package:offbeat_music/features/settings/data/settings_providers.dart';
+import 'package:offbeat_music/features/settings/domain/effect_settings.dart';
 import 'package:offbeat_music/features/settings/domain/eq_settings.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
@@ -23,8 +27,12 @@ import '../../../library/presentation/library_app.dart';
 
 const String _location = '/x/studio/equalizer';
 
-Future<LibraryApp> _open(WidgetTester tester) async {
+Future<LibraryApp> _open(
+  WidgetTester tester, {
+  Set<SoundEffect>? phoneHas,
+}) async {
   final s = await LibraryApp.launch(tester, AppMode.studio);
+  if (phoneHas != null) s.app.effects.has = phoneHas;
   s.router.go(_location);
   await s.settleData();
   expect(find.byType(EqualizerPage), findsOneWidget);
@@ -46,8 +54,10 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 Finder _chip(String label) => find.widgetWithText(OffbeatChip, label);
 
+Finder _effect(String label) => find.widgetWithText(OffbeatSwitchRow, label);
+
 void main() {
-  testWidgets("the artboard's copy; no Bass boost or Wider stereo (ADR-008)", (
+  testWidgets("the artboard's copy, with the effect switches (WI-058)", (
     tester,
   ) async {
     setScreen(tester, const Size(390, 844), 1);
@@ -68,8 +78,71 @@ void main() {
     }
     expect(find.text('Equalizer is off'), findsOneWidget);
     expect(find.text('Reset to flat'), findsOneWidget);
-    expect(find.text('Wider stereo'), findsNothing);
+    // Under the summary, above Reset: Bass boost, then Wider stereo with
+    // its sub-line; both off on a fresh output.
+    expect(_effect('Bass boost'), findsOneWidget);
+    expect(_effect('Wider stereo'), findsOneWidget);
+    expect(find.text('For headphones'), findsOneWidget);
+    double top(Finder f) => tester.getTopLeft(f).dy;
+    expect(
+      top(find.text('Equalizer is off')),
+      lessThan(top(_effect('Bass boost'))),
+    );
+    expect(top(_effect('Bass boost')), lessThan(top(_effect('Wider stereo'))));
+    expect(
+      top(_effect('Wider stereo')),
+      lessThan(top(find.text('Reset to flat'))),
+    );
+    for (final label in ['Bass boost', 'Wider stereo']) {
+      expect(tester.widget<OffbeatSwitchRow>(_effect(label)).value, isFalse);
+      expect(tester.getSize(_effect(label)).height, greaterThanOrEqualTo(56));
+    }
+  });
+
+  testWidgets('an effect switch is stored for the output and played', (
+    tester,
+  ) async {
+    final s = await _open(tester);
+    await _tap(tester, _effect('Bass boost'));
+    expect(
+      s.container.read(effectSettingProvider('speaker')),
+      const EffectSettings(bassBoost: true),
+    );
+    expect(
+      tester.widget<OffbeatSwitchRow>(_effect('Bass boost')).value,
+      isTrue,
+    );
+    await LibraryApp.settle(tester);
+    expect(s.app.effects.on, {SoundEffect.bassBoost});
+
+    await _tap(tester, _effect('Wider stereo'));
+    await _tap(tester, _effect('Bass boost'));
+    expect(
+      s.container.read(effectSettingProvider('speaker')),
+      const EffectSettings(widerStereo: true),
+    );
+    await LibraryApp.settle(tester);
+    expect(s.app.effects.on, {SoundEffect.widerStereo});
+    // The equalizer is untouched, and Reset to flat leaves the effects.
+    expect(_speaker(s), EqSettings.initial);
+    await _tap(tester, find.text('Reset to flat'));
+    expect(
+      s.container.read(effectSettingProvider('speaker')),
+      const EffectSettings(widerStereo: true),
+    );
+  });
+
+  testWidgets('only the effects the phone has are shown', (tester) async {
+    await _open(tester, phoneHas: {SoundEffect.bassBoost});
+    expect(_effect('Bass boost'), findsOneWidget);
+    expect(_effect('Wider stereo'), findsNothing);
     expect(find.text('For headphones'), findsNothing);
+  });
+
+  testWidgets('a phone with neither shows no effect group', (tester) async {
+    await _open(tester, phoneHas: {});
+    expect(find.byType(OffbeatSwitchRow), findsNothing);
+    expect(find.text('Reset to flat'), findsOneWidget);
   });
 
   testWidgets('a preset is stored for the speaker and turns it on', (
@@ -170,6 +243,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(reset.hitTestable(), findsOneWidget);
+        expect(_effect('Wider stereo').hitTestable(), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

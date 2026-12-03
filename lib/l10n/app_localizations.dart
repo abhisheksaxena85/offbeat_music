@@ -1990,6 +1990,18 @@ abstract class AppLocalizations {
   /// **'Pause when headphones disconnect'**
   String get playbackSettingsPauseOnDisconnect;
 
+  /// B-S51 row (WI-058, ADR-011): shows whether the phone's own Mono audio (Accessibility settings) is on; tapping opens Accessibility settings, as Android has no per-app mono.
+  ///
+  /// In en, this message translates to:
+  /// **'Mono audio'**
+  String get playbackSettingsMono;
+
+  /// B-S51 Mono audio row, read by screen readers: what a tap does (the phone's setting, for every app).
+  ///
+  /// In en, this message translates to:
+  /// **'Opens Accessibility settings'**
+  String get playbackSettingsMonoHint;
+
   /// S-60 caption above Music folders and Scan for new music.
   ///
   /// In en, this message translates to:
@@ -2499,6 +2511,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Equalizer is off'**
   String get equalizerSummaryOff;
+
+  /// B-S50 switch under the summary (WI-058): Android's bass boost effect on the sound, kept per output. Shown only when the phone has the effect.
+  ///
+  /// In en, this message translates to:
+  /// **'Bass boost'**
+  String get equalizerBassBoost;
+
+  /// B-S50 switch (WI-058): Android's virtualizer, which widens the stereo image, kept per output. Shown only when the phone has the effect.
+  ///
+  /// In en, this message translates to:
+  /// **'Wider stereo'**
+  String get equalizerWiderStereo;
+
+  /// B-S50 line under Wider stereo: where the effect is heard best.
+  ///
+  /// In en, this message translates to:
+  /// **'For headphones'**
+  String get equalizerWiderStereoBody;
 
   /// B-S50 button: sets every band to 0 dB (the Flat preset).
   ///

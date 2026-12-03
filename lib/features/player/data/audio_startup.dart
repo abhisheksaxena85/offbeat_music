@@ -5,6 +5,7 @@ import '../domain/audio_focus.dart';
 import 'android_device_equalizer.dart';
 import 'android_device_loudness.dart';
 import 'audio_session_focus.dart';
+import 'channel_device_effects.dart';
 import 'channel_source_availability.dart';
 import 'crossfade_engine.dart';
 import 'just_audio_engine.dart';
@@ -46,7 +47,8 @@ AudioServiceConfig offbeatAudioServiceConfig({
 /// Sets the audio session up for music and starts the background audio
 /// service with the app's handler (two just_audio players, each with the
 /// device's equalizer (WI-041) and loudness enhancer (WI-042, "Normalise
-/// volume") in its own audio pipeline: the second one plays only while
+/// volume") in its own audio pipeline and Bass boost / Wider stereo on its
+/// own audio session (WI-058): the second one plays only while
 /// crossfade is on (WI-043); the source check, the audio focus and the
 /// user's interruption settings). Call once, before the first frame.
 Future<OffbeatAudioHandler> startOffbeatAudio({
@@ -60,17 +62,23 @@ Future<OffbeatAudioHandler> startOffbeatAudio({
       final loudness = AndroidDeviceLoudness();
       final secondEqualizer = AndroidDeviceEqualizer();
       final secondLoudness = AndroidDeviceLoudness();
+      final player = _player(equalizer, loudness);
+      final secondPlayer = _player(secondEqualizer, secondLoudness);
       return OffbeatAudioHandler(
-        JustAudioEngine(player: _player(equalizer, loudness)),
+        JustAudioEngine(player: player),
         ChannelSourceAvailability(),
         focus: focus,
         preferences: preferences,
         equalizer: equalizer,
         loudness: loudness,
+        effects: ChannelDeviceEffects(player.androidAudioSessionIdStream),
         secondPlayer: CrossfadePlayer(
-          JustAudioEngine(player: _player(secondEqualizer, secondLoudness)),
+          JustAudioEngine(player: secondPlayer),
           equalizer: secondEqualizer,
           loudness: secondLoudness,
+          effects: ChannelDeviceEffects(
+            secondPlayer.androidAudioSessionIdStream,
+          ),
         ),
       );
     },

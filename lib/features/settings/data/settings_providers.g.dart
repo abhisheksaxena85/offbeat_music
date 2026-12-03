@@ -1078,6 +1078,113 @@ abstract class _$EqSetting extends $Notifier<EqSettings> {
   }
 }
 
+/// "Bass boost" and "Wider stereo" of one output route (WI-058).
+
+@ProviderFor(EffectSetting)
+final effectSettingProvider = EffectSettingFamily._();
+
+/// "Bass boost" and "Wider stereo" of one output route (WI-058).
+final class EffectSettingProvider
+    extends $NotifierProvider<EffectSetting, EffectSettings> {
+  /// "Bass boost" and "Wider stereo" of one output route (WI-058).
+  EffectSettingProvider._({
+    required EffectSettingFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'effectSettingProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$effectSettingHash();
+
+  @override
+  String toString() {
+    return r'effectSettingProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  EffectSetting create() => EffectSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(EffectSettings value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<EffectSettings>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EffectSettingProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$effectSettingHash() => r'e2ebb4fb635209b0802ce8a5fd4eddd33673861e';
+
+/// "Bass boost" and "Wider stereo" of one output route (WI-058).
+
+final class EffectSettingFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          EffectSetting,
+          EffectSettings,
+          EffectSettings,
+          EffectSettings,
+          String
+        > {
+  EffectSettingFamily._()
+    : super(
+        retry: null,
+        name: r'effectSettingProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// "Bass boost" and "Wider stereo" of one output route (WI-058).
+
+  EffectSettingProvider call(String routeId) =>
+      EffectSettingProvider._(argument: routeId, from: this);
+
+  @override
+  String toString() => r'effectSettingProvider';
+}
+
+/// "Bass boost" and "Wider stereo" of one output route (WI-058).
+
+abstract class _$EffectSetting extends $Notifier<EffectSettings> {
+  late final _$args = ref.$arg as String;
+  String get routeId => _$args;
+
+  EffectSettings build(String routeId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<EffectSettings, EffectSettings>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<EffectSettings, EffectSettings>,
+              EffectSettings,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// Sleep timer "Custom" length in minutes.
 
 @ProviderFor(SleepTimerCustomMinutesSetting)

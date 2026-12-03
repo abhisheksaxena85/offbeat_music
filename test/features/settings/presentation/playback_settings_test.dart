@@ -1,6 +1,7 @@
 // WI-042 session 2: Studio's Playback settings (S-51
 // `B-S51-PlaybackSettings`) on the app's fakes: the copy (Crossfade waits
-// for WI-043; Mono and Quality hidden, ADR-008), every control stored at
+// for WI-043; Quality hidden, ADR-008; Mono audio shows the phone's own
+// setting and opens Accessibility settings since WI-058), every control stored at
 // once and reaching playback (speed, normalise, gapless on the fake engine
 // through `playbackSettingsSyncProvider`), Back. Simple has no S-51: its
 // switches on Settings reach playback too. Layouts at two phone sizes and
@@ -17,6 +18,7 @@ import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 import 'package:offbeat_music/features/settings/presentation/shared/playback_settings_page.dart';
 import 'package:offbeat_music/features/settings/presentation/shared/settings_page.dart';
+import 'package:offbeat_music/features/settings/presentation/studio/studio_playback_settings_view.dart';
 
 import 'settings_app.dart';
 
@@ -77,6 +79,7 @@ void main() {
       'When something interrupts',
       'Resume after a call',
       'Pause when headphones disconnect',
+      'Mono audio',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
@@ -84,7 +87,8 @@ void main() {
     expect(top('Playback'), lessThan(top('Crossfade')));
     expect(top('Crossfade'), lessThan(top('Gapless playback')));
     expect(top('Gapless playback'), lessThan(top('Normalise volume')));
-    expect(top('Normalise volume'), lessThan(top('Speed')));
+    expect(top('Normalise volume'), lessThan(top('Mono audio')));
+    expect(top('Mono audio'), lessThan(top('Speed')));
     expect(top('Speed'), lessThan(top('When something interrupts')));
     expect(
       top('Resume after a call'),
@@ -94,8 +98,8 @@ void main() {
     // read "Off".
     expect(find.text('Off'), findsNWidgets(2));
     expect(_slider(tester).value, 0);
-    // Not built here: Mono, Quality (ADR-008).
-    for (final text in ['Mono audio', 'Quality', 'Streaming', 'Downloads']) {
+    // Not built here: Quality (ADR-008).
+    for (final text in ['Quality', 'Streaming', 'Downloads']) {
       expect(find.text(text), findsNothing, reason: text);
     }
     // Defaults: gapless on, normalise off (owner decision 2026-11-30),
@@ -237,6 +241,71 @@ void main() {
     expect(store.pauseOnHeadphonesDisconnect, isFalse);
   });
 
+  group('Mono audio (WI-058, ADR-011)', () {
+    Finder mono() => find.byType(PlaybackMonoRow);
+
+    testWidgets('shows the phone\'s setting and opens Accessibility '
+        'settings; reads it again on return', (tester) async {
+      final s = await _open(tester);
+      await tester.ensureVisible(mono());
+      await tester.pumpAndSettle();
+      expect(tester.widget<PlaybackMonoRow>(mono()).value, isFalse);
+      expect(tester.getSize(mono()).height, greaterThanOrEqualTo(56));
+      expect(
+        tester.getSemantics(mono()),
+        isSemantics(
+          label: 'Mono audio',
+          hint: 'Opens Accessibility settings',
+          isLink: true,
+          hasToggledState: true,
+          isToggled: false,
+          hasTapAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          isEnabled: true,
+        ),
+      );
+
+      await tester.tap(mono());
+      await s.settleData();
+      expect(s.app.mono.opened, 1);
+      expect(
+        s.container.read(settingsRepositoryProvider).normaliseVolume,
+        isFalse,
+        reason: 'nothing stored by the app',
+      );
+
+      // Turned on in Accessibility settings; the app comes back.
+      s.app.mono.state = true;
+      for (final state in const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await s.settleData();
+      expect(tester.widget<PlaybackMonoRow>(mono()).value, isTrue);
+    });
+
+    testWidgets('a phone that does not tell: a row that opens the settings', (
+      tester,
+    ) async {
+      final s = await LibraryApp.launch(tester, AppMode.studio);
+      s.app.mono.state = null;
+      s.router.go(_playback);
+      await s.settleData();
+      expect(mono(), findsNothing);
+      final row = find.widgetWithText(OffbeatNavRow, 'Mono audio');
+      await _tap(tester, row);
+      await s.settleData();
+      expect(s.app.mono.opened, 1);
+    });
+  });
+
   testWidgets('Back returns to Settings', (tester) async {
     final s = await _open(tester);
     await tester.tap(find.bySemanticsLabel('Back'));
@@ -277,6 +346,7 @@ void main() {
           'Normalise volume',
           '1.5×',
           'Pause when headphones disconnect',
+          'Mono audio',
         ]) {
           final target = find.text(text);
           await tester.ensureVisible(target);

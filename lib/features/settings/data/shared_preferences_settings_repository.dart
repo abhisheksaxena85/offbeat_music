@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../library/domain/folder.dart';
 import '../../library/domain/library_sort.dart';
+import '../domain/effect_settings.dart';
 import '../domain/eq_settings.dart';
 import '../domain/fixed_accent.dart';
 import '../domain/settings_repository.dart';
@@ -32,6 +33,10 @@ abstract final class SettingsKeys {
   /// One JSON object for every route:
   /// `{"<route id>": {"enabled": bool, "preset": String|null, "gains": [7 numbers]}}`.
   static const String eqByRoute = 'settings.eqByRoute';
+
+  /// One JSON object for every route (WI-058):
+  /// `{"<route id>": {"bassBoost": bool, "widerStereo": bool}}`.
+  static const String effectsByRoute = 'settings.effectsByRoute';
   static const String sleepTimerCustomMinutes =
       'settings.sleepTimerCustomMinutes';
   static const String sleepTimerFadeOut = 'settings.sleepTimerFadeOut';
@@ -248,6 +253,32 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
   }
 
   @override
+  EffectSettings effectsFor(String routeId) {
+    _checkRouteId(routeId);
+    return _effectsFromJsonOrNull(
+          _readJsonMap(SettingsKeys.effectsByRoute)[routeId],
+        ) ??
+        EffectSettings.initial;
+  }
+
+  @override
+  Future<void> setEffectsFor(String routeId, EffectSettings effects) {
+    _checkRouteId(routeId);
+    // Entries that cannot be read back are dropped, as for the equalizer.
+    final routes = <String, Object?>{
+      for (final MapEntry(:key, :value) in _readJsonMap(
+        SettingsKeys.effectsByRoute,
+      ).entries)
+        if (_effectsFromJsonOrNull(value) != null) key: value,
+      routeId: {
+        'bassBoost': effects.bassBoost,
+        'widerStereo': effects.widerStereo,
+      },
+    };
+    return _writeString(SettingsKeys.effectsByRoute, jsonEncode(routes));
+  }
+
+  @override
   int get sleepTimerCustomMinutes {
     final raw = _prefs.get(SettingsKeys.sleepTimerCustomMinutes);
     return raw is int && _sleepMinutesValid(raw)
@@ -396,8 +427,12 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
     }
   }
 
-  Map<String, Object?> _readEqMap() {
-    final raw = _prefs.get(SettingsKeys.eqByRoute);
+  Map<String, Object?> _readEqMap() => _readJsonMap(SettingsKeys.eqByRoute);
+
+  /// The JSON object stored under [key]; empty when there is none or it
+  /// cannot be read.
+  Map<String, Object?> _readJsonMap(String key) {
+    final raw = _prefs.get(key);
     if (raw is! String) return const {};
     try {
       final decoded = jsonDecode(raw);
@@ -406,6 +441,12 @@ final class SharedPreferencesSettingsRepository implements SettingsRepository {
       return const {};
     }
   }
+
+  static EffectSettings? _effectsFromJsonOrNull(Object? json) => switch (json) {
+    {'bassBoost': final bool bassBoost, 'widerStereo': final bool wide} =>
+      EffectSettings(bassBoost: bassBoost, widerStereo: wide),
+    _ => null,
+  };
 
   static EqSettings _eqFromJson(Object? json) =>
       _eqFromJsonOrNull(json) ?? EqSettings.initial;

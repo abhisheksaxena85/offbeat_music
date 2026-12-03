@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' show ThemeMode;
 
 import '../../library/domain/library_sort.dart';
+import 'effect_settings.dart';
 import 'eq_settings.dart';
 import 'fixed_accent.dart';
 import 'settings_values.dart';
@@ -96,6 +97,13 @@ abstract interface class SettingsRepository {
   /// [routeId] is empty.
   EqSettings eqFor(String routeId);
   Future<void> setEqFor(String routeId, EqSettings eq);
+
+  /// "Bass boost" and "Wider stereo" for the output route [routeId]
+  /// (WI-058), kept with its equalizer; a route never set has
+  /// [EffectSettings.initial]. Throws [ArgumentError] when [routeId] is
+  /// empty.
+  EffectSettings effectsFor(String routeId);
+  Future<void> setEffectsFor(String routeId, EffectSettings effects);
 
   // Sleep timer (S-36, Studio) -----------------------------------------------
 

@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.59 (WAV tags read by the scan; WAV songs join artists by name, `MediaSource.wav`, ADR-015; schema v7; Kotlin JVM unit tests; WI-057 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-057
+**Version:** 1.60 (Bass boost and Wider stereo on both players' audio sessions, kept per output; Mono audio row shows the system setting; Kotlin `EffectsPlugin`, ADR-011; WI-058 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-058
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -562,9 +562,20 @@ lib/
                             just_audio player with its own AndroidDeviceEqualizer and AndroidDeviceLoudness; OffbeatMediaItems albumId /
                             discNumber / trackNumber extras + albumPlaceOf; playbackSettingsSync also plays crossfade (Studio: stored
                             length; Simple: the default 6 s). Device check: test/features/player/device/crossfade_harness.dart
+      domain/ + data/       WI-058 (Bass boost, Wider stereo, Mono; ADR-011): domain/sound_effects.dart (SoundEffect: bassBoost 600,
+                            widerStereo 700 of 1000; DeviceEffects port: available, apply(on); SystemMono port: isOn, openSettings);
+                            data/channel_device_effects.dart (ChannelDeviceEffects, one per player: follows its androidAudioSessionIdStream,
+                            sends the effects to each new session and releases the replaced one, one call at a time, only changes;
+                            state() debug readback); data/channel_system_mono.dart (ChannelSystemMono); CrossfadePlayer.effects,
+                            CrossfadeEngine.effects (both players as one), OffbeatAudioHandler(effects:), availableEffects, applyEffects
+                            (only what the phone has); audio_startup.dart gives each player its own ChannelDeviceEffects;
+                            effects_providers.dart (+ .g.dart): availableEffects, currentEffects (effectSettingProvider of the equalizer's
+                            output), effectsSync (started by equalizerSync, so at appReady before playback; a container listener),
+                            systemMono, monoAudio (invalidated on app resume by S-51)
       presentation/         WI-041: S-50 Equalizer (Studio only): shared/equalizer_controller.dart (slots, labels, edits, summary),
                             shared/equalizer_page.dart (EqualizerPage, route S-50 in shell_routes.dart), studio/studio_equalizer_view.dart
-                            (B-S50-Equalizer; no Bass boost / Wider stereo, ADR-008; band fills text-2, §2.2)
+                            (B-S50-Equalizer; band fills text-2, §2.2; WI-058: Bass boost / Wider stereo switch rows for the effects the phone
+                            has, between the summary and Reset; they play whether the equalizer is on or off)
       presentation/         WI-040: S-14 Studio tab (Studio only): shared/studio_hub_page.dart (StudioHubPage: live crossfade, speed,
                             sleep timer and output; WI-041: the current output's equalizer curve and "<preset>, for <output>"; links below /x/studio to S-50,
                             S-51, S-36, S-37, S-40), studio/studio_hub_view.dart (B-S14-Studio: StudioHubView, StudioHubEqCard,
@@ -654,11 +665,13 @@ lib/
                             (libraryListIn / librarySortsIn / libraryLayoutIn, keys settings.libraryList.<mode>, settings.librarySorts.<mode>
                             as JSON, settings.libraryLayout.<mode>), read and written by LibraryController (no provider of their own)
       domain/               AppMode, AccentSource, SleeveCorners (settings_values), FixedAccent (four B-S61 swatches; light = HCT tone 40),
-                            EqSettings (enabled, preset id, 7 gains; initial = off, Flat), SettingsRepository (typed getter + setter per setting),
+                            EqSettings (enabled, preset id, 7 gains; initial = off, Flat), EffectSettings (WI-058: bassBoost, widerStereo;
+                            initial = both off), SettingsRepository (typed getter + setter per setting),
                             SettingsDefaults (from the artboards and owner decisions), SettingsLimits, SettingsWriteException
       data/                 SharedPreferencesSettingsRepository + SettingsKeys (`settings.<name>`; enums by name, EQ per route as one JSON key,
                             folders as sorted lists); settings_providers.dart: settingsRepositoryProvider (throws unless overridden with the
-                            loaded store) and one keep-alive Notifier per setting, eqSettingProvider(routeId) a family; generated .g.dart;
+                            loaded store) and one keep-alive Notifier per setting, eqSettingProvider(routeId) a family (WI-058:
+                            effectSettingProvider(routeId), key `settings.effectsByRoute`, one JSON object per route); generated .g.dart;
                             WI-039: lastScanAt (`settings.lastScanAt`, ISO UTC, LastScanAtSetting), domain/app_version.dart (offbeatVersion,
                             tested against pubspec), SleeveCorners.scale, FixedAccent.palette
       presentation/         WI-039 (README): shared/ settings_controller.dart (settingsNow, SettingsScan: "Scan for new music", the rows'
@@ -671,7 +684,8 @@ lib/
                             playback_settings_page.dart (PlaybackSettingsPage at `playback`, Studio); simple/ SimpleSettingsView (A-S60);
                             studio/ StudioSettingsView (B-S60), StudioAppearanceView (B-S61), StudioPlaybackSettingsView (B-S51: WI-043
                             Crossfade slider Off–12 s (0 = off, the length kept), gapless, normalise, speed steps 0.75× / Normal / 1.25× /
-                            1.5×, interruptions; no mono or Quality, ADR-008). SettingsDefaults.crossfadeEnabled = false (ADR-006, WI-043)
+                            1.5×, interruptions; no Quality, ADR-008; WI-058: Mono audio row (PlaybackMonoRow) with the system setting, opens
+                            Accessibility settings, read again on app resume). SettingsDefaults.crossfadeEnabled = false (ADR-006, WI-043)
     widgets/                WI-050 (README): home-screen widgets' data bridge (S-71; the widgets are native, Android host below).
       domain/               widget_snapshot.dart: WidgetTrack, WidgetSnapshot (song or none, play / pause, progress 0–1, accent / accent-light
                             / on-accent ARGB, Studio, up to 3 up next), WidgetKeys (store keys the Kotlin side reads), WidgetSizes (432 / 108 px)
@@ -801,7 +815,7 @@ android/app/src/main/
   kotlin/com/invospec/offbeatmusic/   (package com.invospec.offbeatmusic since WI-053; widget actions
                             com.invospec.offbeatmusic.widgets.PLAY_PAUSE / NEXT / PREVIOUS)
     MainActivity.kt         extends AudioServiceActivity (one engine shared with the audio service, WI-024); configureFlutterEngine adds
-                            MusicLibraryPlugin and SourceCheckPlugin (WI-036: and WaveformPlugin; WI-044: OutputPlugin, ScreenPlugin) (the app's own plugins cannot be registered otherwise);
+                            MusicLibraryPlugin and SourceCheckPlugin (WI-036: and WaveformPlugin; WI-044: OutputPlugin, ScreenPlugin; WI-058: EffectsPlugin) (the app's own plugins cannot be registered otherwise);
                             BUG-004: getInitialRoute() = the whole offbeat:// URI (audio_service creates its engine with it on a cold
                             start); onCreate pushes it as route information when the activity attaches to an engine already running;
                             not for a relaunch from Recents (FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY). onNewIntent: Flutter's own push
@@ -812,6 +826,11 @@ android/app/src/main/
                             Simple; redrawAll), WidgetActionReceiver.kt (play-pause / next / previous → KeyEvent to audio_service's
                             MediaButtonReceiver while the engine is up; else redraw, buttons then open Now Playing)
     player/
+      EffectsPlugin.kt      WI-058 (ADR-011): channel offbeat/effects: available (queryEffects + getStrengthSupported on a generated
+                            session, once), apply(session, bassBoost, widerStereo strengths; 0 releases), release, state (debug
+                            readback; also logged, tag OffbeatEffects); BassBoost and Virtualizer (deprecated API 35, kept in four
+                            helpers) per audio session, priority 0; monoAudio (Settings.System master_mono; null on SecurityException);
+                            openAccessibilitySettings. API 37 emulator: both effects available, master_mono readable
       OutputPlugin.kt       WI-044: channel offbeat/output (+ events offbeat/output_volume): STREAM_MUSIC volume (a Settings.System
                             content observer sends changes); showSwitcher: MediaRouter2.showSystemOutputSwitcher() on API 34+, System UI's
                             media output dialog broadcast on 31+, Settings' media output panel on 30, Bluetooth settings last; answers
@@ -977,3 +996,4 @@ spikes/
 | 1.57 | 2026-12-03 | `history/ARCH-059-2026-12-03.md` (v1.56, as it was before this change) | WI-053 (WI-053 closed); ADR-001, ADR-009; owner answer 2026-12-03 (FEAT-002 Q3: `com.invospec.offbeatmusic`, Offbeat); owner instruction: no questions, recommended options taken | Identity: application id / namespace `com.invospec.offbeatmusic`, label Offbeat, Kotlin sources moved to `kotlin/com/invospec/offbeatmusic/` (widget actions and `OffbeatWidgetProviders` names follow); launcher icon from the S-01 mark (adaptive with themed layer, legacy PNGs, 512 px Play icon) and `assets/branding/`; release signing from an optional `android/key.properties`; README rewritten. Native splash hold tried and removed (BUG-016) |
 | 1.58 | 2026-12-03 | `history/ARCH-060-2026-12-03.md` (v1.57, as it was before this change) | WI-056 (WI-056 closed); ADR-007; owner decision 2026-12-03 (remove if unused) | Dependency `cupertino_icons` 1.0.9 removed from `pubspec.yaml` (no `CupertinoIcons` use in `lib/` or `test/`); its 848-byte font no longer ships in the bundle. No code change |
 | 1.59 | 2026-12-03 | `history/ARCH-061-2026-12-03.md` (v1.58, as it was before this change) | WI-057 (WI-057 closed); ADR-004, ADR-005, ADR-010, ADR-015 (new, owner 2026-12-03: "Artists by name"); owner instruction 2026-12-02 (recommended options: Kotlin JVM tests) | WAV tags read by the scan: Kotlin `WavTags.kt`, `Id3v2.kt` (ID3v2 walker moved out of `ReplayGainTags`), `TagBytes.kt`; `readFiles` takes `wav` ids and answers `wav`; Dart `isWavFile`, `applyWavTags`; `MediaSource.wav` (`wav:<n>`) and `groupWavArtists` (`data/source/wav_artists.dart`) called by `LibraryScanner`; schema v7 (no schema change; WAV tracks marked for one re-read); `junit:junit:4.13.2` test dependency and JVM tests in `android/app/src/test/` |
+| 1.60 | 2026-12-03 | `history/ARCH-062-2026-12-03.md` (v1.59, as it was before this change) | WI-058 (WI-058 closed); ADR-011, ADR-006, ADR-008, ADR-009; owner instruction 2026-12-02 (recommended options: effects sync started by `equalizerSyncProvider`, summaries unchanged) | Audio effects: Kotlin `EffectsPlugin` (channel `offbeat/effects`) registered in `MainActivity`; `SoundEffect`, `DeviceEffects`, `SystemMono`; `ChannelDeviceEffects` per player, `CrossfadeEngine.effects`, `OffbeatAudioHandler(effects:)`; `EffectSettings` per route (`settings.effectsByRoute`, `effectSettingProvider`); `effects_providers.dart`; S-50 Bass boost / Wider stereo switches, S-51 Mono audio row (system state, opens Accessibility). |

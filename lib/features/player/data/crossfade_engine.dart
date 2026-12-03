@@ -4,16 +4,24 @@ import '../domain/crossfade.dart';
 import '../domain/eq_band_mapping.dart';
 import '../domain/loudness.dart';
 import '../domain/playback_engine.dart';
+import '../domain/sound_effects.dart';
 import '../domain/transport_rules.dart';
 
 /// One player with its own audio effects (Android makes effects per audio
-/// session, so each player needs its own equalizer and loudness enhancer).
+/// session, so each player needs its own equalizer, loudness enhancer and
+/// Bass boost / Wider stereo, WI-058).
 final class CrossfadePlayer {
-  const CrossfadePlayer(this.engine, {this.equalizer, this.loudness});
+  const CrossfadePlayer(
+    this.engine, {
+    this.equalizer,
+    this.loudness,
+    this.effects,
+  });
 
   final PlaybackEngine engine;
   final DeviceEqualizer? equalizer;
   final DeviceLoudness? loudness;
+  final DeviceEffects? effects;
 }
 
 /// Crossfade (ADR-006, WI-043): two players behind one [PlaybackEngine],
@@ -39,7 +47,8 @@ final class CrossfadePlayer {
 ///   active player then runs into it gaplessly and reports it), when the
 ///   item is too short ([Crossfade.plan]), or when [gaplessBetween] says
 ///   the two items join gaplessly (consecutive album tracks).
-/// - Both players get the same speed and equalizer ([equalizer]); each
+/// - Both players get the same speed, equalizer ([equalizer]) and effects
+///   ([effects], WI-058), so whichever player becomes active plays them; each
 ///   keeps its own volume and loudness boost through a fade, so the
 ///   outgoing song keeps its normalised gain while the handler sets the
 ///   incoming song's ([setVolume] and [loudness] go to the active player;
@@ -93,6 +102,11 @@ final class CrossfadeEngine implements PlaybackEngine {
     loudness = first.loudness == null && second.loudness == null
         ? null
         : _ActiveLoudness(this);
+    final firstEffects = first.effects;
+    final secondEffects = second.effects;
+    effects = firstEffects == null || secondEffects == null
+        ? firstEffects
+        : _BothEffects(firstEffects, secondEffects);
   }
 
   /// How often the volumes move during a fade.
@@ -123,6 +137,11 @@ final class CrossfadeEngine implements PlaybackEngine {
   /// The active player's loudness enhancer (see the class documentation);
   /// null when neither player has one.
   late final DeviceLoudness? loudness;
+
+  /// Both players' Bass boost and Wider stereo as one (WI-058): changes go
+  /// to both, what is available is the first one's. Null when the first
+  /// player has none; the first one's when only it has them.
+  late final DeviceEffects? effects;
 
   /// Whether the item at queue index `from` runs gaplessly into the one at
   /// `to` instead of fading (the handler's same-album rule, with gapless
@@ -1101,5 +1120,24 @@ final class _ActiveLoudness implements DeviceLoudness {
     final loudness = incoming.loudness;
     if (wanted == null || loudness == null) return;
     unawaited(loudness.setBoost(wanted).catchError((Object _) {}));
+  }
+}
+
+/// Both players' effects as one [DeviceEffects] (WI-058): a change goes to
+/// both players at once, so the fade's incoming song already plays with
+/// them; the phone's available effects are the first player's (the same
+/// phone answers for both).
+final class _BothEffects implements DeviceEffects {
+  _BothEffects(this._first, this._second);
+
+  final DeviceEffects _first;
+  final DeviceEffects _second;
+
+  @override
+  Future<Set<SoundEffect>> get available => _first.available;
+
+  @override
+  Future<void> apply(Set<SoundEffect> on) async {
+    await Future.wait([_first.apply(on), _second.apply(on)]);
   }
 }

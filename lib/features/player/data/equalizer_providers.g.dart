@@ -162,6 +162,9 @@ String _$equalizerMappingHash() => r'e7c6311183e50688b6956ce5e45b8442e8b3f9c4';
 /// It listens through the container, not `ref.listen`: Riverpod pauses a
 /// provider's own listeners while nothing listens to it, and after S-01
 /// nothing listens to start-up's `appReady`.
+///
+/// It also starts [effectsSyncProvider] (WI-058): Bass boost and Wider
+/// stereo are the equalizer's switches and start with it, before playback.
 
 @ProviderFor(equalizerSync)
 final equalizerSyncProvider = EqualizerSyncProvider._();
@@ -175,6 +178,9 @@ final equalizerSyncProvider = EqualizerSyncProvider._();
 /// It listens through the container, not `ref.listen`: Riverpod pauses a
 /// provider's own listeners while nothing listens to it, and after S-01
 /// nothing listens to start-up's `appReady`.
+///
+/// It also starts [effectsSyncProvider] (WI-058): Bass boost and Wider
+/// stereo are the equalizer's switches and start with it, before playback.
 
 final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
     with $Provider<void> {
@@ -187,6 +193,9 @@ final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
   /// It listens through the container, not `ref.listen`: Riverpod pauses a
   /// provider's own listeners while nothing listens to it, and after S-01
   /// nothing listens to start-up's `appReady`.
+  ///
+  /// It also starts [effectsSyncProvider] (WI-058): Bass boost and Wider
+  /// stereo are the equalizer's switches and start with it, before playback.
   EqualizerSyncProvider._()
     : super(
         from: null,
@@ -220,4 +229,4 @@ final class EqualizerSyncProvider extends $FunctionalProvider<void, void, void>
   }
 }
 
-String _$equalizerSyncHash() => r'69f948549aa510bf69b3b481a1b541f8eb09a48b';
+String _$equalizerSyncHash() => r'05cf9c30c4927183e0ca9319b8df2c60e9c23496';

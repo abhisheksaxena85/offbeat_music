@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. **WI-057 closed 2026-12-03** (WAV tags read from RIFF `INFO` and `id3 ` chunks; WAV songs join artists by name, ADR-015; BUG-017 logged). **Next: WI-058 — Audio effects: Bass boost, Wider stereo, Mono.** WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03.
+None. **WI-058 closed 2026-12-03** (Bass boost and Wider stereo on both players, kept per output; Mono audio row shows the system setting; ADR-011). **Next: WI-059 — Visualizer data: spectrum frames from the file.** WI-057 closed 2026-12-03 (WAV tags read from RIFF `INFO` and `id3 ` chunks; WAV songs join artists by name, ADR-015; BUG-017 logged). WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03.
 
 ## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after FEAT-005 (WI-068) on 2026-12-03)
 
@@ -82,6 +82,13 @@ Owner instruction 2026-12-03 (WI-057 AC3, "Measure the parts"): the emulator's f
 
 - [ ] **Full-scan time with WAV tags** (WI-057 AC3): on a real phone with WI-052's 10 000-track test library (`Offbeat10k`, about 2 000 tagged WAVs), clear the app's data and time the first full scan (Settings → Rescan, or a fresh start) three times with the build before WI-057 (`65d680b`) and three times with WI-057's, alternating → the WI-057 median is at most 5 % above the earlier one. Record the six times in WI-057 §8.
 
+### WI-058 — Audio effects: Bass boost, Wider stereo, Mono (Done)
+
+The API 37 emulator showed both effects made, on and at their strengths on both players' sessions (AudioFlinger, logcat `OffbeatEffects`), but it cannot connect headphones (WI-041), so what they sound like and the per-output memory are left for a phone:
+
+- [ ] **Audible bass boost and stereo widening on headphones** (WI-058 AC4): on a real phone with wired or Bluetooth headphones, play a song with a clear bass line and wide stereo; in Studio → Equalizer, switch **Bass boost** on and off → the bass is clearly stronger when on, without distortion at your usual volume; switch **Wider stereo** on and off → the sound is clearly wider. If either is too weak or too strong, note it: the strengths (600 / 1000 and 700 / 1000) can be tuned. Also note if a switch is missing on that phone (the effect is not available there, ADR-011).
+- [ ] **Effects kept per output** (WI-058 AC1 on a phone): with headphones in, turn Wider stereo on; unplug → on the speaker it follows the speaker's own switches (off unless set); plug back in → Wider stereo is on again.
+
 ## Features
 
 | ID | Name | Status | Folder | Created | Closed |
@@ -153,7 +160,7 @@ Owner instruction 2026-12-03 (WI-057 AC3, "Measure the parts"): the emulator's f
 | WI-053 | FEAT-002 | Release readiness: identity, icon, splash, store builds | WI-052 | Done (Android only, ADR-009: ipa, iOS id and screenshots N/A; app id `com.invospec.offbeatmusic`, owner 2026-12-03; owner instruction: no questions, recommended options taken — `widget_store.dart` + test outside the list, icon by hand (no package), splash hold tried and removed → BUG-016; upload-key path not exercised, owner to confirm) | 2026-12-03 | 2026-12-03 |
 | WI-056 | FEAT-004 | Icon package: upgrade or remove cupertino_icons | WI-053 | Done (no `CupertinoIcons` use → package removed; bundle 72,938,202 → 72,937,067 bytes) | 2026-12-03 | 2026-12-03 |
 | WI-057 | FEAT-004 | WAV tags: read RIFF INFO and ID3 chunks | WI-056 | Done (Android only, ADR-009; owner decisions 2026-12-03: ADR-015 artists by name (`media_id.dart`, `docs/decisions/**`), AC3 measured by parts with a phone run in "Open device checks"; Kotlin unit tests added (`build.gradle.kts`, `android/app/src/test/`); BUG-017 logged) | 2026-12-03 | 2026-12-03 |
-| WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Ready | — | — |
+| WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Done (Android only, ADR-009; owner instruction 2026-12-02 (recommended options): effects sync started by `equalizerSyncProvider` (start-up in `lib/app/` is outside the file list), Studio tab / Settings summaries unchanged (no room), effects independent of the equalizer switch; `test/app/startup/fake_startup.dart` gains fake effects and Mono; phone checks in "Open device checks") | 2026-12-03 | 2026-12-03 |
 | WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Ready | — | — |
 | WI-060 | FEAT-004 | Visualizer screen (S-39) | WI-059 | Ready | — | — |
 | WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready | — | — |

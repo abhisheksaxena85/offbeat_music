@@ -9,6 +9,7 @@ import '../domain/audio_output.dart';
 import '../domain/eq_band_mapping.dart';
 import 'audio_output_providers.dart';
 import 'audio_providers.dart';
+import 'effects_providers.dart';
 
 part 'equalizer_providers.g.dart';
 
@@ -44,8 +45,12 @@ Future<EqBandMapping?> equalizerMapping(Ref ref) async =>
 /// It listens through the container, not `ref.listen`: Riverpod pauses a
 /// provider's own listeners while nothing listens to it, and after S-01
 /// nothing listens to start-up's `appReady`.
+///
+/// It also starts [effectsSyncProvider] (WI-058): Bass boost and Wider
+/// stereo are the equalizer's switches and start with it, before playback.
 @Riverpod(keepAlive: true)
 void equalizerSync(Ref ref) {
+  ref.watch(effectsSyncProvider);
   final handler = ref.watch(audioHandlerProvider);
   if (!handler.hasEqualizer) return;
   final subscription = ref.container.listen<EqSettings>(currentEqProvider, (

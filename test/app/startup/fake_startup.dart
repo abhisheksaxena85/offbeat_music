@@ -16,11 +16,13 @@ import 'package:offbeat_music/features/library/data/library_providers.dart';
 import 'package:offbeat_music/features/library/data/source/artwork_cache.dart';
 import 'package:offbeat_music/features/library/data/source/music_source.dart';
 import 'package:offbeat_music/features/library/data/source/scan_providers.dart';
+import 'package:offbeat_music/features/player/data/effects_providers.dart';
 import 'package:offbeat_music/features/player/data/offbeat_audio_handler.dart';
 import 'package:offbeat_music/features/settings/domain/settings_repository.dart';
 
 import '../../features/library/data/source/fake_music_source.dart';
 import '../../features/player/support/fake_audio_focus.dart';
+import '../../features/player/support/fake_device_effects.dart';
 import '../../features/player/support/fake_playback_engine.dart';
 import '../../features/player/support/fake_source_availability.dart';
 import '../../features/player/support/fake_timers.dart';
@@ -50,6 +52,7 @@ final class FakeStartup {
       FakeSourceAvailability(),
       focus: FakeAudioFocus(),
       preferences: FakeInterruptionPreferences(),
+      effects: effects,
     );
   }
 
@@ -60,6 +63,12 @@ final class FakeStartup {
   final FakeMusicSource source;
   final FakePlaybackEngine engine;
   late final OffbeatAudioHandler handler;
+
+  /// The player's Bass boost and Wider stereo (WI-058): the phone has both.
+  final FakeDeviceEffects effects = FakeDeviceEffects();
+
+  /// The phone's Mono audio (WI-058): off.
+  final FakeSystemMono mono = FakeSystemMono();
 
   /// The timer Home's greeting waits for its next change on (WI-030): it
   /// fires only when a test moves it, so no real timer outlives a test.
@@ -113,6 +122,7 @@ final class FakeStartup {
     startupTimelineProvider.overrideWithValue(timeline),
     ...startedServiceOverrides,
     musicSourceProvider.overrideWithValue(source),
+    systemMonoProvider.overrideWithValue(mono),
     artworkCacheProvider.overrideWith((ref) async {
       final folder = _artworkFolder ??= Directory.systemTemp.createTempSync(
         'offbeat_artwork',

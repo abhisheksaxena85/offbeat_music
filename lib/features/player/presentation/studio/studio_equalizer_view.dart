@@ -6,6 +6,7 @@ import '../../../../design/components/controls/chips.dart';
 import '../../../../design/components/controls/control_colors.dart';
 import '../../../../design/components/controls/pressable.dart';
 import '../../../../design/components/controls/rows.dart';
+import '../../../../design/components/controls/sections.dart';
 import '../../../../design/components/controls/top_bar.dart';
 import '../../../../design/components/music/dock_parts.dart';
 import '../../../../design/icons/offbeat_icon.dart';
@@ -16,6 +17,7 @@ import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/eq_preset.dart';
+import '../../domain/sound_effects.dart';
 import '../shared/equalizer_controller.dart';
 
 /// What the Equalizer shows ([EqualizerPage] reads it).
@@ -27,6 +29,7 @@ final class EqualizerValues {
     required this.output,
     required this.outputIsSpeaker,
     required this.summary,
+    this.effects = const {},
   });
 
   final bool enabled;
@@ -45,6 +48,10 @@ final class EqualizerValues {
 
   /// "Warm: up to +4 dB", "Equalizer is off".
   final String summary;
+
+  /// The effects this phone has, each with its switch (on or off), in
+  /// [SoundEffect] order (WI-058); empty hides the effect group.
+  final Map<SoundEffect, bool> effects;
 }
 
 /// What the Equalizer's controls do; each stores the current output's
@@ -57,6 +64,7 @@ final class EqualizerActions {
     required this.onSlot,
     required this.onReset,
     required this.onOutput,
+    this.onEffect,
   });
 
   final VoidCallback onBack;
@@ -67,12 +75,16 @@ final class EqualizerActions {
   final void Function(int slot, int gainDb) onSlot;
   final VoidCallback onReset;
   final VoidCallback onOutput;
+
+  /// An effect switched on or off (WI-058).
+  final void Function(SoundEffect effect, bool on)? onEffect;
 }
 
 /// Studio's Equalizer (S-50 `B-S50-Equalizer`), WI-041: the top bar with
 /// the on / off switch; "Equalizer" (display-m) and "Saved for <output>"
 /// (→ Output); the five preset chips; the bands with their ±12 dB scale;
-/// the summary line; "Reset to flat".
+/// the summary line; Bass boost and Wider stereo ("For headphones"), WI-058;
+/// "Reset to flat".
 ///
 /// - The bands are the device's own in the seven-slot layout (ADR-006):
 ///   a slot with no device band stays empty; each band is labelled with
@@ -81,7 +93,10 @@ final class EqualizerActions {
 ///   accent: `design-direction.md` §2.2 does not list them among the
 ///   accent's places (as the Studio tab's preview, WI-040). The selected
 ///   preset chip is the accent fill (§2.2: a selected chip).
-/// - The Bass boost and Wider stereo switches are hidden (ADR-008).
+/// - The Bass boost and Wider stereo switches (WI-058, ADR-011) show only
+///   the effects the phone has ([EqualizerValues.effects]); with none, the
+///   group is left out. They play whether the equalizer is on or off (the
+///   artboard dims only the bands), so they stay at full strength.
 class StudioEqualizerView extends StatelessWidget {
   const StudioEqualizerView({
     super.key,
@@ -189,7 +204,28 @@ class StudioEqualizerView extends StatelessWidget {
                     .withTabularFigures(),
               ),
             ),
-            const SizedBox(height: 10 + 6),
+            if (values.effects.isEmpty)
+              const SizedBox(height: 10 + 6)
+            else ...[
+              const SizedBox(height: 10),
+              OffbeatGroup(
+                children: [
+                  for (final MapEntry(key: effect, value: on)
+                      in values.effects.entries)
+                    OffbeatSwitchRow(
+                      label: equalizerEffectName(effect, l10n),
+                      subtitle: effect == SoundEffect.widerStereo
+                          ? l10n.equalizerWiderStereoBody
+                          : null,
+                      value: on,
+                      onChanged: actions.onEffect == null
+                          ? null
+                          : (next) => actions.onEffect!(effect, next),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+            ],
             Center(
               child: EqualizerResetButton(
                 label: l10n.equalizerReset,
@@ -202,6 +238,13 @@ class StudioEqualizerView extends StatelessWidget {
     );
   }
 }
+
+/// [effect]'s switch label on S-50.
+String equalizerEffectName(SoundEffect effect, AppLocalizations l10n) =>
+    switch (effect) {
+      SoundEffect.bassBoost => l10n.equalizerBassBoost,
+      SoundEffect.widerStereo => l10n.equalizerWiderStereo,
+    };
 
 /// "Saved for <output>" (`B-S50`): a 16 px headphones (or speaker) icon 6
 /// before the label (label type, weight 400, `text-2`); a link to Output,

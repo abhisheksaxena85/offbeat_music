@@ -1588,6 +1588,14 @@
   "@playbackSettingsPauseOnDisconnect": {
     "description": "B-S51 switch: playback pauses when headphones are unplugged or a headset goes away."
   },
+  "playbackSettingsMono": "Mono audio",
+  "@playbackSettingsMono": {
+    "description": "B-S51 row (WI-058, ADR-011): shows whether the phone's own Mono audio (Accessibility settings) is on; tapping opens Accessibility settings, as Android has no per-app mono."
+  },
+  "playbackSettingsMonoHint": "Opens Accessibility settings",
+  "@playbackSettingsMonoHint": {
+    "description": "B-S51 Mono audio row, read by screen readers: what a tap does (the phone's setting, for every app)."
+  },
   "settingsLibrary": "Library",
   "@settingsLibrary": {
     "description": "S-60 caption above Music folders and Scan for new music."
@@ -2019,6 +2027,18 @@
   "equalizerSummaryOff": "Equalizer is off",
   "@equalizerSummaryOff": {
     "description": "B-S50 line under the bands while the equalizer is off."
+  },
+  "equalizerBassBoost": "Bass boost",
+  "@equalizerBassBoost": {
+    "description": "B-S50 switch under the summary (WI-058): Android's bass boost effect on the sound, kept per output. Shown only when the phone has the effect."
+  },
+  "equalizerWiderStereo": "Wider stereo",
+  "@equalizerWiderStereo": {
+    "description": "B-S50 switch (WI-058): Android's virtualizer, which widens the stereo image, kept per output. Shown only when the phone has the effect."
+  },
+  "equalizerWiderStereoBody": "For headphones",
+  "@equalizerWiderStereoBody": {
+    "description": "B-S50 line under Wider stereo: where the effect is heard best."
   },
   "equalizerReset": "Reset to flat",
   "@equalizerReset": {

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../domain/effect_settings.dart';
 import '../domain/eq_settings.dart';
 import '../domain/fixed_accent.dart';
 import '../domain/settings_repository.dart';
@@ -219,6 +220,19 @@ class EqSetting extends _$EqSetting {
   Future<void> set(EqSettings eq) async {
     await ref.read(settingsRepositoryProvider).setEqFor(routeId, eq);
     state = eq;
+  }
+}
+
+/// "Bass boost" and "Wider stereo" of one output route (WI-058).
+@Riverpod(keepAlive: true)
+class EffectSetting extends _$EffectSetting {
+  @override
+  EffectSettings build(String routeId) =>
+      ref.watch(settingsRepositoryProvider).effectsFor(routeId);
+
+  Future<void> set(EffectSettings effects) async {
+    await ref.read(settingsRepositoryProvider).setEffectsFor(routeId, effects);
+    state = effects;
   }
 }
 

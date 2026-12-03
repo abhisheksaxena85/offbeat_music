@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../design/components/controls/control_colors.dart';
+import '../../../../design/components/controls/pressable.dart';
 import '../../../../design/components/controls/rows.dart';
 import '../../../../design/components/controls/sections.dart';
 import '../../../../design/components/controls/segmented.dart';
 import '../../../../design/components/controls/slider.dart';
 import '../../../../design/components/controls/top_bar.dart';
 import '../../../../design/components/music/dock_parts.dart';
+import '../../../../design/tokens/motion.dart';
 import '../../../../design/tokens/spacing.dart';
 import '../../../../design/tokens/typography.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -25,6 +27,7 @@ final class PlaybackSettingsValues {
     required this.speed,
     required this.resumeAfterCall,
     required this.pauseOnHeadphonesDisconnect,
+    this.mono,
   });
 
   /// The crossfade length in seconds, 0 while crossfade is off (the
@@ -37,6 +40,10 @@ final class PlaybackSettingsValues {
   final double speed;
   final bool resumeAfterCall;
   final bool pauseOnHeadphonesDisconnect;
+
+  /// The phone's Mono audio (WI-058, ADR-011); null when the phone does
+  /// not tell.
+  final bool? mono;
 }
 
 /// What its controls do; each stores its setting at once and playback
@@ -51,6 +58,7 @@ final class PlaybackSettingsActions {
     required this.onSpeed,
     required this.onResumeAfterCall,
     required this.onPauseOnHeadphonesDisconnect,
+    this.onMono,
   });
 
   final VoidCallback onBack;
@@ -62,17 +70,21 @@ final class PlaybackSettingsActions {
   final ValueChanged<double> onSpeed;
   final ValueChanged<bool> onResumeAfterCall;
   final ValueChanged<bool> onPauseOnHeadphonesDisconnect;
+
+  /// Opens the phone's Accessibility settings, where Mono audio lives;
+  /// null leaves the Mono row out.
+  final VoidCallback? onMono;
 }
 
 /// Studio's Playback settings (S-51 `B-S51-PlaybackSettings`), WI-042:
 /// "Playback" in display-m; Crossfade (WI-043: a slider from Off to 12 s
 /// in whole seconds, [OffbeatSliderRow]), Gapless playback, Normalise
-/// volume (with its sub-line); Speed: 0.75×, Normal, 1.25×, 1.5× ([steps]);
-/// When something interrupts: Resume after a call, Pause when headphones
-/// disconnect.
+/// volume (with its sub-line), Mono audio (WI-058, [PlaybackMonoRow]);
+/// Speed: 0.75×, Normal, 1.25×, 1.5× ([steps]); When something interrupts:
+/// Resume after a call, Pause when headphones disconnect.
 ///
-/// Left out: Mono audio and the Quality group (ADR-008: no mono in the
-/// engine, nothing to stream or download from local files).
+/// Left out: the Quality group (ADR-008: nothing to stream or download
+/// from local files).
 class StudioPlaybackSettingsView extends StatelessWidget {
   const StudioPlaybackSettingsView({
     super.key,
@@ -152,6 +164,18 @@ class StudioPlaybackSettingsView extends StatelessWidget {
                   value: values.normaliseVolume,
                   onChanged: actions.onNormaliseVolume,
                 ),
+                if (actions.onMono case final onMono?)
+                  values.mono == null
+                      ? OffbeatNavRow(
+                          label: l10n.playbackSettingsMono,
+                          onTap: onMono,
+                        )
+                      : PlaybackMonoRow(
+                          label: l10n.playbackSettingsMono,
+                          hint: l10n.playbackSettingsMonoHint,
+                          value: values.mono!,
+                          onPressed: onMono,
+                        ),
               ],
             ),
             SettingsCaption(l10n.playbackSettingsSpeed),
@@ -187,6 +211,65 @@ class StudioPlaybackSettingsView extends StatelessWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Mono audio" (`B-S51`, WI-058, ADR-011): drawn as the artboard's switch
+/// row ([OffbeatSwitchRow]'s look), showing the phone's own Mono audio.
+/// Android has no per-app mono, so a tap opens Accessibility settings
+/// instead of switching here; screen readers hear the state and [hint].
+/// When the phone does not tell its state, the page shows a navigation row
+/// instead.
+class PlaybackMonoRow extends StatelessWidget {
+  const PlaybackMonoRow({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String hint;
+  final bool value;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ControlColors.of(context);
+    return OffbeatPressable(
+      toggled: value,
+      isLink: true,
+      semanticHint: hint,
+      onPressed: onPressed,
+      builder: (context, states) => FocusRing(
+        visible: states.contains(WidgetState.focused),
+        radius: 0,
+        offset: OffbeatRowMetrics.focusOffset,
+        child: AnimatedContainer(
+          duration: OffbeatMotion.micro,
+          constraints: const BoxConstraints(
+            minHeight: OffbeatRowMetrics.minHeight,
+          ),
+          padding: OffbeatSwitchRow.padding,
+          color: states.contains(WidgetState.pressed)
+              ? colors.pressedSurface
+              : Colors.transparent,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: OffbeatType.bodyL.copyWith(color: colors.tokens.text1),
+                ),
+              ),
+              const SizedBox(width: OffbeatRowMetrics.gap),
+              ExcludeSemantics(child: OffbeatSwitchTrack(value: value)),
+            ],
+          ),
         ),
       ),
     );
