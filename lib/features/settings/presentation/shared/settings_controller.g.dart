@@ -130,26 +130,26 @@ abstract class _$SettingsScan extends $Notifier<SettingsScanStep> {
   }
 }
 
-/// What the caches take, in bytes: the album artwork thumbnails (WI-022)
-/// and the waveforms (WI-036). Studio's Storage (ADR-008: it replaces
-/// "Downloads and storage"). Not retried on failure: reading local
-/// folders again would fail the same way.
+/// What the caches take, in bytes: the album artwork thumbnails (WI-022),
+/// the waveforms (WI-036) and the visualizer's spectra (WI-059). Studio's
+/// Storage (ADR-008: it replaces "Downloads and storage"). Not retried on
+/// failure: reading local folders again would fail the same way.
 
 @ProviderFor(settingsCacheBytes)
 final settingsCacheBytesProvider = SettingsCacheBytesProvider._();
 
-/// What the caches take, in bytes: the album artwork thumbnails (WI-022)
-/// and the waveforms (WI-036). Studio's Storage (ADR-008: it replaces
-/// "Downloads and storage"). Not retried on failure: reading local
-/// folders again would fail the same way.
+/// What the caches take, in bytes: the album artwork thumbnails (WI-022),
+/// the waveforms (WI-036) and the visualizer's spectra (WI-059). Studio's
+/// Storage (ADR-008: it replaces "Downloads and storage"). Not retried on
+/// failure: reading local folders again would fail the same way.
 
 final class SettingsCacheBytesProvider
     extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
     with $FutureModifier<int>, $FutureProvider<int> {
-  /// What the caches take, in bytes: the album artwork thumbnails (WI-022)
-  /// and the waveforms (WI-036). Studio's Storage (ADR-008: it replaces
-  /// "Downloads and storage"). Not retried on failure: reading local
-  /// folders again would fail the same way.
+  /// What the caches take, in bytes: the album artwork thumbnails (WI-022),
+  /// the waveforms (WI-036) and the visualizer's spectra (WI-059). Studio's
+  /// Storage (ADR-008: it replaces "Downloads and storage"). Not retried on
+  /// failure: reading local folders again would fail the same way.
   SettingsCacheBytesProvider._()
     : super(
         from: null,
@@ -176,7 +176,7 @@ final class SettingsCacheBytesProvider
 }
 
 String _$settingsCacheBytesHash() =>
-    r'a0b3a7a3518889d51d616baeb10ed1976ddf19f5';
+    r'cadabcccdd3637d5089346f84a2bde7a6c4df7af';
 
 /// [clearSettingsCaches] for a widget. Kept alive: the work goes on after
 /// the sheet that asked for it closes.

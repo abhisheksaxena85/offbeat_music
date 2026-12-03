@@ -1,6 +1,7 @@
 // WI-039 session 2: Studio's Storage (ADR-008, in place of "Downloads and
 // storage"): the sizes it shows, and "Clear cache" emptying the artwork and
 // waveform caches, then scanning every file again so the artwork returns.
+// WI-059: the visualizer's spectra count and are cleared too (AC3).
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'package:offbeat_music/design/components/controls/buttons.dart';
 import 'package:offbeat_music/design/theme/offbeat_theme.dart';
 import 'package:offbeat_music/features/library/data/library_providers.dart';
 import 'package:offbeat_music/features/library/data/source/artwork_cache.dart';
+import 'package:offbeat_music/features/player/data/spectrum_cache.dart';
+import 'package:offbeat_music/features/player/data/spectrum_providers.dart';
 import 'package:offbeat_music/features/player/data/waveform_cache.dart';
 import 'package:offbeat_music/features/player/data/waveform_providers.dart';
 import 'package:offbeat_music/features/settings/presentation/shared/settings_controller.dart';
@@ -30,18 +33,23 @@ void main() {
   late Directory temp;
   late ArtworkCache artwork;
   late WaveformCache waveforms;
+  late SpectrumCache spectra;
   late _RecordingScan scan;
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('offbeat_storage');
     artwork = ArtworkCache(Directory('${temp.path}/artwork'));
     waveforms = WaveformCache(Directory('${temp.path}/waveforms'));
+    spectra = SpectrumCache(Directory('${temp.path}/spectra'));
     File('${temp.path}/artwork/small/ms_1')
       ..createSync(recursive: true)
       ..writeAsBytesSync(List.filled(300000, 1));
     File('${temp.path}/waveforms/ms_9_0')
       ..createSync(recursive: true)
       ..writeAsBytesSync(List.filled(200000, 1));
+    File('${temp.path}/spectra/ms_9_0')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync(List.filled(100000, 1));
     scan = _RecordingScan();
   });
   tearDown(() => temp.deleteSync(recursive: true));
@@ -50,6 +58,7 @@ void main() {
     librarySizeBytesProvider.overrideWith((ref) => Stream.value(4200000000)),
     artworkCacheProvider.overrideWith((ref) async => artwork),
     waveformCacheProvider.overrideWith((ref) async => waveforms),
+    spectrumCacheProvider.overrideWith((ref) async => spectra),
     settingsScanProvider.overrideWith(() => scan),
   ];
 
@@ -88,10 +97,10 @@ void main() {
     await show(tester);
     expect(find.text('Storage'), findsOneWidget);
     expect(find.text('4.2 GB'), findsOneWidget);
-    expect(find.text('500 KB'), findsOneWidget);
+    expect(find.text('600 KB'), findsOneWidget);
   });
 
-  testWidgets('Clear cache empties both caches and scans every file again', (
+  testWidgets('Clear cache empties the caches and scans every file again', (
     tester,
   ) async {
     await show(tester);
@@ -100,6 +109,7 @@ void main() {
 
     expect(Directory('${temp.path}/artwork').existsSync(), isFalse);
     expect(Directory('${temp.path}/waveforms').existsSync(), isFalse);
+    expect(Directory('${temp.path}/spectra').existsSync(), isFalse);
     expect(scan.fullScans, [true]);
     expect(find.text('0 KB'), findsOneWidget);
     // Nothing left to clear.

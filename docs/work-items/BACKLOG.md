@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. **WI-058 closed 2026-12-03** (Bass boost and Wider stereo on both players, kept per output; Mono audio row shows the system setting; ADR-011). **Next: WI-059 — Visualizer data: spectrum frames from the file.** WI-057 closed 2026-12-03 (WAV tags read from RIFF `INFO` and `id3 ` chunks; WAV songs join artists by name, ADR-015; BUG-017 logged). WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03.
+None. **WI-059 closed 2026-12-03** (spectrum made from the file in Kotlin, cached per track, playing song first then the next, cancelled when skipped; Dart reader with interpolation; Clear cache covers spectra; AC2 relaxed by the owner to under 15 s). **Next: WI-060 — Visualizer screen (S-39).** **WI-058 closed 2026-12-03** (Bass boost and Wider stereo on both players, kept per output; Mono audio row shows the system setting; ADR-011). WI-057 closed 2026-12-03 (WAV tags read from RIFF `INFO` and `id3 ` chunks; WAV songs join artists by name, ADR-015; BUG-017 logged). WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03.
 
 ## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after FEAT-005 (WI-068) on 2026-12-03)
 
@@ -89,6 +89,12 @@ The API 37 emulator showed both effects made, on and at their strengths on both 
 - [ ] **Audible bass boost and stereo widening on headphones** (WI-058 AC4): on a real phone with wired or Bluetooth headphones, play a song with a clear bass line and wide stereo; in Studio → Equalizer, switch **Bass boost** on and off → the bass is clearly stronger when on, without distortion at your usual volume; switch **Wider stereo** on and off → the sound is clearly wider. If either is too weak or too strong, note it: the strengths (600 / 1000 and 700 / 1000) can be tuned. Also note if a switch is missing on that phone (the effect is not available there, ADR-011).
 - [ ] **Effects kept per output** (WI-058 AC1 on a phone): with headphones in, turn Wider stereo on; unplug → on the speaker it follows the speaker's own switches (off unless set); plug back in → Wider stereo is on again.
 
+### WI-059 — Visualizer data: spectrum frames from the file (Done)
+
+Measured on the API 37 emulator only (MP3 10.6–11.7 s, FLAC 16/44.1 3.0–3.6 s, FLAC 24/96 7.1–8.4 s for 5 minutes).
+
+- [ ] **Spectrum time on a phone** (WI-059 AC2): on a real phone, push the three test files (`python3 test/features/player/device/push_waveform_audio.py` with the phone as the only adb device), then `flutter run --profile -d <phone> -t test/features/player/device/spectrum_harness.dart --dart-define=URIS=<the printed URIs>` and read the `HARNESS` lines (`adb logcat -s flutter`): each `makeMs` should be under 15 000, and `buildOver16_7ms` 0 or close. Reinstall the app afterwards (the harness replaces it).
+
 ## Features
 
 | ID | Name | Status | Folder | Created | Closed |
@@ -161,7 +167,7 @@ The API 37 emulator showed both effects made, on and at their strengths on both 
 | WI-056 | FEAT-004 | Icon package: upgrade or remove cupertino_icons | WI-053 | Done (no `CupertinoIcons` use → package removed; bundle 72,938,202 → 72,937,067 bytes) | 2026-12-03 | 2026-12-03 |
 | WI-057 | FEAT-004 | WAV tags: read RIFF INFO and ID3 chunks | WI-056 | Done (Android only, ADR-009; owner decisions 2026-12-03: ADR-015 artists by name (`media_id.dart`, `docs/decisions/**`), AC3 measured by parts with a phone run in "Open device checks"; Kotlin unit tests added (`build.gradle.kts`, `android/app/src/test/`); BUG-017 logged) | 2026-12-03 | 2026-12-03 |
 | WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Done (Android only, ADR-009; owner instruction 2026-12-02 (recommended options): effects sync started by `equalizerSyncProvider` (start-up in `lib/app/` is outside the file list), Studio tab / Settings summaries unchanged (no room), effects independent of the equalizer switch; `test/app/startup/fake_startup.dart` gains fake effects and Mono; phone checks in "Open device checks") | 2026-12-03 | 2026-12-03 |
-| WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Ready | — | — |
+| WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Done (Android only, ADR-009; owner answer 2026-12-03: AC2 relaxed from 3 s to 15 s (whole-track decoding measured 3–12 s); spectra made only while the visualizer watches them (recommended option, battery); real-phone timing in "Open device checks") | 2026-12-03 | 2026-12-03 |
 | WI-060 | FEAT-004 | Visualizer screen (S-39) | WI-059 | Ready | — | — |
 | WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready | — | — |
 | WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-061 | Ready | — | — |

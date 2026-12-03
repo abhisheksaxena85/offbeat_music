@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-059: Visualizer data: spectrum frames from the file
+- Groundwork for the Studio visualizer (WI-060): the app can now work out a song's sound spectrum from the file itself (24 bands from 40 Hz to 16 kHz, 20 times a second). It does not use the microphone, so no microphone permission is asked for (ADR-011).
+- Spectra are made in the background, for the playing song first and then the next one, and only while the visualizer needs them. Skipping a song stops its spectrum. Each song's spectrum is kept on the phone (about 144 KB for 5 minutes) until the file changes.
+- Settings → Storage counts the spectra, and **Clear cache** removes them too.
+- Time to make a 5-minute song's spectrum on the test emulator: MP3 about 11 s, FLAC about 3–8 s. The owner raised the limit from 3 s to 15 s on 2026-12-03. Until a spectrum is ready, the visualizer will show the waveform (ADR-011).
+- New Kotlin `Spectrum.kt`, with JVM tests on generated tones. `WaveformPlugin` gains `spectrum` and `cancelSpectrum`, and shares its decoding with the waveform.
+
 ### 2026-12-03 — WI-058: Audio effects: Bass boost, Wider stereo, Mono
 - Studio's Equalizer now has **Bass boost** and **Wider stereo** ("For headphones") switches under the summary. Each is remembered for the output you play to (speaker, each pair of headphones), like the equalizer, and comes back when the app starts.
 - They use Android's own effects at fixed strengths (Bass boost 600 / 1000, Wider stereo 700 / 1000), on both players, so they keep playing through a crossfade. A switch only shows if the phone has that effect. They play whether the equalizer is on or off. "Reset to flat" leaves them as they are.

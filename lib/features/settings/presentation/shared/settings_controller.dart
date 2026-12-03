@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/data/source/library_scanner.dart';
 import '../../../library/data/source/scan_providers.dart';
+import '../../../player/data/spectrum_providers.dart';
 import '../../../player/data/waveform_providers.dart';
 import '../../../player/domain/sleep_timer_state.dart';
 import '../../../player/presentation/shared/equalizer_controller.dart';
@@ -118,25 +119,32 @@ String settingsScanText(
   return l10n.settingsScanOn(date, time);
 }
 
-/// What the caches take, in bytes: the album artwork thumbnails (WI-022)
-/// and the waveforms (WI-036). Studio's Storage (ADR-008: it replaces
-/// "Downloads and storage"). Not retried on failure: reading local
-/// folders again would fail the same way.
+/// What the caches take, in bytes: the album artwork thumbnails (WI-022),
+/// the waveforms (WI-036) and the visualizer's spectra (WI-059). Studio's
+/// Storage (ADR-008: it replaces "Downloads and storage"). Not retried on
+/// failure: reading local folders again would fail the same way.
 @Riverpod(retry: _noRetry)
 Future<int> settingsCacheBytes(Ref ref) async {
   final artwork = await ref.watch(artworkCacheProvider.future);
   final waveforms = await ref.watch(waveformCacheProvider.future);
-  final sizes = await Future.wait([artwork.sizeBytes(), waveforms.sizeBytes()]);
-  return sizes[0] + sizes[1];
+  final spectra = await ref.watch(spectrumCacheProvider.future);
+  final sizes = await Future.wait([
+    artwork.sizeBytes(),
+    waveforms.sizeBytes(),
+    spectra.sizeBytes(),
+  ]);
+  return sizes.fold<int>(0, (total, size) => total + size);
 }
 
-/// "Clear cache": empties both caches, then scans every file again so the
-/// artwork comes back (waveforms are made again when a song is opened).
-/// Completes when the caches are empty; the scan goes on.
+/// "Clear cache": empties the three caches, then scans every file again so
+/// the artwork comes back (waveforms are made again when a song is opened,
+/// spectra when the visualizer needs them). Completes when the caches are
+/// empty; the scan goes on.
 Future<void> clearSettingsCaches(Ref ref) async {
   final artwork = await ref.read(artworkCacheProvider.future);
   final waveforms = await ref.read(waveformCacheProvider.future);
-  await Future.wait([artwork.clear(), waveforms.clear()]);
+  final spectra = await ref.read(spectrumCacheProvider.future);
+  await Future.wait([artwork.clear(), waveforms.clear(), spectra.clear()]);
   ref.invalidate(settingsCacheBytesProvider);
   unawaited(ref.read(settingsScanProvider.notifier).scan(full: true));
 }

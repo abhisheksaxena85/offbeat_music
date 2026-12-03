@@ -214,3 +214,12 @@ item changes.
 Kotlin: `android/.../player/EffectsPlugin.kt` (`BassBoost` and `Virtualizer` per audio session, availability probed on a generated session; `Settings.System` `master_mono`; Accessibility settings), added by `MainActivity`.
 
 Screens (session 2): S-50 (`studio_equalizer_view.dart`) shows `EqualizerValues.effects` — Bass boost, Wider stereo ("For headphones") — as an `OffbeatGroup` of switch rows between the summary and "Reset to flat", only for the effects the phone has (none: no group); `EqualizerPage` reads `availableEffectsProvider` / `currentEffectsProvider` and stores each switch for the current output. They play whether the equalizer is on or off. The Studio tab card and Settings' Equalizer row are unchanged (no room on `B-S14-Studio` / `B-S60-Settings`, WI-058 log).
+
+## WI-059 — Visualizer data: spectrum frames from the file (ADR-011)
+
+No screen yet (the visualizer is WI-060). The spectrum is made from the file, not captured live (Android's `Visualizer` needs the microphone permission).
+
+- Kotlin: `android/.../player/Spectrum.kt` (plain Kotlin, JVM-tested in `android/app/src/test/.../player/SpectrumTest.kt`): Hann FFT (2048 samples up to 48 kHz, doubling with the rate), 20 frames a second, 24 log-spaced bands 40 Hz–16 kHz, scaled to the track's loudest band over 60 dB (silence 0); file format v1 (`"OBSP"`, version, bands, fps, frame count, then 24 bytes a frame). `WaveformPlugin.kt` decodes the whole track (the same extractor / MediaCodec loops as the waveform; MP3 frames packed per codec buffer) on a second worker: `spectrum(uri, path)`, `cancelSpectrum()`.
+- Dart: `domain/spectrum.dart` (`Spectrum.decode` refuses other versions; `sample(position, out)` interpolates between frame middles, for a 60 fps animation), `data/channel_spectrum_source.dart`, `data/spectrum_cache.dart` (`<app support>/spectra/<track>_<modified ms>`), `data/spectrum_scheduler.dart` (the playing song first, then the next; a skipped one cancelled; each made once per file version), `data/spectrum_providers.dart` (`trackSpectrumProvider(trackId)`; spectra are made only while `spectrumSchedulingProvider` or `trackSpectrumProvider` is watched).
+- Clear cache (Settings → Storage) also empties `spectra/`.
+- Timings on the API 37 emulator (5-minute files, owner's limit 15 s): MP3 10.6–11.7 s, FLAC 16/44.1 3.0–3.6 s, FLAC 24/96 7.1–8.4 s; UI thread free. Device harness: `test/features/player/device/spectrum_harness.dart`.

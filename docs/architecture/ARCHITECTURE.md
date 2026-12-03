@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.60 (Bass boost and Wider stereo on both players' audio sessions, kept per output; Mono audio row shows the system setting; Kotlin `EffectsPlugin`, ADR-011; WI-058 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-058
+**Version:** 1.61 (Visualizer data: spectrum made from the file by `WaveformPlugin` + `Spectrum.kt`, cached in `<app support>/spectra/`, scheduled playing-then-next while watched, cleared by Clear cache; ADR-011; WI-059 closed) · **Last updated:** 2026-12-03 · **Changed by:** WI-059
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -649,6 +649,16 @@ lib/
                             waveformCache, trackWaveform(trackId) (cache while the file is unchanged, else made, normalised, shown at once and
                             cached in the background; null on failure); domain/waveform.dart (WaveformSource, Waveforms: 280 levels,
                             normalise)
+                            WI-059 (ADR-011): channel_spectrum_source.dart (ChannelSpectrumSource, channel offbeat/waveform:
+                            spectrum(uri, path) → {frames, ms}, cancelSpectrum(); `cancelled` → SpectrumCancelled), spectrum_cache.dart
+                            (SpectrumCache: <app support>/spectra/<track>_<modified ms>, written by Kotlin, read here; prepare removes the
+                            track's other versions and .part files), spectrum_scheduler.dart (SpectrumScheduler: one at a time in want()
+                            order, cached ones skipped, one no longer wanted cancelled, failures not retried while wanted, spectrumOf
+                            waits for a wanted one), spectrum_providers.dart (+ .g.dart): spectrumSource, spectrumCache,
+                            spectrumScheduler, spectrumWantedIds (playing, then next), spectrumScheduling (makes them only while watched;
+                            the visualizer, WI-060), trackSpectrum(trackId); domain/spectrum.dart (SpectrumSource, SpectrumCancelled,
+                            Spectrum: file format v1, decode refuses other versions, sample(position) interpolated between frame
+                            middles for a 60 fps animation)
                             WI-044: domain/output_volume.dart (OutputVolume, OutputVolumeControl), domain/output_switcher.dart
                             (OutputSwitcher, OutputSwitcherPath), domain/screen_awake.dart (ScreenAwake); data/channel_output_volume.dart
                             and channel_output_switcher.dart (channel offbeat/output: volume, setVolume, showSwitcher; events
@@ -750,7 +760,8 @@ test/                       mirrors lib/
                             2 sizes × 2 text scales), now_playing_app.dart (the app on FakeStartup with fake outputs and waveforms),
                             simple/, studio/ (each mode's Now Playing in the app), now_playing_screenshots_test.dart → A- / B-S30,
                             A- / B-S76b (WRITE_SCREENSHOTS=true); data/ waveform_test, audio_output_test; domain/ lyric_lines_test;
-                            device/ waveform_harness.dart + push_waveform_audio.py (AC2); WI-037: presentation/up_next_test.dart,
+                            device/ waveform_harness.dart + push_waveform_audio.py (AC2); WI-059: data/spectrum_test.dart (file,
+                            sample, cache, channel, scheduler, providers), device/spectrum_harness.dart (AC2 timings, cancel); WI-037: presentation/up_next_test.dart,
                             lyrics_test.dart (both modes in the app), shared/up_next_controller_test.dart (source, commands, ticker),
                             up_next_screenshots_test.dart → A- / B-S32, A- / B-S33; WI-038: data/sleep_timer_test.dart (AC1),
                             presentation/shared/sleep_timer_sheet_test.dart, now_playing_swipe_up_test.dart,
@@ -786,6 +797,9 @@ android/app/build.gradle.kts  namespace / applicationId com.invospec.offbeatmusi
 android/app/src/test/kotlin/com/invospec/offbeatmusic/library/
                             WI-057, not run by flutter test (`cd android && ./gradlew :app:testDebugUnitTest`): TagTestFiles.kt
                             (WAV, ID3v2, MP3 and FLAC files built byte by byte, fictional tags), WavTagsTest.kt, ReplayGainTagsTest.kt
+android/app/src/test/kotlin/com/invospec/offbeatmusic/player/
+                            WI-059: SpectrumTest.kt (generated tones: 1 kHz in its band at 44.1 / 48 / 96 kHz, each band's tone,
+                            per-track peak, silence, frame count = duration × 20, chunking, file round trip and version check)
 assets/branding/            WI-053, not bundled: offbeat-mark.svg, offbeat-icon-512.png (Play listing), generate_icons.py (pure
                             Python: the legacy launcher PNGs and the Play icon), README.md
 ```
@@ -841,6 +855,14 @@ android/app/src/main/
                             (FLAC, WAV: one 150 ms window per level, no codec), compressed audio through MediaCodec (one 100 ms
                             window per bar, 70); RMS of all channels, 0–1. 5-minute track on the API 37 emulator: MP3 1.6–1.7 s, FLAC
                             0.4–0.5 s, UI thread free
+                            WI-059: spectrum(uri, path) on a second worker (whole track: raw PCM from the extractor, else MediaCodec,
+                            MP3 packing up to 500 ms of frames per input buffer), mixed to mono and fed to Spectrum.kt; file written
+                            through .part; cancelSpectrum() interrupts it (each call answered once). Decode loops shared with levels
+                            (openAudio, decodeSpan, readRawSpan, Pcm.of / mono)
+      Spectrum.kt           WI-059: plain Kotlin (JVM-tested): SpectrumBuilder (Hann FFT 2048 samples ≤ 48 kHz, 4096 ≤ 96 kHz…,
+                            20 frames/s, 24 log bands 40 Hz–16 kHz, loudest bin per band or interpolated below a bin's width, dB
+                            scaled to the track's loudest band over 60 dB, silence 0), Spectrum file v1 ("OBSP", version, bands,
+                            fps, 0, u32 frames LE, frames × 24 bytes), Fft (radix 2)
       SourceCheckPlugin.kt  channel offbeat/player_sources: canOpen(uris) on one worker thread; MediaStore audio URIs in bulk (one query per
                             volume, pages of 500, then whether each row's file exists), other URIs opened one by one
     library/
@@ -997,3 +1019,4 @@ spikes/
 | 1.58 | 2026-12-03 | `history/ARCH-060-2026-12-03.md` (v1.57, as it was before this change) | WI-056 (WI-056 closed); ADR-007; owner decision 2026-12-03 (remove if unused) | Dependency `cupertino_icons` 1.0.9 removed from `pubspec.yaml` (no `CupertinoIcons` use in `lib/` or `test/`); its 848-byte font no longer ships in the bundle. No code change |
 | 1.59 | 2026-12-03 | `history/ARCH-061-2026-12-03.md` (v1.58, as it was before this change) | WI-057 (WI-057 closed); ADR-004, ADR-005, ADR-010, ADR-015 (new, owner 2026-12-03: "Artists by name"); owner instruction 2026-12-02 (recommended options: Kotlin JVM tests) | WAV tags read by the scan: Kotlin `WavTags.kt`, `Id3v2.kt` (ID3v2 walker moved out of `ReplayGainTags`), `TagBytes.kt`; `readFiles` takes `wav` ids and answers `wav`; Dart `isWavFile`, `applyWavTags`; `MediaSource.wav` (`wav:<n>`) and `groupWavArtists` (`data/source/wav_artists.dart`) called by `LibraryScanner`; schema v7 (no schema change; WAV tracks marked for one re-read); `junit:junit:4.13.2` test dependency and JVM tests in `android/app/src/test/` |
 | 1.60 | 2026-12-03 | `history/ARCH-062-2026-12-03.md` (v1.59, as it was before this change) | WI-058 (WI-058 closed); ADR-011, ADR-006, ADR-008, ADR-009; owner instruction 2026-12-02 (recommended options: effects sync started by `equalizerSyncProvider`, summaries unchanged) | Audio effects: Kotlin `EffectsPlugin` (channel `offbeat/effects`) registered in `MainActivity`; `SoundEffect`, `DeviceEffects`, `SystemMono`; `ChannelDeviceEffects` per player, `CrossfadeEngine.effects`, `OffbeatAudioHandler(effects:)`; `EffectSettings` per route (`settings.effectsByRoute`, `effectSettingProvider`); `effects_providers.dart`; S-50 Bass boost / Wider stereo switches, S-51 Mono audio row (system state, opens Accessibility). |
+| 1.61 | 2026-12-03 | `history/ARCH-063-2026-12-03.md` (v1.60, as it was before this change) | WI-059 (WI-059 closed); ADR-011; owner answer 2026-12-03 (AC2 relaxed to < 15 s, recommended option) | Visualizer data: Kotlin `Spectrum.kt` (FFT, 24 bands, file v1) and `WaveformPlugin` methods `spectrum` / `cancelSpectrum` on a second worker (decode loops shared with `levels`; MP3 frames packed per buffer); Dart `domain/spectrum.dart`, `ChannelSpectrumSource`, `SpectrumCache` (`<app support>/spectra/`), `SpectrumScheduler`, `spectrum_providers.dart`; Storage size and Clear cache include spectra; JVM tests `player/SpectrumTest.kt` |
