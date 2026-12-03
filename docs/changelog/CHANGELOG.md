@@ -4,6 +4,10 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-056: Icon package: upgrade or remove cupertino_icons
+- Removed the unused `cupertino_icons` package (1.0.9, left over from the Flutter template). Nothing in the app used Cupertino icons; its icons are Lucide (ADR-007). So the package no longer needs the 2.0.0 upgrade.
+- The release bundle no longer ships the Cupertino icon font: `app-release.aab` went from 72,938,202 to 72,937,067 bytes (−1,135). No screen changes.
+
 ### 2026-12-03 — WI-053: Release readiness: identity, icon, splash, store builds
 - The app is now **Offbeat**, application id `com.invospec.offbeatmusic` (chosen by the owner). It installs as a new app beside any old `com.example.offbeat_music` build, so uninstall that one first.
 - New launcher icon from the Launch screen's mark (a brass record behind a sleeve on the dark background): adaptive, with a themed version for Android 13+, plus a 512 px icon for the Play listing (`assets/branding/`).
