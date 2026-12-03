@@ -55,6 +55,14 @@ class AppDatabase extends _$AppDatabase {
     }),
   );
 
+  /// Marks the WAV tracks for one more read (v7, WI-057): until then the
+  /// scan read no WAV tags, so their title, artist and album were the file
+  /// name and folder. The same test as `isWavFile`.
+  static const String wavTagsUnreadSql =
+      'UPDATE tracks SET replay_gain_read = 0 WHERE '
+      "lower(mime_type) IN ('audio/x-wav', 'audio/wav', 'audio/wave', "
+      "'audio/vnd.wave') OR lower(file_name) LIKE '%.wav'";
+
   /// Name of the database file.
   static const String fileName = 'offbeat.sqlite';
 
@@ -65,8 +73,11 @@ class AppDatabase extends _$AppDatabase {
   // v6: WI-042, ReplayGain on `tracks` (`replay_gain_*`), and
   // `replay_gain_read` so the next scan reads the tags of tracks stored
   // before.
+  // v7: WI-057, no schema change: the WAV tracks stored before get
+  // `replay_gain_read` = 0, so the next scan reads their tags once
+  // (ADR-015).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -102,6 +113,9 @@ class AppDatabase extends _$AppDatabase {
         // The column's default (read) suits tracks the scan writes from now
         // on; the tracks stored before have not had their tags read.
         await customStatement('UPDATE tracks SET replay_gain_read = 0');
+      }
+      if (from < 7) {
+        await customStatement(wavTagsUnreadSql);
       }
     },
     beforeOpen: (details) async {

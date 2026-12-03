@@ -73,3 +73,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // WI-057: JVM unit tests of the Kotlin tag readers (src/test), run with
+    // `./gradlew :app:testDebugUnitTest` from android/.
+    testImplementation("junit:junit:4.13.2")
+}

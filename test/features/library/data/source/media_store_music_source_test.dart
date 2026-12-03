@@ -54,6 +54,9 @@ class FakeMediaStorePlatform {
   /// (WI-042).
   final Map<int, Map<String, String>> fileGains = {};
 
+  /// The WAV tag texts read from each WAV file, by `_ID` (WI-057).
+  final Map<int, Map<String, String>> fileWavTags = {};
+
   /// Ids whose file has an embedded picture ([pictureBytes]).
   final Set<int> pictures = {};
 
@@ -122,6 +125,7 @@ class FakeMediaStorePlatform {
         final genre = (arguments['genre'] as Int64List).toSet();
         final year = (arguments['year'] as Int64List).toSet();
         final gain = (arguments['gain'] as Int64List).toSet();
+        final wav = (arguments['wav'] as Int64List).toSet();
         final groups = arguments['artworkGroups'] as Int64List;
         final sizes = arguments['sizes'] as Int32List;
         final groupsDone = <int>{};
@@ -136,6 +140,8 @@ class FakeMediaStorePlatform {
               'year': fileYears[id],
             if (gain.contains(id) && fileGains[id] != null)
               'gain': fileGains[id],
+            if (wav.contains(id) && fileWavTags[id] != null)
+              'wav': fileWavTags[id],
             if (wantPicture && pictures.contains(id))
               'artwork': [for (final edge in sizes) pictureBytes(id, edge)],
           };
@@ -160,6 +166,13 @@ class FakeMediaStorePlatform {
     for (final call in calls)
       if (call.method == 'readFiles')
         ((call.arguments as Map)['gain'] as Int64List).toList(),
+  ];
+
+  /// The ids each `readFiles` call asked to read as WAV files (WI-057).
+  List<List<int>> get wavReads => [
+    for (final call in calls)
+      if (call.method == 'readFiles')
+        ((call.arguments as Map)['wav'] as Int64List).toList(),
   ];
 
   /// The `readFiles` calls, each as `[ids, genre ids, year ids, artwork
@@ -206,6 +219,33 @@ Map<String, Object?> mediaStoreRow(
   'bitsPerSample': 16,
   'dateAdded': 1780200000,
   'dateModified': dateModified,
+};
+
+/// A fictional WAV row as the plugin sends it on API 36 (WI-057): Android
+/// reads no WAV tags, so the title is the file name, the artist unknown
+/// (one artist id for all such files) and the album the folder.
+Map<String, Object?> wavRow(
+  int id, {
+  String folder = 'Harbour Session',
+  int albumId = 70,
+  String mimeType = 'audio/x-wav',
+  String displayName = '',
+  int dateModified = 1780300000,
+}) => {
+  ...mediaStoreRow(id, dateModified: dateModified),
+  'title': 'take_$id',
+  'displayName': displayName.isEmpty ? 'take_$id.wav' : displayName,
+  'artist': '<unknown>',
+  'artistId': 99,
+  'album': folder,
+  'albumId': albumId,
+  'albumArtist': null,
+  'genre': null,
+  'track': null,
+  'discNumber': null,
+  'year': null,
+  'relativePath': 'Music/$folder/',
+  'mimeType': mimeType,
 };
 
 void main() {
@@ -448,6 +488,74 @@ void main() {
         expect(stored!.title, 'Low Tide (edit)');
       });
     }
+
+    test('WAV songs join their artists by name (ADR-015, WI-057)', () async {
+      platform
+        ..put(mediaStoreRow(1)) // An MP3 by Mira Solanke: artist ms:3.
+        ..put(wavRow(5))
+        ..put(wavRow(6))
+        ..put(wavRow(7, folder: 'Salt Road', albumId: 71))
+        ..put(wavRow(8)) // No tags.
+        ..fileWavTags.addAll({
+          5: {'artist': 'Mira Solanke', 'album': 'Harbour Session'},
+          6: {'artist': 'Marrow & Pine', 'title': 'Glass Harbour'},
+          7: {'artist': 'Marrow & Pine'},
+        });
+      final scanner = LibraryScanner(db, source, artwork: artwork);
+      await scanWith(scanner);
+
+      Future<Map<String, String>> artistIdsByTrack() async => {
+        for (final row in await db.select(db.tracks).get())
+          row.id: row.artistId,
+      };
+      expect(await artistIdsByTrack(), {
+        'ms:1': 'ms:3',
+        'ms:5': 'ms:3',
+        'ms:6': 'wav:6',
+        'ms:7': 'wav:6',
+        'ms:8': 'ms:99',
+      });
+      final artists = {
+        for (final row in await db.select(db.artists).get()) row.id: row,
+      };
+      expect(
+        (artists['ms:3']!.name, artists['ms:3']!.trackCount),
+        ('Mira Solanke', 2),
+      );
+      expect(
+        (artists['wav:6']!.name, artists['wav:6']!.trackCount),
+        ('Marrow & Pine', 2),
+      );
+      final glass = await DriftTrackRepository(db).byId(MediaId.mediaStore(6));
+      expect(
+        (glass!.title, glass.artist, glass.artistId),
+        ('Glass Harbour', 'Marrow & Pine', MediaId(MediaSource.wav, '6')),
+      );
+
+      // A full rescan reads every file again and writes no track.
+      final full =
+          ((await scanner.scan(full: true).toList()).last as ScanFinished)
+              .result;
+      expect((full.added, full.updated, full.removed), (0, 0, 0));
+      expect(await artistIdsByTrack(), containsPair('ms:7', 'wav:6'));
+
+      // An MP3 by Marrow & Pine arrives: the WAV songs join its artist.
+      platform.put({
+        ...mediaStoreRow(9),
+        'artist': 'Marrow & Pine',
+        'artistId': 4,
+        'albumArtist': 'Marrow & Pine',
+      });
+      await scanWith(scanner);
+      expect(await artistIdsByTrack(), {
+        'ms:1': 'ms:3',
+        'ms:5': 'ms:3',
+        'ms:6': 'ms:4',
+        'ms:7': 'ms:4',
+        'ms:8': 'ms:99',
+        'ms:9': 'ms:4',
+      });
+    });
 
     test('API 29: stores genres from the files and album artwork', () async {
       usePlatform(FakeMediaStorePlatform(apiLevel: 29));
@@ -723,6 +831,130 @@ void main() {
       expect(platform.calls.first.method, 'listItems');
       expect(platform.calls.first.arguments, {'maxSdk': 29});
       expect((platform.calls[1].arguments as Map)['maxSdk'], 29);
+    });
+  });
+
+  group('WAV tags (WI-057)', () {
+    test("only WAV files are read as WAV; their tags go over MediaStore's "
+        "and the retriever's values", () async {
+      platform
+        ..put(mediaStoreRow(1))
+        ..put(wavRow(2))
+        ..put(wavRow(3, mimeType: 'audio/wav'))
+        ..put(
+          wavRow(
+            4,
+            mimeType: 'application/octet-stream',
+            displayName: 'TAKE_4.WAV',
+          ),
+        )
+        // The retriever's year loses to the WAV tag.
+        ..fileYears[2] = '1999'
+        ..fileWavTags.addAll({
+          2: {
+            'title': 'Glass Harbour',
+            'artist': 'The Quiet Lanterns',
+            'album': 'Night Ferries',
+            'albumArtist': 'Various Lanterns',
+            'genre': 'Ambient',
+            'year': '2019-04-02',
+            'track': '3/9',
+            'disc': '2/2',
+          },
+          3: {'title': '  ', 'album': 'Night Ferries'},
+        });
+
+      final tracks = tracksOf(await source.scan().toList());
+
+      expect(platform.wavReads.expand((ids) => ids), [2, 3, 4]);
+      final byId = {for (final t in tracks) t.id: t};
+      final tagged = byId[MediaId.mediaStore(2)]!;
+      expect(
+        (
+          tagged.title,
+          tagged.artist,
+          tagged.album,
+          tagged.albumArtist,
+          tagged.genre,
+          tagged.year,
+          tagged.trackNumber,
+          tagged.discNumber,
+        ),
+        (
+          'Glass Harbour',
+          'The Quiet Lanterns',
+          'Night Ferries',
+          'Various Lanterns',
+          'Ambient',
+          2019,
+          3,
+          2,
+        ),
+      );
+      // A provisional artist, regrouped by the scanner (ADR-015); the
+      // album stays MediaStore's (one per folder).
+      expect(tagged.artistId, MediaId(MediaSource.wav, '2'));
+      expect(tagged.albumId, MediaId.mediaStore(70));
+
+      // A blank title keeps MediaStore's; no artist tag keeps its artist.
+      final partial = byId[MediaId.mediaStore(3)]!;
+      expect(
+        (partial.title, partial.artist, partial.artistId, partial.album),
+        ('take_3', '', MediaId.mediaStore(99), 'Night Ferries'),
+      );
+      // No tags: as before WI-057.
+      final untagged = byId[MediaId.mediaStore(4)]!;
+      expect(
+        (untagged.title, untagged.artist, untagged.album),
+        ('take_4', '', 'Harbour Session'),
+      );
+      final mp3 = byId[MediaId.mediaStore(1)]!;
+      expect((mp3.title, mp3.artistId), ('Low Tide', MediaId.mediaStore(3)));
+    });
+
+    test("an artist MediaStore already gives keeps MediaStore's id; zero "
+        'and blank numbers are left out', () async {
+      platform
+        ..put({...wavRow(5), 'artist': 'Mira Solanke', 'artistId': 3})
+        ..fileWavTags[5] = {
+          'artist': 'Mira Solanke',
+          'albumArtist': 'Mira Solanke',
+          'track': '0',
+          'disc': '',
+          'year': '0000',
+        };
+
+      final track = tracksOf(await source.scan().toList()).single;
+
+      expect(
+        (
+          track.artistId,
+          track.albumArtist,
+          track.trackNumber,
+          track.discNumber,
+          track.year,
+        ),
+        (MediaId.mediaStore(3), null, null, null, null),
+      );
+    });
+
+    test('isWavFile: by MIME type, else by file name', () {
+      Track track(String? mime, String? name) => trackFromMediaStore({
+        ...mediaStoreRow(1),
+        'mimeType': mime,
+        'displayName': name,
+      })!;
+      expect(isWavFile(track('audio/x-wav', 'a.bin')), isTrue);
+      expect(isWavFile(track('AUDIO/WAV', null)), isTrue);
+      expect(isWavFile(track('audio/vnd.wave', null)), isTrue);
+      expect(isWavFile(track(null, 'Take 1.Wav')), isTrue);
+      expect(isWavFile(track('audio/mpeg', 'a.mp3')), isFalse);
+      expect(isWavFile(track(null, 'wav')), isFalse);
+    });
+
+    test('artwork() also asks the file as a WAV file', () async {
+      await source.artwork(MediaId.mediaStore(7), ArtworkSize.small);
+      expect(platform.wavReads.single, [7]);
     });
   });
 

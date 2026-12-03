@@ -21,7 +21,7 @@ import 'music_source.dart';
 /// | `openSettings` | — | `true` when the app's page in the phone's settings opened (WI-026) |
 /// | `listItems` | `maxSdk`? | every music item, cheap columns only: `ids`, `dateModified` (seconds) as `Int64List`; `volumes` (names) and `volumeIndex` (`Int32List`, per item) on API 29+; `generations` (`Int64List`, `GENERATION_MODIFIED`) and `marks` (volume → `{version, generation}`, read before the listing) on API 30+ |
 /// | `readItems` | `ids` (`Int64List`), `maxSdk`? | one map per item still present (keys in [trackFromMediaStore]) |
-/// | `readFiles` | `ids` (`Int64List`); `genre`, `year` and `gain` (`Int64List`, the ids whose genre / year / ReplayGain tags are wanted; `gain` WI-042); `artworkGroups` (`Int64List`, per id: a group, here the album id, or -1 for no picture; once a file of a group gave a picture, the group's other files are not asked); `sizes` (`Int32List`, longest edges) | the per-file pass with `MediaMetadataRetriever`: one map per id that gave something, `{id, genre?, year?, gain?, artwork?}` (`year`: the year tag, else the date tag, as text; `gain`: the ReplayGain tag texts keyed `trackGain`, `trackPeak`, `albumGain`, `albumPeak`, `r128TrackGain`, `r128AlbumGain`, read from the file's bytes), `artwork` one encoded image (`Uint8List`) per size, in order |
+/// | `readFiles` | `ids` (`Int64List`); `genre`, `year` and `gain` (`Int64List`, the ids whose genre / year / ReplayGain tags are wanted; `gain` WI-042); `wav` (`Int64List`, WI-057: the ids of WAV files, whose RIFF `LIST`/`INFO` and `id3 ` tags are read first; absent: none); `artworkGroups` (`Int64List`, per id: a group, here the album id, or -1 for no picture; once a file of a group gave a picture, the group's other files are not asked); `sizes` (`Int32List`, longest edges) | the per-file pass with `MediaMetadataRetriever`: one map per id that gave something, `{id, genre?, year?, gain?, wav?, artwork?}` (`year`: the year tag, else the date tag, as text; `gain`: the ReplayGain tag texts keyed `trackGain`, `trackPeak`, `albumGain`, `albumPeak`, `r128TrackGain`, `r128AlbumGain`, read from the file's bytes; `wav`: a WAV file's tag texts keyed `title`, `artist`, `album`, `albumArtist`, `genre`, `year`, `track`, `disc`, the ID3 chunk's over INFO's, see [applyWavTags]), `artwork` one encoded image (`Uint8List`) per size, in order (for a WAV file its `APIC` picture) |
 /// | `readLyrics` | `id` | the text of the sidecar `.lrc` file next to the item's file, or null |
 ///
 /// `maxSdk` (only from [MediaStoreMusicSource.emulateSdk]) makes the plugin
@@ -188,6 +188,10 @@ class MediaStoreMusicSource implements MusicSource {
             if (yearFromFile.contains(t.id)) _sourceId(t.id),
         ]),
         'gain': Int64List.fromList([for (final t in chunk) _sourceId(t.id)]),
+        'wav': Int64List.fromList([
+          for (final t in chunk)
+            if (isWavFile(t)) _sourceId(t.id),
+        ]),
         'artworkGroups': Int64List.fromList([
           for (final t in chunk)
             artworkFound.contains(t.albumId) ? -1 : _sourceId(t.albumId),
@@ -201,10 +205,13 @@ class MediaStoreMusicSource implements MusicSource {
         final index = indexOf[MediaId.mediaStore(file.id)];
         if (index == null) continue;
         final track = tracks[index];
-        tracks[index] = track.copyWith(
-          genre: genreFromFile.contains(track.id) ? file.genre : null,
-          year: yearFromFile.contains(track.id) ? file.year : null,
-          replayGain: file.gain,
+        tracks[index] = applyWavTags(
+          track.copyWith(
+            genre: genreFromFile.contains(track.id) ? file.genre : null,
+            year: yearFromFile.contains(track.id) ? file.year : null,
+            replayGain: file.gain,
+          ),
+          file.wav,
         );
         final pictures = file.artwork;
         if (pictures != null && artworkFound.add(track.albumId)) {
@@ -226,6 +233,9 @@ class MediaStoreMusicSource implements MusicSource {
       'genre': Int64List(0),
       'year': Int64List(0),
       'gain': Int64List(0),
+      // A WAV file's picture is in its id3 chunk (WI-057); any other file
+      // costs the plugin a 12-byte read to tell.
+      'wav': Int64List.fromList([_sourceId(trackId)]),
       'artworkGroups': Int64List.fromList([0]),
       'sizes': Int32List.fromList([size.maxEdge]),
     });
@@ -272,7 +282,14 @@ class MediaStoreMusicSource implements MusicSource {
 
 /// One `readFiles` answer.
 final class _FileAnswer {
-  _FileAnswer(this.id, this.genre, this.year, this.gain, this.artwork);
+  _FileAnswer(
+    this.id,
+    this.genre,
+    this.year,
+    this.gain,
+    this.wav,
+    this.artwork,
+  );
 
   /// [sizes]: how many pictures an `artwork` list must hold.
   factory _FileAnswer.parse(Object? answer, int sizes) {
@@ -284,6 +301,7 @@ final class _FileAnswer {
       }
       final year = _yearAtStart.firstMatch(_text(map, 'year') ?? '');
       final gainTags = map['gain'] as Map<Object?, Object?>?;
+      final wavTags = map['wav'] as Map<Object?, Object?>?;
       return _FileAnswer(
         map['id']! as int,
         _text(map, 'genre'),
@@ -294,6 +312,12 @@ final class _FileAnswer {
                 for (final MapEntry(:key, :value) in gainTags.entries)
                   key! as String: value as String?,
               }),
+        wavTags == null
+            ? const {}
+            : {
+                for (final MapEntry(:key, :value) in wavTags.entries)
+                  key! as String: value! as String,
+              },
         pictures == null ? null : [for (final p in pictures) p! as Uint8List],
       );
     } on Object catch (error) {
@@ -301,9 +325,6 @@ final class _FileAnswer {
       throw MusicSourceException('Malformed answer to readFiles', error);
     }
   }
-
-  // Four digits, not 0000, at the start.
-  static final RegExp _yearAtStart = RegExp(r'^(?!0000)\d{4}');
 
   final int id;
   final String? genre;
@@ -315,8 +336,66 @@ final class _FileAnswer {
   /// The file's ReplayGain tags; null when the file gave none (copyWith
   /// then keeps [ReplayGain.none]).
   final ReplayGain? gain;
+
+  /// A WAV file's tag texts (WI-057); empty for other files.
+  final Map<String, String> wav;
   final List<Uint8List>? artwork;
 }
+
+/// Whether [track] is a WAV file (WI-057), by its MIME type or else its
+/// file name; the plugin checks the file's own header too.
+bool isWavFile(Track track) {
+  final mime = track.mimeType?.toLowerCase();
+  if (mime != null && _wavMimeTypes.contains(mime)) return true;
+  return track.fileName?.toLowerCase().endsWith('.wav') ?? false;
+}
+
+const Set<String> _wavMimeTypes = {
+  'audio/x-wav',
+  'audio/wav',
+  'audio/wave',
+  'audio/vnd.wave',
+};
+
+/// [track] with a WAV file's tag texts [tags] (keys of `readFiles`' `wav`)
+/// over MediaStore's and the retriever's values (WI-057): a blank or
+/// unreadable value keeps the one [track] has. An artist other than the
+/// one MediaStore gave gets the provisional artist id `wav:<track's id>`,
+/// which the scan then regroups by name (ADR-015, `groupWavArtists`).
+/// Track and disc read their leading number (`3/12` → 3), the year the four
+/// digits it starts with (`2019-04-02` → 2019).
+Track applyWavTags(Track track, Map<String, String> tags) {
+  if (tags.isEmpty) return track;
+  String? text(String key) {
+    final value = tags[key]?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  int? number(String key) {
+    final value = _leadingInt(text(key));
+    return value == null || value <= 0 ? null : value;
+  }
+
+  final artist = text('artist');
+  final newArtist = artist != null && artist != track.artist;
+  final albumArtist = text('albumArtist');
+  final year = _yearAtStart.firstMatch(text('year') ?? '');
+  return track.copyWith(
+    title: text('title'),
+    artist: artist,
+    artistId: newArtist ? MediaId(MediaSource.wav, track.id.sourceId) : null,
+    album: text('album'),
+    // `Track.albumArtist` is kept only when it differs from the artist.
+    albumArtist: albumArtist == (artist ?? track.artist) ? null : albumArtist,
+    genre: text('genre'),
+    trackNumber: number('track'),
+    discNumber: number('disc'),
+    year: year == null ? null : int.parse(year.group(0)!),
+  );
+}
+
+// Four digits, not 0000, at the start.
+final RegExp _yearAtStart = RegExp(r'^(?!0000)\d{4}');
 
 /// The cheap listing of every music item (`listItems`).
 final class _Listing {

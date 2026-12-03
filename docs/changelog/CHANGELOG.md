@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-03 — WI-057: WAV tags: read RIFF INFO and ID3 chunks
+- Tagged WAV files now show their real title, artist, album, album artist, genre, year, track and disc numbers, and cover, instead of the file name, no artist and the folder name. The app reads both kinds of WAV tags (the `INFO` list and an embedded ID3 tag); when both are present the ID3 value wins. Accented text in older WAV tags (Latin-1) shows correctly.
+- WAV songs join the artist of the same name from your other files. WAVs by an artist with no other files form that artist's own entry (ADR-015). They are no longer all filed under one "unknown" artist.
+- Existing libraries: the first scan after the update reads every WAV file once more (database schema v7, no table change). Volume levels (ReplayGain) in WAV files are read too.
+- Scan speed: about 7 µs more work per WAV file. Reading a WAV's tags takes one read of the file. Full-scan time stays the same within measurement (a check on a real phone is listed for the owner).
+- Logged: BUG-017, an album cover found by a later scan shows only after the app restarts.
+
 ### 2026-12-03 — WI-056: Icon package: upgrade or remove cupertino_icons
 - Removed the unused `cupertino_icons` package (1.0.9, left over from the Flutter template). Nothing in the app used Cupertino icons; its icons are Lucide (ADR-007). So the package no longer needs the 2.0.0 upgrade.
 - The release bundle no longer ships the Cupertino icon font: `app-release.aab` went from 72,938,202 to 72,937,067 bytes (−1,135). No screen changes.

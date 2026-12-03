@@ -55,7 +55,8 @@ class Tracks extends Table {
   /// Whether the scan has read the file's ReplayGain tags. Every track the
   /// scan writes has; the v6 migration clears it on the tracks stored
   /// before, so the next scan reads their tags once, even when the file
-  /// did not change (`ScanBaseline.gainUnread`).
+  /// did not change (`ScanBaseline.gainUnread`). The v7 migration clears
+  /// it again on WAV tracks, whose tags the scan reads since WI-057.
   BoolColumn get replayGainRead =>
       boolean().withDefault(const Constant(true))();
 

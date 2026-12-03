@@ -9,6 +9,8 @@
 
 > **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
 
+> **Amended by ADR-015 (2026-12-03, WI-057): WAV files' tags are read by the plugin**, and a WAV song named by its tags joins the artist of that name (else an app-made `wav:<n>` artist) instead of MediaStore's one "unknown" artist.
+
 ## Context
 
 Q1 (local files, streaming or both) is still open; the plan assumes **files on the phone** (FEAT-002 A1). Simple and Studio both need: songs, albums, artists, genres, folders, artwork, file paths, and on Android permission to read audio.

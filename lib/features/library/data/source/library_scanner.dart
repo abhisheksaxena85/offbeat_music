@@ -7,6 +7,7 @@ import 'artwork_cache.dart';
 import 'library_collections_sync.dart';
 import 'library_rows.dart';
 import 'music_source.dart';
+import 'wav_artists.dart';
 
 /// One step of [LibraryScanner.scan].
 sealed class ScanEvent {
@@ -117,6 +118,9 @@ final class ScanResult {
 /// - Removes stored tracks the source no longer lists. Their tag edits,
 ///   lyrics, likes, playlist entries and history stay (no foreign keys), so
 ///   a track that comes back gets them back.
+/// - Regroups the songs whose WAV tags name an artist ([groupWavArtists],
+///   ADR-015, WI-057) when tracks were written or removed; a WAV song read
+///   again with its artist name unchanged keeps its artist id.
 /// - Rebuilds albums, artists, genres and folders from the tracks with
 ///   their tag edits applied (ADR-010: an edited album or artist moves the
 ///   song, `LibraryCollectionsSync`), writing only rows that differ. A
@@ -302,6 +306,8 @@ class LibraryScanner {
         yield ScanFinished(result);
         return;
       }
+      // WAV songs named by their tags join their artists (ADR-015).
+      await groupWavArtists(_db);
       // Grouped with the tag edits applied (ADR-010).
       final grouped = await readGroupedTracks(_db);
       final collections = LibraryCollections.of([
@@ -381,7 +387,7 @@ class LibraryScanner {
               if (stored.containsKey(track.id.value)) track.id.value,
           ]);
           for (final track in tracks) {
-            final row = trackRowFor(track);
+            var row = trackRowFor(track);
             if (!rules.allows(row.folderPath)) {
               // Left out; a stored copy (moved here) is removed at the end.
               tally.leftOut++;
@@ -394,6 +400,13 @@ class LibraryScanner {
             }
             _leftOut.remove(track.id);
             final old = storedRows[row.id];
+            // ADR-015: a WAV song read again under the same artist name
+            // keeps the group it has (a full rescan writes nothing new).
+            if (old != null &&
+                row.artistId.startsWith('${MediaSource.wav.prefix}:') &&
+                old.artist == row.artist) {
+              row = row.copyWith(artistId: old.artistId);
+            }
             if (old == row) {
               tally.unchanged++;
               continue;

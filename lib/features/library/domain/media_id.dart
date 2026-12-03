@@ -11,7 +11,13 @@ enum MediaSource {
   /// An album or artist made by tag edits (ADR-010, WI-046): the songs
   /// edited to one album or artist name that no unedited song has. The
   /// source id is the smallest MediaStore id among those songs.
-  tag('tag');
+  tag('tag'),
+
+  /// An artist named by WAV tags that no song of another format has
+  /// (ADR-015, WI-057): the WAV songs naming it. The source id is the
+  /// smallest MediaStore id among those songs; a song just read holds its
+  /// own id until the scan regroups it.
+  wav('wav');
 
   const MediaSource(this.prefix);
 
@@ -39,7 +45,7 @@ final class MediaId {
   /// valid id for that source.
   factory MediaId(MediaSource source, String sourceId) {
     switch (source) {
-      case MediaSource.mediaStore || MediaSource.tag:
+      case MediaSource.mediaStore || MediaSource.tag || MediaSource.wav:
         final parsed = int.tryParse(sourceId);
         // Canonical decimal only, so one row has exactly one id string.
         if (parsed == null || parsed < 0 || '$parsed' != sourceId) {

@@ -31,8 +31,8 @@ void main() {
     return {for (final row in rows) row.read<String>('name')};
   }
 
-  test('an in-memory database opens with every object of schema v6', () async {
-    expect(db.schemaVersion, 6);
+  test('an in-memory database opens with every object of schema v7', () async {
+    expect(db.schemaVersion, 7);
     expect(await namesOf('table'), {
       'tracks',
       'albums',

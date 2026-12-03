@@ -29,7 +29,7 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(db.schemaVersion, 6);
+    expect(db.schemaVersion, 7);
     expect(GeneratedHelper.versions, contains(db.schemaVersion));
     expect(GeneratedHelper.versions.last, db.schemaVersion);
   });
@@ -255,6 +255,46 @@ void main() {
       (-6.5, 0.95, true),
     );
   });
+
+  test(
+    'upgrade from v6 marks the WAV tracks for one more read (WI-057)',
+    () async {
+      final schema = await verifier.schemaAt(6);
+      void insert(
+        int id,
+        String? mime,
+        String? fileName,
+      ) => schema.rawDatabase.execute(
+        'INSERT INTO tracks (id, uri, title, artist, artist_id, album, '
+        'album_id, duration_ms, date_added, date_modified, mime_type, '
+        "file_name) VALUES ('ms:$id', 'content://media/external/audio/"
+        "media/$id', 'take_$id', '', 'ms:99', 'Harbour Session', 'ms:70', "
+        "1000, '2026-06-01T08:00:00.000Z', '2026-06-01T08:00:00.000Z', ?, ?)",
+        [mime, fileName],
+      );
+      insert(1, 'audio/x-wav', 'take_1.wav');
+      insert(2, 'audio/WAV', null);
+      insert(3, null, 'TAKE_3.WAV');
+      insert(4, 'audio/mpeg', 'take_4.mp3');
+      insert(5, 'audio/flac', 'wav.flac');
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      await verifier.migrateAndValidate(db, db.schemaVersion);
+
+      final read = {
+        for (final row in await db.select(db.tracks).get())
+          row.id: row.replayGainRead,
+      };
+      expect(read, {
+        'ms:1': false,
+        'ms:2': false,
+        'ms:3': false,
+        'ms:4': true,
+        'ms:5': true,
+      });
+    },
+  );
 
   test('a fresh v5 database stores a play with its source and a session '
       'with its source (WI-055)', () async {

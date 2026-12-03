@@ -60,6 +60,20 @@ void main() {
       expect(MediaId(MediaSource.mediaStore, '0'), MediaId.mediaStore(0));
     });
 
+    test('app-made groups: tag (ADR-010) and wav (ADR-015)', () {
+      expect(MediaId.parse('tag:7').source, MediaSource.tag);
+      final wav = MediaId.parse('wav:7');
+      expect(
+        (wav.source, wav.sourceId, wav.value),
+        (MediaSource.wav, '7', 'wav:7'),
+      );
+      expect(wav, isNot(MediaId.parse('tag:7')));
+      expect(wav, isNot(MediaId.mediaStore(7)));
+      for (final text in ['wav:', 'wav:-1', 'wav:07', 'wav:x', 'WAV:7']) {
+        expect(MediaId.tryParse(text), isNull, reason: '"$text"');
+      }
+    });
+
     test('every source has a unique, separator-free prefix', () {
       final prefixes = MediaSource.values.map((s) => s.prefix).toList();
       expect(prefixes.toSet(), hasLength(prefixes.length));
