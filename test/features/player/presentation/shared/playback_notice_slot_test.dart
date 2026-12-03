@@ -96,4 +96,36 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('WI-062: songs the Cast device cannot play', (tester) async {
+    await pump(tester);
+    await send(
+      tester,
+      const PlaybackNotice(titles: ['A'], stopped: false, notCastable: true),
+    );
+    expect(
+      find.text("Skipped “A”: the Cast device can't play its format."),
+      findsOneWidget,
+    );
+    await send(
+      tester,
+      const PlaybackNotice(
+        titles: ['A', 'B'],
+        stopped: false,
+        notCastable: true,
+      ),
+    );
+    expect(
+      find.text("Skipped 2 songs: the Cast device can't play their format."),
+      findsOneWidget,
+    );
+    await send(
+      tester,
+      const PlaybackNotice(titles: ['A'], stopped: true, notCastable: true),
+    );
+    expect(
+      find.text("Can't cast this song: the Cast device can't play its format."),
+      findsOneWidget,
+    );
+  });
 }

@@ -242,3 +242,32 @@ Session 2 (screen, entries, close):
 | `presentation/studio/studio_visualizer_view.dart` | `StudioVisualizerView` (`B-S39`): `VisualizerValues`, `VisualizerActions`, `VisualizerMetrics`; close (44 px in a 48 target, 8 from the right), the bars filling the middle, the track line (display-m title, body artist, one line each) and the 60 px `OffbeatPlayPauseButton` (primary fill: accent in dark, Ink with a Bone glyph in light). |
 
 Device check: `test/features/player/device/push_visualizer_audio.py` (3-minute tone stepping band every 2 s) and `visualizer_harness.dart` (the real app with frame timings logged).
+
+## WI-062 — Cast engine (ADR-013)
+
+Session 1 (package, options, discovery and session; the file server and the hand-over follow in sessions 2 and 3). Android only; nothing runs until something watches the providers (WI-063's picker, the hand-over).
+
+| File | What it holds |
+|---|---|
+| `domain/cast.dart` | `CastDevice` (id, name, model), `CastConnection` (`off`, `connecting`, `connected`, `disconnecting`), `CastSessionState`, `CastService` (port: `start`, `devices()`, `session`, `sessionChanges`, `connect`, `disconnect`) |
+| `data/chrome_cast_service.dart` | `ChromeCastService` over `flutter_chrome_cast` 2.0.0 (its platform interfaces injectable for tests): `start` once (Default Media Receiver `CC1AD845`, casting stops when the app is closed; false without Play services, never retried); discovery with an active scan only while `devices()` is listened, shared by listeners; `connect` shows `connecting` at once and ignores an older "no session" the SDK replays meanwhile; `disconnect` stops the receiver's playback too |
+| `data/cast_providers.dart` (+ `.g.dart`) | `castServiceProvider` (keep-alive), `castSessionProvider` (now, then every change), `castDevicesProvider` (auto-dispose: the search runs while watched) |
+
+- Kotlin: `android/.../player/CastOptionsProvider.kt`, named in the manifest: Default Media Receiver, no Cast notification and no Cast media session (audio_service's notification will show the remote state), no session resumed after a restart, the receiver app stopped with the session. Needs `play-services-cast-framework:21.5.0` in `android/app/build.gradle.kts` (owner approval 2026-12-04).
+- Tests: `test/features/player/data/chrome_cast_service_test.dart` (plugin faked), `cast_providers_test.dart`; `test/features/player/support/fake_cast_service.dart` (`FakeCastService`) for the hand-over and WI-063.
+
+Sessions 2 and 3 (the phone's file server; hand-over and remote control).
+
+| File | What it holds |
+|---|---|
+| `domain/cast_media_server.dart` | `CastMediaServer` (port: `start`, `serve(entries)`, `stop`), `CastMediaEntry` (key, source, kind audio / image), `CastServedMedia` (content type, castable, URL), `CastServerUnavailable` (`noWifi`, `localNetworkDenied`, …) |
+| `data/channel_cast_media_server.dart` | `ChannelCastMediaServer` over channel `offbeat/cast_server` (Kotlin `CastServerPlugin`) |
+| `domain/remote_player.dart` | `RemotePlayer` (port: load / append items, play, pause, seek, rate, stop, statuses, positions), `RemoteItem`, `RemoteStatus` |
+| `data/chrome_cast_remote_player.dart` | `ChromeCastRemotePlayer` over the plugin's remote media client (append before item 0; positions in whole seconds) |
+| `data/cast_engine.dart` | `CastEngine implements PlaybackEngine`: queue, play order, shuffle and repeat in Dart; the receiver holds the current song and, 15 s before its end, the next castable one; songs it cannot play passed over and reported once (`PlaybackFailureCause.notCastable`) |
+| `data/cast_handover.dart` | `CastHandover`: connected → server start → `OffbeatAudioHandler.castTo`; otherwise `endCast` → server stop; `problems` (no Wi-Fi, permission refused) for WI-063 |
+| `data/cast_providers.dart` | adds `castMediaServerProvider`, `castRemotePlayerProvider`, `castHandoverProvider` (started by watching `castDevicesProvider`) |
+
+- `OffbeatAudioHandler`: `castTo(engine)` pauses the phone and hands over queue, index, position, order, repeat, shuffle and speed; `endCast()` takes them back paused; audio focus, unplugged headphones and the pause between songs are ignored while casting.
+- Kotlin: `CastFileServer.kt` (token, ranges, GET / HEAD, Wi-Fi address only; JVM-tested), `CastFormats.kt` (what the Default Media Receiver plays; MP4 by codec, ALAC refused), `CastServerPlugin.kt` (asks `ACCESS_LOCAL_NETWORK` on Android 17 before starting).
+- Tests: `cast_engine_test.dart`, `cast_handover_test.dart`, `offbeat_audio_handler_cast_test.dart`, `chrome_cast_remote_player_test.dart`, `channel_cast_media_server_test.dart`; fakes `fake_cast_media_server.dart`, `fake_remote_player.dart`; JVM `android/app/src/test/.../player/CastFileServerTest.kt`, `CastFormatsTest.kt`; device check `test/features/player/device/cast_harness.dart`.

@@ -75,6 +75,10 @@ flutter {
 }
 
 dependencies {
+    // WI-062 (ADR-013): the Google Cast framework for the app's own
+    // CastOptionsProvider (player/CastOptionsProvider.kt). flutter_chrome_cast
+    // 2.0.0 uses this version but keeps it to itself (implementation scope).
+    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
     // WI-057: JVM unit tests of the Kotlin tag readers (src/test), run with
     // `./gradlew :app:testDebugUnitTest` from android/.
     testImplementation("junit:junit:4.13.2")

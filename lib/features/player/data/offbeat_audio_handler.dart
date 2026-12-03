@@ -12,6 +12,7 @@ import '../domain/playback_engine.dart';
 import '../domain/sound_effects.dart';
 import '../domain/source_availability.dart';
 import '../domain/transport_rules.dart';
+import 'cast_engine.dart';
 import 'crossfade_engine.dart';
 import 'media_items.dart';
 import 'playback_failure.dart';
@@ -159,8 +160,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
       now: now,
     );
     _crossfade?.gaplessBetween = _playsGapless;
-    _subscription = _engine.snapshots.listen(_publish, onError: _onEngineError);
-    _autoAdvanceSubscription = _engine.autoAdvances.listen(_onAutoAdvance);
+    _listenTo(_engine);
     _focusSubscriptions = [
       focus.interruptions.listen(_onInterruption),
       focus.becomingNoisy.listen((_) => _onBecomingNoisy()),
@@ -237,9 +237,21 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     return _engine.setVolume(_outputVolume);
   }
 
-  /// The engine the handler drives: the [CrossfadeEngine] when there is a
-  /// second player, else the one player.
-  PlaybackEngine get _engine => _crossfade ?? _firstEngine;
+  /// The engine the handler drives: the Cast receiver's while casting
+  /// (WI-062), else the [CrossfadeEngine] when there is a second player,
+  /// else the one player.
+  PlaybackEngine get _engine => _remote ?? _localEngine;
+
+  /// The phone's own engine (see [_engine]).
+  PlaybackEngine get _localEngine => _crossfade ?? _firstEngine;
+
+  /// The Cast receiver's engine while casting (WI-062, ADR-013); null when
+  /// the phone plays.
+  CastEngine? _remote;
+  StreamSubscription<NotCastable>? _notCastableSubscription;
+
+  /// Whether the queue plays on a Cast receiver now (WI-062).
+  bool get isCasting => _remote != null;
   final PlaybackEngine _firstEngine;
 
   /// Both players as one engine (WI-043); null without a second player.
@@ -269,8 +281,9 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// The last equalizer change sent to the device; the next runs after it.
   Future<void> _eqTail = Future<void>.value();
   final InterruptionPreferences _preferences;
-  late final StreamSubscription<EngineSnapshot> _subscription;
-  late final StreamSubscription<int> _autoAdvanceSubscription;
+  // Not final: they follow the engine when casting starts and ends (WI-062).
+  late StreamSubscription<EngineSnapshot> _subscription;
+  late StreamSubscription<int> _autoAdvanceSubscription;
   late final List<StreamSubscription<Object?>> _focusSubscriptions;
 
   /// Playback was paused by a short interruption and may resume at its end.
@@ -962,7 +975,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   /// The engine moved on by itself to [index]: with gapless off, it pauses
   /// at the start of that item for [songGap], then plays.
   void _onAutoAdvance(int index) {
-    if (_gapless || songGap <= Duration.zero) return;
+    if (_gapless || songGap <= Duration.zero || isCasting) return;
     if (_repeat == EngineRepeat.one) return;
     _gapTimer?.cancel();
     _gapTimer = _startTimer(songGap, () {
@@ -1087,8 +1100,140 @@ class OffbeatAudioHandler extends BaseAudioHandler {
     for (final subscription in _focusSubscriptions) {
       await subscription.cancel();
     }
+    await _notCastableSubscription?.cancel();
     await _failures.close();
+    final remote = _remote;
+    _remote = null;
+    await remote?.dispose();
     await _engine.dispose();
+  }
+
+  void _listenTo(PlaybackEngine engine) {
+    _subscription = engine.snapshots.listen(_publish, onError: _onEngineError);
+    _autoAdvanceSubscription = engine.autoAdvances.listen(_onAutoAdvance);
+  }
+
+  Future<void> _stopListening() async {
+    await _subscription.cancel();
+    await _autoAdvanceSubscription.cancel();
+  }
+
+  /// Casting starts (WI-062, ADR-013): the phone pauses and [remote] takes
+  /// the queue at the current item and position, with the same play order,
+  /// shuffle, repeat and speed; it plays when the phone was playing. From
+  /// then on every control (play, pause, seek, next, previous, a queue item,
+  /// shuffle, repeat, queue edits) goes to [remote], and [playbackState]
+  /// (so the notification and lock screen) shows what the receiver does.
+  /// While casting, audio focus, unplugged headphones, ducking, normalised
+  /// volume, crossfade and the pause between songs do not apply.
+  ///
+  /// Songs [remote] cannot play are reported on [failures]
+  /// (`PlaybackFailureCause.notCastable`). Casting already: the receiver
+  /// before hands its place over to [remote].
+  Future<void> castTo(CastEngine remote) => _serially(() async {
+    final from = _engine;
+    final snapshot = from.snapshot;
+    final index = snapshot.index;
+    final position = from.position;
+    final order = from.playOrder;
+    final playing = _playing;
+    _resumeAfterInterruption = false;
+    _endSongGap();
+    _stopStallWatch();
+    final pendingSeeks = _detachPendingSeeks();
+    try {
+      await _stopListening();
+      final previous = _remote;
+      if (previous == null) {
+        await from.pause();
+      } else {
+        await _notCastableSubscription?.cancel();
+        await previous.dispose();
+      }
+      _remote = remote;
+      _listenTo(remote);
+      _notCastableSubscription = remote.notCastable.listen(_onNotCastable);
+      _clearFailures();
+      await remote.setRepeat(_repeat);
+      await remote.setShuffle(_shuffle);
+      await remote.setSpeed(_speed);
+      final items = queue.value;
+      if (items.isNotEmpty && index != null && index < items.length) {
+        await remote.setSources(
+          [for (final item in items) OffbeatMediaItems.sourceOf(item)],
+          index: index,
+          position: position,
+          playOrder: _shuffle ? order : null,
+        );
+        if (playing) await remote.play();
+      }
+      // An error state the receiver's engine just caused (nothing in the
+      // queue it can play) stays until its next state.
+      if (playbackState.value.processingState != AudioProcessingState.error) {
+        _publish(remote.snapshot);
+      }
+    } finally {
+      pendingSeeks.complete();
+    }
+  });
+
+  /// Casting ends (WI-062): the phone takes the queue back at the item and
+  /// position the receiver was at, with its play order, paused. The
+  /// receiver is left as it is (the cast session's end stops it).
+  Future<void> endCast() => _serially(() async {
+    final remote = _remote;
+    if (remote == null) return;
+    final snapshot = remote.snapshot;
+    final index = snapshot.index;
+    final position = remote.position;
+    final order = remote.playOrder;
+    final pendingSeeks = _detachPendingSeeks();
+    try {
+      await _stopListening();
+      await _notCastableSubscription?.cancel();
+      _notCastableSubscription = null;
+      _remote = null;
+      await remote.dispose();
+      final local = _localEngine;
+      _listenTo(local);
+      _clearFailures();
+      await local.setRepeat(_repeat);
+      await local.setShuffle(_shuffle);
+      final items = queue.value;
+      if (items.isNotEmpty && index != null && index < items.length) {
+        await local.setSources(
+          [for (final item in items) OffbeatMediaItems.sourceOf(item)],
+          index: index,
+          position: position,
+          playOrder: _shuffle ? order : null,
+        );
+      }
+      await local.setVolume(_outputVolume);
+      _publish(local.snapshot);
+    } finally {
+      pendingSeeks.complete();
+    }
+  });
+
+  /// A song the receiver cannot play was passed over (or nothing castable
+  /// is left): reported once, with an error state when playback stopped.
+  void _onNotCastable(NotCastable event) {
+    final items = queue.value;
+    if (event.index < 0 || event.index >= items.length || _failures.isClosed) {
+      return;
+    }
+    _failures.add(
+      PlaybackFailure(
+        index: event.index,
+        item: items[event.index],
+        cause: PlaybackFailureCause.notCastable,
+        skipped: event.skipped,
+        message: 'The Cast device cannot play this format',
+      ),
+    );
+    if (!event.skipped) {
+      _publishError(message: 'Nothing left the Cast device can play');
+    }
   }
 
   /// Seeks the engine. Completes when the engine has moved, or when the
@@ -1350,6 +1495,8 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   }
 
   void _onInterruption(AudioInterruption interruption) {
+    // The phone's audio focus is not the receiver's (WI-062).
+    if (isCasting) return;
     final playing = _playing;
     if (interruption.begin && interruption.kind != InterruptionKind.duck) {
       _endSongGap();
@@ -1384,7 +1531,7 @@ class OffbeatAudioHandler extends BaseAudioHandler {
   }
 
   void _onBecomingNoisy() {
-    if (!_preferences.pauseOnHeadphonesDisconnect) return;
+    if (!_preferences.pauseOnHeadphonesDisconnect || isCasting) return;
     _resumeAfterInterruption = false;
     final playing = _playing;
     _endSongGap();

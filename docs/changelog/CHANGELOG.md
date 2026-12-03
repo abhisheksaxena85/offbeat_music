@@ -4,6 +4,16 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — WI-062: Cast engine: Google Cast session and local file server
+- Studio on Android can now play through a Google Cast device (Chromecast, Cast speakers, TVs). The app finds the devices and connects to them. It hands the queue, the song, the position, the play order, repeat, shuffle and speed to the device, and takes them back paused when casting ends. The device picker and casting screens come in WI-063.
+- While casting, the notification, lock screen, widgets and Now Playing all control the Cast device.
+- Songs are sent from the phone by a small web server. It runs only while casting, on the Wi-Fi address only. It serves only the queue's songs and pictures, behind a new secret code for each session. It supports seeking within a song (byte ranges) and stops when casting ends.
+- Songs the Cast device cannot play (for example ALAC in .m4a files) are skipped, with the message "Skipped … the Cast device can't play its format".
+- New permissions: internet, network and Wi-Fi state, and, on Android 17, "Nearby devices / local network". Android asks for the last one the first time a cast starts. If it is refused, casting stops. The README has a new "Privacy and permissions" section.
+- Casting stops when the app is closed. Positions sent to the device are whole seconds. Changing the next song while casting can cause a short gap.
+- Carried over from WI-060: Settings → Storage now names artwork, waveforms and the visualizer. The visualizer bars are listed among the accent's uses in the design direction.
+- Checked on the API 37 emulator: Cast starts and the server works (ranges, wrong code refused, stopped). The emulator has no Cast device, so a check on a real phone with a Cast device is listed. BUG-019 and BUG-020 logged (a waveform test and a spectrum test that each failed once under load).
+
 ### 2026-12-03 — WI-060: Visualizer screen (S-39)
 - Studio has a full-screen **Visualizer**: 24 bars that move with the music, in the colours of the song's artwork, over its glow. It shows the song's title and artist, a play / pause button, and a close button. Open it from the new **Visualizer** tile on the Studio tab or the **Visualizer** tool on Now Playing. Close goes back to where it was opened.
 - The bars come from the song's spectrum, made from the file (WI-059), and are read at the screen's frame rate. Until the spectrum is ready (about 10–12 s for an MP3 on the test emulator), the bars follow the song's loudness as a low arch, then fade over to the spectrum. When paused, they sink to a low line of dots.

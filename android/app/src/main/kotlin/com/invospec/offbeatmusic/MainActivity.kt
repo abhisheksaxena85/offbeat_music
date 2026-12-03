@@ -3,6 +3,7 @@ package com.invospec.offbeatmusic
 import android.content.Intent
 import android.os.Bundle
 import com.invospec.offbeatmusic.library.MusicLibraryPlugin
+import com.invospec.offbeatmusic.player.CastServerPlugin
 import com.invospec.offbeatmusic.player.EffectsPlugin
 import com.invospec.offbeatmusic.player.OutputPlugin
 import com.invospec.offbeatmusic.player.ScreenPlugin
@@ -60,6 +61,8 @@ class MainActivity : AudioServiceActivity() {
         flutterEngine.plugins.add(ScreenPlugin())
         // WI-058: Bass boost, Wider stereo and the system's Mono audio.
         flutterEngine.plugins.add(EffectsPlugin())
+        // WI-062: the file server a Cast receiver fetches the queue from.
+        flutterEngine.plugins.add(CastServerPlugin())
     }
 
     /**

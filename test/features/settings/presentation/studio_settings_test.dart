@@ -120,7 +120,14 @@ void main() {
     await s.settleData();
     expect(find.byType(StorageSheet), findsOneWidget);
     expect(find.text('Music on this phone'), findsOneWidget);
-    expect(find.text('Artwork and waveforms'), findsOneWidget);
+    expect(find.text('Artwork, waveforms and visualizer'), findsOneWidget);
+    expect(
+      find.text(
+        'Artwork comes back as your music is scanned again, waveforms when '
+        'a song is opened, and the visualizer when you open it.',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Clear cache'), findsOneWidget);
     s.router.pop();
     await s.settleData();

@@ -7,10 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/features/player/data/playback_failure.dart';
 import 'package:offbeat_music/features/player/data/playback_notices.dart';
 
-PlaybackFailure failure(String title, {bool skipped = true}) => PlaybackFailure(
+PlaybackFailure failure(
+  String title, {
+  bool skipped = true,
+  PlaybackFailureCause cause = PlaybackFailureCause.playbackError,
+}) => PlaybackFailure(
   index: 0,
   item: MediaItem(id: title, title: title),
-  cause: PlaybackFailureCause.playbackError,
+  cause: cause,
   skipped: skipped,
 );
 
@@ -56,6 +60,28 @@ void main() {
     await failures.close();
     expect(await done, [
       const PlaybackNotice(titles: ['One'], stopped: false),
+    ]);
+  });
+
+  test('WI-062: songs the Cast device cannot play make a cast notice, '
+      'unless mixed with missing files', () async {
+    final failures = StreamController<PlaybackFailure>();
+    final done = groupPlaybackFailures(failures.stream).toList();
+    failures
+      ..add(failure('One', cause: PlaybackFailureCause.notCastable))
+      ..add(failure('Two', cause: PlaybackFailureCause.notCastable));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    failures
+      ..add(failure('Three', cause: PlaybackFailureCause.notCastable))
+      ..add(failure('Four'));
+    await failures.close();
+    expect(await done, [
+      const PlaybackNotice(
+        titles: ['One', 'Two'],
+        stopped: false,
+        notCastable: true,
+      ),
+      const PlaybackNotice(titles: ['Three', 'Four'], stopped: false),
     ]);
   });
 }

@@ -16,7 +16,11 @@ part 'playback_notices.g.dart';
 
 /// What to tell the person about songs that could not be played.
 final class PlaybackNotice {
-  const PlaybackNotice({required this.titles, required this.stopped});
+  const PlaybackNotice({
+    required this.titles,
+    required this.stopped,
+    this.notCastable = false,
+  });
 
   /// The titles of the songs, in the order they failed.
   final List<String> titles;
@@ -25,17 +29,23 @@ final class PlaybackNotice {
   /// it went on with other songs.
   final bool stopped;
 
+  /// True when every song was passed over because the Cast device cannot
+  /// play its format (WI-062), not because its file is missing.
+  final bool notCastable;
+
   @override
   bool operator ==(Object other) =>
       other is PlaybackNotice &&
       other.stopped == stopped &&
+      other.notCastable == notCastable &&
       listEquals(other.titles, titles);
 
   @override
-  int get hashCode => Object.hash(stopped, Object.hashAll(titles));
+  int get hashCode => Object.hash(stopped, notCastable, Object.hashAll(titles));
 
   @override
-  String toString() => 'PlaybackNotice($titles, stopped: $stopped)';
+  String toString() =>
+      'PlaybackNotice($titles, stopped: $stopped, notCastable: $notCastable)';
 }
 
 /// [failures] grouped into notices: failures less than [window] apart make
@@ -56,6 +66,9 @@ Stream<PlaybackNotice> groupPlaybackFailures(
       PlaybackNotice(
         titles: [for (final f in pending) f.item.title],
         stopped: pending.any((f) => !f.skipped),
+        notCastable: pending.every(
+          (f) => f.cause == PlaybackFailureCause.notCastable,
+        ),
       ),
     );
     pending.clear();

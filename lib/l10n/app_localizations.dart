@@ -2158,10 +2158,10 @@ abstract class AppLocalizations {
   /// **'Music on this phone'**
   String get settingsStorageMusic;
 
-  /// Storage sheet row: what Offbeat's caches take.
+  /// Storage sheet row: what Offbeat's caches take: artwork, waveforms and the visualizer's data (spectra, WI-059).
   ///
   /// In en, this message translates to:
-  /// **'Artwork and waveforms'**
+  /// **'Artwork, waveforms and visualizer'**
   String get settingsStorageCache;
 
   /// Storage sheet button: empties the artwork and waveform caches.
@@ -2170,10 +2170,10 @@ abstract class AppLocalizations {
   /// **'Clear cache'**
   String get settingsStorageClear;
 
-  /// Storage sheet: what Clear cache does.
+  /// Storage sheet: what Clear cache does: artwork, waveforms and the visualizer's data each come back.
   ///
   /// In en, this message translates to:
-  /// **'Artwork comes back as your music is scanned again; waveforms when a song is opened.'**
+  /// **'Artwork comes back as your music is scanned again, waveforms when a song is opened, and the visualizer when you open it.'**
   String get settingsStorageClearBody;
 
   /// Read out after Clear cache.
@@ -4047,6 +4047,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Can\'t play this song: its file is missing or can\'t be read.} other{Can\'t play these songs: their files are missing or can\'t be read.}}'**
   String playbackNothingPlayable(int count);
+
+  /// WI-062: while casting, one song of the queue is in a format the Cast device can't play (e.g. ALAC) and was skipped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped “{title}”: the Cast device can\'t play its format.'**
+  String castSkippedOne(String title);
+
+  /// WI-062: while casting, several songs the Cast device can't play were skipped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Skipped 1 song: the Cast device can\'t play its format.} other{Skipped {count} songs: the Cast device can\'t play their format.}}'**
+  String castSkippedMany(int count);
+
+  /// WI-062: while casting, nothing left in the queue can be played by the Cast device, so playback stopped; shown above the dock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Can\'t cast this song: the Cast device can\'t play its format.} other{Can\'t cast these songs: the Cast device can\'t play their format.}}'**
+  String castNothingPlayable(int count);
 
   /// WI-052 error state: banner at the top of the Library when access to the phone's music was taken away while songs are stored (with "Allow access", or "Open settings" after a refusal).
   ///

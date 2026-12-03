@@ -10,6 +10,10 @@ enum PlaybackFailureCause {
 
   /// The engine failed on it while loading or playing.
   playbackError,
+
+  /// While casting (WI-062): the Cast device cannot play its format (e.g.
+  /// ALAC), or the phone could not serve the file; it was passed over.
+  notCastable,
 }
 
 /// A queue item that could not be played, reported on

@@ -21,6 +21,11 @@ class PlaybackNoticeSlot extends ConsumerStatefulWidget {
   /// The message for [notice].
   static String messageOf(AppLocalizations l10n, PlaybackNotice notice) {
     final count = notice.titles.length;
+    if (notice.notCastable) {
+      if (notice.stopped) return l10n.castNothingPlayable(count);
+      if (count == 1) return l10n.castSkippedOne(notice.titles.single);
+      return l10n.castSkippedMany(count);
+    }
     if (notice.stopped) return l10n.playbackNothingPlayable(count);
     if (count == 1) return l10n.playbackSkippedOne(notice.titles.single);
     return l10n.playbackSkippedMany(count);

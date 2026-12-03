@@ -1,6 +1,6 @@
 # Offbeat
 
-Offbeat is an offline music player for Android. It plays the music files stored on the phone: nothing is streamed, uploaded or tracked, and the app makes no network calls.
+Offbeat is an offline music player for Android. It plays the music files stored on the phone: nothing is streamed, uploaded or tracked, and the app makes no internet calls. Its only network use is on the local Wi-Fi, while casting to a Chromecast or Cast speaker (see Privacy and permissions).
 
 It has two modes, chosen on first run and switchable in Settings:
 
@@ -14,6 +14,16 @@ It has two modes, chosen on first run and switchable in Settings:
 | Dart package | `offbeat_music` (import name only; not the Android id) |
 | Platforms | Android only for v1 (API 24+; [ADR-009](docs/decisions/)). The `ios/`, web and desktop folders are not built or tested |
 | Version | `pubspec.yaml` `version:` (`1.0.0+1`: version name + version code) |
+
+## Privacy and permissions
+
+| Permission | Why |
+|---|---|
+| `READ_MEDIA_AUDIO` (Android 13+), `READ_EXTERNAL_STORAGE` (up to Android 12) | Read the music files on the phone, to list and play them. Read only. |
+| `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Keep playing with the screen off and show the media notification. |
+| `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `ACCESS_LOCAL_NETWORK` (Android 17+, asked when you first cast) | Casting (WI-062, [ADR-013](docs/decisions/ADR-013-cast-to-google-cast-devices.md)). Android needs `INTERNET` for any network socket, local ones too. |
+
+Casting stays on your Wi-Fi: while a cast session is active, a small server on the phone sends the songs in the queue and their pictures to the Cast device. It answers only on the phone's Wi-Fi address, serves only the queued files, and each session gets a new random key in its links; it stops when casting stops. Finding Cast devices is done by Google Play services. Nothing goes to the internet from the app.
 
 ## Build
 

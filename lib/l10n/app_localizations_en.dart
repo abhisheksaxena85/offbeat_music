@@ -1351,14 +1351,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsStorageMusic => 'Music on this phone';
 
   @override
-  String get settingsStorageCache => 'Artwork and waveforms';
+  String get settingsStorageCache => 'Artwork, waveforms and visualizer';
 
   @override
   String get settingsStorageClear => 'Clear cache';
 
   @override
   String get settingsStorageClearBody =>
-      'Artwork comes back as your music is scanned again; waveforms when a song is opened.';
+      'Artwork comes back as your music is scanned again, waveforms when a song is opened, and the visualizer when you open it.';
 
   @override
   String get settingsStorageCleared => 'Cache cleared';
@@ -2646,6 +2646,39 @@ class AppLocalizationsEn extends AppLocalizations {
       other:
           'Can\'t play these songs: their files are missing or can\'t be read.',
       one: 'Can\'t play this song: its file is missing or can\'t be read.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String castSkippedOne(String title) {
+    return 'Skipped “$title”: the Cast device can\'t play its format.';
+  }
+
+  @override
+  String castSkippedMany(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Skipped $countString songs: the Cast device can\'t play their format.',
+      one: 'Skipped 1 song: the Cast device can\'t play its format.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String castNothingPlayable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Can\'t cast these songs: the Cast device can\'t play their format.',
+      one: 'Can\'t cast this song: the Cast device can\'t play its format.',
     );
     return '$_temp0';
   }

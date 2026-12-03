@@ -1723,17 +1723,17 @@
   "@settingsStorageMusic": {
     "description": "Storage sheet row: what the library's files take."
   },
-  "settingsStorageCache": "Artwork and waveforms",
+  "settingsStorageCache": "Artwork, waveforms and visualizer",
   "@settingsStorageCache": {
-    "description": "Storage sheet row: what Offbeat's caches take."
+    "description": "Storage sheet row: what Offbeat's caches take: artwork, waveforms and the visualizer's data (spectra, WI-059)."
   },
   "settingsStorageClear": "Clear cache",
   "@settingsStorageClear": {
     "description": "Storage sheet button: empties the artwork and waveform caches."
   },
-  "settingsStorageClearBody": "Artwork comes back as your music is scanned again; waveforms when a song is opened.",
+  "settingsStorageClearBody": "Artwork comes back as your music is scanned again, waveforms when a song is opened, and the visualizer when you open it.",
   "@settingsStorageClearBody": {
-    "description": "Storage sheet: what Clear cache does."
+    "description": "Storage sheet: what Clear cache does: artwork, waveforms and the visualizer's data each come back."
   },
   "settingsStorageCleared": "Cache cleared",
   "@settingsStorageCleared": {
@@ -3382,6 +3382,21 @@
   "playbackNothingPlayable": "{count, plural, =1{Can't play this song: its file is missing or can't be read.} other{Can't play these songs: their files are missing or can't be read.}}",
   "@playbackNothingPlayable": {
     "description": "WI-052 error state: no song of the queue can be played, so playback stopped; shown above the dock.",
+    "placeholders": {"count": {"type": "int", "example": "1"}}
+  },
+  "castSkippedOne": "Skipped “{title}”: the Cast device can't play its format.",
+  "@castSkippedOne": {
+    "description": "WI-062: while casting, one song of the queue is in a format the Cast device can't play (e.g. ALAC) and was skipped; shown above the dock.",
+    "placeholders": {"title": {"type": "String", "example": "Salt in the Wiring"}}
+  },
+  "castSkippedMany": "{count, plural, =1{Skipped 1 song: the Cast device can't play its format.} other{Skipped {count} songs: the Cast device can't play their format.}}",
+  "@castSkippedMany": {
+    "description": "WI-062: while casting, several songs the Cast device can't play were skipped; shown above the dock.",
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern", "example": "3"}}
+  },
+  "castNothingPlayable": "{count, plural, =1{Can't cast this song: the Cast device can't play its format.} other{Can't cast these songs: the Cast device can't play their format.}}",
+  "@castNothingPlayable": {
+    "description": "WI-062: while casting, nothing left in the queue can be played by the Cast device, so playback stopped; shown above the dock.",
     "placeholders": {"count": {"type": "int", "example": "1"}}
   },
   "libraryAccessLostBanner": "Offbeat can't read your music any more. Your songs and playlists are kept, but nothing plays until you allow access again.",
