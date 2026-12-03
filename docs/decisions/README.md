@@ -16,3 +16,7 @@ Write an ADR whenever a work item would change existing architecture or existing
 | ADR-008 | Design elements deferred or reduced in v1 | Accepted (amended by ADR-009) | 2026-11-30 | WI-026…WI-050 |
 | ADR-009 | Android only | Accepted | 2026-11-30 | WI-019…WI-053 |
 | ADR-010 | Tag edits move a song between albums and artists | Accepted | 2026-12-02 | WI-046 |
+| ADR-011 | Audio effects and the visualizer on Android | Proposed | 2026-12-03 | WI-058…WI-060 |
+| ADR-012 | Voice search with on-device recognition only | Proposed | 2026-12-03 | WI-061, WI-067 |
+| ADR-013 | Cast to Google Cast devices from a local server | Proposed | 2026-12-03 | WI-062, WI-063 |
+| ADR-014 | Offbeat on macOS and Windows | Proposed | 2026-12-03 | WI-064…WI-069 |

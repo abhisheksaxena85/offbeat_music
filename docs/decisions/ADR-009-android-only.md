@@ -7,6 +7,8 @@
 | Related | FEAT-002; amends ADR-001, ADR-005, ADR-006, ADR-008; affects WI-019 to WI-053 |
 | Approved by user | Yes (2026-11-30, owner's instruction: "this app is only for android, you can skip whole ios implemetation at all.") |
 
+> **Proposed amendment (2026-12-03):** ADR-014 adds macOS and Windows (FEAT-005). Until it is Accepted, this record stands.
+
 ## Context
 
 ADR-001 targeted Android and iOS. During WI-019 (session 2 of 3) the iOS half of the library spike could not run because no iPhone was connected, and the work item was set to `Blocked`. The owner then decided that Offbeat is an Android app only.
