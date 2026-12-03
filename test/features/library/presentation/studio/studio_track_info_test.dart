@@ -12,6 +12,7 @@ import 'package:intl/intl.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/design/components/controls/buttons.dart';
 import 'package:offbeat_music/design/components/music/artwork.dart';
+import 'package:offbeat_music/design/tokens/typography.dart';
 import 'package:offbeat_music/features/library/data/drift_track_repository.dart';
 import 'package:offbeat_music/features/library/domain/media_id.dart';
 import 'package:offbeat_music/features/library/domain/tag_override.dart';
@@ -20,6 +21,7 @@ import 'package:offbeat_music/features/library/presentation/shared/track_info_pa
 import 'package:offbeat_music/features/library/presentation/shared/track_options.dart';
 import 'package:offbeat_music/features/library/presentation/studio/studio_album_view.dart';
 import 'package:offbeat_music/features/library/presentation/studio/studio_track_info_view.dart';
+import 'package:offbeat_music/features/settings/data/settings_providers.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
 
 import '../../data/seeded_library.dart';
@@ -82,6 +84,36 @@ void _setScreen(WidgetTester tester, Size size, double textScale) {
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
+/// BUG-014: every `Text` on Track info resolves to the kit's type, not
+/// Flutter's fallback (`MaterialApp`'s error style: a yellow double
+/// underline in a monospace face), which shows when the view has no
+/// `Material` above it. Returns how many lines were checked.
+int _expectKitText(WidgetTester tester) {
+  final texts = find.descendant(
+    of: find.byType(StudioTrackInfoView),
+    matching: find.byType(Text),
+  );
+  var checked = 0;
+  for (final element in texts.evaluate()) {
+    final text = element.widget as Text;
+    final style = DefaultTextStyle.of(element).style.merge(text.style);
+    final line = text.data ?? text.textSpan?.toPlainText();
+    expect(
+      style.decoration ?? TextDecoration.none,
+      TextDecoration.none,
+      reason: '"$line" is underlined',
+    );
+    expect(
+      style.decorationStyle,
+      isNot(TextDecorationStyle.double),
+      reason: '"$line" has the fallback double underline',
+    );
+    expect(style.fontFamily, OffbeatType.fontFamily, reason: '"$line"');
+    checked++;
+  }
+  return checked;
 }
 
 void main() {
@@ -211,6 +243,27 @@ void main() {
     expect(find.bySemanticsLabel('Edit tags'), findsNothing);
     expect(find.text('Format'), findsNothing);
   });
+
+  for (final theme in const [ThemeMode.dark, ThemeMode.light]) {
+    testWidgets('every line is in the kit\'s type, never the fallback '
+        'style, in ${theme.name} (BUG-014)', (tester) async {
+      final s = await _openInfo(tester);
+      if (theme != ThemeMode.dark) {
+        await tester.runAsync(
+          () => s.container.read(themeModeSettingProvider.notifier).set(theme),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(
+        Theme.of(tester.element(find.byType(StudioTrackInfoView))).brightness,
+        theme == ThemeMode.light ? Brightness.light : Brightness.dark,
+      );
+      // The header and the file group, then the rest once scrolled in.
+      expect(_expectKitText(tester), greaterThan(5));
+      await _scrollTo(tester, find.text('Added'));
+      expect(_expectKitText(tester), greaterThan(5));
+    });
+  }
 
   for (final size in const [Size(360, 640), Size(430, 932)]) {
     for (final scale in const [1.0, 2.0]) {

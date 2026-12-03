@@ -73,7 +73,9 @@ class StudioTrackInfoView extends StatelessWidget {
     final t = ControlColors.of(context).tokens;
     final data = info.value;
     final padding = MediaQuery.paddingOf(context);
-    return ColoredBox(
+    // A Material of its own (BUG-014): without one, text falls back to
+    // MaterialApp's error style (a yellow double underline).
+    return Material(
       color: t.bg,
       child: ListView(
         padding: EdgeInsets.only(

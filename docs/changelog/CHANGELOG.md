@@ -4,6 +4,10 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-014: Track info draws text with the yellow fallback underline
+- Studio's **Track info** page no longer underlines every line twice in yellow: its text now uses the app's own type in both dark and light themes. The fix gives the page the same surface the tag editor uses.
+- A new test checks every line on the page in both themes, so the underline cannot come back unnoticed. Checked on the Android emulator in both themes; screenshots in `docs/features/FEAT-002-flutter-app/screenshots/BUG-014/`.
+
 ### 2026-12-04 — WI-063: Cast UI: devices in Output, casting state
 - Studio's **Output** sheet (S-37) now lists the Cast devices on the Wi-Fi under the phone's outputs, as the design draws them. A speaker shows as "Wi-Fi speaker", a TV or display as "Cast". Tap one to cast to it. Tap it again, or tap "This phone", to stop casting.
 - The device's row shows "Connecting…", then "Connected" with a check. While casting, the Output slider sets the **Cast device's own volume**.
