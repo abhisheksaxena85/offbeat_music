@@ -9,7 +9,7 @@
 
 > **Amended by ADR-009 (2026-11-30): Offbeat is Android only.** Where this record mentions iOS, iPhone or the iOS simulator, ADR-009 takes precedence.
 
-> **Proposed amendments (2026-12-03):** ADR-011 (S-39 Visualizer, Bass boost, Wider stereo, mono), ADR-012 (voice search) and ADR-013 (cast targets) would build those rows in FEAT-004. Until they are Accepted and their WIs Done, this record stands.
+> **Amended by ADR-011, ADR-012 and ADR-013 (accepted 2026-12-03):** the S-39 Visualizer, Bass boost, Wider stereo, mono, voice search and cast-target rows are built in FEAT-004 (WI-058 to WI-063); each row stands until its WI is Done.
 
 ## Context
 

@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Status | Proposed |
+| Status | Accepted |
 | Date | 2026-12-03 |
 | Related | FEAT-005, WI-064 to WI-068; amends ADR-001, ADR-005, ADR-006 and ADR-009 |
-| Approved by user | No |
+| Approved by user | Yes (2026-12-03, owner: "Accept all the ADR from 11 to 14, where I have updated 14 with macos only.") |
 
 ## Context
 

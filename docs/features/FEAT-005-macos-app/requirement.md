@@ -45,7 +45,7 @@ Offbeat also runs as a Mac app, with the same two modes and screens. A Mac has n
 
 | # | Question | Answer | Date |
 |---|---|---|---|
-| Q1 | Accept ADR-014? | Open | — |
+| Q1 | Accept ADR-014? | Yes, accepted (macOS only) | 2026-12-03 |
 | Q2 | Windows too? | No: withdrawn by the owner ("Withdraw the windows build, only go with macos app.") | 2026-12-03 |
 
 ## 7. Impact analysis (vs. current ARCHITECTURE.md)

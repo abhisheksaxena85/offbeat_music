@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Feature | FEAT-004 |
-| Status | Ready (starts once its ADRs are Accepted) |
+| Status | Ready |
 | Depends on | WI-062 |
 | Prompt | `../prompts/WI-063.prompt.md` |
 | Related ADR | ADR-013, ADR-008 |

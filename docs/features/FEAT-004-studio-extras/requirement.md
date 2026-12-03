@@ -44,7 +44,7 @@ The Studio-mode elements that ADR-008 hid because the engine or data was missing
 
 | # | Question | Answer | Date |
 |---|---|---|---|
-| Q1 | Accept ADR-011, ADR-012, ADR-013? | Open | — |
+| Q1 | Accept ADR-011, ADR-012, ADR-013? | Yes, all accepted | 2026-12-03 |
 
 ## 7. Impact analysis (vs. current ARCHITECTURE.md)
 

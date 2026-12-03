@@ -5,7 +5,7 @@
 
 ## Currently in progress
 
-None. WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). Every remaining FEAT-004 and FEAT-005 WI waits for ADR-011 to ADR-014 (Proposed).
+None. WI-056 closed 2026-12-03 (`cupertino_icons` removed). FEAT-002 is done (WI-053 closed 2026-12-03). **Next: FEAT-004 (WI-057 to WI-063) and then FEAT-005, the Mac app (WI-064 to WI-068)**, planned 2026-12-03 at the owner's request ("Let's not go with the bugs first"); the bug-fix phase follows them. Windows was withdrawn by the owner the same day (WI-069 Cancelled). ADR-011 to ADR-014 accepted 2026-12-03; WI-057 is next.
 
 ## Bugs — fixed after FEAT-004 and FEAT-005 (owner rule 2026-12-01; owner moved the bug-fix phase after FEAT-005 (WI-068) on 2026-12-03)
 
@@ -30,7 +30,7 @@ BUG-005 is not in this list: it was already Done and committed (`2ddf996`, optio
 
 ## Waiting for the owner
 
-- Accept or change ADR-011 (audio effects and visualizer), ADR-012 (voice search on-device only), ADR-013 (Cast from a local server; adds INTERNET permission while casting) and ADR-014 (the Mac app; Windows withdrawn). Planned 2026-12-03.
+- ~~Accept or change ADR-011 to ADR-014.~~ **Answered 2026-12-03 (owner): all four accepted** ("Accept all the ADR from 11 to 14, where I have updated 14 with macos only").
 - ~~WI-024: phone checks for AC2 / AC3 (procedure in the WI's §8, about 20 minutes), or a decision to close WI-024 on the emulator evidence and move the phone checks elsewhere (e.g. WI-051's device pass).~~ **Answered 2026-12-01 (owner): run them on the emulator** (done in session 5; what an emulator cannot do is logged `Proposed` below).
 - ~~WI-024 (session 2): a missing file **after the first item** of a queue makes just_audio 0.10.6 stay in `loading` with no error (checked on the API 30 emulator with raw just_audio), so the handler cannot skip it. Options: (A, recommended) check the files natively before handing the queue to just_audio and leave unplayable ones out (needs a small Kotlin method outside WI-024's file list); (B) rely on rescans only; (C) a short playlist window (still needs A's check). Details: WI-024 execution log.~~ **Answered 2026-12-01 (owner): option A**; built in WI-024 (Kotlin `SourceCheckPlugin`, channel `offbeat/player_sources`; 1000 tracks checked in 172–394 ms on the API 30 emulator).
 - ~~BUG-005 (2026-12-01): the frame-budget check conflicts with "20/20 under load": under `--concurrency=10` load the background median is 7.7–74.6 ms (the machine runs the work 1.4–8.6× slower), so a fixed 16.7 ms median fails 16/20, while the comparison (background < 0.25 × UI-isolate median) passed all 70 runs (largest ratio 0.058) and fails the broken variant 10/10. Options: (A, recommended) check 16.7 ms only when the machine runs at normal speed (UI median ≤ 450 ms); (B) scale 16.7 ms by the measured slowdown (19/20 under load, not robust); (C) drop the absolute check. Details: BUG-005 execution log.~~ **Answered 2026-12-01 (owner): option A** (16.7 ms median checked only when the UI-isolate median is ≤ 450 ms; the comparison always).
@@ -146,17 +146,17 @@ Owner decision 2026-12-01 (WI-025 session 2): WI-025 builds and tests the sessio
 | WI-053 | FEAT-002 | Release readiness: identity, icon, splash, store builds | WI-052 | Done (Android only, ADR-009: ipa, iOS id and screenshots N/A; app id `com.invospec.offbeatmusic`, owner 2026-12-03; owner instruction: no questions, recommended options taken — `widget_store.dart` + test outside the list, icon by hand (no package), splash hold tried and removed → BUG-016; upload-key path not exercised, owner to confirm) | 2026-12-03 | 2026-12-03 |
 | WI-056 | FEAT-004 | Icon package: upgrade or remove cupertino_icons | WI-053 | Done (no `CupertinoIcons` use → package removed; bundle 72,938,202 → 72,937,067 bytes) | 2026-12-03 | 2026-12-03 |
 | WI-057 | FEAT-004 | WAV tags: read RIFF INFO and ID3 chunks | WI-056 | Ready | — | — |
-| WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Ready (needs ADR-011) | — | — |
-| WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Ready (needs ADR-011) | — | — |
-| WI-060 | FEAT-004 | Visualizer screen (S-39) | WI-059 | Ready (needs ADR-011) | — | — |
-| WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready (needs ADR-012) | — | — |
-| WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-061 | Ready (needs ADR-013) | — | — |
-| WI-063 | FEAT-004 | Cast UI: devices in Output, casting state | WI-062 | Ready (needs ADR-013) | — | — |
-| WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Ready (needs ADR-014) | — | — |
-| WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready (needs ADR-014) | — | — |
-| WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Ready (needs ADR-014) | — | — |
-| WI-067 | FEAT-005 | macOS window, layout, mouse, keyboard and voice | WI-066 | Ready (needs ADR-014) | — | — |
-| WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Ready (needs ADR-014) | — | — |
+| WI-058 | FEAT-004 | Audio effects: Bass boost, Wider stereo, Mono | WI-057 | Ready | — | — |
+| WI-059 | FEAT-004 | Visualizer data: spectrum frames from the file | WI-058 | Ready | — | — |
+| WI-060 | FEAT-004 | Visualizer screen (S-39) | WI-059 | Ready | — | — |
+| WI-061 | FEAT-004 | Voice search (Studio) | WI-060 | Ready | — | — |
+| WI-062 | FEAT-004 | Cast engine: Google Cast session and local file server | WI-061 | Ready | — | — |
+| WI-063 | FEAT-004 | Cast UI: devices in Output, casting state | WI-062 | Ready | — | — |
+| WI-064 | FEAT-005 | macOS foundation: platform capabilities and first run | WI-063 | Ready | — | — |
+| WI-065 | FEAT-005 | macOS library: music folders, tags, artwork, changes | WI-064 | Ready | — | — |
+| WI-066 | FEAT-005 | macOS playback and system media controls | WI-065 | Ready | — | — |
+| WI-067 | FEAT-005 | macOS window, layout, mouse, keyboard and voice | WI-066 | Ready | — | — |
+| WI-068 | FEAT-005 | macOS release build, signing notes and integration tests | WI-067 | Ready | — | — |
 | WI-069 | FEAT-005 | Windows release package (withdrawn) | — | Cancelled (owner, 2026-12-03: "Withdraw the windows build, only go with macos app.") | — | — |
 | BUG-002 | FEAT-002 | Playback stalls when a queued file is deleted after the queue was set (WI-024 AC1; stall watchdog in `OffbeatAudioHandler`). File: `docs/features/FEAT-002-flutter-app/work-items/BUG-002-deleted-file-stall.md` | WI-024 | Done | 2026-12-01 | 2026-12-01 |
 | BUG-003 | FEAT-002 | A restored or rebuilt shuffle order is replaced by a random one: just_audio 0.10.6 reshuffles every playlist it loads, discarding the given order (restored session, BUG-002 stall rebuild); `StartFirstShuffleOrder` now keeps it through that reshuffle. Found in WI-026 session 1. File: `docs/features/FEAT-002-flutter-app/work-items/BUG-003-restored-shuffle-order.md` | WI-025 | Done | 2026-12-01 | 2026-12-01 |
