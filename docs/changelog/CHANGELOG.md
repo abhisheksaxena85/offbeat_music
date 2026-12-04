@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-013: A widget tap opens Home, not Now Playing, after the app's process died in Recents
+- A tap on a home-screen widget now opens **Now Playing** also when Android had ended the app in the background with the app still in Recents (low memory, or killed). Before, the app opened on Home.
+- The cause was not what was first logged. Android does pass the link to the app; it arrived while the app was still starting and was lost. The app now keeps such a link and follows it once its first screen shows. The widgets themselves are unchanged.
+- Opening the link from a cold start, from the background, after Back and on first run, the launcher, Recents and the notification tap all work as before, and music keeps playing when the app is reopened. Checked on the Android emulator in both modes.
+- The notification needed no change: it disappears when the app's process ends, so there is nothing to tap.
+
 ### 2026-12-04 — BUG-010: "Album by" with nothing after it when the artist tag is missing
 - A song or album with no artist tag now reads **"Unknown artist"** everywhere an artist is shown. That covers the Library (rows, tiles, Pinned), Search ("Album by Unknown artist", "Song by Unknown artist"), Home, the Album and Artist pages, the dock and mini-player, Now Playing, Up Next, the media notification and lock screen, and the home-screen widgets. No line ends in "Album by" any more.
 - The library still keeps the tag blank; only what the screens show changes. One shared helper (`displayArtist`) does this for every screen.

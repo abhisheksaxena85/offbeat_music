@@ -41,12 +41,38 @@ class MainActivity : AudioServiceActivity() {
     // audio_service's NOTIFICATION_CLICK intent (no data). The activity is
     // singleTop, so a running one gets it here; Flutter pushes only links
     // with data itself, so the click is pushed as offbeat://now-playing.
+    //
+    // BUG-013: when Android ended the process with the task still in
+    // Recents, a widget tap recreates this activity from the task's saved
+    // state (a new engine, started with the task's first intent) and then
+    // hands the link here, before Dart has built the router: Flutter's own
+    // push is lost. Such a link is kept and pushed once the first frame
+    // shows (onFlutterUiDisplayed); the router then follows it after S-01
+    // Launch (lib/app/routes/deep_links.dart).
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.data == null) {
-            deepLink(intent)?.let { flutterEngine?.navigationChannel?.pushRouteInformation(it) }
+        val link = deepLink(intent) ?: return
+        if (!flutterUiDisplayed) {
+            linkBeforeFirstFrame = link
+        } else if (intent.data == null) {
+            flutterEngine?.navigationChannel?.pushRouteInformation(link)
         }
     }
+
+    override fun onFlutterUiDisplayed() {
+        super.onFlutterUiDisplayed()
+        flutterUiDisplayed = true
+        linkBeforeFirstFrame?.let {
+            linkBeforeFirstFrame = null
+            flutterEngine?.navigationChannel?.pushRouteInformation(it)
+        }
+    }
+
+    // BUG-013: whether this activity's Flutter view has shown a frame yet
+    // (it stays true in the background, so BUG-004's and WI-037's pushes
+    // are unchanged), and a link that came in before it did.
+    private var flutterUiDisplayed = false
+    private var linkBeforeFirstFrame: String? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
