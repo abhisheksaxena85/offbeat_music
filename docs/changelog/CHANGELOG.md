@@ -4,6 +4,10 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-023: A song with no album tag may show an empty album name
+- Checked on the Android emulator and found not to happen, so nothing in the app changed. Android names an untagged song's album after the folder it sits in ("0" for a song at the top of the storage), and Offbeat shows that name. No screen showed an empty album name.
+- The bug was suspected from reading the code. Screenshots of the check are in `docs/features/FEAT-002-flutter-app/screenshots/BUG-023/`.
+
 ### 2026-12-04 — BUG-022: History and Listening stats show an empty artist when the tag is missing
 - A song with no artist tag now reads "Unknown artist" in History and in Listening stats' Top artists, as it already did everywhere else since BUG-010. Before, its History row had an empty second line and its Top artists row had no name.
 - A screen reader now reads such a song in Top songs as "title, Unknown artist, N plays"; before, the artist part was empty (", N plays").
