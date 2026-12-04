@@ -1,6 +1,7 @@
 package com.invospec.offbeatmusic
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import com.invospec.offbeatmusic.library.MusicLibraryPlugin
 import com.invospec.offbeatmusic.player.CastServerPlugin
@@ -28,6 +29,22 @@ class MainActivity : AudioServiceActivity() {
         super.onCreate(savedInstanceState)
         if (engineWasRunning && savedInstanceState == null) {
             deepLink(intent)?.let { flutterEngine?.navigationChannel?.pushRouteInformation(it) }
+        }
+        // BUG-016: Android 12+'s own exit animation fades the splash's mark
+        // out first and only then reveals the app, so a plain dark screen
+        // showed between the splash and S-01 Launch. Flutter holds the
+        // window's first draw until S-01 has been drawn, so when the splash
+        // is handed over S-01 is already beneath it: fade the splash out
+        // over it (motion-micro, 120 ms; the system's animator scale
+        // applies) and remove it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                splash.animate()
+                    .alpha(0f)
+                    .setDuration(SPLASH_FADE_MS)
+                    .withEndAction { splash.remove() }
+                    .start()
+            }
         }
     }
 
@@ -117,5 +134,9 @@ class MainActivity : AudioServiceActivity() {
         // itself cannot be named here: its MediaBrowserServiceCompat
         // supertype is not on this module's classpath).
         const val NOTIFICATION_CLICK_ACTION = "com.ryanheise.audioservice.NOTIFICATION_CLICK"
+
+        // BUG-016: the splash's fade over S-01 (design-direction.md §6,
+        // motion-micro).
+        const val SPLASH_FADE_MS = 120L
     }
 }

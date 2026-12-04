@@ -4,6 +4,12 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-016: A blank dark moment between the system splash and S-01 on a cold start
+- On Android 12 and later, the Offbeat mark now stays on screen from the system splash to the Launch screen. The splash fades straight into Launch, with no plain dark moment between them (it lasted about a quarter of a second).
+- The cause was not what was first logged. The app's first frame already showed the Launch screen. The gap came from Android's own splash exit animation, which removes the mark first and only then reveals the app. The app now ends the splash itself with a short fade (120 ms) over the Launch screen, which is already drawn beneath it.
+- The Launch screen now shows in full about 0.15 s sooner. The time to the first frame is unchanged.
+- Checked in screen recordings of 8 cold starts on the Android emulator (no blank frames, against 8 of 8 before); frames in `docs/features/FEAT-002-flutter-app/screenshots/BUG-016/`. Widget taps after the app was killed, links, the notification tap and the launcher all work as before.
+
 ### 2026-12-04 — BUG-013: A widget tap opens Home, not Now Playing, after the app's process died in Recents
 - A tap on a home-screen widget now opens **Now Playing** also when Android had ended the app in the background with the app still in Recents (low memory, or killed). Before, the app opened on Home.
 - The cause was not what was first logged. Android does pass the link to the app; it arrived while the app was still starting and was lost. The app now keeps such a link and follows it once its first screen shows. The widgets themselves are unchanged.
