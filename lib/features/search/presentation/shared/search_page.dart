@@ -28,8 +28,8 @@ String searchLocation(AppMode mode) => AppRoutes.tab(mode, ShellTab.search);
 
 /// An album sleeve from the artwork cache, or none while it is not ready.
 SearchArtworkOf _artworkOf(WidgetRef ref) {
-  final files = ref.watch(albumArtworkFilesProvider);
-  return files == null ? (_) => null : (id) => FileImage(files(id));
+  final covers = ref.watch(albumArtworkImagesProvider);
+  return covers == null ? (_) => null : (id) => covers(id);
 }
 
 /// Search (S-11): the Search tab's page. The field opens Results ready to

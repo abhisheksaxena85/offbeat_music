@@ -232,7 +232,7 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (title, items, removable) = _list(l10n);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final liked = <MediaId>{
       for (final track in ref.watch(likedSongsProvider).value ?? const [])
         track.id,
@@ -245,7 +245,7 @@ class _SelectModePageState extends ConsumerState<SelectModePage> {
     final allLiked = selectAllLiked(selected, liked);
 
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
 
     final addTo = widget.addTo;
     final barActions = addTo != null

@@ -193,7 +193,7 @@ final class QueueControlsProvider
   }
 }
 
-String _$queueControlsHash() => r'bfc64d04fbabdcc3e9f8b225038985bede44b27e';
+String _$queueControlsHash() => r'f0fa8de2dc5ffa3fa4e525ca08d99fc42f42c82b';
 
 /// Restores the last session (paused) and from then on keeps it up to
 /// date; true when something was restored. Read once at start-up, after

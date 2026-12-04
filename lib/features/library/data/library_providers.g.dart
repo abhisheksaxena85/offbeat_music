@@ -438,60 +438,135 @@ final class AlbumArtworkFinderProvider
 String _$albumArtworkFinderHash() =>
     r'adaf3c838d2978d4d6146ce68c23d4e56427a78e';
 
-/// [AlbumArtworkFiles] from [artworkCacheProvider]; null until the cache
-/// folder is known (WI-030: Home's sleeves).
+/// How many times a scan changed each album's artwork in this app run
+/// (BUG-017), by album id (`MediaId.value`); albums not changed are absent.
+/// Part of [AlbumArtworkImage]'s key, so a cover stored by a later scan
+/// shows without a restart.
 
-@ProviderFor(albumArtworkFiles)
-final albumArtworkFilesProvider = AlbumArtworkFilesProvider._();
+@ProviderFor(AlbumArtworkVersions)
+final albumArtworkVersionsProvider = AlbumArtworkVersionsProvider._();
 
-/// [AlbumArtworkFiles] from [artworkCacheProvider]; null until the cache
-/// folder is known (WI-030: Home's sleeves).
-
-final class AlbumArtworkFilesProvider
-    extends
-        $FunctionalProvider<
-          AlbumArtworkFiles?,
-          AlbumArtworkFiles?,
-          AlbumArtworkFiles?
-        >
-    with $Provider<AlbumArtworkFiles?> {
-  /// [AlbumArtworkFiles] from [artworkCacheProvider]; null until the cache
-  /// folder is known (WI-030: Home's sleeves).
-  AlbumArtworkFilesProvider._()
+/// How many times a scan changed each album's artwork in this app run
+/// (BUG-017), by album id (`MediaId.value`); albums not changed are absent.
+/// Part of [AlbumArtworkImage]'s key, so a cover stored by a later scan
+/// shows without a restart.
+final class AlbumArtworkVersionsProvider
+    extends $NotifierProvider<AlbumArtworkVersions, Map<String, int>> {
+  /// How many times a scan changed each album's artwork in this app run
+  /// (BUG-017), by album id (`MediaId.value`); albums not changed are absent.
+  /// Part of [AlbumArtworkImage]'s key, so a cover stored by a later scan
+  /// shows without a restart.
+  AlbumArtworkVersionsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'albumArtworkFilesProvider',
+        name: r'albumArtworkVersionsProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$albumArtworkFilesHash();
+  String debugGetCreateSourceHash() => _$albumArtworkVersionsHash();
 
   @$internal
   @override
-  $ProviderElement<AlbumArtworkFiles?> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
-
-  @override
-  AlbumArtworkFiles? create(Ref ref) {
-    return albumArtworkFiles(ref);
-  }
+  AlbumArtworkVersions create() => AlbumArtworkVersions();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AlbumArtworkFiles? value) {
+  Override overrideWithValue(Map<String, int> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<AlbumArtworkFiles?>(value),
+      providerOverride: $SyncValueProvider<Map<String, int>>(value),
     );
   }
 }
 
-String _$albumArtworkFilesHash() => r'cebe7f7f94f872511c465e5dc144af9841cd3e76';
+String _$albumArtworkVersionsHash() =>
+    r'fbc41b8ceeb741462da8a5c675246f3eaeb27f07';
+
+/// How many times a scan changed each album's artwork in this app run
+/// (BUG-017), by album id (`MediaId.value`); albums not changed are absent.
+/// Part of [AlbumArtworkImage]'s key, so a cover stored by a later scan
+/// shows without a restart.
+
+abstract class _$AlbumArtworkVersions extends $Notifier<Map<String, int>> {
+  Map<String, int> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Map<String, int>, Map<String, int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Map<String, int>, Map<String, int>>,
+              Map<String, int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// [AlbumArtworkImages] from [artworkCacheProvider] and
+/// [albumArtworkVersionsProvider]; null until the cache folder is known
+/// (WI-030: Home's sleeves).
+
+@ProviderFor(albumArtworkImages)
+final albumArtworkImagesProvider = AlbumArtworkImagesProvider._();
+
+/// [AlbumArtworkImages] from [artworkCacheProvider] and
+/// [albumArtworkVersionsProvider]; null until the cache folder is known
+/// (WI-030: Home's sleeves).
+
+final class AlbumArtworkImagesProvider
+    extends
+        $FunctionalProvider<
+          AlbumArtworkImages?,
+          AlbumArtworkImages?,
+          AlbumArtworkImages?
+        >
+    with $Provider<AlbumArtworkImages?> {
+  /// [AlbumArtworkImages] from [artworkCacheProvider] and
+  /// [albumArtworkVersionsProvider]; null until the cache folder is known
+  /// (WI-030: Home's sleeves).
+  AlbumArtworkImagesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'albumArtworkImagesProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$albumArtworkImagesHash();
+
+  @$internal
+  @override
+  $ProviderElement<AlbumArtworkImages?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AlbumArtworkImages? create(Ref ref) {
+    return albumArtworkImages(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AlbumArtworkImages? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AlbumArtworkImages?>(value),
+    );
+  }
+}
+
+String _$albumArtworkImagesHash() =>
+    r'a2030363d48a567e4fef90970e072bc181a3fe86';
 
 @ProviderFor(libraryPlaylists)
 final libraryPlaylistsProvider = LibraryPlaylistsFamily._();

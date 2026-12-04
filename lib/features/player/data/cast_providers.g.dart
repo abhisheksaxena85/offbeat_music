@@ -271,7 +271,7 @@ final class CastProblemsProvider
   }
 }
 
-String _$castProblemsHash() => r'74252bf38cfc01ed76ad867869717e15bfa690af';
+String _$castProblemsHash() => r'0b6c03b45b997b5aacca006aaa406f05502e6570';
 
 /// The latest casting problem, kept for the Output sheet until [clear]ed
 /// (a new connect) or [forget]-ten once the sheet that told it closes: a connection lost while the

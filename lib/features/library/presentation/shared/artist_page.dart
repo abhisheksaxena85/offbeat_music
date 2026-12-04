@@ -48,13 +48,13 @@ class ArtistPage extends ConsumerWidget {
     final controller = id == null
         ? null
         : ref.read(artistControllerProvider(id).notifier);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
     final l10n = AppLocalizations.of(context);
 
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
 
     Future<void> toggleFollow() async {
       final stored = artist.value?.artist.name;

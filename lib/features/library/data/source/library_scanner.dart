@@ -56,6 +56,7 @@ final class ScanResult {
     this.leftOut = 0,
     this.artwork = 0,
     this.artworkNotStored = 0,
+    this.artworkChanged = const {},
   });
 
   /// The access the scan ran with. When it is `denied` or `revoked`, nothing
@@ -93,6 +94,10 @@ final class ScanResult {
   /// Albums whose artwork the source gave but that could not be stored
   /// (WI-052: storage full); the scan went on without it.
   final int artworkNotStored;
+
+  /// Ids (`MediaId.value`) of the albums whose artwork thumbnails this scan
+  /// stored or removed (BUG-017: screens showing them load them again).
+  final Set<String> artworkChanged;
 
   /// True when the scan wrote tracks.
   bool get changed => added + updated + removed > 0;
@@ -301,6 +306,7 @@ class LibraryScanner {
           leftOut: tally.leftOut,
           artwork: tally.artworkAlbums.length,
           artworkNotStored: tally.artworkNotStored,
+          artworkChanged: Set.of(tally.artworkAlbums),
         );
         onFinished?.call(result);
         yield ScanFinished(result);
@@ -318,7 +324,7 @@ class LibraryScanner {
         storedMarks,
         end.marks,
       );
-      await _artwork.remove([
+      final artworkRemoved = await _artwork.remove([
         ...albumArtworkGone(albumsGone, grouped),
         if (baseline.isEmpty)
           for (final id in collections.albums.keys)
@@ -341,6 +347,10 @@ class LibraryScanner {
         leftOut: tally.leftOut,
         artwork: tally.artworkAlbums.length,
         artworkNotStored: tally.artworkNotStored,
+        artworkChanged: {
+          ...tally.artworkAlbums,
+          for (final album in artworkRemoved) album.value,
+        },
       );
       onFinished?.call(result);
       yield ScanFinished(result);

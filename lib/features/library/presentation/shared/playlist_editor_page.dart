@@ -216,9 +216,9 @@ class _EditorState extends ConsumerState<_Editor> {
         ),
       );
     }
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
     final picked = _pickedCover;
     final content = widget.content;
     final chosen = picked != null

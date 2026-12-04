@@ -27,7 +27,7 @@ class HistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(historyControllerProvider);
     final today = ref.watch(homeDayProvider);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final l10n = AppLocalizations.of(context);
 
@@ -48,7 +48,7 @@ class HistoryPage extends ConsumerWidget {
     return HistoryView(
       history: history,
       today: today,
-      artworkOf: (albumId) => files == null ? null : FileImage(files(albumId)),
+      artworkOf: (albumId) => covers == null ? null : covers(albumId),
       currentTrackId: current == null ? null : MediaId.tryParse(current),
       actions: HistoryActions(
         onBack: () => context.pop(),

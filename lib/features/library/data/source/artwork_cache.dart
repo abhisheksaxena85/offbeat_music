@@ -101,13 +101,19 @@ class ArtworkCache {
   }
 
   /// Removes the thumbnails of [albumIds]; albums without any are ignored.
-  Future<void> remove(Iterable<MediaId> albumIds) async {
+  /// Returns the albums that had some (BUG-017: their covers change).
+  Future<Set<MediaId>> remove(Iterable<MediaId> albumIds) async {
+    final removed = <MediaId>{};
     for (final albumId in albumIds) {
       for (final size in ArtworkSize.values) {
         final file = fileFor(albumId, size);
-        if (await file.exists()) await file.delete();
+        if (await file.exists()) {
+          await file.delete();
+          removed.add(albumId);
+        }
       }
     }
+    return removed;
   }
 
   /// Bytes the files in the cache take (WI-039, Settings' Storage); 0 when

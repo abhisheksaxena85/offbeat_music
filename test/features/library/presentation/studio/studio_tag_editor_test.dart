@@ -405,7 +405,7 @@ void main() {
         ProviderScope(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
-            albumArtworkFilesProvider.overrideWithValue(null),
+            albumArtworkImagesProvider.overrideWithValue(null),
             artworkCacheProvider.overrideWith(
               (ref) async => ArtworkCache(Directory('${root.path}/artwork')),
             ),

@@ -49,7 +49,7 @@ class SimpleHomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final greeting = ref.watch(homeGreetingProvider);
     final home = ref.watch(homeControllerProvider);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
 
@@ -59,10 +59,9 @@ class SimpleHomePage extends ConsumerWidget {
       greeting: greeting,
       content: home.value,
       failed: home.hasError && !home.hasValue,
-      artworkOf: files == null
+      artworkOf: covers == null
           ? _noArtwork
-          : (albumId, {large = false}) =>
-                FileImage(files(albumId, large: large)),
+          : (albumId, {large = false}) => covers(albumId, large: large),
       currentTrackId: current == null ? null : MediaId.tryParse(current),
       playing: playing,
       onSettings: () =>

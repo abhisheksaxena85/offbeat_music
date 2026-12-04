@@ -214,14 +214,14 @@ class _PlaylistPageState extends ConsumerState<PlaylistPage> {
     final sort = value == null ? null : playlistSortShown(value, chosen);
     final items = value?.itemsIn(sort) ?? const <PlaylistItem>[];
     final canReorder = value != null && playlistCanReorder(value, sort);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
     final goneIsMix = PlaylistSubject.parse(_id) is DailyMixRef;
     final chosenCover = value == null ? null : playlistChosenCover(value);
 
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
 
     final removedMessage = switch (value?.subject) {
       LikedSongsSubject() => l10n.likedSongsRemoved,

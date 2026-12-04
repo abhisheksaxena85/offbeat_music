@@ -36,7 +36,7 @@ class TrackInfoPage extends ConsumerWidget {
         ? null
         : ref.watch(lastPlayedProvider(id)).value;
     final today = ref.watch(homeDayProvider);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final song = track.value;
 
     // Above the shell, so the shell's status-bar style does not reach it:
@@ -60,7 +60,7 @@ class TrackInfoPage extends ConsumerWidget {
             ? null
             : songArtwork(
                 song,
-                (album) => files == null ? null : FileImage(files(album)),
+                (album) => covers == null ? null : covers(album),
               ),
         actions: TrackInfoActions(
           onBack: () => context.pop(),

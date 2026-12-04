@@ -117,7 +117,7 @@ class _TagEditorPageState extends ConsumerState<TagEditorPage> {
       _filled = true;
       _fill(TagEditorValues.of(data.current));
     }
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
 
     TagEditorFormState? form;
     if (data != null) {
@@ -129,9 +129,9 @@ class _TagEditorPageState extends ConsumerState<TagEditorPage> {
         hints: TagEditorValues.of(data.file),
         artwork: own != null
             ? FileImage(File(own))
-            : files == null
+            : covers == null
             ? null
-            : FileImage(files(data.current.albumId)),
+            : covers(data.current.albumId),
         ownArtwork: values.hasOwnArtwork,
         canSave: !_saving && values.isValid && values.changes(data),
         canReset: !_saving && !values.isFileTags(data.file),

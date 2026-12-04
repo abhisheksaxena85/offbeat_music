@@ -187,7 +187,7 @@ void main() {
         ProviderScope(
           overrides: [
             appDatabaseProvider.overrideWithValue(db),
-            albumArtworkFilesProvider.overrideWithValue(null),
+            albumArtworkImagesProvider.overrideWithValue(null),
             playlistCoverPickerProvider.overrideWithValue(() async {
               picks++;
               return picture.path;

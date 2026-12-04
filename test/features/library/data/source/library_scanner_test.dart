@@ -865,6 +865,8 @@ void main() {
       final result = await scanResult();
 
       expect(result.artwork, 2);
+      // BUG-017: the albums whose covers screens load again.
+      expect(result.artworkChanged, {album10.value, album11.value});
       expect(await stored(album10, ArtworkSize.small), 'Ten small');
       expect(await stored(album10, ArtworkSize.large), 'Ten large');
       // The album's first file with a picture.
@@ -910,6 +912,7 @@ void main() {
       final result = await scanResult();
 
       expect(result.artwork, 0);
+      expect(result.artworkChanged, isEmpty);
       expect(spy.tracksStoredAtPut, isEmpty);
       expect(writes.statements, 0);
       expect(await stored(album10, ArtworkSize.small), 'Ten small');
@@ -924,6 +927,7 @@ void main() {
       final result = await scanResult();
 
       expect((result.updated, result.artwork), (1, 1));
+      expect(result.artworkChanged, {album10.value});
       expect(await stored(album10, ArtworkSize.large), 'Ten, new large');
     });
 
@@ -941,6 +945,9 @@ void main() {
       final full = await scanResult(full: true);
 
       expect(full.artwork, 1);
+      // Album 11's stored again; album 10's removed (BUG-017); album 12
+      // never had any.
+      expect(full.artworkChanged, {album10.value, album11.value});
       expect(await artwork.find(album10, ArtworkSize.small), isNull);
       expect(await artwork.find(album10, ArtworkSize.large), isNull);
       expect(await stored(album11, ArtworkSize.small), 'Eleven small');
@@ -956,6 +963,7 @@ void main() {
       final result = await scanResult();
 
       expect(result.removed, 10);
+      expect(result.artworkChanged, {album11.value});
       expect(await artwork.find(album11, ArtworkSize.small), isNull);
       expect(await artwork.find(album11, ArtworkSize.large), isNull);
       expect(await stored(album10, ArtworkSize.small), 'Ten small');

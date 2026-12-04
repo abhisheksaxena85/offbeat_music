@@ -1,6 +1,6 @@
 # Architecture — offbeat_music
 
-**Version:** 1.64 (Cast UI: Cast devices in S-37 Output, connect before which Nearby devices is asked, the receiver's volume, casting shown on the chip, Studio tab, mini-player and Car mode; ADR-013; WI-063 closed) · **Last updated:** 2026-12-04 · **Changed by:** WI-063
+**Version:** 1.65 (BUG-017: album covers carry a per-album artwork version in their image key, so a cover a later scan stores shows without a restart; previous: 1.64 (Cast UI: Cast devices in S-37 Output, connect before which Nearby devices is asked, the receiver's volume, casting shown on the chip, Studio tab, mini-player and Car mode; ADR-013; WI-063 closed) · **Last updated:** 2026-12-04 · **Changed by:** WI-063)
 
 > This file describes the **current** system. Before editing, copy it to `history/ARCH-NNN-<date>.md` (CLAUDE.md §4).
 
@@ -295,7 +295,10 @@ lib/
                             were removed in WI-049, owner decision 2026-12-03: no screen read them since WI-048);
                             WI-048: listenedPlays(from, until) (ListenedPlay: every counted play of a span with its track, null when
                             removed), listenedPlaysProvider(from:, until:);
-                            albumArtworkFilesProvider (AlbumArtworkFiles: the small / large thumbnail file of an album, for FileImage);
+                            albumArtworkImagesProvider (AlbumArtworkImages: the small / large thumbnail of an album as an
+                            AlbumArtworkImage, a FileImage whose key also holds the album's artwork version; BUG-017, was
+                            albumArtworkFilesProvider giving the File), AlbumArtworkVersions (keep-alive: per album id, how many
+                            times a scan stored or removed its artwork this app run); album_artwork_image.dart (AlbumArtworkImage);
                             WI-036: track_lyrics.dart (+ .g.dart): TrackLyricsReader (lyrics_cache while the file is unchanged, else the
                             music source, then cached, "none" too), trackLyricsProvider(trackId);
                             WI-045: DriftFolderTree.tracksBelow, the genre-group queries (`t.genre IN (…)`), DriftLibraryListings.playHistory
@@ -318,7 +321,9 @@ lib/
                             gone tracks, albums / artists / genres / folders rebuilt by diff, scan marks, artwork before its tracks;
                             WI-052: reads only stored keys up front (full rows per batch), skips the collections rebuild when nothing
                             changed (`#collections-pending` mark guards a stopped scan), artwork that cannot be stored is counted
-                            (ScanResult.artworkNotStored) and the scan goes on; needsRead after a MediaStore version change: date alone
+                            (ScanResult.artworkNotStored) and the scan goes on; BUG-017: ScanResult.artworkChanged (albums whose artwork was stored or
+                            removed; ArtworkCache.remove returns the albums that had some) → scan_providers raises their versions
+                            and empties the accent engine's palette cache; needsRead after a MediaStore version change: date alone
           library_rows.dart trackRowFor, LibraryCollections (collections derived from the tracks; enclosing folders up to the volume;
                             WI-046: firstTracks)
           library_collections_sync.dart (WI-046, ADR-010) readGroupedTracks (edits applied, effective ids), CollectionChanges
@@ -1089,3 +1094,4 @@ spikes/
 | 1.62 | 2026-12-03 | `history/ARCH-064-2026-12-03.md` (v1.61, as it was before this change) | WI-060 (WI-060 closed); ADR-011, ADR-008; recommended options taken (bars in the accent as WI-060's scope and the artboard say, opacity by level, the play button's paused corners 19 px) | S-39 Visualizer in `features/player/presentation` (page, view, bars, motion, feed); `ShellScreens.visualizer` below each tab and below Now Playing (route totals 36 per Studio tab, 51 + 185); the Studio tab's Visualizer tile and Now Playing's fifth tool; four strings. No package added |
 | 1.63 | 2026-12-04 | `history/ARCH-065-2026-12-04.md` (v1.62, as it was before this change) | WI-062 (WI-062 closed); ADR-013, ADR-008; owner approvals 2026-12-04 (`android/app/build.gradle.kts`, `android/app/src/test/**`); owner instruction 2026-12-04 (recommended options taken) | Casting: `flutter_chrome_cast` 2.0.0; Kotlin `CastOptionsProvider`, `CastFileServer`, `CastFormats`, `CastServerPlugin`; Dart cast service, file-server channel, remote player, `CastEngine` behind `PlaybackEngine`, `CastHandover`, handler `castTo` / `endCast`; INTERNET, network state, Wi-Fi state and ACCESS_LOCAL_NETWORK permissions |
 | 1.64 | 2026-12-04 | `history/ARCH-066-2026-12-04.md` (v1.63, as it was before this change) | WI-063 (WI-063 closed); ADR-013, ADR-008; owner decisions 2026-12-04 (Nearby devices asked before connecting; the slider sets the Cast device's volume; approval for the cast service in `lib/features/player/**`); recommended option taken (owner rule): the mini-player in `lib/app/shells/` | Cast UI: `CastService` gains the receiver's volume; `CastHandover.connect` (server first, then the session) and typed `CastProblem`s; providers `castTarget`, `castVolume`, `castAvailable`, `CastProblems`; S-37 Cast rows, notice line and the receiver's volume (`cast_picker_controller.dart`); `nowPlayingCastTarget` on Now Playing's chip, the Studio tab, Car mode; `DockTrack.castingTo` on the Studio mini-player. No new package, no Kotlin change |
+| 1.65 | 2026-12-04 | `history/ARCH-067-2026-12-04.md` (v1.64, as it was before this change) | BUG-017 (BUG-017 closed); owner instruction 2026-12-04 (recommended option taken: Search, History and Listening stats call sites changed with the rest) | Album covers: `albumArtworkFilesProvider` → `albumArtworkImagesProvider` giving `AlbumArtworkImage` (FileImage + per-album artwork version in ==), `AlbumArtworkVersions` raised by `scan_providers` from `ScanResult.artworkChanged`, which also clears the accent engine's cache; 16 screens use the image directly. Option A (evict) alone could not work: the cached key is a private `ResizeImageKey` and an on-screen `Image` with an equal provider never resolves again |

@@ -106,7 +106,7 @@ List<Override> get _overrides => [
   nowPlayingWaveformProvider.overrideWithValue(null),
   trackOptionsTrackProvider(_song.id.value).overrideWith((ref) async => _song),
   isLikedProvider(_song.id).overrideWith((ref) => Stream.value(false)),
-  albumArtworkFilesProvider.overrideWithValue(null),
+  albumArtworkImagesProvider.overrideWithValue(null),
   sleepTimerStateProvider.overrideWith((ref) => Stream.value(_countdown)),
   sleepTimerRemainingProvider.overrideWith(
     (ref) => Stream.value(const Duration(minutes: 30)),

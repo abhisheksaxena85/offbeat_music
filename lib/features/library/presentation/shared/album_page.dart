@@ -49,7 +49,7 @@ class AlbumPage extends ConsumerWidget {
     final controller = id == null
         ? null
         : ref.read(albumControllerProvider(id).notifier);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
 
@@ -57,9 +57,9 @@ class AlbumPage extends ConsumerWidget {
       base,
       {'trackId': track.id.value},
     );
-    final artwork = id == null || files == null
+    final artwork = id == null || covers == null
         ? null
-        : FileImage(files(id, large: true));
+        : covers(id, large: true);
 
     void openArtist(MediaId artistId) => unawaited(
       context.push(

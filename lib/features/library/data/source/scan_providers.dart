@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/database/database_provider.dart';
+import '../../../player/data/accent_providers.dart';
 import '../../../settings/data/settings_providers.dart';
 import '../../domain/folder_rules.dart';
 import '../library_providers.dart';
@@ -80,6 +81,13 @@ class ArtworkNotStored extends _$ArtworkNotStored {
 void _recordArtwork(Ref ref, ScanResult result) {
   try {
     ref.read(artworkNotStoredProvider.notifier).record(result);
+    final changed = result.artworkChanged;
+    if (changed.isEmpty) return;
+    // BUG-017: screens showing these albums load their covers again, and
+    // no accent is kept from an older cover (the engine is keyed by album;
+    // the current track's is computed again when it is next asked for).
+    ref.read(albumArtworkVersionsProvider.notifier).bump(changed);
+    ref.read(accentEngineProvider).clear();
   } on Object catch (error) {
     // Only a display: never fails the scan.
     debugPrint('Artwork state not kept: $error');

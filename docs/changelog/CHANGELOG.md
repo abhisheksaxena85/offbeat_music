@@ -4,6 +4,13 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-017: An album cover found by a later scan does not show until the app restarts
+- When a scan finds a cover for an album the app already showed without one, the cover now appears at once on every screen that shows the album: Home, the Library, album, artist, genre and playlist pages, Search, History and the rest. Before, those screens kept the empty sleeve until the app was restarted, while the album's name updated.
+- The same holds when a scan replaces or removes an album's cover, and the accent colours kept from older covers are dropped then.
+- The cause: the phone's image cache remembered the first, failed attempt to load the cover, and a sleeve already on screen never asked again. Each album's cover now carries a number that a scan raises when it changes the cover, so screens load the new one.
+- A new test checks it, and it was checked on the Android emulator with a WAV file whose cover arrived after the first scan; screenshots in `docs/features/FEAT-004-studio-extras/screenshots/BUG-017/`.
+- Logged for later: BUG-024 (a song already in the queue may keep its old cover in the player and the notification; suspected from the code).
+
 ### 2026-12-04 — BUG-016: A blank dark moment between the system splash and S-01 on a cold start
 - On Android 12 and later, the Offbeat mark now stays on screen from the system splash to the Launch screen. The splash fades straight into Launch, with no plain dark moment between them (it lasted about a quarter of a second).
 - The cause was not what was first logged. The app's first frame already showed the Launch screen. The gap came from Android's own splash exit animation, which removes the mark first and only then reveals the app. The app now ends the splash itself with a short fade (120 ms) over the Launch screen, which is already drawn beneath it.

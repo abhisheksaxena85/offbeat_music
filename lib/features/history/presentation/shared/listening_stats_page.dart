@@ -34,7 +34,7 @@ class _ListeningStatsPageState extends ConsumerState<ListeningStatsPage> {
   @override
   Widget build(BuildContext context) {
     final stats = ref.watch(listeningStatsProvider(_period));
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final value = stats.value;
@@ -51,8 +51,7 @@ class _ListeningStatsPageState extends ConsumerState<ListeningStatsPage> {
               l10n,
               locale,
               picked: picked,
-              artworkOf: (albumId) =>
-                  files == null ? null : FileImage(files(albumId)),
+              artworkOf: (albumId) => covers == null ? null : covers(albumId),
             ),
       failed: stats.hasError,
       actions: ListeningStatsActions(

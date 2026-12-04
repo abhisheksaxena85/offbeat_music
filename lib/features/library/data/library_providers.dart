@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart' show ArithmeticAggregates;
+import 'package:flutter/painting.dart' show ImageProvider;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/database/database_provider.dart';
@@ -19,6 +20,7 @@ import '../domain/recent_search_repository.dart';
 import '../domain/search_index.dart';
 import '../domain/track.dart';
 import '../domain/track_repository.dart';
+import 'album_artwork_image.dart';
 import 'drift_collection_queries.dart';
 import 'drift_folder_tree.dart';
 import 'drift_library_listings.dart';
@@ -88,20 +90,44 @@ AlbumArtworkFinder albumArtworkFinder(Ref ref) => (albumId) async {
   return cache.find(albumId, ArtworkSize.large);
 };
 
-/// Where an album's artwork thumbnail is kept: the small one (256 px) for
+/// An album's artwork thumbnail as an image: the small one (256 px) for
 /// sleeves up to a list row's, the large one (1024 px) for cards and
 /// covers. The file may not exist (an album without artwork); screens show
 /// it with `OffbeatArtwork`, which draws the placeholder then.
-typedef AlbumArtworkFiles = File Function(MediaId albumId, {bool large});
+typedef AlbumArtworkImages = ImageProvider Function(
+  MediaId albumId, {
+  bool large,
+});
 
-/// [AlbumArtworkFiles] from [artworkCacheProvider]; null until the cache
-/// folder is known (WI-030: Home's sleeves).
+/// How many times a scan changed each album's artwork in this app run
+/// (BUG-017), by album id (`MediaId.value`); albums not changed are absent.
+/// Part of [AlbumArtworkImage]'s key, so a cover stored by a later scan
+/// shows without a restart.
 @Riverpod(keepAlive: true)
-AlbumArtworkFiles? albumArtworkFiles(Ref ref) {
+class AlbumArtworkVersions extends _$AlbumArtworkVersions {
+  @override
+  Map<String, int> build() => const {};
+
+  /// Raises the version of [albumIds] (a scan stored or removed their
+  /// artwork).
+  void bump(Iterable<String> albumIds) {
+    if (albumIds.isEmpty) return;
+    state = {...state, for (final id in albumIds) id: (state[id] ?? 0) + 1};
+  }
+}
+
+/// [AlbumArtworkImages] from [artworkCacheProvider] and
+/// [albumArtworkVersionsProvider]; null until the cache folder is known
+/// (WI-030: Home's sleeves).
+@Riverpod(keepAlive: true)
+AlbumArtworkImages? albumArtworkImages(Ref ref) {
   final cache = ref.watch(artworkCacheProvider).value;
   if (cache == null) return null;
-  return (albumId, {large = false}) =>
-      cache.fileFor(albumId, large ? ArtworkSize.large : ArtworkSize.small);
+  final versions = ref.watch(albumArtworkVersionsProvider);
+  return (albumId, {large = false}) => AlbumArtworkImage(
+    cache.fileFor(albumId, large ? ArtworkSize.large : ArtworkSize.small),
+    version: versions[albumId.value] ?? 0,
+  );
 }
 
 // Library lists (S-13), in the chosen order.

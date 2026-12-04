@@ -192,7 +192,7 @@ class TrackOptionsSheet extends ConsumerWidget {
     TrackOptionsActions actions() => ref.read(trackOptionsActionsProvider);
     final liked =
         track != null && (ref.watch(isLikedProvider(track.id)).value ?? false);
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
 
     void announce(String message) => SemanticsService.sendAnnouncement(
       View.of(context),
@@ -235,7 +235,7 @@ class TrackOptionsSheet extends ConsumerWidget {
                 ? null
                 : songArtwork(
                     track,
-                    (album) => files == null ? null : FileImage(files(album)),
+                    (album) => covers == null ? null : covers(album),
                   ),
             size: sleeveSize,
           ),

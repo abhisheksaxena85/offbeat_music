@@ -31,7 +31,7 @@ class GenrePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final genre = ref.watch(genreControllerProvider(genreId));
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
     final albums = genre.value?.albums ?? const [];
@@ -40,7 +40,7 @@ class GenrePage extends ConsumerWidget {
         : ref.watch(genreGlowProvider(albums.first.id)).value;
 
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
 
     void open(ShellScreen screen, Map<String, String> params) =>
         unawaited(context.push(screen.locationUnder(base, params)));

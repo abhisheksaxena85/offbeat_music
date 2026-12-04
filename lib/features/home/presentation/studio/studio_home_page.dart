@@ -66,7 +66,7 @@ class StudioHomePage extends ConsumerWidget {
     final moods = ref.watch(homeMoodsProvider).value ?? const <HomeMood>[];
     final mixes = ref.watch(homeDailyMixesProvider).value ?? const [];
     final week = ref.watch(homeWeekListeningProvider).value;
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     final current = ref.watch(currentTrackProvider)?.id;
     final playing = ref.watch(playbackStatusProvider.select((s) => s.playing));
 
@@ -81,10 +81,9 @@ class StudioHomePage extends ConsumerWidget {
       moods: moods,
       mixes: mixes,
       week: week,
-      artworkOf: files == null
+      artworkOf: covers == null
           ? _noArtwork
-          : (albumId, {large = false}) =>
-                FileImage(files(albumId, large: large)),
+          : (albumId, {large = false}) => covers(albumId, large: large),
       currentTrackId: current == null ? null : MediaId.tryParse(current),
       playing: playing,
       onHistory: () => open(under(ShellScreens.history)),

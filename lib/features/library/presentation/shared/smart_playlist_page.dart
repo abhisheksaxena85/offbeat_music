@@ -321,9 +321,9 @@ class _SmartPlaylistPageState extends ConsumerState<SmartPlaylistPage> {
 
   @override
   Widget build(BuildContext context) {
-    final files = ref.watch(albumArtworkFilesProvider);
+    final covers = ref.watch(albumArtworkImagesProvider);
     ImageProvider? artworkOf(MediaId albumId, {bool large = false}) =>
-        files == null ? null : FileImage(files(albumId, large: large));
+        covers == null ? null : covers(albumId, large: large);
     // Read now, so the sheets have the genres when they open.
     ref.watch(libraryGenresProvider);
 
