@@ -2,6 +2,8 @@
 // artboard's copy, the totals You shows too, picking a day, the periods,
 // the chart as a screen reader reads it, nothing played, a cleared
 // history, Back, and the layout at both sizes and text scales.
+// BUG-022: a song with no artist tag (stored blank) reads "Unknown artist"
+// in Top artists and in Top songs' screen-reader values.
 import 'dart:async';
 
 import 'package:drift/drift.dart' show Value;
@@ -224,6 +226,54 @@ void main() {
       hasLength(12),
     );
     expect(find.text('3 hr 4 min more than last year'), findsOneWidget);
+  });
+
+  testWidgets('BUG-022: a song with no artist tag reads "Unknown artist" in '
+      'Top artists and Top songs', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final s = await _launch(tester);
+    // [_second] loses its artist tag: stored blank.
+    await tester.runAsync(
+      () => (s.db.update(s.db.tracks)..where((t) => t.id.equals(_second.value)))
+          .write(const TracksCompanion(artist: Value(''))),
+    );
+    s.router.go(ShellScreens.listeningStats.locationUnder(YouPage.location));
+    await s.settleData();
+    await _playTheWeek(s);
+
+    await _scrollTo(tester, find.text('Top artists'));
+    final artists = [
+      for (final bar in tester.widgetList<StatsRankedBar>(
+        _inStats(find.byType(StatsRankedBar)),
+      ))
+        bar,
+    ];
+    // Top artists: [_second]'s 1 hr 15 min, then [_first]'s 1 hr.
+    expect(artists[0].label, 'Unknown artist');
+    expect(artists[1].label, seedTrack(0, 0).artist);
+
+    await _scrollTo(tester, find.text('Top songs'));
+    final song = tester.widget<StatsRankedBar>(
+      find.ancestor(
+        of: find.text(seedTrack(3, 1).title),
+        matching: find.byType(StatsRankedBar),
+      ),
+    );
+    expect(song.semanticValue, 'Unknown artist, 2 plays');
+    expect(
+      find.bySemanticsLabel(
+        '${seedTrack(3, 1).title}, Unknown artist, 2 plays',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp(r', , ')), findsNothing);
+    for (final bar in tester.widgetList<StatsRankedBar>(
+      _inStats(find.byType(StatsRankedBar)),
+    )) {
+      expect(bar.label.trim(), isNotEmpty);
+      expect(bar.semanticValue ?? bar.valueText, isNot(startsWith(',')));
+    }
+    semantics.dispose();
   });
 
   testWidgets('the chart reads as a table: what it shows, then a cell per '

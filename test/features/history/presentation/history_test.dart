@@ -4,11 +4,14 @@
 // asking first (Cancel keeps everything; "Clear history" removes every
 // play, the screen shows its empty block), and the layout at two phone
 // sizes and two text sizes. Also the day headings and times as words.
+// BUG-022: a song with no artist tag (stored blank) reads "Unknown artist".
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:offbeat_music/app/routes/app_routes.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
+import 'package:offbeat_music/core/database/app_database.dart';
 import 'package:offbeat_music/design/components/controls/buttons.dart';
 import 'package:offbeat_music/design/components/music/list_row.dart';
 import 'package:offbeat_music/features/history/domain/play_source.dart';
@@ -149,6 +152,34 @@ void main() {
     expect(tester.getSize(find.byType(OffbeatListRow).first).height, 52);
     // Every day of the plays has its heading ("Yesterday" for the newest).
     expect(find.text('Yesterday'), findsOneWidget);
+  });
+
+  testWidgets('BUG-022: a song with no artist tag reads "Unknown artist"', (
+    tester,
+  ) async {
+    final s = await LibraryApp.launch(tester, AppMode.studio);
+    s.app.homeStart = seedPlaysStart.toLocal().add(const Duration(days: 1));
+    s.container.invalidate(homeDayProvider);
+    // The newest play's song (3/2) loses its artist tag: stored blank.
+    await tester.runAsync(
+      () =>
+          (s.db.update(s.db.tracks)
+                ..where((t) => t.id.equals(seedTrackId(3, 2).value)))
+              .write(const TracksCompanion(artist: Value(''))),
+    );
+    s.router.go(ShellScreens.history.locationUnder(_home));
+    await s.settleData();
+
+    final first = tester.widget<OffbeatListRow>(
+      find.byType(OffbeatListRow).first,
+    );
+    expect(first.title, seedTrack(3, 2).title);
+    expect(first.subtitle, 'Unknown artist');
+    for (final row in tester.widgetList<OffbeatListRow>(
+      find.byType(OffbeatListRow),
+    )) {
+      expect(row.subtitle?.trim(), isNotEmpty, reason: row.title);
+    }
   });
 
   testWidgets('a row plays History from that play', (tester) async {

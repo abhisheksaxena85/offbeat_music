@@ -9,18 +9,25 @@
 // songs fill it. Written to
 // docs/features/FEAT-002-flutter-app/screenshots/WI-048/ with
 // --dart-define=WRITE_SCREENSHOTS=true.
-import 'package:flutter/widgets.dart' show ValueKey;
+// BUG-022: the same with the second top artist missing its tag (stored
+// blank), named by `displayArtist` as the page does: "Unknown artist";
+// written to docs/features/FEAT-002-flutter-app/screenshots/BUG-022/.
+import 'package:flutter/widgets.dart' show Locale, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
 import 'package:offbeat_music/features/history/domain/listening_stats.dart';
 import 'package:offbeat_music/features/history/presentation/studio/listening_stats_view.dart';
 import 'package:offbeat_music/features/history/presentation/studio/stats_charts.dart';
+import 'package:offbeat_music/features/library/presentation/shared/display_names.dart';
 import 'package:offbeat_music/features/settings/domain/settings_values.dart';
+import 'package:offbeat_music/l10n/app_localizations.dart';
 
 import '../../library/presentation/screenshot_support.dart';
 
 const String _directory =
     'docs/features/FEAT-002-flutter-app/screenshots/WI-048';
+const String _bug022Directory =
+    'docs/features/FEAT-002-flutter-app/screenshots/BUG-022';
 
 const List<int> _week = [38, 64, 22, 71, 49, 96, 32];
 const List<String> _days = [
@@ -42,10 +49,30 @@ String _time(int minutes) => minutes >= 60
 void main() {
   setUpAll(loadScreenshotFonts);
 
-  testWidgets('B-S62-ListeningStats', (tester) async {
+  final blank = displayArtist('', lookupAppLocalizations(const Locale('en')));
+  for (final (artboard, directory, secondArtist) in [
+    ('B-S62-ListeningStats', _directory, 'Juno Varela'),
+    ('B-S62-ListeningStats-blank-artist', _bug022Directory, blank),
+  ]) {
+    testWidgets(artboard, (tester) async {
+      await _capture(tester, artboard, directory, secondArtist);
+      if (secondArtist == blank) {
+        expect(find.text('Unknown artist'), findsOneWidget);
+      }
+    });
+  }
+}
+
+Future<void> _capture(
+  WidgetTester tester,
+  String artboard,
+  String directory,
+  String secondArtist,
+) async {
+  {
     await captureArtboard(
       tester,
-      'B-S62-ListeningStats',
+      artboard,
       AppMode.studio,
       ListeningStatsView(
         values: ListeningStatsValues(
@@ -68,14 +95,22 @@ void main() {
           ],
           axis: StatsAxis.holding(const Duration(minutes: 96)),
           picked: null,
-          topArtists: const [
-            StatsRow(label: 'Mira Solanke', valueText: '2 hr 5 min', share: 1),
+          topArtists: [
+            const StatsRow(
+              label: 'Mira Solanke',
+              valueText: '2 hr 5 min',
+              share: 1,
+            ),
             StatsRow(
-              label: 'Juno Varela',
+              label: secondArtist,
               valueText: '1 hr 18 min',
               share: 0.62,
             ),
-            StatsRow(label: 'Riya Fontaine', valueText: '51 min', share: 0.41),
+            const StatsRow(
+              label: 'Riya Fontaine',
+              valueText: '51 min',
+              share: 0.41,
+            ),
           ],
           topSongs: const [
             StatsRow(label: 'Low Tide Radio', valueText: '9 plays', share: 1),
@@ -102,7 +137,7 @@ void main() {
           onRetry: () {},
         ),
       ),
-      directory: _directory,
+      directory: directory,
       tab: ShellTab.you,
       check: () {
         expect(find.text('6 hr 12 min'), findsOneWidget);
@@ -123,5 +158,5 @@ void main() {
         }
       },
     );
-  });
+  }
 }

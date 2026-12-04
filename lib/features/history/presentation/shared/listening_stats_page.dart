@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../home/presentation/studio/studio_home_page.dart';
 import '../../../library/data/library_providers.dart';
 import '../../../library/domain/media_id.dart';
+import '../../../library/presentation/shared/display_names.dart';
 import '../../domain/listening_stats.dart';
 import '../studio/listening_stats_view.dart';
 import '../studio/stats_charts.dart';
@@ -135,7 +136,7 @@ ListeningStatsValues listeningStatsValues(
     topArtists: [
       for (var i = 0; i < stats.topArtists.length; i++)
         StatsRow(
-          label: stats.topArtists[i].name,
+          label: displayArtist(stats.topArtists[i].name, l10n),
           valueText: time(stats.topArtists[i].listened),
           share: artistShares[i],
         ),
@@ -146,7 +147,7 @@ ListeningStatsValues listeningStatsValues(
           label: stats.topTracks[i].track.title,
           valueText: l10n.statsPlays(stats.topTracks[i].plays),
           semanticValue:
-              '${stats.topTracks[i].track.artist}, '
+              '${displayArtist(stats.topTracks[i].track.artist, l10n)}, '
               '${l10n.statsPlays(stats.topTracks[i].plays)}',
           share: songShares[i],
           artwork: artworkOf?.call(stats.topTracks[i].track.albumId),

@@ -15,6 +15,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../library/domain/library_listings.dart';
 import '../../../library/domain/media_id.dart';
 import '../shared/history_controller.dart';
+import '../../../library/presentation/shared/display_names.dart';
 import '../../../library/presentation/shared/song_artwork.dart';
 
 /// The sleeve of an album ([MediaId]) as a row draws it; null shows the
@@ -212,7 +213,7 @@ class _PlayRow extends StatelessWidget {
     const density = OffbeatRowDensity.studio;
     return OffbeatListRow(
       title: play.track.title,
-      subtitle: play.track.artist,
+      subtitle: displayArtist(play.track.artist, AppLocalizations.of(context)),
       lead: OffbeatArtwork(
         image: songArtwork(play.track, artworkOf),
         size: density.sleeveSize,

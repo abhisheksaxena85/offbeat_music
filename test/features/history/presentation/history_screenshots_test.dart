@@ -4,7 +4,10 @@
 // accent, the bundled fonts and Studio's dock on the Home tab. Written to
 // docs/features/FEAT-002-flutter-app/screenshots/WI-045/ with
 // --dart-define=WRITE_SCREENSHOTS=true.
-import 'package:flutter/painting.dart';
+// BUG-022: the same with "Night Bus to Nowhere" missing its artist tag
+// (stored blank): its row reads "Unknown artist"; written to
+// docs/features/FEAT-002-flutter-app/screenshots/BUG-022/.
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offbeat_music/app/routes/route_table.dart';
@@ -34,9 +37,13 @@ const List<(String, String, String?, int, int, int)> _drawn = [
   ('Loose Change', 'Cassette Uncle', null, 1, 8, 2),
 ];
 
+const String _bug022Directory =
+    'docs/features/FEAT-002-flutter-app/screenshots/BUG-022';
+
 final DateTime _today = DateTime(2026, 12, 2);
 
-List<PlayedTrack> _plays() => [
+/// The artboard's plays; row [blankArtist] (if any) has no artist tag.
+List<PlayedTrack> _plays({int? blankArtist}) => [
   for (final (i, (title, artist, _, day, hour, minute)) in _drawn.indexed)
     PlayedTrack(
       playId: 100 - i,
@@ -45,7 +52,7 @@ List<PlayedTrack> _plays() => [
         id: MediaId.mediaStore(i + 1),
         uri: 'content://media/external/audio/media/${i + 1}',
         title: title,
-        artist: artist,
+        artist: i == blankArtist ? '' : artist,
         artistId: MediaId.mediaStore(50 + i),
         album: title,
         albumId: MediaId.mediaStore(i + 1),
@@ -64,6 +71,40 @@ ImageProvider? _artworkOf(MediaId albumId) {
 
 void main() {
   setUpAll(loadScreenshotFonts);
+
+  Widget view({int? blankArtist}) {
+    void noop() {}
+    return HistoryView(
+      history: AsyncData(_plays(blankArtist: blankArtist)),
+      today: _today,
+      artworkOf: _artworkOf,
+      currentTrackId: MediaId.mediaStore(1),
+      actions: HistoryActions(
+        onBack: noop,
+        onClear: noop,
+        onPlay: (_) {},
+        onRetry: noop,
+      ),
+    );
+  }
+
+  testWidgets('BUG-022: a play with no artist tag reads "Unknown artist"', (
+    tester,
+  ) async {
+    await captureArtboard(
+      tester,
+      'B-S26-History-blank-artist',
+      AppMode.studio,
+      view(blankArtist: 4),
+      directory: _bug022Directory,
+      tab: ShellTab.home,
+      check: () {
+        expect(find.text('Night Bus to Nowhere'), findsOneWidget);
+        expect(find.text('Juno Varela'), findsNothing);
+        expect(find.text('Unknown artist'), findsOneWidget);
+      },
+    );
+  });
 
   testWidgets('B-S26-History', (tester) async {
     void noop() {}

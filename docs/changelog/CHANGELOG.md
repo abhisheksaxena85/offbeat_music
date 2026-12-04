@@ -4,6 +4,11 @@ Newest first. Every entry references the WI/BUG that produced it. Entries are ne
 
 ## Unreleased
 
+### 2026-12-04 — BUG-022: History and Listening stats show an empty artist when the tag is missing
+- A song with no artist tag now reads "Unknown artist" in History and in Listening stats' Top artists, as it already did everywhere else since BUG-010. Before, its History row had an empty second line and its Top artists row had no name.
+- A screen reader now reads such a song in Top songs as "title, Unknown artist, N plays"; before, the artist part was empty (", N plays").
+- Two new tests check it, and comparison renders are in `docs/features/FEAT-002-flutter-app/screenshots/BUG-022/`. Not checked on the device: the bug was found by reading the code.
+
 ### 2026-12-04 — BUG-017: An album cover found by a later scan does not show until the app restarts
 - When a scan finds a cover for an album the app already showed without one, the cover now appears at once on every screen that shows the album: Home, the Library, album, artist, genre and playlist pages, Search, History and the rest. Before, those screens kept the empty sleeve until the app was restarted, while the album's name updated.
 - The same holds when a scan replaces or removes an album's cover, and the accent colours kept from older covers are dropped then.
